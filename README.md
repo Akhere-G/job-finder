@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BuzzScout
 
-## Getting Started
+BuzzScout is a planned UK tech job discovery and application-tracking app. The V1 private beta will ingest a curated employer catalogue once per day, run independent SavedSearches against that shared catalogue, and send opt-in digests of new recommendations.
 
-First, run the development server:
+## Current Progress
+
+The Next.js starter, sample Vitest and Playwright tests, Playwright CI, Dockerfile and Compose scaffolding are present. The database schema, ATS adapters, account features, matching and AWS pipeline are planned.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Other existing commands are `npm run lint`, `npm run build`, `npm test -- --run` and `npm run test:e2e` after installing Playwright's browsers. See the roadmap for pending database and container setup.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture and roadmap
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The approved design uses Next.js, TypeScript, Drizzle and PostgreSQL with pgvector. EventBridge Scheduler triggers a Step Functions Standard workflow at 05:00 Europe/London to ingest Greenhouse, Lever and Ashby boards, batch current embeddings and match active SavedSearches. SQS supports on-demand matching and digest delivery. SearchRun results and application activity have separate histories.
 
-## Learn More
+The detailed specs and agent instructions are currently Git-ignored by repository policy. The following paths are available in a workspace that contains the local documentation.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Decision register and documentation index](docs/implementation/README.md)
+- [Technical design and product scope](docs/implementation/01_Technical_Design_Document.md)
+- [Implementation roadmap](docs/implementation/06_Implementation_Roadmap.md)
+- [Architecture decisions](docs/implementation/adr/README.md)
+- [Engineering instructions](CLAUDE.md)
