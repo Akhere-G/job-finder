@@ -1,0 +1,1147 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fdf161dd-fe70-43b1-8565-8e8fe70561ac",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "company_size_band"
+      ],
+      "writes": [
+        "s|enum|public.company_size_band",
+        "n|enum|public.company_size_band",
+        "e|enum|public.company_size_band",
+        "n|type|public.company_size_band"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "employment_type"
+      ],
+      "writes": [
+        "s|enum|public.employment_type",
+        "n|enum|public.employment_type",
+        "e|enum|public.employment_type",
+        "n|type|public.employment_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "fetch_status"
+      ],
+      "writes": [
+        "s|enum|public.fetch_status",
+        "n|enum|public.fetch_status",
+        "e|enum|public.fetch_status",
+        "n|type|public.fetch_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "location_scope"
+      ],
+      "writes": [
+        "s|enum|public.location_scope",
+        "n|enum|public.location_scope",
+        "e|enum|public.location_scope",
+        "n|type|public.location_scope"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "provider"
+      ],
+      "writes": [
+        "s|enum|public.provider",
+        "n|enum|public.provider",
+        "e|enum|public.provider",
+        "n|type|public.provider"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "salary_period"
+      ],
+      "writes": [
+        "s|enum|public.salary_period",
+        "n|enum|public.salary_period",
+        "e|enum|public.salary_period",
+        "n|type|public.salary_period"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "seniority"
+      ],
+      "writes": [
+        "s|enum|public.seniority",
+        "n|enum|public.seniority",
+        "e|enum|public.seniority",
+        "n|type|public.seniority"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "work_mode"
+      ],
+      "writes": [
+        "s|enum|public.work_mode",
+        "n|enum|public.work_mode",
+        "e|enum|public.work_mode",
+        "n|type|public.work_mode"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "employer_boards"
+      ],
+      "writes": [
+        "s|tbl|public.employer_boards",
+        "n|tbl|public.employer_boards",
+        "e|tbl|public.employer_boards",
+        "n|rel|public.employer_boards",
+        "n|type|public.employer_boards",
+        "n|rel|public.employer_boards_pkey",
+        "n|rel|public.employer_board_provider_region_board_token_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.provider",
+        "n|enum|public.fetch_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "employers"
+      ],
+      "writes": [
+        "s|tbl|public.employers",
+        "n|tbl|public.employers",
+        "e|tbl|public.employers",
+        "n|rel|public.employers",
+        "n|type|public.employers",
+        "n|rel|public.employers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "jobs"
+      ],
+      "writes": [
+        "s|tbl|public.jobs",
+        "n|tbl|public.jobs",
+        "e|tbl|public.jobs",
+        "n|rel|public.jobs",
+        "n|type|public.jobs",
+        "n|rel|public.jobs_pkey",
+        "n|rel|public.external_source_external_id_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.provider",
+        "n|enum|public.seniority",
+        "n|enum|public.location_scope",
+        "n|enum|public.work_mode",
+        "n|enum|public.salary_period"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "employer_boards",
+        "employer_board_employer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.employer_board_employer_id_idx",
+        "n|idx|public.employer_board_employer_id_idx",
+        "e|idx|public.employer_board_employer_id_idx",
+        "n|rel|public.employer_board_employer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.employer_boards",
+        "n|sch|public",
+        "n|col|public.employer_boards.employer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jobs",
+        "jobs_open_board_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.jobs_open_board_id_idx",
+        "n|idx|public.jobs_open_board_id_idx",
+        "e|idx|public.jobs_open_board_id_idx",
+        "n|rel|public.jobs_open_board_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "n|col|public.jobs.board_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "employer_boards"
+      ],
+      "writes": [
+        "s|fk|public.employer_boards.employer_boards_employer_id_employers_id_fkey",
+        "n|fk|public.employer_boards.employer_boards_employer_id_employers_id_fkey",
+        "e|fk|public.employer_boards.employer_boards_employer_id_employers_id_fkey",
+        "n|con|public.employer_boards.employer_boards_employer_id_employers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.employer_boards",
+        "n|sch|public",
+        "n|tbl|public.employers",
+        "n|sch|public",
+        "n|col|public.employer_boards.employer_id",
+        "n|col|public.employers.id",
+        "e|uniqueness|public.employers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "jobs"
+      ],
+      "writes": [
+        "s|fk|public.jobs.jobs_board_id_employer_boards_id_fkey",
+        "n|fk|public.jobs.jobs_board_id_employer_boards_id_fkey",
+        "e|fk|public.jobs.jobs_board_id_employer_boards_id_fkey",
+        "n|con|public.jobs.jobs_board_id_employer_boards_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "n|tbl|public.employer_boards",
+        "n|sch|public",
+        "n|col|public.jobs.board_id",
+        "n|col|public.employer_boards.id",
+        "e|uniqueness|public.employer_boards.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "employer_boards",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "employers",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "jobs",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "company_size_band",
+      "values": [
+        "micro",
+        "small",
+        "medium",
+        "large",
+        "unknown"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "employment_type",
+      "values": [
+        "permanent",
+        "contract",
+        "unknown"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "fetch_status",
+      "values": [
+        "ok",
+        "error"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "location_scope",
+      "values": [
+        "uk",
+        "remote_uk_eligible",
+        "non_uk",
+        "unknown"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "provider",
+      "values": [
+        "greenhouse",
+        "lever",
+        "ashby"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "salary_period",
+      "values": [
+        "year",
+        "day",
+        "hour"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "seniority",
+      "values": [
+        "intern",
+        "junior",
+        "mid",
+        "senior",
+        "lead",
+        "unknown"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "work_mode",
+      "values": [
+        "remote",
+        "hybrid",
+        "in_office",
+        "unspecified"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "employer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "provider",
+      "type": "provider",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "region",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'global'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "board_token",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "disabled_reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "last_attempt_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "last_successful_fetch_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "last_fetch_status",
+      "type": "fetch_status",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "last_fetch_error",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "consecutive_failures",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "fetch_lease_expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "fetch_lease_token",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "website_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "board_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "external_source",
+      "type": "provider",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "external_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "seniority",
+      "type": "seniority",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'unknown'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "location_text",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "location_scope",
+      "type": "location_scope",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'unknown'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "location_places",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "work_mode",
+      "type": "work_mode",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'unspecified'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_min",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_max",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_currency",
+      "type": "char(3)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_period",
+      "type": "salary_period",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "apply_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "posted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "first_seen_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "last_seen_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "closed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "content_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "content_changed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "employer_board_employer_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "employer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "jobs_open_board_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "board_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "(\"closed_at\" is null)",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "employer_boards_employer_id_employers_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "employer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employers",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "jobs_board_id_employer_boards_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "board_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employer_boards",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "employer_boards_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "employers",
+      "name": "employers_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "jobs_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "employer_boards",
+      "name": "employer_board_provider_region_board_token_unique",
+      "nameExplicit": true,
+      "columns": [
+        "provider",
+        "region",
+        "board_token"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "external_source_external_id_unique",
+      "nameExplicit": true,
+      "columns": [
+        "external_source",
+        "external_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_min_positive",
+      "value": "\"salary_min\" IS NULL OR \"salary_min\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_max_more_than_min",
+      "value": "\"salary_min\" <= \"salary_max\"",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_currency_if_salary_min_or_max",
+      "value": "(\"salary_min\" IS NULL AND \"salary_max\" IS NULL) OR \"salary_currency\" IS NOT NULL",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "jobs",
+      "name": "salary_period_if_salary_min_or_max",
+      "value": "(\"salary_min\" IS NULL AND \"salary_max\" IS NULL) OR \"salary_period\" IS NOT NULL",
+      "entityType": "checks"
+    }
+  ]
+}

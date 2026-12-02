@@ -1,0 +1,34 @@
+import { defineRelations } from "drizzle-orm";
+import { employers, employerBoards } from "./employer-schema";
+import { jobs } from "./job-schema";
+
+export const relations = defineRelations(
+  { employers, employerBoards: employerBoards, jobs },
+  (r) => ({
+    employers: {
+      employerBoards: r.many.employerBoards({
+        from: r.employers.id,
+        to: r.employerBoards.employerId,
+      }),
+    },
+    employerBoards: {
+      employer: r.one.employers({
+        from: r.employerBoards.employerId,
+        to: r.employers.id,
+      }),
+      jobs: r.many.jobs({
+        from: r.employerBoards.id,
+        to: r.jobs.boardId,
+      }),
+    },
+    jobs: {
+      board: r.one.employerBoards({
+        from: r.jobs.boardId,
+        to: r.employerBoards.id,
+      }),
+    },
+  }),
+);
+
+export { employers, employerBoards, jobs };
+export * from "./enums";

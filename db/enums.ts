@@ -1,0 +1,45 @@
+import { pgEnum } from "drizzle-orm/pg-core";
+
+export const providerEnum = pgEnum("provider", [
+  "greenhouse",
+  "lever",
+  "ashby",
+]);
+export const workModeEnum = pgEnum("work_mode", [
+  "remote",
+  "hybrid",
+  "in_office",
+  "unspecified",
+]);
+export const locationScopeEnum = pgEnum("location_scope", [
+  "uk",
+  "remote_uk_eligible",
+  "non_uk",
+  "unknown",
+]);
+export const salaryPeriodEnum = pgEnum("salary_period", [
+  "year",
+  "day",
+  "hour",
+]);
+export const seniorityEnum = pgEnum("seniority", [
+  "intern",
+  "junior",
+  "mid",
+  "senior",
+  "lead",
+  "unknown",
+]);
+export const employmentTypeEnum = pgEnum("employment_type", [
+  "permanent",
+  "contract",
+  "unknown",
+]);
+export const companySizeBandEnum = pgEnum("company_size_band", [
+  "micro",
+  "small",
+  "medium",
+  "large",
+  "unknown",
+]);
+export const fetchStatusEnum = pgEnum("fetch_status", ["ok", "error"]);
