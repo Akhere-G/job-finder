@@ -54,3 +54,9 @@ export const employerBoards = pgTable(
     index("employer_board_employer_id_idx").on(table.employerId),
   ],
 );
+
+export type Employer = typeof employers.$inferSelect;
+export type NewEmployer = typeof employers.$inferInsert;
+
+export type EmployerBoard = typeof employerBoards.$inferSelect;
+export type NewEmployerBoard = typeof employerBoards.$inferInsert;
