@@ -1,0 +1,34 @@
+import { drizzle } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { loadEnv } from "vite";
+import { employerBoards, employers, jobs, relations } from "../../../db/schema";
+import { testFactories } from "./factories";
+import { assertTestDatabaseUrl } from "./test-database-url";
+
+const ENV_MODE = "test";
+const LOAD_ALL_VARIABLES = "";
+const MIGRATIONS_FOLDER = "./db/drizzle";
+
+const env = loadEnv(ENV_MODE, process.cwd(), LOAD_ALL_VARIABLES);
+const TEST_DATABASE_URL = assertTestDatabaseUrl(env.TEST_DATABASE_URL);
+
+export const testDb = drizzle(TEST_DATABASE_URL, { relations });
+
+export async function resetTestDatabase(): Promise<void> {
+  await testDb.execute(sql`DROP SCHEMA IF EXISTS drizzle CASCADE;`);
+  await testDb.execute(sql`DROP SCHEMA IF EXISTS public CASCADE;`);
+  await testDb.execute(sql`CREATE SCHEMA public;`);
+  await migrate(testDb, { migrationsFolder: MIGRATIONS_FOLDER });
+}
+
+export async function emptyTables(): Promise<void> {
+  await testDb.execute(
+    sql`TRUNCATE TABLE ${jobs}, ${employerBoards}, ${employers};`,
+  );
+  testFactories.resetSequence();
+}
+
+export async function endConnection(): Promise<void> {
+  await testDb.$client.end();
+}
