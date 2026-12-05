@@ -1,0 +1,68 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8354007?gh_jid=8354007",
+      "internal_job_id": 3610676,
+      "metadata": null,
+      "id": 8354007,
+      "updated_at": "2026-12-03T08:52:28-05:00",
+      "requisition_id": "2026 - P3201, P3202",
+      "title": "Enterprise Account Manager",
+      "company_name": "Greenhouse",
+      "language": "en",
+      "application_deadline": null,
+      "departments": [
+        {
+          "id": 229103,
+          "name": "Account Management",
+          "child_ids": [],
+          "parent_id": 228804
+        }
+      ],
+      "offices": [
+        {
+          "id": 61603,
+          "name": "United States of America",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8234044?gh_jid=8234044",
+      "internal_job_id": 3562990,
+      "location": null,
+      "metadata": null,
+      "id": 8234044,
+      "updated_at": "2026-11-03T13:26:20-05:00",
+      "requisition_id": "2026 - TBD2,  P3131",
+      "title": "Enterprise Sales Development Representative",
+      "company_name": "Greenhouse",
+      "first_published": null,
+      "language": "en",
+      "application_deadline": null,
+      "content": null,
+      "departments": [
+        {
+          "id": 229087,
+          "name": "Sales Development",
+          "child_ids": [],
+          "parent_id": 228804
+        }
+      ],
+      "offices": [
+        {
+          "id": 61603,
+          "name": "United States of America",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}
