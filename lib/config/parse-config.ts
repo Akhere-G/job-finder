@@ -29,9 +29,7 @@ export type Config = z.infer<typeof configSchema> & typeof FIXED_SETTINGS;
 export function parseConfig(env: unknown): Config {
   const result = configSchema.safeParse(env);
   if (!result.success) {
-    throw new Error(
-      `Invalid configuration:\n${z.prettifyError(result.error)}`,
-    );
+    throw new Error(`Invalid configuration:\n${z.prettifyError(result.error)}`);
   }
   return { ...result.data, ...FIXED_SETTINGS };
 }

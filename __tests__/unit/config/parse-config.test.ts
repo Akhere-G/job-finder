@@ -70,8 +70,16 @@ describe("parseConfig", () => {
   });
 
   it.each([
-    ["DATABASE_URL", "it does not use a postgres scheme", "https://example.com/db"],
-    ["UPSTASH_REDIS_REST_URL", "it does not use https", "http://example.upstash.io"],
+    [
+      "DATABASE_URL",
+      "it does not use a postgres scheme",
+      "https://example.com/db",
+    ],
+    [
+      "UPSTASH_REDIS_REST_URL",
+      "it does not use https",
+      "http://example.upstash.io",
+    ],
     ["RATE_LIMIT_SECRET", "it is shorter than 32 characters", "a".repeat(31)],
     ["RATE_LIMIT_SECRET", "it is only whitespace", " ".repeat(32)],
   ])("rejects %s when %s", (key, _reason, value) => {

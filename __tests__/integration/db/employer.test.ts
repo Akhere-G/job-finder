@@ -11,7 +11,8 @@ import { emptyTables, endConnection, testDb } from "./index";
 
 const BOARD_IDENTITY_CONSTRAINT =
   "employer_board_provider_region_board_token_unique";
-const BOARD_EMPLOYER_FOREIGN_KEY = "employer_boards_employer_id_employers_id_fkey";
+const BOARD_EMPLOYER_FOREIGN_KEY =
+  "employer_boards_employer_id_employers_id_fkey";
 const MISSING_EMPLOYER_ID = "00000000-0000-0000-0000-000000000000";
 
 const factory = testFactories(testDb);

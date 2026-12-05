@@ -37,10 +37,7 @@ export const jobs = pgTable(
     locationScope: locationScopeEnum("location_scope")
       .notNull()
       .default("unknown"),
-    locationPlaces: text("location_places")
-      .array()
-      .notNull()
-      .default([]),
+    locationPlaces: text("location_places").array().notNull().default([]),
     workMode: workModeEnum("work_mode").notNull().default("unspecified"),
     salaryMin: integer("salary_min"),
     salaryMax: integer("salary_max"),

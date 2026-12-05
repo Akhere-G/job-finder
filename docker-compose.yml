@@ -1,7 +1,7 @@
 services:
-  web: 
+  web:
     build: .
-    ports: 
+    ports:
       - "${APP_PORT}:3000"
     environment:
       - DATABASE_URL=${DATABASE_URL}
