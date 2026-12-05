@@ -5,6 +5,7 @@ import type { BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
 import { htmlToPlainText } from "./html-to-text";
+import { NO_SALARY } from "./salary";
 
 const SUPPORTED_REGION = "global";
 
@@ -61,10 +62,7 @@ function toNormalisedJob(job: GreenhouseJob): NormalisedJob {
     locationScope: "unknown",
     locationText: job.location?.name ?? null,
     postedAt: job.first_published,
-    salaryCurrency: null,
-    salaryMax: null,
-    salaryMin: null,
-    salaryPeriod: null,
+    ...NO_SALARY,
     seniority: "unknown",
     title: job.title,
     workMode: "unspecified",
