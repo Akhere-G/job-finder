@@ -1,0 +1,71 @@
+[
+  {
+    "additionalPlain": "Spotify is an equal opportunity employer.",
+    "additional": "<div>\n<p dir=\"ltr\">Spotify is an equal opportunity employer.</p>\n</div>",
+    "categories": {
+      "department": "Finance",
+      "location": "New York, NY",
+      "team": "Accounting",
+      "allLocations": ["New York, NY"]
+    },
+    "createdAt": 1794565648197,
+    "descriptionPlain": "Our Global Content Accounting Operations team makes sure the songwriters behind the music on Spotify are accurately accounted for and paid, everywhere in the world.",
+    "description": "<div>Our Global Content Accounting Operations team makes sure the songwriters behind the music on Spotify are accurately accounted for and paid, everywhere in the world.</div>",
+    "id": "b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
+    "lists": [
+      {
+        "text": "What You'll do",
+        "content": "<div>\n\n<li>Execute the monthly global content accounting close.</li>\n<li>Partner with Technical Accounting, FP&amp;A and Billing.</li>\n\n</div>"
+      },
+      {
+        "text": "Where You'll Be",
+        "content": "<div>This role is based in New York.</div>\n<div>&nbsp;</div>"
+      }
+    ],
+    "salaryRange": {
+      "min": 75645,
+      "currency": "USD",
+      "interval": "per-year-salary",
+      "max": 94556
+    },
+    "text": "Accounting Analyst, Content Accounting",
+    "country": "US",
+    "workplaceType": "hybrid",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>Our Global Content Accounting Operations team makes sure the songwriters behind the music on Spotify are accurately accounted for and paid, everywhere in the world.</div>",
+    "descriptionBodyPlain": "Our Global Content Accounting Operations team makes sure the songwriters behind the music on Spotify are accurately accounted for and paid, everywhere in the world.",
+    "hostedUrl": "https://jobs.lever.co/spotify/b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
+    "applyUrl": "https://jobs.lever.co/spotify/b24fe5e5-dcb2-4238-a883-5fdb6bd404db/apply"
+  },
+  {
+    "additionalPlain": "Spotify is an equal opportunity employer.\n \n",
+    "additional": "<div><span style=\"font-size: 11pt;\">Spotify is an equal opportunity employer.</span></div>\n<div>&nbsp;</div>",
+    "categories": {
+      "commitment": "Permanent",
+      "department": "Engineering",
+      "location": "London",
+      "team": "Subscriptions R&D",
+      "allLocations": ["London", "Stockholm"]
+    },
+    "createdAt": 1794998759243,
+    "descriptionPlain": "At Spotify, our Subscriptions mission helps make the subscription experience seamless and reliable for millions of listeners around the world.\n",
+    "description": "<div>\n<p data-pm-slice=\"1 1 []\">At Spotify, our Subscriptions mission helps make the subscription experience seamless and reliable for millions of listeners around the world.</p>\n</div>",
+    "id": "bcd66391-12eb-4b15-b938-2b5b844e4f2b",
+    "lists": [
+      {
+        "text": "What You'll Do",
+        "content": "<div>\n\n<li>\n<p>Design, build, and improve backend services that power Spotify's core subscription system.</p>\n</li>\n\n</div>"
+      }
+    ],
+    "text": "Backend Engineer - Subscriptions",
+    "country": "GB",
+    "workplaceType": "hybrid",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>\n<p data-pm-slice=\"1 1 []\">At Spotify, our Subscriptions mission helps make the subscription experience seamless and reliable for millions of listeners around the world.</p>\n</div>",
+    "descriptionBodyPlain": "At Spotify, our Subscriptions mission helps make the subscription experience seamless and reliable for millions of listeners around the world.\n",
+    "hostedUrl": "https://jobs.lever.co/spotify/bcd66391-12eb-4b15-b938-2b5b844e4f2b",
+    "applyUrl": "https://jobs.lever.co/spotify/bcd66391-12eb-4b15-b938-2b5b844e4f2b/apply"
+  }
+]
