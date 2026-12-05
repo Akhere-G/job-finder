@@ -1,0 +1,37 @@
+import * as z from "zod";
+
+const BOARD_FRESHNESS_HOURS = 24;
+const SEARCH_DEADLINE_SECONDS = 12;
+const RATE_LIMIT_TIMEOUT_MS = 1000;
+const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
+const SEARCH_RATE_LIMIT_PER_DAY = 200;
+const RATE_LIMIT_SECRET_MIN_LENGTH = 32;
+const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
+const HTTPS_PROTOCOL = /^https$/;
+
+const FIXED_SETTINGS = {
+  BOARD_FRESHNESS_HOURS,
+  SEARCH_DEADLINE_SECONDS,
+  RATE_LIMIT_TIMEOUT_MS,
+  SEARCH_RATE_LIMIT_PER_MINUTE,
+  SEARCH_RATE_LIMIT_PER_DAY,
+};
+
+const configSchema = z.object({
+  DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
+  RATE_LIMIT_SECRET: z.string().trim().min(RATE_LIMIT_SECRET_MIN_LENGTH),
+  UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
+  UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
+});
+
+export type Config = z.infer<typeof configSchema> & typeof FIXED_SETTINGS;
+
+export function parseConfig(env: unknown): Config {
+  const result = configSchema.safeParse(env);
+  if (!result.success) {
+    throw new Error(
+      `Invalid configuration:\n${z.prettifyError(result.error)}`,
+    );
+  }
+  return { ...result.data, ...FIXED_SETTINGS };
+}
