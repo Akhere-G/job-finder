@@ -1,0 +1,75 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8354007?gh_jid=8354007",
+      "internal_job_id": 3610676,
+      "location": {
+        "name": "Anywhere in the United States"
+      },
+      "metadata": null,
+      "id": 8354007,
+      "updated_at": "2026-12-03T08:52:28-05:00",
+      "requisition_id": "2026 - P3201, P3202",
+      "title": "Enterprise Account Manager",
+      "company_name": "Greenhouse",
+      "first_published": "2026-11-19T12:09:39-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Greenhouse is the first Orchestrated Hiring Ecosystem.&amp;nbsp;Our &lt;a href=&quot;https://www.greenhouse.com/mission&quot; target=&quot;_blank&quot;&gt;mission&lt;/a&gt; is to make every company great at hiring.&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;What you&amp;rsquo;ll do&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Grow enterprise accounts&lt;/li&gt;&lt;li&gt;Partner with Sales &amp;amp; Support&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 229103,
+          "name": "Account Management",
+          "child_ids": [],
+          "parent_id": 228804
+        }
+      ],
+      "offices": [
+        {
+          "id": 61603,
+          "name": "United States of America",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/greenhouse/jobs/8234044?gh_jid=8234044",
+      "internal_job_id": 3562990,
+      "location": {
+        "name": "Anywhere in the United States"
+      },
+      "metadata": null,
+      "id": 8234044,
+      "updated_at": "2026-11-03T13:26:20-05:00",
+      "requisition_id": "2026 - TBD2,  P3131",
+      "title": "Enterprise Sales Development Representative",
+      "company_name": "Greenhouse",
+      "first_published": "2026-09-28T09:18:45-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Greenhouse is the first Orchestrated Hiring Ecosystem.&lt;/p&gt;&lt;/div&gt;&lt;p&gt;Book meetings with enterprise prospects.&lt;/p&gt;",
+      "departments": [
+        {
+          "id": 229087,
+          "name": "Sales Development",
+          "child_ids": [],
+          "parent_id": 228804
+        }
+      ],
+      "offices": [
+        {
+          "id": 61603,
+          "name": "United States of America",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}
