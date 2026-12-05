@@ -22,6 +22,7 @@
   "dependencies": {
     "drizzle-orm": "^1.0.0-rc.6",
     "html-to-text": "^10.0.1",
+    "ky": "^2.2.0",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
