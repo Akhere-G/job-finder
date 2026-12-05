@@ -2,65 +2,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type EmployerBoard } from "@/db/employer-schema";
 import { GreenhouseAdapter } from "@/lib/ats/greenhouse";
-import { TOTAL_TIMEOUT_MS } from "@/lib/ats/http";
 import { type NormalisedJob } from "@/lib/ats/job-schema";
+import {
+  TIME_TO_EXHAUST_RETRIES_MS,
+  abortableNeverResolvingFetch,
+  buildBoard,
+  jsonResponse,
+  requestedUrl,
+} from "@/__tests__/unit/ats/provider-test-helpers";
 import normalBoard from "@/__tests__/fixtures/greenhouse/normal.json";
 import emptyBoard from "@/__tests__/fixtures/greenhouse/empty.json";
 import missingOptionalFieldsBoard from "@/__tests__/fixtures/greenhouse/missing-optional-fields.json";
 import escapedScriptBoard from "@/__tests__/fixtures/greenhouse/escaped-script.json";
 
-const FIXED_TIMESTAMP = new Date("2026-12-01T00:00:00Z");
-const TIME_TO_EXHAUST_RETRIES_MS = TOTAL_TIMEOUT_MS * 2;
-
 const fetchMock = vi.fn<typeof fetch>();
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
-}
-
-function buildBoard(overrides: Partial<EmployerBoard> = {}): EmployerBoard {
-  return {
-    id: "00000000-0000-4000-8000-000000000001",
-    employerId: "00000000-0000-4000-8000-000000000002",
-    provider: "greenhouse",
-    region: "global",
-    boardToken: "greenhouse",
-    active: true,
-    disabledReason: null,
-    lastAttemptAt: null,
-    lastSuccessfulFetchAt: null,
-    lastFetchStatus: null,
-    lastFetchError: null,
-    consecutiveFailures: 0,
-    fetchLeaseExpiresAt: null,
-    fetchLeaseToken: null,
-    createdAt: FIXED_TIMESTAMP,
-    updatedAt: FIXED_TIMESTAMP,
-    ...overrides,
-  };
-}
-
-function fetchBoardWith(body: unknown, board: EmployerBoard = buildBoard()) {
+function fetchBoardWith(
+  body: unknown,
+  board: EmployerBoard = buildBoard("greenhouse"),
+) {
   fetchMock.mockResolvedValue(jsonResponse(body));
   return new GreenhouseAdapter().fetchBoard(board);
-}
-
-function requestedUrl(): string {
-  const input = fetchMock.mock.calls[0][0];
-  return input instanceof Request ? input.url : String(input);
-}
-
-function abortableNeverResolvingFetch(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-): Promise<Response> {
-  const signal = input instanceof Request ? input.signal : init?.signal;
-  return new Promise((_resolve, reject) => {
-    signal?.addEventListener("abort", () => reject(signal.reason));
-  });
 }
 
 const [firstNormalJob, secondNormalJob] = normalBoard.jobs;
@@ -120,11 +82,11 @@ describe("GreenhouseAdapter.fetchBoard", () => {
   it("requests the board's jobs with content, URL-encoding the board token", async () => {
     await fetchBoardWith(
       emptyBoard,
-      buildBoard({ boardToken: "acme labs/uk" }),
+      buildBoard("greenhouse", { boardToken: "acme labs/uk" }),
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(requestedUrl()).toBe(
+    expect(requestedUrl(fetchMock)).toBe(
       "https://boards-api.greenhouse.io/v1/boards/acme%20labs%2Fuk/jobs?content=true",
     );
   });
@@ -247,7 +209,10 @@ describe("GreenhouseAdapter.fetchBoard", () => {
   });
 
   it("rejects a board outside the global region without making a request", async () => {
-    const result = fetchBoardWith(normalBoard, buildBoard({ region: "eu" }));
+    const result = fetchBoardWith(
+      normalBoard,
+      buildBoard("greenhouse", { region: "eu" }),
+    );
 
     await expect(result).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -266,7 +231,7 @@ describe("GreenhouseAdapter.fetchBoard", () => {
   ])("rejects when the provider returns %s", async (_case, implementation) => {
     fetchMock.mockImplementation(implementation);
 
-    const result = new GreenhouseAdapter().fetchBoard(buildBoard());
+    const result = new GreenhouseAdapter().fetchBoard(buildBoard("greenhouse"));
     const assertion = expect(result).rejects.toThrow();
     await vi.advanceTimersByTimeAsync(TIME_TO_EXHAUST_RETRIES_MS);
 
