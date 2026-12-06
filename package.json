@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --env-file=.env db/seed.ts"
   },
   "dependencies": {
     "drizzle-orm": "^1.0.0-rc.6",
@@ -48,6 +49,7 @@
     "jsdom": "^29.1.1",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.12"
