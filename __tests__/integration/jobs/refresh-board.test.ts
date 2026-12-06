@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { EmployerBoard } from "../../../db/employer-schema";
 import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
@@ -91,6 +93,21 @@ async function refreshAt(now: Date, adapter: JobApi) {
 
 async function allJobs() {
   return testDb.query.jobs.findMany({ orderBy: { externalId: "asc" } });
+}
+
+function largeDescription(seed: string): string {
+  let text = "";
+  for (let block = 0; block < 400; block += 1) {
+    text += createHash("sha256").update(`${seed}-${block}`).digest("hex");
+  }
+  return text;
+}
+
+async function descriptionStorageId(): Promise<number | null> {
+  const result = await testDb.execute<{ id: number | null }>(
+    sql`SELECT pg_column_toast_chunk_id(description)::int AS id FROM jobs`,
+  );
+  return result.rows[0].id;
 }
 
 async function boardById(id: string) {
@@ -222,6 +239,38 @@ describe("board refresh", () => {
     expect(second.contentHash).not.toBe(first.contentHash);
     expect(second.contentChangedAt).toEqual(changedAt);
     expect(second.seniority).toBe("senior");
+  });
+
+  it("does not rewrite an unchanged description when a job is seen again", async () => {
+    await staleBoard();
+    const description = largeDescription("stable");
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [buildJob("a", { description })],
+    }));
+
+    await refreshAt(NOW, adapter);
+    const storedBefore = await descriptionStorageId();
+    await refreshAt(hoursFrom(NOW, 25), adapter);
+
+    expect(storedBefore).not.toBeNull();
+    expect(await descriptionStorageId()).toBe(storedBefore);
+  });
+
+  it("stores a changed description", async () => {
+    await staleBoard();
+    let description = largeDescription("first");
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [buildJob("a", { description })],
+    }));
+
+    await refreshAt(NOW, adapter);
+    description = largeDescription("second");
+    await refreshAt(hoursFrom(NOW, 25), adapter);
+
+    const [job] = await allJobs();
+    expect(job.description).toBe(description);
   });
 
   it("classifies location and seniority on ingestion", async () => {
