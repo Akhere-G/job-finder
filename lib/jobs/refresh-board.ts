@@ -1,0 +1,231 @@
+import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { employerBoards, jobs, type relations } from "@/db/schema";
+import type { EmployerBoard } from "@/db/employer-schema";
+import type { JobApi } from "@/lib/ats/job-api";
+import type { NormalisedJob } from "@/lib/ats/job-schema";
+import { classifyLocation } from "@/lib/domain/classify-location";
+import { classifySeniority } from "@/lib/domain/classify-seniority";
+import { computeContentHash } from "./content-hash";
+
+type Database = NodePgDatabase<typeof relations>;
+
+export type BoardAdapters = Record<EmployerBoard["provider"], JobApi>;
+
+export type RefreshOptions = {
+  now: Date;
+  freshnessHours: number;
+};
+
+export type RefreshResult = "refreshed" | "failed" | "lease_lost";
+
+const HOUR_MS = 60 * 60 * 1000;
+const FETCH_LEASE_MS = 2 * 60 * 1000;
+const MAX_CONSECUTIVE_FAILURES = 5;
+const JOB_INSERT_BATCH_SIZE = 200;
+const MAX_ERROR_LENGTH = 500;
+const INCOMPLETE_SNAPSHOT_ERROR = "Incomplete snapshot";
+const DISABLED_REASON = "Too many consecutive fetch failures";
+const UNKNOWN_ERROR = "Unknown error";
+
+export async function claimStaleBoards(
+  db: Database,
+  { now, freshnessHours }: RefreshOptions,
+): Promise<EmployerBoard[]> {
+  const staleBefore = new Date(now.getTime() - freshnessHours * HOUR_MS);
+  return db
+    .update(employerBoards)
+    .set({
+      fetchLeaseToken: sql`gen_random_uuid()`,
+      fetchLeaseExpiresAt: new Date(now.getTime() + FETCH_LEASE_MS),
+      lastAttemptAt: now,
+    })
+    .where(
+      and(
+        eq(employerBoards.active, true),
+        or(
+          isNull(employerBoards.lastSuccessfulFetchAt),
+          lte(employerBoards.lastSuccessfulFetchAt, staleBefore),
+        ),
+        or(
+          isNull(employerBoards.fetchLeaseExpiresAt),
+          lte(employerBoards.fetchLeaseExpiresAt, now),
+        ),
+      ),
+    )
+    .returning();
+}
+
+function toErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : UNKNOWN_ERROR;
+  return message.slice(0, MAX_ERROR_LENGTH);
+}
+
+function holdsLease(board: EmployerBoard) {
+  return board.fetchLeaseToken
+    ? and(
+        eq(employerBoards.id, board.id),
+        eq(employerBoards.fetchLeaseToken, board.fetchLeaseToken),
+      )
+    : sql`false`;
+}
+
+async function recordFailure(
+  db: Database,
+  board: EmployerBoard,
+  message: string,
+): Promise<RefreshResult> {
+  const failures = sql`${employerBoards.consecutiveFailures} + 1`;
+  const reachedLimit = sql`${failures} >= ${MAX_CONSECUTIVE_FAILURES}`;
+  const released = await db
+    .update(employerBoards)
+    .set({
+      lastFetchStatus: "error",
+      lastFetchError: message,
+      consecutiveFailures: failures,
+      active: sql`${employerBoards.active} AND NOT (${reachedLimit})`,
+      disabledReason: sql`CASE WHEN ${reachedLimit} THEN ${DISABLED_REASON} ELSE ${employerBoards.disabledReason} END`,
+      fetchLeaseToken: null,
+      fetchLeaseExpiresAt: null,
+    })
+    .where(holdsLease(board))
+    .returning({ id: employerBoards.id });
+  return released.length > 0 ? "failed" : "lease_lost";
+}
+
+function toJobRow(
+  job: NormalisedJob,
+  boardId: string,
+  now: Date,
+): typeof jobs.$inferInsert {
+  const location = classifyLocation(job.locationText ?? "");
+  return {
+    ...job,
+    boardId,
+    seniority: classifySeniority(job.title),
+    locationScope: location.scope,
+    locationPlaces: location.places,
+    firstSeenAt: now,
+    lastSeenAt: now,
+    closedAt: null,
+    contentHash: computeContentHash(job),
+    contentChangedAt: now,
+  };
+}
+
+function dedupeByExternalId(snapshotJobs: NormalisedJob[]): NormalisedJob[] {
+  const byExternalId = new Map<string, NormalisedJob>();
+  for (const job of snapshotJobs) {
+    byExternalId.set(job.externalId, job);
+  }
+  return [...byExternalId.values()];
+}
+
+function excluded(column: string) {
+  return sql.raw(`excluded."${column}"`);
+}
+
+async function upsertJobs(
+  tx: Database,
+  rows: (typeof jobs.$inferInsert)[],
+  now: Date,
+): Promise<void> {
+  for (let start = 0; start < rows.length; start += JOB_INSERT_BATCH_SIZE) {
+    const batch = rows.slice(start, start + JOB_INSERT_BATCH_SIZE);
+    await tx
+      .insert(jobs)
+      .values(batch)
+      .onConflictDoUpdate({
+        target: [jobs.externalSource, jobs.externalId],
+        set: {
+          title: sql`${excluded("title")}`,
+          seniority: sql`${excluded("seniority")}`,
+          locationText: sql`${excluded("location_text")}`,
+          locationScope: sql`${excluded("location_scope")}`,
+          locationPlaces: sql`${excluded("location_places")}`,
+          workMode: sql`${excluded("work_mode")}`,
+          salaryMin: sql`${excluded("salary_min")}`,
+          salaryMax: sql`${excluded("salary_max")}`,
+          salaryCurrency: sql`${excluded("salary_currency")}`,
+          salaryPeriod: sql`${excluded("salary_period")}`,
+          description: sql`${excluded("description")}`,
+          applyUrl: sql`${excluded("apply_url")}`,
+          postedAt: sql`${excluded("posted_at")}`,
+          lastSeenAt: now,
+          contentChangedAt: sql`CASE WHEN ${jobs.contentHash} <> ${excluded("content_hash")} OR ${jobs.closedAt} IS NOT NULL THEN ${now.toISOString()}::timestamptz ELSE ${jobs.contentChangedAt} END`,
+          contentHash: sql`${excluded("content_hash")}`,
+          closedAt: null,
+          updatedAt: now,
+        },
+      });
+  }
+}
+
+async function commitSnapshot(
+  db: Database,
+  board: EmployerBoard,
+  snapshotJobs: NormalisedJob[],
+  now: Date,
+): Promise<RefreshResult> {
+  return db.transaction(async (tx) => {
+    const released = await tx
+      .update(employerBoards)
+      .set({
+        lastSuccessfulFetchAt: now,
+        lastFetchStatus: "ok",
+        lastFetchError: null,
+        consecutiveFailures: 0,
+        fetchLeaseToken: null,
+        fetchLeaseExpiresAt: null,
+      })
+      .where(holdsLease(board))
+      .returning({ id: employerBoards.id });
+    if (released.length === 0) return "lease_lost";
+
+    const rows = dedupeByExternalId(snapshotJobs).map((job) =>
+      toJobRow(job, board.id, now),
+    );
+    await upsertJobs(tx, rows, now);
+    await tx
+      .update(jobs)
+      .set({ closedAt: now })
+      .where(
+        and(
+          eq(jobs.boardId, board.id),
+          isNull(jobs.closedAt),
+          lt(jobs.lastSeenAt, now),
+        ),
+      );
+    return "refreshed";
+  });
+}
+
+export async function refreshBoard(
+  db: Database,
+  adapters: BoardAdapters,
+  board: EmployerBoard,
+  now: Date,
+): Promise<RefreshResult> {
+  try {
+    const snapshot = await adapters[board.provider].fetchBoard(board);
+    if (!snapshot.complete) {
+      return await recordFailure(db, board, INCOMPLETE_SNAPSHOT_ERROR);
+    }
+    return await commitSnapshot(db, board, snapshot.jobs, now);
+  } catch (error) {
+    return recordFailure(db, board, toErrorMessage(error));
+  }
+}
+
+export async function refreshStaleBoards(
+  db: Database,
+  adapters: BoardAdapters,
+  options: RefreshOptions,
+): Promise<Map<string, RefreshResult>> {
+  const results = new Map<string, RefreshResult>();
+  const claimed = await claimStaleBoards(db, options);
+  for (const board of claimed) {
+    results.set(board.id, await refreshBoard(db, adapters, board, options.now));
+  }
+  return results;
+}
