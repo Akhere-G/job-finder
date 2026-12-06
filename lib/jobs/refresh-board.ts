@@ -148,7 +148,7 @@ async function upsertJobs(
           salaryMax: sql`${excluded("salary_max")}`,
           salaryCurrency: sql`${excluded("salary_currency")}`,
           salaryPeriod: sql`${excluded("salary_period")}`,
-          description: sql`${excluded("description")}`,
+          description: sql`CASE WHEN ${jobs.contentHash} <> ${excluded("content_hash")} THEN ${excluded("description")} ELSE ${jobs.description} END`,
           applyUrl: sql`${excluded("apply_url")}`,
           postedAt: sql`${excluded("posted_at")}`,
           lastSeenAt: now,
