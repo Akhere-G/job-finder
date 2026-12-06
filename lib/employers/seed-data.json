@@ -1,0 +1,94 @@
+[
+  {
+    "name": "Deliveroo",
+    "websiteUrl": "https://deliveroo.co.uk",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "deliveroo"
+      }
+    ]
+  },
+  {
+    "name": "Monzo",
+    "websiteUrl": "https://monzo.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "monzo" }
+    ]
+  },
+  {
+    "name": "Tide",
+    "websiteUrl": "https://www.tide.co",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "tide" }
+    ]
+  },
+  {
+    "name": "Canonical",
+    "websiteUrl": "https://canonical.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "canonical"
+      }
+    ]
+  },
+  {
+    "name": "Spotify",
+    "websiteUrl": "https://www.spotify.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "spotify" }
+    ]
+  },
+  {
+    "name": "Palantir",
+    "websiteUrl": "https://www.palantir.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "palantir" }
+    ]
+  },
+  {
+    "name": "Zopa",
+    "websiteUrl": "https://www.zopa.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "zopa" }
+    ]
+  },
+  {
+    "name": "Kpler",
+    "websiteUrl": "https://www.kpler.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "kpler" }
+    ]
+  },
+  {
+    "name": "Wayve",
+    "websiteUrl": "https://wayve.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "wayve" }
+    ]
+  },
+  {
+    "name": "Lendable",
+    "websiteUrl": "https://lendable.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "lendable" }
+    ]
+  },
+  {
+    "name": "Quantexa",
+    "websiteUrl": "https://www.quantexa.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "quantexa" }
+    ]
+  },
+  {
+    "name": "Multiverse",
+    "websiteUrl": "https://www.multiverse.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "multiverse" }
+    ]
+  }
+]
