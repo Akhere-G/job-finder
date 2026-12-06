@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const BOARD_FRESHNESS_HOURS = 24;
+export const BOARD_FRESHNESS_HOURS = 24;
 const SEARCH_DEADLINE_SECONDS = 12;
 const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;

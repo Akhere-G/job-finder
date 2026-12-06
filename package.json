@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx --env-file=.env db/seed.ts"
+    "db:seed": "tsx --env-file=.env db/seed.ts",
+    "db:refresh": "tsx --env-file=.env db/refresh-boards.ts"
   },
   "dependencies": {
     "drizzle-orm": "^1.0.0-rc.6",
