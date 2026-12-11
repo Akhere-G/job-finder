@@ -61,3 +61,37 @@ export const UK_LOCATION_KEYS = [
 ] as const;
 
 export type UkLocationKey = (typeof UK_LOCATION_KEYS)[number];
+
+const CITY_NATIONS = {
+  London: "england",
+  Manchester: "england",
+  Birmingham: "england",
+  Leeds: "england",
+  Bristol: "england",
+  Edinburgh: "scotland",
+  Glasgow: "scotland",
+  Cardiff: "wales",
+  Belfast: "northern-ireland",
+  Cambridge: "england",
+  Oxford: "england",
+  Newcastle: "england",
+  Liverpool: "england",
+  Sheffield: "england",
+  Nottingham: "england",
+  Brighton: "england",
+  Reading: "england",
+} satisfies Record<
+  (typeof UK_CITIES)[number],
+  (typeof NATION_LOCATION_KEYS)[number]
+>;
+
+export function matchesUkLocation(
+  place: string,
+  location: UkLocationKey,
+): boolean {
+  const placeKey = place.toLowerCase().replaceAll(" ", "-");
+  if (placeKey === location) return true;
+
+  const city = UK_CITIES.find((city) => city.toLowerCase() === placeKey);
+  return city !== undefined && CITY_NATIONS[city] === location;
+}
