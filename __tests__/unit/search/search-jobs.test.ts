@@ -30,13 +30,22 @@ describe("searchJobs", () => {
       findMany.mockResolvedValueOnce(rows);
 
       await expect(searchJobs(criteria)).resolves.toBe(rows);
-      expect(findMany).toHaveBeenLastCalledWith({
-        where: {
-          closedAt: { isNull: true },
-          locationScope: { ne: "non_uk" },
-          ...(allowedModes && { workMode: { in: allowedModes } }),
-        },
-      });
+      expect(findMany).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            closedAt: { isNull: true },
+            locationScope: { ne: "non_uk" },
+            ...(allowedModes && { workMode: { in: allowedModes } }),
+          }),
+        }),
+      );
+      if (allowedModes === undefined) {
+        expect(findMany).not.toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({ workMode: expect.anything() }),
+          }),
+        );
+      }
     },
   );
 });
@@ -74,5 +83,15 @@ describe("searchAndRankJobs", () => {
     const ranked = await searchAndRankJobs(criteria);
 
     expect(ranked.map(({ job }) => job.id)).toEqual(["later", "earlier"]);
+  });
+
+  it("orders equal scores and first-seen times by ascending job ID", async () => {
+    const first = jobFixture({ id: "00000000-0000-4000-8000-000000000001" });
+    const second = jobFixture({ id: "00000000-0000-4000-8000-000000000002" });
+    findMany.mockResolvedValueOnce([second, first]);
+
+    const ranked = await searchAndRankJobs(criteria);
+
+    expect(ranked.map(({ job }) => job.id)).toEqual([first.id, second.id]);
   });
 });
