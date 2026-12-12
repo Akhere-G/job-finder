@@ -7,7 +7,10 @@ test("Page", () => {
   expect(
     screen.getByRole("heading", {
       level: 1,
-      name: "To get started, edit the page.tsx file.",
+      name: "Find UK tech jobs",
     }),
   ).toBeDefined();
+  expect(
+    screen.getByRole("link", { name: "Start a search" }).getAttribute("href"),
+  ).toBe("/search");
 });
