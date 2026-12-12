@@ -1,0 +1,67 @@
+import { providerEnum, salaryPeriodEnum } from "@/db/enums";
+import * as z from "zod";
+
+const salarySchema = z
+  .strictObject({
+    min: z.number().int().positive(),
+    max: z.number().int().positive(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    period: z.enum(salaryPeriodEnum.enumValues),
+  })
+  .refine(({ min, max }) => min <= max);
+
+const timestamp = z.iso.datetime();
+
+const searchJobSchema = z.strictObject({
+  jobId: z.uuid(),
+  title: z.string(),
+  company: z.strictObject({ id: z.uuid(), name: z.string() }),
+  location: z.string().nullable(),
+  workMode: z.enum(["remote", "hybrid", "in-office", "unspecified"]),
+  salary: salarySchema.nullable(),
+  fitSummary: z.string(),
+  reasons: z.array(z.string()).max(3),
+  missingInformation: z.array(z.string()),
+  applyUrl: z.url({ protocol: /^https$/ }),
+  source: z.enum(providerEnum.enumValues),
+  postedAt: timestamp.nullable(),
+  firstSeenAt: timestamp,
+  lastCheckedAt: timestamp,
+});
+
+const count = z.number().int().nonnegative();
+const requestId = z.string().min(1);
+
+export const searchResponseSchema = z.strictObject({
+  data: z.strictObject({ results: z.array(searchJobSchema).max(20) }),
+  meta: z.strictObject({
+    resultCount: count,
+    boardsChecked: count,
+    partialCoverage: z.boolean(),
+    oldestCheckAt: timestamp.nullable(),
+    requestId,
+  }),
+});
+
+const searchErrorSchema = z.strictObject({
+  code: z.enum([
+    "BODY_TOO_LARGE",
+    "INVALID_FIELD",
+    "DATABASE_UNAVAILABLE",
+    "INTERNAL_ERROR",
+  ]),
+  message: z.string(),
+  details: z
+    .array(z.strictObject({ field: z.string(), message: z.string() }))
+    .optional(),
+});
+
+export const searchActionResultSchema = z.discriminatedUnion("ok", [
+  searchResponseSchema.extend({ ok: z.literal(true) }),
+  z.strictObject({ ok: z.literal(false), requestId, error: searchErrorSchema }),
+]);
+
+export type SearchJob = z.infer<typeof searchJobSchema>;
+export type SearchResponse = z.infer<typeof searchResponseSchema>;
+export type SearchError = z.infer<typeof searchErrorSchema>;
+export type SearchActionResult = z.infer<typeof searchActionResultSchema>;
