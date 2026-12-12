@@ -1,0 +1,196 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { searchCriteriaSchema } from "@/lib/search/criteria";
+import { emptyTables, endConnection, testDb } from "../db";
+import { testFactories } from "../db/factories";
+
+const factory = testFactories(testDb);
+const NOW = new Date("2026-12-06T12:00:00.000Z");
+const FRESH = new Date("2026-12-06T11:00:00.000Z");
+const STALE = new Date("2026-12-05T11:00:00.000Z");
+const FIRST_SEEN = new Date("2026-12-03T12:00:00.000Z");
+const REQUEST_ID = "10000000-0000-4000-8000-000000000001";
+const CRITERIA = {
+  roles: ["Backend Engineer"],
+  location: "london",
+  workMode: "in-office",
+};
+
+async function search(limit?: number) {
+  const { runSearch } = await import("@/lib/search/search-service");
+  return runSearch(testDb, searchCriteriaSchema.parse({ ...CRITERIA, limit }), {
+    now: () => NOW,
+  });
+}
+
+beforeEach(emptyTables);
+afterAll(endConnection);
+
+describe("search with seeded data", () => {
+  it("returns only eligible open jobs with employer, pay and per-job check time", async () => {
+    const employer = await factory.employers.create({
+      name: "Acme Engineering",
+      websiteUrl: "https://example.com",
+    });
+    const board = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const disabled = await factory.employerBoards.create({
+      active: false,
+      lastSuccessfulFetchAt: STALE,
+    });
+    const target = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      locationText: "London, UK",
+      workMode: "in_office",
+      salaryMin: 52_000,
+      salaryMax: 65_000,
+      salaryCurrency: "GBP",
+      salaryPeriod: "year",
+      firstSeenAt: FIRST_SEEN,
+      lastSeenAt: FRESH,
+      description: "Internal raw job description.",
+    });
+    const unknown = await factory.jobs.create({ boardId: board.id });
+    const employerApplication = await factory.jobs.create({
+      boardId: board.id,
+      applyUrl: "https://example.com/careers/123",
+    });
+    await factory.jobs.create({ boardId: board.id, closedAt: NOW });
+    await factory.jobs.create({ boardId: board.id, locationScope: "non_uk" });
+    await factory.jobs.create({ boardId: board.id, workMode: "remote" });
+    await factory.jobs.create({ boardId: disabled.id });
+    await factory.jobs.create({
+      boardId: board.id,
+      applyUrl: "http://jobs.ashbyhq.com/example/unsafe",
+    });
+    await factory.jobs.create({
+      boardId: board.id,
+      applyUrl: "https://example.com.unrelated.example/job",
+    });
+
+    const result = await search();
+
+    expect(result.meta).toEqual({
+      resultCount: 3,
+      boardsChecked: 1,
+      partialCoverage: false,
+      oldestCheckAt: FRESH.toISOString(),
+    });
+    expect(result.data.results.map((job) => job.jobId)).toEqual([
+      target.id,
+      unknown.id,
+      employerApplication.id,
+    ]);
+    expect(result.data.results[0]).toMatchObject({
+      company: { id: employer.id, name: employer.name },
+      title: "Backend Engineer",
+      location: "London, UK",
+      workMode: "in-office",
+      salary: { min: 52_000, max: 65_000, currency: "GBP", period: "year" },
+      postedAt: null,
+      firstSeenAt: FIRST_SEEN.toISOString(),
+      lastCheckedAt: FRESH.toISOString(),
+      source: "ashby",
+    });
+    expect(result.data.results[1]).toMatchObject({
+      location: null,
+      salary: null,
+      workMode: "unspecified",
+    });
+    expect(result.data.results[0]).not.toHaveProperty("score");
+    expect(result.data.results[0]).not.toHaveProperty("description");
+    const { searchResponseSchema } = await import("@/lib/search/response");
+    expect(
+      searchResponseSchema.safeParse({
+        data: result.data,
+        meta: { ...result.meta, requestId: REQUEST_ID },
+      }).success,
+    ).toBe(true);
+  });
+
+  it("takes the requested limit after ranking all matching jobs", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    for (let index = 0; index < 11; index += 1) {
+      await factory.jobs.create({ boardId: board.id });
+    }
+    const best = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      workMode: "in_office",
+      firstSeenAt: FIRST_SEEN,
+      lastSeenAt: FRESH,
+    });
+
+    const result = await search(10);
+
+    expect(result.data.results).toHaveLength(10);
+    expect(result.data.results[0]?.jobId).toBe(best.id);
+    expect(result.meta.resultCount).toBe(10);
+  });
+
+  it("returns stored results from stale boards without changing lease or attempt state", async () => {
+    const stale = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: STALE,
+      lastAttemptAt: STALE,
+      fetchLeaseToken: "10000000-0000-4000-8000-000000000002",
+      fetchLeaseExpiresAt: new Date("2026-12-06T12:02:00.000Z"),
+    });
+    await factory.employerBoards.create();
+    const job = await factory.jobs.create({
+      boardId: stale.id,
+      lastSeenAt: STALE,
+    });
+    const boardsBefore = await testDb.query.employerBoards.findMany({
+      orderBy: { id: "asc" },
+    });
+
+    const result = await search();
+
+    expect(result.meta).toEqual({
+      resultCount: 1,
+      boardsChecked: 2,
+      partialCoverage: true,
+      oldestCheckAt: STALE.toISOString(),
+    });
+    expect(result.data.results).toMatchObject([
+      { jobId: job.id, lastCheckedAt: STALE.toISOString() },
+    ]);
+    const boardsAfter = await testDb.query.employerBoards.findMany({
+      orderBy: { id: "asc" },
+    });
+    expect(boardsAfter).toEqual(boardsBefore);
+  });
+
+  it("returns an empty result when every board is stale and there are no open jobs", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: STALE,
+    });
+    await factory.jobs.create({ boardId: board.id, closedAt: STALE });
+
+    await expect(search()).resolves.toEqual({
+      data: { results: [] },
+      meta: {
+        resultCount: 0,
+        boardsChecked: 1,
+        partialCoverage: true,
+        oldestCheckAt: STALE.toISOString(),
+      },
+    });
+  });
+
+  it("returns empty results and no oldest check for an empty catalogue", async () => {
+    await expect(search()).resolves.toEqual({
+      data: { results: [] },
+      meta: {
+        resultCount: 0,
+        boardsChecked: 0,
+        partialCoverage: false,
+        oldestCheckAt: null,
+      },
+    });
+  });
+});
