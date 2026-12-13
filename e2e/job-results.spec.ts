@@ -1,15 +1,31 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { bestTitle, employerName, postingUrl } from "./seed-database";
+import {
+  bestTitle,
+  closedJobId,
+  employerName,
+  jobDescription,
+  postingUrl,
+} from "./seed-database";
+
+const resultsQuery = new URLSearchParams({
+  roles: bestTitle,
+  location: "london",
+  workMode: "hybrid",
+});
+const resultsPath = `/jobs?${resultsQuery}`;
+
+test.beforeEach(() => {
+  test.skip(
+    !process.env.E2E_DATABASE_URL,
+    "Requires the isolated Playwright database.",
+  );
+});
 
 test("shows a ranked shortlist from PostgreSQL and keeps the scroll position after viewing a posting", async ({
   context,
   page,
 }) => {
-  test.skip(
-    !process.env.E2E_DATABASE_URL,
-    "Requires the isolated Playwright database.",
-  );
   await context.route(`${postingUrl}*`, (route) =>
     route.fulfill({
       contentType: "text/html",
@@ -17,13 +33,8 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
     }),
   );
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/search");
-  await page.getByRole("textbox", { name: "Roles" }).fill(bestTitle);
-  await page.getByLabel("Location").selectOption("london");
-  await page.getByLabel("Work mode").selectOption("hybrid");
-  await page.getByRole("button", { name: "Show jobs" }).click();
+  await page.goto(resultsPath);
 
-  await expect(page).toHaveURL(/\/jobs\?/);
   const results = page.getByRole("list", { name: "Ranked jobs" });
   await expect(results.getByRole("heading").first()).toHaveText(bestTitle);
   await expect(results.getByText(employerName, { exact: true })).toHaveCount(4);
@@ -45,12 +56,30 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
     .analyze();
   expect(accessibility.violations).toEqual([]);
 
-  const apply = results
-    .getByRole("link", { name: /Apply on the employer's site/ })
-    .last();
-  await apply.scrollIntoViewIfNeeded();
+  const viewJob = results.getByRole("link", {
+    name: /View job for QA Engineer/,
+  });
+  await viewJob.scrollIntoViewIfNeeded();
   const scrollPosition = await page.evaluate(() => window.scrollY);
+  const resultsUrl = page.url();
   expect(scrollPosition).toBeGreaterThan(0);
+  await viewJob.focus();
+  await viewJob.press("Enter");
+
+  await expect(page).toHaveURL(/\/jobs\/[\da-f-]{36}$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "QA Engineer" }),
+  ).toBeVisible();
+  await expect(page.getByText(jobDescription)).toBeVisible();
+  const source = page.getByRole("region", { name: "Source and freshness" });
+  await expect(source.getByText("Ashby")).toBeVisible();
+  await expect(source.locator("time[datetime]")).toHaveCount(3);
+
+  const apply = page.getByRole("link", {
+    name: /Apply on the employer's site.*opens in a new tab/,
+  });
+  await expect(apply).toHaveAttribute("target", "_blank");
+  await expect(apply).toHaveAttribute("rel", "noopener noreferrer");
   const [posting] = await Promise.all([
     page.waitForEvent("popup"),
     apply.click(),
@@ -59,7 +88,62 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
     posting.getByRole("heading", { name: "Employer job posting" }),
   ).toBeVisible();
   await posting.close();
+  await page.goBack();
+  await expect(page).toHaveURL(resultsUrl);
+  await expect(results.getByRole("heading").first()).toHaveText(bestTitle);
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
     .toBe(scrollPosition);
 });
+
+test("job details have no WCAG AA violations or horizontal overflow at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(resultsPath);
+  const detailPath = await page
+    .getByRole("link", { name: /View job for QA Engineer/ })
+    .getAttribute("href");
+  if (!detailPath) throw new Error("The QA Engineer result has no detail URL.");
+  await page.goto(detailPath);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "QA Engineer" }),
+  ).toBeVisible();
+
+  expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
+    320,
+  );
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("opens a closed role directly and offers a way back to results", async ({
+  page,
+}) => {
+  await page.goto(`/jobs/${closedJobId}`);
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Closed Engineer role" }),
+  ).toBeVisible();
+  await expect(page.getByText("Role closed", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Apply on the employer's site/ }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to results" }).click();
+  await expect(page).toHaveURL(/\/jobs$/);
+});
+
+for (const jobId of ["not-a-uuid", "00000000-0000-4000-8000-000000000099"]) {
+  test(`shows the job not-found page for ${jobId}`, async ({ page }) => {
+    await page.goto(`/jobs/${jobId}`);
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Job not found" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Back to results" }),
+    ).toHaveAttribute("href", "/jobs");
+  });
+}

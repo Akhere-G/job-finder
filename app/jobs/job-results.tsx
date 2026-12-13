@@ -1,62 +1,27 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { searchJobsAction } from "@/app/actions/search";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
 import { searchHref } from "@/lib/search/search-query";
-
-const providerNames = {
-  ashby: "Ashby",
-  greenhouse: "Greenhouse",
-  lever: "Lever",
-} satisfies Record<SearchJob["source"], string>;
-
-const workModeLabels = {
-  remote: "Remote",
-  hybrid: "Hybrid",
-  "in-office": "In-office",
-  unspecified: "Work mode not listed",
-} satisfies Record<SearchJob["workMode"], string>;
+import {
+  ApplyLink,
+  JobTime,
+  providerNames,
+  salaryLabel,
+  workModeLabels,
+} from "./job-presentation";
 
 const noticeClass = "rounded-lg border border-divider bg-surface p-4";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/London",
-  timeZoneName: "short",
-});
-
-function CheckTime({ value }: { value: string }) {
-  return <time dateTime={value}>{dateFormat.format(new Date(value))}</time>;
-}
-
 function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
-  if (oldest === newest) return <CheckTime value={oldest} />;
+  if (oldest === newest) return <JobTime value={oldest} />;
 
   return (
     <>
-      between <CheckTime value={oldest} /> and <CheckTime value={newest} />
+      between <JobTime value={oldest} /> and <JobTime value={newest} />
     </>
   );
-}
-
-function salaryLabel(salary: SearchJob["salary"]) {
-  if (!salary) return "Salary not listed";
-
-  const format = new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: salary.currency,
-    maximumFractionDigits: 0,
-  });
-  const { min, max, period } = salary;
-  const amount =
-    min === max
-      ? format.format(min)
-      : `${format.format(min)}–${format.format(max)}`;
-  return `${amount} per ${period}`;
 }
 
 function JobCard({ job }: { job: SearchJob }) {
@@ -108,25 +73,30 @@ function JobCard({ job }: { job: SearchJob }) {
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
           <span>{providerNames[job.source]}</span>
           <span>
-            First seen <CheckTime value={job.firstSeenAt} />
+            First seen <JobTime value={job.firstSeenAt} />
           </span>
           <span>
-            Checked <CheckTime value={job.lastCheckedAt} />
+            Checked <JobTime value={job.lastCheckedAt} />
           </span>
         </p>
-        <a
-          className="min-h-11 rounded-lg border border-(--primary-border) bg-primary px-3 py-2 font-semibold hover:bg-primary-hover"
-          href={job.applyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Apply on the employer&apos;s site
-          <span className="sr-only">
-            {" "}
-            for {job.title} at {job.company.name}
-          </span>
-          <span className="text-sm font-normal"> (opens in a new tab)</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            href={`/jobs/${job.jobId}`}
+            prefetch={false}
+          >
+            View job
+            <span className="sr-only">
+              {" "}
+              for {job.title} at {job.company.name}
+            </span>
+          </Link>
+          <ApplyLink
+            href={job.applyUrl}
+            title={job.title}
+            employerName={job.company.name}
+          />
+        </div>
       </div>
     </li>
   );
@@ -183,7 +153,7 @@ export default async function JobResults({
         ) : (
           oldestCheckAt && (
             <span>
-              Oldest catalogue check <CheckTime value={oldestCheckAt} />
+              Oldest catalogue check <JobTime value={oldestCheckAt} />
             </span>
           )
         )}
