@@ -9,6 +9,8 @@ import { refreshBoard } from "../lib/jobs/refresh-board";
 export const employerName = "Playwright Engineering";
 export const bestTitle = "Backend Engineer";
 export const postingUrl = "https://jobs.ashbyhq.com/playwright/";
+export const closedJobId = "a33b4f60-0cb0-4a55-9276-c686a1bf6757";
+export const jobDescription = "Build and maintain services using TypeScript.";
 
 export default async function seedDatabase() {
   const databaseUrl = process.env.E2E_DATABASE_URL;
@@ -38,9 +40,9 @@ export default async function seedDatabase() {
         salaryMax: 65000,
         salaryCurrency: "GBP",
         salaryPeriod: "year",
-        description: "Build and maintain services using TypeScript.",
+        description: jobDescription,
         applyUrl: `${postingUrl}${index}`,
-        postedAt: null,
+        postedAt: new Date("2026-12-03T12:00:00Z"),
       }),
     ),
   };
@@ -85,6 +87,20 @@ export default async function seedDatabase() {
     );
     if (outcome !== "refreshed")
       throw new Error("Fake ATS seed did not refresh.");
+    await db.insert(jobs).values({
+      id: closedJobId,
+      boardId,
+      title: "Closed Engineer role",
+      externalId: `${boardId}-closed`,
+      externalSource: "ashby",
+      description: jobDescription,
+      applyUrl: `${postingUrl}closed`,
+      firstSeenAt: now,
+      lastSeenAt: now,
+      closedAt: now,
+      contentChangedAt: now,
+      contentHash: "playwright-closed-role",
+    });
   } catch (error) {
     await cleanup();
     throw error;
