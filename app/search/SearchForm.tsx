@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import {
@@ -302,6 +303,12 @@ export default function SearchForm({
         <Button type="reset" variant="outline" className="font-semibold">
           Reset
         </Button>
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-11 items-center rounded-md px-2.5 text-sm text-muted underline underline-offset-4 hover:text-foreground sm:ms-auto"
+        >
+          Privacy notice
+        </Link>
       </div>
     </form>
   );

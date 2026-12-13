@@ -21,6 +21,71 @@ test.describe("home page smoke", () => {
     expect(results.violations).toEqual([]);
   });
 
+  test("explains the search with static examples and starts it by keyboard", async ({
+    browserName,
+    page,
+  }) => {
+    const tab = () =>
+      page.keyboard.press(
+        browserName === "webkit" && process.platform === "darwin"
+          ? "Alt+Tab"
+          : "Tab",
+      );
+    await page.goto("/");
+
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", {
+        level: 1,
+        name: "Stop job hunting. Start matching.",
+      }),
+    ).toBeVisible();
+    await expect(
+      main.getByText(
+        "Tell us what matters. We'll surface UK tech roles worth your time.",
+      ),
+    ).toBeVisible();
+
+    const examples = main.getByRole("region", { name: "Example results" });
+    await expect(examples).toBeVisible();
+    const rows = await examples.getByRole("listitem").all();
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    for (const row of rows) {
+      await expect(row.getByText("Example", { exact: true })).toBeVisible();
+    }
+    await expect(examples.getByRole("link")).toHaveCount(0);
+    await expect(examples.getByRole("button")).toHaveCount(0);
+
+    const cta = main.getByRole("link", { name: "Start a search" });
+    await expect(main.locator('a[href="/search"]')).toHaveCount(1);
+    await tab();
+    await expect(
+      page.getByRole("link", { name: "Skip to main content" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await tab();
+    await expect(cta).toBeFocused();
+    await expect(cta).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/search$/);
+  });
+
+  test.describe("touch navigation", () => {
+    test.use({ hasTouch: true, viewport: { width: 320, height: 800 } });
+
+    test("starts a search from the mobile landing page", async ({ page }) => {
+      await page.goto("/");
+
+      const main = page.getByRole("main");
+      await expect(
+        main.getByRole("region", { name: "Example results" }),
+      ).toBeVisible();
+      await main.getByRole("link", { name: "Start a search" }).tap();
+
+      await expect(page).toHaveURL(/\/search$/);
+    });
+  });
+
   test("shares a keyboard-accessible shell and fits a 320 px viewport", async ({
     browserName,
     page,
@@ -76,8 +141,54 @@ test.describe("home page smoke", () => {
       .getByRole("contentinfo")
       .getByRole("link", { name: "Privacy" })
       .click();
+    await expect(page).toHaveURL(/\/privacy$/);
     await expect(
       page.getByRole("heading", { level: 1, name: "Privacy" }),
     ).toBeVisible();
   });
+});
+
+test("links to privacy directly from the search form", async ({ page }) => {
+  await page.goto("/search");
+
+  const link = page.locator("form").getByRole("link", { name: /privacy/i });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/privacy$/);
+});
+
+test("shows a readable privacy notice with no WCAG 2.2 AA violations at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/privacy");
+
+  const notice = page.getByRole("main");
+  await expect(
+    notice.getByRole("heading", { level: 1, name: "Privacy" }),
+  ).toBeVisible();
+  for (const heading of [
+    "Who we are",
+    "What we use",
+    "Who processes the information",
+    "Your choices and rights",
+  ]) {
+    await expect(
+      notice.getByRole("heading", { level: 2, name: heading }),
+    ).toBeVisible();
+  }
+  await expect(notice).toContainText(/guest search/i);
+  await expect(notice).toContainText(/saved jobs|jobs you save/i);
+  await expect(notice).toContainText(/browser/i);
+  await expect(
+    notice.getByRole("link", { name: /Information Commissioner/i }),
+  ).toHaveAttribute("href", /^https:\/\/ico\.org\.uk\//);
+  expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
+    320,
+  );
+
+  const results = await new AxeBuilder({ page })
+    .withTags(WCAG_AA_TAGS)
+    .analyze();
+  expect(results.violations).toEqual([]);
 });

@@ -1,20 +1,60 @@
 import Link from "next/link";
 
+const exampleResults = [
+  {
+    title: "Backend Engineer",
+    location: "Remote in the UK",
+    fit: "Strong fit on role, location and remote work.",
+  },
+  {
+    title: "Product Designer",
+    location: "Bristol · Hybrid",
+    fit: "Matches your design skills and hybrid preference.",
+  },
+];
+
 export default function Home() {
   return (
-    <div className="site-content py-12 sm:py-20">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-        Find UK tech jobs
-      </h1>
-      <p className="text-muted mt-4 max-w-prose text-lg">
-        Find roles that fit your skills, location and preferred way of working.
-      </p>
-      <Link
-        href="/search"
-        className="bg-primary hover:bg-primary-hover mt-6 inline-flex min-h-11 items-center rounded-md px-5 font-semibold"
+    <div className="site-content grid items-center gap-10 py-12 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+      <div>
+        <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-5xl xl:text-6xl">
+          Stop job hunting. <span className="block">Start matching.</span>
+        </h1>
+        <p className="mt-4 max-w-[42ch] text-lg text-muted">
+          Tell us what matters. We&apos;ll surface UK tech roles worth your
+          time.
+        </p>
+        <Link
+          href="/search"
+          className="mt-6 inline-flex min-h-11 items-center rounded-md border border-(--primary-border) bg-primary px-5 font-semibold hover:bg-primary-hover"
+        >
+          Start a search
+        </Link>
+      </div>
+
+      <section
+        aria-labelledby="example-results-heading"
+        className="rounded-2xl border border-divider bg-accent p-4 sm:p-6"
       >
-        Start a search
-      </Link>
+        <h2 id="example-results-heading" className="text-xl font-semibold">
+          Example results
+        </h2>
+        <ul role="list" className="mt-4 grid gap-3">
+          {exampleResults.map(({ title, location, fit }) => (
+            <li
+              key={title}
+              className="rounded-xl border border-divider bg-surface p-4"
+            >
+              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                Example
+              </p>
+              <h3 className="mt-1 text-lg font-semibold">{title}</h3>
+              <p className="text-sm text-muted">{location}</p>
+              <p className="mt-2 text-sm">{fit}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
