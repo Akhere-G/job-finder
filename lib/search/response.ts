@@ -44,12 +44,7 @@ export const searchResponseSchema = z.strictObject({
 });
 
 const searchErrorSchema = z.strictObject({
-  code: z.enum([
-    "BODY_TOO_LARGE",
-    "INVALID_FIELD",
-    "DATABASE_UNAVAILABLE",
-    "INTERNAL_ERROR",
-  ]),
+  code: z.enum(["INVALID_FIELD", "DATABASE_UNAVAILABLE", "INTERNAL_ERROR"]),
   message: z.string(),
   details: z
     .array(z.strictObject({ field: z.string(), message: z.string() }))

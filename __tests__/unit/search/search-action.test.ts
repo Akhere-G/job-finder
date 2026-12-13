@@ -9,7 +9,6 @@ vi.mock("@/lib/search/search-service", async (importOriginal) => ({
   runSearch,
 }));
 
-const BODY_CAP = 8_192;
 const VALID_CRITERIA = {
   roles: ["Backend Engineer"],
   location: "london",
@@ -70,16 +69,6 @@ describe("searchJobsAction", () => {
       { ...VALID_CRITERIA, limit: 10 },
       expect.anything(),
     );
-  });
-
-  it("rejects structured criteria whose JSON exceeds 8,192 UTF-8 bytes", async () => {
-    const input = { ...VALID_CRITERIA, skills: ["é".repeat(BODY_CAP / 2)] };
-    const json = JSON.stringify(input);
-    expect(json.length).toBeLessThan(BODY_CAP);
-    expect(Buffer.byteLength(json, "utf8")).toBeGreaterThan(BODY_CAP);
-
-    await expectActionError(input, "BODY_TOO_LARGE");
-    expect(runSearch).not.toHaveBeenCalled();
   });
 
   it("returns field errors for invalid salary criteria", async () => {
