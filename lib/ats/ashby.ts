@@ -1,5 +1,6 @@
 import * as z from "zod";
 import type { EmployerBoard } from "@/db/employer-schema";
+import { optionalIsoDate, parseBoardJobs } from "./adapter-utils";
 import type { BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -69,11 +70,7 @@ const ashbyJobSchema = z.object({
   title: z.string(),
   jobUrl: z.url({ protocol: /^https$/ }),
   location: z.string().nullable().catch(null),
-  publishedAt: z.iso
-    .datetime({ offset: true })
-    .transform((value) => new Date(value))
-    .nullable()
-    .catch(null),
+  publishedAt: optionalIsoDate,
   workplaceType: ashbyWorkplaceTypeSchema
     .transform((value) => WORK_MODES[value])
     .catch(UNSPECIFIED_WORK_MODE),
@@ -104,18 +101,10 @@ function toSalary(summaryComponents: unknown[]): Salary {
   return result.success ? result.data : NO_SALARY;
 }
 
-function toDescription(descriptionHtml: string | null): string | null {
-  if (!descriptionHtml) {
-    return null;
-  }
-  const description = htmlToPlainText(descriptionHtml).trim();
-  return description === "" ? null : description;
-}
-
 function toNormalisedJob(job: AshbyJob): NormalisedJob {
   return {
     applyUrl: job.jobUrl,
-    description: toDescription(job.descriptionHtml),
+    description: htmlToPlainText(job.descriptionHtml ?? "").trim() || null,
     externalId: job.id,
     externalSource: "ashby",
     locationPlaces: [],
@@ -127,23 +116,6 @@ function toNormalisedJob(job: AshbyJob): NormalisedJob {
     title: job.title,
     workMode: job.workplaceType,
   };
-}
-
-function toNormalisedJobs(values: unknown[]): BoardSnapshot {
-  const jobs: NormalisedJob[] = [];
-  let complete = true;
-  for (const value of values) {
-    if (unlistedJobSchema.safeParse(value).success) {
-      continue;
-    }
-    const result = ashbyJobSchema.safeParse(value);
-    if (!result.success) {
-      complete = false;
-      continue;
-    }
-    jobs.push(toNormalisedJob(result.data));
-  }
-  return { complete, jobs };
 }
 
 export class AshbyAdapter implements JobApi {
@@ -160,6 +132,9 @@ export class AshbyAdapter implements JobApi {
       return { complete: false, jobs: [] };
     }
 
-    return toNormalisedJobs(parsedBody.data.jobs);
+    const listedJobs = parsedBody.data.jobs.filter(
+      (job) => !unlistedJobSchema.safeParse(job).success,
+    );
+    return parseBoardJobs(listedJobs, ashbyJobSchema, toNormalisedJob);
   }
 }

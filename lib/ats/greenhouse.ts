@@ -1,6 +1,7 @@
 import { convert, type HtmlToTextOptions } from "html-to-text";
 import * as z from "zod";
 import type { EmployerBoard } from "@/db/employer-schema";
+import { optionalIsoDate, parseBoardJobs } from "./adapter-utils";
 import type { BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -25,11 +26,7 @@ const greenhouseJobSchema = z.object({
   title: z.string(),
   absolute_url: z.url({ protocol: /^https$/ }),
   location: z.object({ name: z.string() }).nullable().catch(null),
-  first_published: z.iso
-    .datetime({ offset: true })
-    .transform((value) => new Date(value))
-    .nullable()
-    .catch(null),
+  first_published: optionalIsoDate,
   content: z.string().nullable().catch(null),
 });
 
@@ -69,20 +66,6 @@ function toNormalisedJob(job: GreenhouseJob): NormalisedJob {
   };
 }
 
-function toNormalisedJobs(values: unknown[]): BoardSnapshot {
-  const jobs: NormalisedJob[] = [];
-  let complete = true;
-  for (const value of values) {
-    const result = greenhouseJobSchema.safeParse(value);
-    if (!result.success) {
-      complete = false;
-      continue;
-    }
-    jobs.push(toNormalisedJob(result.data));
-  }
-  return { complete, jobs };
-}
-
 export class GreenhouseAdapter implements JobApi {
   async fetchBoard(board: EmployerBoard): Promise<BoardSnapshot> {
     if (board.region !== SUPPORTED_REGION) {
@@ -98,7 +81,7 @@ export class GreenhouseAdapter implements JobApi {
     }
 
     const { jobs, meta } = parsedBody.data;
-    const snapshot = toNormalisedJobs(jobs);
+    const snapshot = parseBoardJobs(jobs, greenhouseJobSchema, toNormalisedJob);
     const reportedMoreJobs = meta !== undefined && meta.total > jobs.length;
 
     return {

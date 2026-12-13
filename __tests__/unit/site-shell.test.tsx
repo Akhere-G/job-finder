@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import SiteFooter from "@/app/site-footer";
-import SiteHeader from "@/app/site-header";
+import SiteFooter from "@/app/SiteFooter";
+import SiteHeader from "@/app/SiteHeader";
 
 const { usePathname } = vi.hoisted(() => ({ usePathname: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname }));

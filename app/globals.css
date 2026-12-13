@@ -12,6 +12,7 @@
   --primary-hover: #eab136;
   --primary-border: #917023;
   --accent: #e5ead9;
+  --secondary: var(--accent);
   --focus: #28583d;
   --error: #922821;
 }
@@ -23,8 +24,16 @@
   --color-muted: var(--muted);
   --color-divider: var(--divider);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--foreground);
   --color-primary-hover: var(--primary-hover);
   --color-accent: var(--accent);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--focus);
+  --color-destructive: var(--error);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
