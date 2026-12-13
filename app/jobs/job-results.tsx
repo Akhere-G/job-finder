@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { searchJobsAction } from "@/app/actions/search";
+import { SaveToggle } from "@/app/saved/save-toggle";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
 import { searchHref } from "@/lib/search/search-query";
@@ -93,6 +94,11 @@ function JobCard({ job }: { job: SearchJob }) {
           </Link>
           <ApplyLink
             href={job.applyUrl}
+            title={job.title}
+            employerName={job.company.name}
+          />
+          <SaveToggle
+            jobId={job.jobId}
             title={job.title}
             employerName={job.company.name}
           />
