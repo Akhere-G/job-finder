@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import seedData from "../lib/employers/seed-data.json";
 import { parseSeedData, seedEmployersAndBoards } from "../lib/employers/seed";
-import { relations } from "./schema";
+import { relations } from "../db/schema";
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;

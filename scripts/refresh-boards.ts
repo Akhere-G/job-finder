@@ -4,7 +4,7 @@ import { GreenhouseAdapter } from "../lib/ats/greenhouse";
 import { LeverAdapter } from "../lib/ats/lever";
 import { BOARD_FRESHNESS_HOURS } from "../lib/config/parse-config";
 import { refreshStaleBoards } from "../lib/jobs/refresh-board";
-import { relations } from "./schema";
+import { relations } from "../db/schema";
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;
