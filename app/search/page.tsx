@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readSearchValues } from "@/lib/search/search-query";
-import SearchForm from "./search-form";
-import "./search.css";
+import SearchForm from "./SearchForm";
 
 export const metadata: Metadata = {
   title: "Find UK jobs",
@@ -17,16 +16,16 @@ async function SearchFormFromUrl({ searchParams }: PageProps<"/search">) {
 
 export default function SearchPage(props: PageProps<"/search">) {
   return (
-    <div className="search-page">
-      <div className="search-page__content">
-        <h1>Find UK jobs</h1>
-        <p className="search-page__intro">
-          Choose the roles and work setup you&apos;re looking for.
-        </p>
-        <Suspense fallback={<p role="status">Loading search form…</p>}>
-          <SearchFormFromUrl {...props} />
-        </Suspense>
-      </div>
+    <div className="site-content max-w-168 py-8 sm:py-16">
+      <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight sm:text-6xl">
+        Find UK jobs
+      </h1>
+      <p className="mb-7 text-muted">
+        Choose the roles and work setup you&apos;re looking for.
+      </p>
+      <Suspense fallback={<p role="status">Loading search form…</p>}>
+        <SearchFormFromUrl {...props} />
+      </Suspense>
     </div>
   );
 }
