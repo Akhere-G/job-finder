@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const isCi = Boolean(process.env.CI);
-const baseURL = "http://localhost:3000";
+const e2eDatabaseUrl = process.env.E2E_DATABASE_URL;
+const port = e2eDatabaseUrl ? 3100 : 3000;
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: e2eDatabaseUrl ? "./e2e/seed-database.ts" : undefined,
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
@@ -29,8 +32,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: isCi ? "npm run start" : "npm run dev",
+    command: `npm run ${isCi || e2eDatabaseUrl ? "start" : "dev"} -- --port ${port}`,
     url: baseURL,
-    reuseExistingServer: !isCi,
+    env: e2eDatabaseUrl ? { DATABASE_URL: e2eDatabaseUrl } : undefined,
+    reuseExistingServer: !isCi && !e2eDatabaseUrl,
   },
 });
