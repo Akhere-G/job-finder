@@ -6,6 +6,7 @@ const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
 const SEARCH_RATE_LIMIT_PER_DAY = 200;
 const RATE_LIMIT_SECRET_MIN_LENGTH = 32;
+const DEFAULT_RATE_LIMIT_TRUSTED_HOPS = 1;
 const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
 const HTTPS_PROTOCOL = /^https$/;
 
@@ -20,6 +21,13 @@ const FIXED_SETTINGS = {
 const configSchema = z.object({
   DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
   RATE_LIMIT_SECRET: z.string().trim().min(RATE_LIMIT_SECRET_MIN_LENGTH),
+  RATE_LIMIT_TRUSTED_HOPS: z
+    .string()
+    .trim()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.int().positive())
+    .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
   UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
 });

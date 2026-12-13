@@ -69,6 +69,28 @@ describe("parseConfig", () => {
     });
   });
 
+  it("defaults to the rightmost forwarded IP hop", () => {
+    expect(parseConfig(validEnv())).toHaveProperty(
+      "RATE_LIMIT_TRUSTED_HOPS",
+      1,
+    );
+  });
+
+  it("reads a configured number of trusted hops", () => {
+    expect(
+      parseConfig({ ...validEnv(), RATE_LIMIT_TRUSTED_HOPS: "2" }),
+    ).toHaveProperty("RATE_LIMIT_TRUSTED_HOPS", 2);
+  });
+
+  it.each(["0", "-1", "1.5", "two"])(
+    "rejects an invalid trusted hop count of %s",
+    (value) => {
+      expect(
+        configErrorMessage({ ...validEnv(), RATE_LIMIT_TRUSTED_HOPS: value }),
+      ).toContain("RATE_LIMIT_TRUSTED_HOPS");
+    },
+  );
+
   it.each([
     [
       "DATABASE_URL",
