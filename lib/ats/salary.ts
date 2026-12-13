@@ -31,3 +31,16 @@ export function toPublishedSalary(candidate: unknown): Salary {
   const result = publishedSalarySchema.safeParse(candidate);
   return result.success ? result.data : NO_SALARY;
 }
+
+export function publishedSalaryRange(candidate: Salary) {
+  const result = publishedSalarySchema.safeParse(candidate);
+  if (!result.success) return null;
+
+  const { salaryMin, salaryMax, salaryCurrency, salaryPeriod } = result.data;
+  return {
+    min: salaryMin,
+    max: salaryMax,
+    currency: salaryCurrency,
+    period: salaryPeriod,
+  };
+}

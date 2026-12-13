@@ -1,7 +1,8 @@
 import type { relations } from "@/db/schema";
-import { toPublishedSalary } from "@/lib/ats/salary";
+import { publishedSalaryRange } from "@/lib/ats/salary";
 import { BOARD_FRESHNESS_HOURS } from "@/lib/config/parse-config";
 import { toApiWorkMode } from "@/lib/domain/work-mode";
+import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
 import type { SearchJob, SearchResponse } from "./response";
@@ -21,60 +22,16 @@ type SearchOptions = {
 export class SearchDatabaseUnavailableError extends Error {}
 
 const HOUR_MS = 60 * 60 * 1000;
-const PROVIDER_APPLY_HOSTS: Record<SearchJob["source"], readonly string[]> = {
-  greenhouse: [
-    "boards.greenhouse.io",
-    "job-boards.greenhouse.io",
-    "boards.eu.greenhouse.io",
-    "job-boards.eu.greenhouse.io",
-  ],
-  lever: ["jobs.lever.co", "jobs.eu.lever.co"],
-  ashby: ["jobs.ashbyhq.com"],
-};
-
-function approvedApplyUrl(job: RankedJob["job"]): string | undefined {
-  const url = URL.parse(job.applyUrl);
-  if (
-    !url ||
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.port
-  ) {
-    return;
-  }
-
-  const employerWebsite = job.board?.employer?.websiteUrl;
-  const employerUrl = employerWebsite ? URL.parse(employerWebsite) : null;
-  const isEmployerHost =
-    employerUrl?.protocol === "https:" && employerUrl.hostname === url.hostname;
-  if (
-    PROVIDER_APPLY_HOSTS[job.externalSource].includes(url.hostname) ||
-    isEmployerHost
-  ) {
-    return url.href;
-  }
-}
 
 function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
   const employer = job.board?.employer;
-  const applyUrl = approvedApplyUrl(job);
-  if (!employer || !applyUrl) return;
-
-  const { salaryMin, salaryMax, salaryCurrency, salaryPeriod } =
-    toPublishedSalary(job);
-  const salary =
-    salaryMin !== null &&
-    salaryMax !== null &&
-    salaryCurrency !== null &&
-    salaryPeriod !== null
-      ? {
-          min: salaryMin,
-          max: salaryMax,
-          currency: salaryCurrency,
-          period: salaryPeriod,
-        }
-      : null;
+  if (!employer) return;
+  const applyUrl = approvedApplyUrl(
+    job.applyUrl,
+    job.externalSource,
+    employer.websiteUrl,
+  );
+  if (!applyUrl) return;
 
   return {
     jobId: job.id,
@@ -82,7 +39,7 @@ function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
     company: { id: employer.id, name: employer.name },
     location: job.locationText,
     workMode: toApiWorkMode(job.workMode),
-    salary,
+    salary: publishedSalaryRange(job),
     fitSummary: rank.fitSummary,
     reasons: rank.reasons,
     missingInformation: rank.missingInformation,
