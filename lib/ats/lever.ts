@@ -1,5 +1,6 @@
 import * as z from "zod";
 import type { EmployerBoard } from "@/db/employer-schema";
+import { parseBoardJobs } from "./adapter-utils";
 import type { BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -130,20 +131,6 @@ function toNormalisedJob(posting: LeverPosting): NormalisedJob {
   };
 }
 
-function toNormalisedJobs(values: unknown[]): BoardSnapshot {
-  const jobs: NormalisedJob[] = [];
-  let complete = true;
-  for (const value of values) {
-    const result = leverPostingSchema.safeParse(value);
-    if (!result.success) {
-      complete = false;
-      continue;
-    }
-    jobs.push(toNormalisedJob(result.data));
-  }
-  return { complete, jobs };
-}
-
 export class LeverAdapter implements JobApi {
   async fetchBoard(board: EmployerBoard): Promise<BoardSnapshot> {
     const baseUrl = LEVER_POSTINGS_URLS.get(board.region);
@@ -157,6 +144,6 @@ export class LeverAdapter implements JobApi {
       return { complete: false, jobs: [] };
     }
 
-    return toNormalisedJobs(parsedBody.data);
+    return parseBoardJobs(parsedBody.data, leverPostingSchema, toNormalisedJob);
   }
 }
