@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SaveToggle } from "@/app/saved/save-toggle";
 import { db } from "@/db/client";
 import { loadJobDetail } from "@/lib/jobs/job-detail";
 import {
@@ -41,22 +42,29 @@ async function JobDetail({
           <li>{salaryLabel(job.salary)}</li>
           <li>{workModeLabels[job.workMode]}</li>
         </ul>
-        {job.closed ? (
+        {job.closed && (
           <div className="mt-2 rounded-lg border border-divider bg-surface p-4">
             <p className="font-semibold">Role closed</p>
             <p>This role has been removed from the employer&apos;s site.</p>
           </div>
-        ) : job.applyUrl ? (
-          <div className="mt-2">
-            <ApplyLink
-              href={job.applyUrl}
-              title={job.title}
-              employerName={job.employerName}
-            />
-          </div>
-        ) : (
-          <p className="mt-2 text-muted">Application link unavailable.</p>
         )}
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SaveToggle
+            jobId={jobId.toLowerCase()}
+            title={job.title}
+            employerName={job.employerName}
+          />
+          {!job.closed &&
+            (job.applyUrl ? (
+              <ApplyLink
+                href={job.applyUrl}
+                title={job.title}
+                employerName={job.employerName}
+              />
+            ) : (
+              <p className="text-muted">Application link unavailable.</p>
+            ))}
+        </div>
       </header>
 
       <div className="grid items-start gap-8 pt-6 sm:pt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
