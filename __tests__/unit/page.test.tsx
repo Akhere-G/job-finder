@@ -2,12 +2,12 @@ import { expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import Page from "../../app/page";
 
-test("Page", () => {
+test("shows the approved landing headline and links to search", () => {
   render(<Page />);
   expect(
     screen.getByRole("heading", {
       level: 1,
-      name: "Find UK tech jobs",
+      name: "Stop job hunting. Start matching.",
     }),
   ).toBeDefined();
   expect(
