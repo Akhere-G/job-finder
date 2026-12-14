@@ -1,5 +1,3 @@
-"use server";
-
 import { db } from "@/db/client";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {

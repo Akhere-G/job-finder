@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const isCi = Boolean(process.env.CI);
 const e2eDatabaseUrl = process.env.E2E_DATABASE_URL;
-const port = e2eDatabaseUrl ? 3100 : 3000;
+const port = 3100;
 const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
@@ -34,7 +34,19 @@ export default defineConfig({
   webServer: {
     command: `npm run ${isCi || e2eDatabaseUrl ? "start" : "dev"} -- --port ${port}`,
     url: baseURL,
-    env: e2eDatabaseUrl ? { DATABASE_URL: e2eDatabaseUrl } : undefined,
-    reuseExistingServer: !isCi && !e2eDatabaseUrl,
+    env: {
+      ...(e2eDatabaseUrl ? { DATABASE_URL: e2eDatabaseUrl } : {}),
+      RATE_LIMIT_SECRET: "playwright-fixture-key-not-a-secret",
+      RATE_LIMIT_TRUSTED_HOPS: "1",
+      UPSTASH_REDIS_REST_URL: "https://127.0.0.1:1",
+      UPSTASH_REDIS_REST_TOKEN: "playwright-fixture-token",
+      NODE_OPTIONS: [
+        process.env.NODE_OPTIONS,
+        "--require=./e2e/upstash-fixture.cjs",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    },
+    reuseExistingServer: false,
   },
 });

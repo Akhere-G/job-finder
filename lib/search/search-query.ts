@@ -23,17 +23,23 @@ function all(value: string | string[] | undefined) {
   return typeof value === "string" ? [value] : (value ?? []);
 }
 
-export function readSearchValues(query: SearchQuery): SearchValues {
+export function readSearchValues(
+  query: SearchQuery | URLSearchParams,
+): SearchValues {
+  const value = (key: keyof SearchValues) =>
+    query instanceof URLSearchParams ? query.getAll(key) : query[key];
+
   return {
-    roles: all(query.roles),
-    location: first(query.location) ?? defaultSearchValues.location,
-    workMode: first(query.workMode) ?? defaultSearchValues.workMode,
-    yearsExperience: first(query.yearsExperience) ?? "",
-    minSalary: first(query.minSalary) ?? "",
-    salaryPeriod: first(query.salaryPeriod) ?? defaultSearchValues.salaryPeriod,
+    roles: all(value("roles")),
+    location: first(value("location")) ?? defaultSearchValues.location,
+    workMode: first(value("workMode")) ?? defaultSearchValues.workMode,
+    yearsExperience: first(value("yearsExperience")) ?? "",
+    minSalary: first(value("minSalary")) ?? "",
+    salaryPeriod:
+      first(value("salaryPeriod")) ?? defaultSearchValues.salaryPeriod,
     salaryCurrency:
-      first(query.salaryCurrency) ?? defaultSearchValues.salaryCurrency,
-    skills: all(query.skills),
+      first(value("salaryCurrency")) ?? defaultSearchValues.salaryCurrency,
+    skills: all(value("skills")),
   };
 }
 

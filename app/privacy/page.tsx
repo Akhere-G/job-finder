@@ -55,12 +55,12 @@ export default function PrivacyPage() {
             <div>
               <dt className="font-semibold">Technical information</dt>
               <dd>
-                We use request logs to diagnose faults and keep the service
-                secure. The logs may include the requested URL, your IP address
-                and browser information. We keep them for 30 days. Once rate
-                limiting is enabled, it will use a keyed hash of your IP address
-                to limit repeated requests. These counters will expire within 48
-                hours.
+                Google Cloud request logs help us diagnose faults and keep the
+                service secure. The logs may include the requested URL, your IP
+                address and browser information. We keep them for 30 days. To
+                limit repeated searches, BuzzScout sends Upstash a keyed hash of
+                your IP address. Upstash deletes the associated counters within
+                24 hours.
               </dd>
             </div>
           </dl>
@@ -76,8 +76,8 @@ export default function PrivacyPage() {
           </h2>
           <p>
             For the beta, Google Cloud hosts BuzzScout in Belgium and provides
-            request logging. Neon stores the public jobs catalogue in the UK. We
-            plan to use Upstash for request rate limiting.
+            request logging. Neon stores the public jobs catalogue in the UK.
+            Upstash holds the search rate-limit counters.
           </p>
           <p className="mt-3">
             If you follow a job’s apply link, the employer or job board handles
