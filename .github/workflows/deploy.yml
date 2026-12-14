@@ -1,0 +1,142 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Release BuzzScout
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      }}
+    concurrency:
+      group: buzzscout-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      REGION: europe-west1
+      SERVICE: buzzscout
+      IMAGE: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/buzzscout/web
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check main
+        id: main
+        run: |
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$main_sha" == "$RELEASE_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.main.outputs.current == 'true'
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.main.outputs.current == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install the browser smoke check
+        if: steps.main.outputs.current == 'true'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        if: steps.main.outputs.current == 'true'
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_RELEASE_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+        if: steps.main.outputs.current == 'true'
+
+      - name: Build and publish the image
+        id: image
+        if: steps.main.outputs.current == 'true'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          metadata="$RUNNER_TEMP/buzzscout-image.json"
+          docker buildx build --platform linux/amd64 --push \
+            --build-arg "DEPLOYMENT_VERSION=$RELEASE_SHA" \
+            --tag "$IMAGE:$RELEASE_SHA" --metadata-file "$metadata" .
+          digest="$(jq -er '."containerimage.digest"' "$metadata")"
+          echo "reference=$IMAGE@$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the candidate without traffic
+        id: candidate
+        if: steps.main.outputs.current == 'true'
+        env:
+          IMAGE_REFERENCE: ${{ steps.image.outputs.reference }}
+        run: |
+          tag="smoke-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gcloud run deploy "$SERVICE" --image "$IMAGE_REFERENCE" --no-traffic \
+            --tag "$tag" --project "$PROJECT" --region "$REGION" --quiet
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          service="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json)"
+          audience="$(jq -er '.status.url' <<< "$service")"
+          url="$(jq -er --arg tag "$tag" '.status.traffic[] | select(.tag == $tag) | .url' <<< "$service")"
+          revision="$(jq -er --arg tag "$tag" '.status.traffic[] | select(.tag == $tag) | .revisionName' <<< "$service")"
+          {
+            echo "audience=$audience"
+            echo "url=$url"
+            echo "revision=$revision"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Sign the smoke request
+        id: smoke-auth
+        if: steps.main.outputs.current == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_RELEASE_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          export_environment_variables: false
+          token_format: id_token
+          id_token_include_email: true
+          id_token_audience: ${{ steps.candidate.outputs.audience }}
+
+      - name: Smoke test the tagged revision
+        if: steps.main.outputs.current == 'true'
+        env:
+          SMOKE_ID_TOKEN: ${{ steps.smoke-auth.outputs.id_token }}
+          SMOKE_URL: ${{ steps.candidate.outputs.url }}
+        run: node scripts/smoke-deploy.mjs "$SMOKE_URL"
+
+      - name: Promote the tested revision
+        if: steps.main.outputs.current == 'true'
+        env:
+          REVISION: ${{ steps.candidate.outputs.revision }}
+        run: |
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$main_sha" != "$RELEASE_SHA" ]]; then
+            echo "Skipping promotion because main has advanced."
+            exit 0
+          fi
+          gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+            --to-revisions "$REVISION=100" --quiet
+
+      - name: Remove the smoke tag
+        if: ${{ always() && steps.candidate.outputs.tag != '' }}
+        env:
+          TAG: ${{ steps.candidate.outputs.tag }}
+        run: |
+          gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+            --remove-tags "$TAG" --quiet

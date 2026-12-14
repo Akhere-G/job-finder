@@ -21,8 +21,10 @@
 /build
 
 # misc
+.git
 .DS_Store
 *.pem
+gha-creds-*.json
 docs
 agents
 .claude

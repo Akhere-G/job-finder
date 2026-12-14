@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  deploymentId: process.env.DEPLOYMENT_VERSION,
   turbopack: {
     rules: {
       "*.css": {
