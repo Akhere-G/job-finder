@@ -1,5 +1,7 @@
 import { providerEnum, salaryPeriodEnum } from "@/db/enums";
 import * as z from "zod";
+import { MAX_LIMIT } from "./criteria";
+import { MAX_REASONS } from "./job-ranker";
 
 const salarySchema = z
   .strictObject({
@@ -20,7 +22,7 @@ const searchJobSchema = z.strictObject({
   workMode: z.enum(["remote", "hybrid", "in-office", "unspecified"]),
   salary: salarySchema.nullable(),
   fitSummary: z.string(),
-  reasons: z.array(z.string()).max(3),
+  reasons: z.array(z.string()).max(MAX_REASONS),
   missingInformation: z.array(z.string()),
   applyUrl: z.url({ protocol: /^https$/ }),
   source: z.enum(providerEnum.enumValues),
@@ -33,7 +35,7 @@ const count = z.number().int().nonnegative();
 const requestId = z.string().min(1);
 
 export const searchResponseSchema = z.strictObject({
-  data: z.strictObject({ results: z.array(searchJobSchema).max(20) }),
+  data: z.strictObject({ results: z.array(searchJobSchema).max(MAX_LIMIT) }),
   meta: z.strictObject({
     resultCount: count,
     boardsChecked: count,

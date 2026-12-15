@@ -20,6 +20,8 @@ const settings = {
   ephemeralCache: false as const,
   enableTelemetry: false,
 };
+const MS_PER_SECOND = 1000;
+const MIN_RETRY_AFTER_SECONDS = 1;
 
 const minute = new Ratelimit({
   ...settings,
@@ -89,7 +91,10 @@ export async function checkSearchRateLimit(
     const reset = Math.max(...denied.map((limit) => limit.reset));
     return {
       status: "limited",
-      retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
+      retryAfterSeconds: Math.max(
+        MIN_RETRY_AFTER_SECONDS,
+        Math.ceil((reset - Date.now()) / MS_PER_SECOND),
+      ),
     };
   } catch (error) {
     return allowAfterServiceFailure(
