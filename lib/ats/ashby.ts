@@ -1,7 +1,6 @@
 import * as z from "zod";
-import type { EmployerBoard } from "@/db/employer-schema";
 import { optionalIsoDate, parseBoardJobs } from "./adapter-utils";
-import type { BoardSnapshot, JobApi } from "./job-api";
+import type { BoardReference, BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
 import { htmlToPlainText } from "./html-to-text";
@@ -119,7 +118,7 @@ function toNormalisedJob(job: AshbyJob): NormalisedJob {
 }
 
 export class AshbyAdapter implements JobApi {
-  async fetchBoard(board: EmployerBoard): Promise<BoardSnapshot> {
+  async fetchBoard(board: BoardReference): Promise<BoardSnapshot> {
     if (board.region !== SUPPORTED_REGION) {
       throw new Error(
         `Ashby supports only the ${SUPPORTED_REGION} region, got ${board.region}`,

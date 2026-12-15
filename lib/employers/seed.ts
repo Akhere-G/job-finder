@@ -1,9 +1,16 @@
-import { sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
-import { employerBoards, employers } from "../../db/employer-schema";
+import {
+  employerBoards,
+  employers,
+  EMPLOYER_REMOVAL_REASON,
+  RETIRED_BOARD_REASON,
+} from "../../db/employer-schema";
 import { providerEnum } from "../../db/enums";
+import { jobs } from "../../db/job-schema";
 import type { relations } from "../../db/schema";
+import type { BoardReference } from "../ats/job-api";
 
 type Database = NodePgDatabase<typeof relations>;
 
@@ -11,6 +18,7 @@ const boardSeedSchema = z.object({
   provider: z.enum(providerEnum.enumValues),
   region: z.string().trim().min(1),
   boardToken: z.string().trim().min(1),
+  disabledReason: z.literal(RETIRED_BOARD_REASON).optional(),
 });
 
 const employerSeedSchema = z.object({
@@ -31,6 +39,43 @@ function normaliseName(name: string): string {
   return name.trim().toLowerCase();
 }
 
+async function retireBoard(
+  database: Database,
+  employerId: string,
+  board: BoardReference,
+) {
+  const [retired] = await database
+    .update(employerBoards)
+    .set({
+      active: false,
+      disabledReason: RETIRED_BOARD_REASON,
+      fetchLeaseToken: null,
+      fetchLeaseExpiresAt: null,
+    })
+    .where(
+      and(
+        eq(employerBoards.employerId, employerId),
+        eq(employerBoards.provider, board.provider),
+        eq(employerBoards.region, board.region),
+        eq(employerBoards.boardToken, board.boardToken),
+        sql`${employerBoards.disabledReason} IS DISTINCT FROM ${EMPLOYER_REMOVAL_REASON}`,
+        or(
+          eq(employerBoards.active, true),
+          sql`${employerBoards.disabledReason} IS DISTINCT FROM ${RETIRED_BOARD_REASON}`,
+        ),
+      ),
+    )
+    .returning({ id: employerBoards.id });
+
+  if (!retired) return "absent or already retired";
+
+  await database
+    .update(jobs)
+    .set({ closedAt: new Date() })
+    .where(and(eq(jobs.boardId, retired.id), isNull(jobs.closedAt)));
+  return "retired";
+}
+
 async function seedEmployer(database: Database, employer: EmployerSeed) {
   await database.transaction(async (tx) => {
     const [existing] = await tx
@@ -39,6 +84,24 @@ async function seedEmployer(database: Database, employer: EmployerSeed) {
       .where(
         sql`lower(trim(${employers.name})) = ${normaliseName(employer.name)}`,
       );
+
+    if (!existing && employer.boards.every((board) => board.disabledReason)) {
+      return;
+    }
+
+    if (existing) {
+      const removal = await tx.query.employerBoards.findFirst({
+        columns: { id: true },
+        where: {
+          employerId: existing.id,
+          disabledReason: EMPLOYER_REMOVAL_REASON,
+        },
+      });
+      if (removal) {
+        console.log(`${employer.name}: removal request preserved`);
+        return;
+      }
+    }
 
     const employerId =
       existing?.id ??
@@ -50,6 +113,12 @@ async function seedEmployer(database: Database, employer: EmployerSeed) {
       )[0].id;
 
     for (const board of employer.boards) {
+      const label = `${employer.name}: ${board.provider}/${board.region}/${board.boardToken}`;
+      if (board.disabledReason) {
+        console.log(`${label} ${await retireBoard(tx, employerId, board)}`);
+        continue;
+      }
+
       const inserted = await tx
         .insert(employerBoards)
         .values({ employerId, ...board })
@@ -57,9 +126,7 @@ async function seedEmployer(database: Database, employer: EmployerSeed) {
         .returning({ id: employerBoards.id });
 
       const outcome = inserted.length > 0 ? "added" : "already present";
-      console.log(
-        `${employer.name}: ${board.provider}/${board.region}/${board.boardToken} ${outcome}`,
-      );
+      console.log(`${label} ${outcome}`);
     }
   });
 }

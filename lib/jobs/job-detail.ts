@@ -1,3 +1,4 @@
+import { EMPLOYER_REMOVAL_REASON } from "@/db/employer-schema";
 import type { relations } from "@/db/schema";
 import { publishedSalaryRange } from "@/lib/ats/salary";
 import { toApiWorkMode } from "@/lib/domain/work-mode";
@@ -38,7 +39,11 @@ export async function loadJobDetail(db: JobDatabase, jobId: string) {
     },
   });
   const employer = job?.board?.employer;
-  if (!job || !employer || job.board?.disabledReason === "removed_on_request") {
+  if (
+    !job ||
+    !employer ||
+    job.board?.disabledReason === EMPLOYER_REMOVAL_REASON
+  ) {
     return null;
   }
 
