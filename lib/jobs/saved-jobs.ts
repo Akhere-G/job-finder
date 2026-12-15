@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 const version = 1;
+const TIMESTAMP_PRECISION_DIGITS = 3;
 const storageKey = `buzzscout:saved-jobs:v${version}`;
 const changeEvent = "buzzscout:saved-jobs-changed";
 
@@ -8,7 +9,7 @@ const savedJobSchema = z.object({
   jobId: z.uuid(),
   title: z.string(),
   employerName: z.string(),
-  savedAt: z.iso.datetime({ precision: 3 }),
+  savedAt: z.iso.datetime({ precision: TIMESTAMP_PRECISION_DIGITS }),
 });
 const savedJobsSchema = z.strictObject({
   version: z.literal(version),
@@ -48,7 +49,6 @@ function parseSavedJobs(value: string | null): SavedJobsSnapshot {
 export function readSavedJobs(): SavedJobsSnapshot {
   try {
     const value = window.localStorage.getItem(storageKey);
-    // React needs a stable snapshot while the stored value stays the same.
     if (value !== cachedValue) {
       cachedSnapshot = parseSavedJobs(value);
       cachedValue = value;
@@ -98,7 +98,6 @@ function updateSavedJobs(
     return false;
   }
 
-  // The native storage event only fires in other tabs.
   window.dispatchEvent(new Event(changeEvent));
   return true;
 }

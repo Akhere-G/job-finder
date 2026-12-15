@@ -14,14 +14,15 @@ const MAX_SKILL_WEIGHT = 20;
 const MISSING_INFORMATION_PENALTY = 10;
 const MIN_SCORE = 0;
 const MAX_SCORE = 100;
-const MAX_REASONS = 3;
+export const MAX_REASONS = 3;
+const NO_MAX_EXPERIENCE = Number.POSITIVE_INFINITY;
 
 const EXPERIENCE_BY_SENIORITY = {
   intern: [0, 1],
   junior: [0, 2],
   mid: [2, 5],
   senior: [5, 8],
-  lead: [8, 100],
+  lead: [8, NO_MAX_EXPERIENCE],
 } as const;
 
 const listFormat = new Intl.ListFormat("en-GB");
