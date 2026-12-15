@@ -13,6 +13,12 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Other existing commands are `npm run lint`, `npm run build`, `npm test -- --run` and `npm run test:e2e` after installing Playwright's browsers. See the roadmap for pending database and container setup.
 
+## Employer catalogue
+
+Edit [the seed file](lib/employers/seed-data.json) to add a Greenhouse, Lever or Ashby board. Run `npm run db:seed:validate` to check each enabled board against its public feed and report the number of open and UK-relevant postings. If a board has zero UK-relevant postings, record evidence of the employer's UK hiring presence before including it.
+
+Run `npm run db:seed` and `npm run db:refresh` to apply the catalogue and populate jobs in the database selected by `DATABASE_URL`. Mark a confirmed obsolete board with `"disabledReason": "retired"`. Seeding then disables the existing board and closes its open jobs while preserving its history.
+
 ## Cloud Run releases
 
 BuzzScout runs on Cloud Run in `europe-west1` with PostgreSQL 17 on Neon in `aws-eu-west-2`. The Cloud Run service starts at zero instances and requires Cloud Run Invoker access during hosting verification. Monthly Google Cloud alerts at £10 and £15 cover the BuzzScout project. Neon and Upstash usage is tracked in their own consoles.

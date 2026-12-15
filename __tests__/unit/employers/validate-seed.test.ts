@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { AshbyAdapter } from "@/lib/ats/ashby";
 import { GreenhouseAdapter } from "@/lib/ats/greenhouse";
 import { LeverAdapter } from "@/lib/ats/lever";
+import seedData from "@/lib/employers/seed-data.json";
 import { parseSeedData, type EmployerSeed } from "@/lib/employers/seed";
 import { jsonResponse } from "../ats/provider-test-helpers";
 
@@ -76,6 +77,23 @@ function mockBoards(greenhouseTotal: number) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("seeds at least 30 distinct employers across Greenhouse, Lever and Ashby", () => {
+  const catalogue = parseSeedData(seedData)
+    .map((employer) => ({
+      ...employer,
+      boards: employer.boards.filter((board) => !("disabledReason" in board)),
+    }))
+    .filter(({ boards }) => boards.length > 0);
+  const names = new Set(catalogue.map(({ name }) => name.toLowerCase()));
+  const providers = new Set(
+    catalogue.flatMap(({ boards }) => boards.map(({ provider }) => provider)),
+  );
+
+  expect(names.size).toBeGreaterThanOrEqual(30);
+  expect(names.size).toBe(catalogue.length);
+  expect(providers).toEqual(new Set(["greenhouse", "lever", "ashby"]));
+});
 
 it("does not fetch boards marked retired in the seed", async () => {
   const { validateSeedBoards } = await import("@/lib/employers/validate-seed");
