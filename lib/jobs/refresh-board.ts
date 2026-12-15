@@ -1,8 +1,8 @@
 import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { employerBoards, jobs, type relations } from "@/db/schema";
-import type { EmployerBoard } from "@/db/employer-schema";
-import type { JobApi } from "@/lib/ats/job-api";
+import { RETIRED_BOARD_REASON, type EmployerBoard } from "@/db/employer-schema";
+import type { BoardAdapters } from "@/lib/ats/job-api";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
 import { classifyLocation } from "@/lib/domain/classify-location";
 import { classifySeniority } from "@/lib/domain/classify-seniority";
@@ -10,7 +10,7 @@ import { computeContentHash } from "./content-hash";
 
 type Database = NodePgDatabase<typeof relations>;
 
-export type BoardAdapters = Record<EmployerBoard["provider"], JobApi>;
+export type { BoardAdapters } from "@/lib/ats/job-api";
 
 export type RefreshOptions = {
   now: Date;
@@ -127,9 +127,22 @@ function excluded(column: string) {
 
 async function upsertJobs(
   tx: Database,
+  board: EmployerBoard,
   rows: (typeof jobs.$inferInsert)[],
   now: Date,
 ): Promise<void> {
+  const retiredBoard = tx
+    .select({ id: employerBoards.id })
+    .from(employerBoards)
+    .where(
+      and(
+        eq(employerBoards.id, jobs.boardId),
+        eq(employerBoards.employerId, board.employerId),
+        eq(employerBoards.active, false),
+        eq(employerBoards.disabledReason, RETIRED_BOARD_REASON),
+      ),
+    );
+
   for (let start = 0; start < rows.length; start += JOB_INSERT_BATCH_SIZE) {
     const batch = rows.slice(start, start + JOB_INSERT_BATCH_SIZE);
     await tx
@@ -138,6 +151,7 @@ async function upsertJobs(
       .onConflictDoUpdate({
         target: [jobs.externalSource, jobs.externalId],
         set: {
+          boardId: sql`CASE WHEN EXISTS (${retiredBoard}) THEN ${excluded("board_id")} ELSE ${jobs.boardId} END`,
           title: sql`${excluded("title")}`,
           seniority: sql`${excluded("seniority")}`,
           locationText: sql`${excluded("location_text")}`,
@@ -185,7 +199,7 @@ async function commitSnapshot(
     const rows = dedupeByExternalId(snapshotJobs).map((job) =>
       toJobRow(job, board.id, now),
     );
-    await upsertJobs(tx, rows, now);
+    await upsertJobs(tx, board, rows, now);
     await tx
       .update(jobs)
       .set({ closedAt: now })

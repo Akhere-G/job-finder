@@ -11,6 +11,9 @@ import {
 import { fetchStatusEnum, providerEnum } from "./enums";
 import { auditFields } from "./audit-schema";
 
+export const RETIRED_BOARD_REASON = "retired";
+export const EMPLOYER_REMOVAL_REASON = "removed_on_request";
+
 export const employers = pgTable("employers", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
