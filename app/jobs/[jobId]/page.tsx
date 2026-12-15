@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { loadJobDetailAction } from "@/app/actions/job-detail";
 import { SaveToggle } from "@/app/saved/save-toggle";
-import { db } from "@/db/client";
-import { loadJobDetail } from "@/lib/jobs/job-detail";
 import {
   ApplyLink,
   BackToResults,
@@ -23,7 +22,7 @@ async function JobDetail({
   params,
 }: Pick<PageProps<"/jobs/[jobId]">, "params">) {
   const { jobId } = await params;
-  const job = await loadJobDetail(db, jobId);
+  const job = await loadJobDetailAction(jobId);
   if (!job) notFound();
 
   return (
