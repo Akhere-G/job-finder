@@ -1,6 +1,7 @@
 import { defineRelations } from "drizzle-orm";
 import { employers, employerBoards } from "./employer-schema";
 import { jobs } from "./job-schema";
+import { accounts, sessions, users, verifications } from "./auth-schema";
 
 export const relations = defineRelations(
   { employers, employerBoards: employerBoards, jobs },
@@ -31,4 +32,5 @@ export const relations = defineRelations(
 );
 
 export { employers, employerBoards, jobs };
+export { accounts, sessions, users, verifications };
 export * from "./enums";
