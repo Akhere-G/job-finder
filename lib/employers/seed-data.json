@@ -74,7 +74,13 @@
     "name": "Lendable",
     "websiteUrl": "https://lendable.io",
     "boards": [
-      { "provider": "ashby", "region": "global", "boardToken": "lendable" }
+      {
+        "provider": "ashby",
+        "region": "global",
+        "boardToken": "lendable",
+        "disabledReason": "retired"
+      },
+      { "provider": "ashby", "region": "global", "boardToken": "zable" }
     ]
   },
   {
@@ -89,6 +95,180 @@
     "websiteUrl": "https://www.multiverse.io",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "multiverse" }
+    ]
+  },
+  {
+    "name": "Attio",
+    "websiteUrl": "https://attio.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "attio" }
+    ]
+  },
+  {
+    "name": "ElevenLabs",
+    "websiteUrl": "https://elevenlabs.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "elevenlabs" }
+    ]
+  },
+  {
+    "name": "Encord",
+    "websiteUrl": "https://encord.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "encord" }
+    ]
+  },
+  {
+    "name": "Faculty",
+    "websiteUrl": "https://faculty.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "faculty" }
+    ]
+  },
+  {
+    "name": "Granola",
+    "websiteUrl": "https://www.granola.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "granola" }
+    ]
+  },
+  {
+    "name": "Isometric",
+    "websiteUrl": "https://isometric.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "isometric" }
+    ]
+  },
+  {
+    "name": "Lawhive",
+    "websiteUrl": "https://lawhive.co.uk",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "lawhive" }
+    ]
+  },
+  {
+    "name": "Marshmallow",
+    "websiteUrl": "https://www.marshmallow.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "marshmallow" }
+    ]
+  },
+  {
+    "name": "n8n",
+    "websiteUrl": "https://n8n.io",
+    "boards": [{ "provider": "ashby", "region": "global", "boardToken": "n8n" }]
+  },
+  {
+    "name": "Omnea",
+    "websiteUrl": "https://www.omnea.co",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "omnea" }
+    ]
+  },
+  {
+    "name": "Oxa",
+    "websiteUrl": "https://oxa.tech",
+    "boards": [{ "provider": "ashby", "region": "global", "boardToken": "oxa" }]
+  },
+  {
+    "name": "Synthesia",
+    "websiteUrl": "https://www.synthesia.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "synthesia" }
+    ]
+  },
+  {
+    "name": "Figma",
+    "websiteUrl": "https://www.figma.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "figma" }
+    ]
+  },
+  {
+    "name": "GitLab",
+    "websiteUrl": "https://about.gitlab.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "gitlab" }
+    ]
+  },
+  {
+    "name": "GoCardless",
+    "websiteUrl": "https://gocardless.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "gocardless"
+      }
+    ]
+  },
+  {
+    "name": "Grafana Labs",
+    "websiteUrl": "https://grafana.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "grafanalabs"
+      }
+    ]
+  },
+  {
+    "name": "Intercom",
+    "websiteUrl": "https://www.intercom.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "intercom" }
+    ]
+  },
+  {
+    "name": "Stripe",
+    "websiteUrl": "https://stripe.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "stripe" }
+    ]
+  },
+  {
+    "name": "Tripadvisor",
+    "websiteUrl": "https://www.tripadvisor.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "tripadvisor"
+      }
+    ]
+  },
+  {
+    "name": "Twilio",
+    "websiteUrl": "https://www.twilio.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "twilio" }
+    ]
+  },
+  {
+    "name": "Contentsquare",
+    "websiteUrl": "https://contentsquare.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "contentsquare" }
+    ]
+  },
+  {
+    "name": "Moonpig",
+    "websiteUrl": "https://www.moonpig.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "moonpig" }
+    ]
+  },
+  {
+    "name": "Prima",
+    "websiteUrl": "https://www.helloprima.co.uk",
+    "boards": [{ "provider": "lever", "region": "eu", "boardToken": "prima" }]
+  },
+  {
+    "name": "Scott Logic",
+    "websiteUrl": "https://www.scottlogic.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "scottlogic" }
     ]
   }
 ]

@@ -1,7 +1,6 @@
 import * as z from "zod";
-import type { EmployerBoard } from "@/db/employer-schema";
 import { parseBoardJobs } from "./adapter-utils";
-import type { BoardSnapshot, JobApi } from "./job-api";
+import type { BoardReference, BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
 import { htmlToPlainText } from "./html-to-text";
@@ -132,7 +131,7 @@ function toNormalisedJob(posting: LeverPosting): NormalisedJob {
 }
 
 export class LeverAdapter implements JobApi {
-  async fetchBoard(board: EmployerBoard): Promise<BoardSnapshot> {
+  async fetchBoard(board: BoardReference): Promise<BoardSnapshot> {
     const baseUrl = LEVER_POSTINGS_URLS.get(board.region);
     if (baseUrl === undefined) {
       throw new Error(`Lever does not support the ${board.region} region`);

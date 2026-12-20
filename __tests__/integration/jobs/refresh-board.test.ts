@@ -207,6 +207,40 @@ describe("board refresh", () => {
     expect(reopened.contentChangedAt).toEqual(reopenedAt);
   });
 
+  it("reopens a job under the replacement board when a retired board's posting ID reappears", async () => {
+    const retired = await staleBoard({
+      active: false,
+      disabledReason: "retired",
+    });
+    const replacement = await staleBoard({ employerId: retired.employerId });
+    const historicalJob = await factory.jobs.create({
+      boardId: retired.id,
+      externalId: "reused-posting",
+      closedAt: hoursFrom(NOW, -24),
+    });
+    const updatedJob = buildJob("reused-posting", {
+      applyUrl: "https://jobs.ashbyhq.com/new-board/reused-posting",
+      title: "Senior Backend Engineer",
+    });
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [updatedJob],
+    }));
+
+    await refreshAt(NOW, adapter);
+
+    expect(await allJobs()).toMatchObject([
+      {
+        id: historicalJob.id,
+        boardId: replacement.id,
+        externalId: historicalJob.externalId,
+        applyUrl: updatedJob.applyUrl,
+        title: updatedJob.title,
+        closedAt: null,
+      },
+    ]);
+  });
+
   it("keeps the content change time while content is unchanged", async () => {
     await staleBoard();
     const adapter = new FakeAdapter(completeSnapshot("a"));
