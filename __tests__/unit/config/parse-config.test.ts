@@ -6,15 +6,30 @@ const VALID_DATABASE_URL =
 const VALID_RATE_LIMIT_SECRET = "rate-limit-secret-0123456789abcdef";
 const VALID_UPSTASH_REDIS_REST_URL = "https://example-upstash.upstash.io";
 const VALID_UPSTASH_REDIS_REST_TOKEN = "upstash-token-value";
+const VALID_BETTER_AUTH_SECRET = "better-auth-secret-0123456789abcdef";
+const VALID_BETTER_AUTH_URL = "https://buzzscout.example";
+const VALID_GOOGLE_CLIENT_ID = "google-client-id.apps.example";
+const VALID_GOOGLE_CLIENT_SECRET = "google-client-secret-value";
+const VALID_RESEND_API_KEY = "re_valid_resend_api_key";
+const VALID_EMAIL_FROM = "BuzzScout <hello@buzzscout.example>";
 
 const SHORT_DISTINCTIVE_SECRET = "zq7-short-secret";
 const DISTINCTIVE_UPSTASH_TOKEN = "tok-xk93-distinctive-upstash-token";
+const SHORT_DISTINCTIVE_AUTH_SECRET = "qv4-short-auth-secret";
+const DISTINCTIVE_RESEND_API_KEY = "re_distinctive_resend_key_pm58";
+const DISTINCTIVE_GOOGLE_CLIENT_SECRET = "gcs-distinctive-google-secret-wd21";
 
 const REQUIRED_KEYS = [
   "DATABASE_URL",
   "RATE_LIMIT_SECRET",
   "UPSTASH_REDIS_REST_URL",
   "UPSTASH_REDIS_REST_TOKEN",
+  "BETTER_AUTH_SECRET",
+  "BETTER_AUTH_URL",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
 ] as const;
 
 function validEnv(): Record<string, string> {
@@ -23,6 +38,12 @@ function validEnv(): Record<string, string> {
     RATE_LIMIT_SECRET: VALID_RATE_LIMIT_SECRET,
     UPSTASH_REDIS_REST_URL: VALID_UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: VALID_UPSTASH_REDIS_REST_TOKEN,
+    BETTER_AUTH_SECRET: VALID_BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: VALID_BETTER_AUTH_URL,
+    GOOGLE_CLIENT_ID: VALID_GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: VALID_GOOGLE_CLIENT_SECRET,
+    RESEND_API_KEY: VALID_RESEND_API_KEY,
+    EMAIL_FROM: VALID_EMAIL_FROM,
   };
 }
 
@@ -47,7 +68,45 @@ describe("parseConfig", () => {
       RATE_LIMIT_SECRET: VALID_RATE_LIMIT_SECRET,
       UPSTASH_REDIS_REST_URL: VALID_UPSTASH_REDIS_REST_URL,
       UPSTASH_REDIS_REST_TOKEN: VALID_UPSTASH_REDIS_REST_TOKEN,
+      BETTER_AUTH_SECRET: VALID_BETTER_AUTH_SECRET,
+      BETTER_AUTH_URL: VALID_BETTER_AUTH_URL,
+      GOOGLE_CLIENT_ID: VALID_GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: VALID_GOOGLE_CLIENT_SECRET,
+      RESEND_API_KEY: VALID_RESEND_API_KEY,
+      EMAIL_FROM: VALID_EMAIL_FROM,
     });
+  });
+
+  it.each(["http://localhost:3000", "https://buzzscout.example"])(
+    "accepts %s as BETTER_AUTH_URL",
+    (value) => {
+      expect(
+        parseConfig({ ...validEnv(), BETTER_AUTH_URL: value }),
+      ).toHaveProperty("BETTER_AUTH_URL", value);
+    },
+  );
+
+  it("trims the auth and email settings", () => {
+    const config = parseConfig({
+      ...validEnv(),
+      RESEND_API_KEY: `  ${VALID_RESEND_API_KEY}  `,
+      EMAIL_FROM: `  ${VALID_EMAIL_FROM}  `,
+    });
+
+    expect(config).toMatchObject({
+      RESEND_API_KEY: VALID_RESEND_API_KEY,
+      EMAIL_FROM: VALID_EMAIL_FROM,
+    });
+  });
+
+  it.each(REQUIRED_KEYS)("rejects a missing %s and names it", (key) => {
+    const env = validEnv();
+    delete env[key];
+
+    const message = configErrorMessage(env);
+
+    expect(message).toMatch(/^Invalid configuration/);
+    expect(message).toContain(key);
   });
 
   it("does not let the environment override the fixed settings", () => {
@@ -104,6 +163,20 @@ describe("parseConfig", () => {
     ],
     ["RATE_LIMIT_SECRET", "it is shorter than 32 characters", "a".repeat(31)],
     ["RATE_LIMIT_SECRET", "it is only whitespace", " ".repeat(32)],
+    ["BETTER_AUTH_SECRET", "it is shorter than 32 characters", "a".repeat(31)],
+    ["BETTER_AUTH_SECRET", "it is only whitespace", " ".repeat(32)],
+    ["BETTER_AUTH_URL", "it is not a URL", "not-a-url"],
+    ["BETTER_AUTH_URL", "it is empty", ""],
+    ["BETTER_AUTH_URL", "it uses the ftp scheme", "ftp://buzzscout.example"],
+    ["BETTER_AUTH_URL", "it uses the javascript scheme", "javascript:alert(1)"],
+    ["GOOGLE_CLIENT_ID", "it is empty", ""],
+    ["GOOGLE_CLIENT_ID", "it is only whitespace", "   "],
+    ["GOOGLE_CLIENT_SECRET", "it is empty", ""],
+    ["GOOGLE_CLIENT_SECRET", "it is only whitespace", "   "],
+    ["RESEND_API_KEY", "it is empty", ""],
+    ["RESEND_API_KEY", "it is only whitespace", "   "],
+    ["EMAIL_FROM", "it is empty", ""],
+    ["EMAIL_FROM", "it is only whitespace", "   "],
   ])("rejects %s when %s", (key, _reason, value) => {
     const message = configErrorMessage({ ...validEnv(), [key]: value });
 
@@ -129,10 +202,19 @@ describe("parseConfig", () => {
       ...validEnv(),
       RATE_LIMIT_SECRET: SHORT_DISTINCTIVE_SECRET,
       UPSTASH_REDIS_REST_TOKEN: DISTINCTIVE_UPSTASH_TOKEN,
+      BETTER_AUTH_SECRET: SHORT_DISTINCTIVE_AUTH_SECRET,
+      GOOGLE_CLIENT_SECRET: DISTINCTIVE_GOOGLE_CLIENT_SECRET,
+      RESEND_API_KEY: DISTINCTIVE_RESEND_API_KEY,
+      EMAIL_FROM: "",
     });
 
     expect(message).toContain("RATE_LIMIT_SECRET");
+    expect(message).toContain("BETTER_AUTH_SECRET");
+    expect(message).toContain("EMAIL_FROM");
     expect(message).not.toContain(SHORT_DISTINCTIVE_SECRET);
     expect(message).not.toContain(DISTINCTIVE_UPSTASH_TOKEN);
+    expect(message).not.toContain(SHORT_DISTINCTIVE_AUTH_SECRET);
+    expect(message).not.toContain(DISTINCTIVE_GOOGLE_CLIENT_SECRET);
+    expect(message).not.toContain(DISTINCTIVE_RESEND_API_KEY);
   });
 });
