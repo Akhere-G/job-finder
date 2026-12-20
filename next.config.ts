@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   logging: {
     incomingRequests: {
-      ignore: [/^\/(?:search|jobs)\?/],
+      ignore: [/^\/(?:search|jobs)\?/, /^\/api\/auth\//],
     },
   },
   experimental: {
