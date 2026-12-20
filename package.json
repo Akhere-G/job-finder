@@ -23,11 +23,13 @@
     "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.31",
     "@radix-ui/react-label": "^2.1.20",
     "@radix-ui/react-separator": "^1.2.3",
     "@radix-ui/react-slot": "^1.5.3",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
+    "better-auth": "1.7.31",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^1.0.0-rc.6",
