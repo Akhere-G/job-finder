@@ -35,10 +35,22 @@ const day = new Ratelimit({
   limiter: Ratelimit.fixedWindow(config.SEARCH_RATE_LIMIT_PER_DAY, "1 d"),
 });
 
-type SearchRateLimit =
+const authMinute = new Ratelimit({
+  ...settings,
+  prefix: "buzzscout:auth:minute",
+  limiter: Ratelimit.fixedWindow(config.AUTH_RATE_LIMIT_PER_MINUTE, "1 m"),
+});
+
+type RateLimit =
   | { status: "allowed" }
   | { status: "invalid-client" }
   | { status: "limited"; retryAfterSeconds: number };
+
+type FailureReason = "timeout" | "unavailable";
+
+type LimitCheck = RateLimit | { status: "failed"; reason: FailureReason };
+
+type AuthRateLimit = RateLimit | { status: "unavailable" };
 
 function readClientIp(forwardedFor: string | null): string | undefined {
   const ip = forwardedFor
@@ -52,37 +64,29 @@ function readClientIp(forwardedFor: string | null): string | undefined {
   if (family === 6) return new URL(`http://[${ip}]/`).hostname.slice(1, -1);
 }
 
-function allowAfterServiceFailure(
-  reason: "timeout" | "unavailable",
-): SearchRateLimit {
-  console.warn(
-    JSON.stringify({
-      code: "RATE_LIMIT_FAIL_OPEN",
-      reason,
-      requestId: randomUUID(),
-    }),
-  );
-  return { status: "allowed" };
-}
-
-export async function checkSearchRateLimit(
-  forwardedFor: string | null,
-): Promise<SearchRateLimit> {
+function identifyClient(forwardedFor: string | null): string | undefined {
   const ip = readClientIp(forwardedFor);
-  if (!ip) return { status: "invalid-client" };
+  if (!ip) return;
 
-  const identifier = createHmac("sha256", config.RATE_LIMIT_SECRET)
+  return createHmac("sha256", config.RATE_LIMIT_SECRET)
     .update(ip)
     .digest("hex");
+}
+
+async function checkLimits(
+  forwardedFor: string | null,
+  limiters: Ratelimit[],
+): Promise<LimitCheck> {
+  const identifier = identifyClient(forwardedFor);
+  if (!identifier) return { status: "invalid-client" };
 
   try {
-    const limits = await Promise.all([
-      minute.limit(identifier),
-      day.limit(identifier),
-    ]);
+    const limits = await Promise.all(
+      limiters.map((limiter) => limiter.limit(identifier)),
+    );
 
     if (limits.some((limit) => limit.reason === "timeout")) {
-      return allowAfterServiceFailure("timeout");
+      return { status: "failed", reason: "timeout" };
     }
 
     const denied = limits.filter((limit) => !limit.success);
@@ -97,10 +101,37 @@ export async function checkSearchRateLimit(
       ),
     };
   } catch (error) {
-    return allowAfterServiceFailure(
-      error instanceof DOMException && error.name === "TimeoutError"
-        ? "timeout"
-        : "unavailable",
-    );
+    const timedOut =
+      error instanceof DOMException && error.name === "TimeoutError";
+    return { status: "failed", reason: timedOut ? "timeout" : "unavailable" };
   }
+}
+
+function logServiceFailure(
+  code: "RATE_LIMIT_FAIL_OPEN" | "RATE_LIMIT_FAIL_CLOSED",
+  reason: FailureReason,
+  requestId: string,
+): void {
+  console.warn(JSON.stringify({ code, reason, requestId }));
+}
+
+export async function checkSearchRateLimit(
+  forwardedFor: string | null,
+): Promise<RateLimit> {
+  const check = await checkLimits(forwardedFor, [minute, day]);
+  if (check.status !== "failed") return check;
+
+  logServiceFailure("RATE_LIMIT_FAIL_OPEN", check.reason, randomUUID());
+  return { status: "allowed" };
+}
+
+export async function checkAuthRateLimit(
+  forwardedFor: string | null,
+  requestId: string,
+): Promise<AuthRateLimit> {
+  const check = await checkLimits(forwardedFor, [authMinute]);
+  if (check.status !== "failed") return check;
+
+  logServiceFailure("RATE_LIMIT_FAIL_CLOSED", check.reason, requestId);
+  return { status: "unavailable" };
 }

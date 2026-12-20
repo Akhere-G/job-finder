@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockUpstash } from "../../helpers/mock-upstash";
 
 vi.mock("server-only", () => ({}));
 
@@ -15,39 +16,6 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const RESULTS_URL = "https://buzzscout.example/jobs?roles=Backend+Engineer";
 
 const fetchUpstash = vi.fn<typeof fetch>();
-
-function mockRedis() {
-  const counters = new Map<string, number>();
-
-  function respond(command: unknown) {
-    if (!Array.isArray(command)) throw new Error("Expected a Redis command");
-    const [operation, , keyCount, key, limit, window, increment] = command;
-    if (
-      !["eval", "evalsha"].includes(String(operation).toLowerCase()) ||
-      Number(keyCount) !== 1 ||
-      typeof key !== "string" ||
-      ![MINUTE_MS, DAY_MS].includes(Number(window))
-    ) {
-      throw new Error("Expected a fixed-window Redis counter");
-    }
-    const count = (counters.get(key) ?? 0) + Number(increment);
-    counters.set(key, count);
-    return { result: [count, Number(limit)] };
-  }
-
-  fetchUpstash.mockImplementation(async (url, init) => {
-    const body = init?.body;
-    if (!String(url).startsWith(UPSTASH_URL) || typeof body !== "string") {
-      throw new Error("Expected an Upstash REST request");
-    }
-    const commands: unknown = JSON.parse(body);
-    if (!Array.isArray(commands)) throw new Error("Expected a Redis payload");
-    return Response.json(
-      Array.isArray(commands[0]) ? commands.map(respond) : respond(commands),
-    );
-  });
-  return counters;
-}
 
 async function search(forwardedFor = CLIENT_IP, url = RESULTS_URL) {
   const { proxy } = await import("@/proxy");
@@ -84,7 +52,7 @@ describe("guest search rate limiting", () => {
   });
 
   it("returns 429 with Retry-After after 20 searches in one minute and resets at the boundary", async () => {
-    mockRedis();
+    mockUpstash(fetchUpstash, UPSTASH_URL);
     for (let index = 0; index < 20; index++) {
       expect((await search()).status).toBe(200);
     }
@@ -99,7 +67,7 @@ describe("guest search rate limiting", () => {
   });
 
   it("returns 429 on the 201st daily search and waits for both windows to reset", async () => {
-    mockRedis();
+    mockUpstash(fetchUpstash, UPSTASH_URL);
     for (let minute = 0; minute < 10; minute++) {
       vi.setSystemTime(MIDNIGHT + minute * MINUTE_MS);
       for (let index = 0; index < 20; index++) {
@@ -121,7 +89,7 @@ describe("guest search rate limiting", () => {
   });
 
   it("keeps forwarded prefixes out of each client's quota and sends only HMAC identifiers", async () => {
-    const counters = mockRedis();
+    const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
     for (let index = 0; index < 20; index++) {
       expect((await search(`${OTHER_IP}, ${CLIENT_IP}`)).status).toBe(200);
     }
@@ -146,7 +114,7 @@ describe("guest search rate limiting", () => {
 
   it("uses the configured trusted hop and does not fall back to another forwarded address", async () => {
     vi.stubEnv("RATE_LIMIT_TRUSTED_HOPS", "2");
-    const counters = mockRedis();
+    const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
 
     expect(
       (await search(`${OTHER_IP}, ${CLIENT_IP}, ${PROXY_IP}`)).status,
@@ -206,7 +174,7 @@ describe("guest search rate limiting", () => {
   });
 
   it("does not consume a search quota for invalid or missing criteria", async () => {
-    mockRedis();
+    mockUpstash(fetchUpstash, UPSTASH_URL);
 
     expect(
       (await search(CLIENT_IP, "https://buzzscout.example/jobs")).status,
