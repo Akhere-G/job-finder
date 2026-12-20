@@ -7,7 +7,7 @@ const MAX_SKILLS = 15;
 const MAX_SKILL_LENGTH = 40;
 const MAX_YEARS_EXPERIENCE = 50;
 const MIN_LIMIT = 10;
-const MAX_LIMIT = 20;
+export const MAX_LIMIT = 20;
 
 const requiredText = (field: string, maxLength: number) =>
   z
