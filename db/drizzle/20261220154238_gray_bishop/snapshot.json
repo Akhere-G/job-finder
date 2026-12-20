@@ -1,0 +1,130 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "213fa914-50cb-43c8-9d8d-70c4e7dc7068",
+  "prevIds": [
+    "e4bab561-9ded-4966-8c1c-54d8a04c609c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_activity_days"
+      ],
+      "writes": [
+        "s|tbl|public.user_activity_days",
+        "n|tbl|public.user_activity_days",
+        "e|tbl|public.user_activity_days",
+        "n|rel|public.user_activity_days",
+        "n|type|public.user_activity_days",
+        "n|rel|public.user_activity_days_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_activity_days"
+      ],
+      "writes": [
+        "s|fk|public.user_activity_days.user_activity_days_user_id_users_id_fkey",
+        "n|fk|public.user_activity_days.user_activity_days_user_id_users_id_fkey",
+        "e|fk|public.user_activity_days.user_activity_days_user_id_users_id_fkey",
+        "n|con|public.user_activity_days.user_activity_days_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_activity_days",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_activity_days.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_activity_days",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_activity_days",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_activity_days",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_activity_days",
+        "name": "user_activity_days_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_activity_days",
+        "name": "user_activity_days_pkey",
+        "columns": [
+          "user_id",
+          "day"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
