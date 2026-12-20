@@ -66,6 +66,12 @@ describe("guest search rate limiting", () => {
     vi.stubEnv("RATE_LIMIT_TRUSTED_HOPS", "1");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", UPSTASH_URL);
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "example-redis-token");
+    vi.stubEnv("BETTER_AUTH_SECRET", "example-auth-secret-0123456789abcdef");
+    vi.stubEnv("BETTER_AUTH_URL", "https://buzzscout.example");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "example-google-client-id");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "example-google-client-secret");
+    vi.stubEnv("RESEND_API_KEY", "example-resend-api-key");
+    vi.stubEnv("EMAIL_FROM", "BuzzScout <hello@buzzscout.example>");
     vi.stubGlobal("fetch", fetchUpstash);
   });
 

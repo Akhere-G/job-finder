@@ -5,10 +5,11 @@ const SEARCH_DEADLINE_SECONDS = 12;
 const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
 const SEARCH_RATE_LIMIT_PER_DAY = 200;
-const RATE_LIMIT_SECRET_MIN_LENGTH = 32;
+const SECRET_MIN_LENGTH = 32;
 const DEFAULT_RATE_LIMIT_TRUSTED_HOPS = 1;
 const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
 const HTTPS_PROTOCOL = /^https$/;
+const HTTP_OR_HTTPS_PROTOCOL = /^https?$/;
 
 const FIXED_SETTINGS = {
   BOARD_FRESHNESS_HOURS,
@@ -20,7 +21,7 @@ const FIXED_SETTINGS = {
 
 const configSchema = z.object({
   DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
-  RATE_LIMIT_SECRET: z.string().trim().min(RATE_LIMIT_SECRET_MIN_LENGTH),
+  RATE_LIMIT_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
   RATE_LIMIT_TRUSTED_HOPS: z
     .string()
     .trim()
@@ -30,6 +31,12 @@ const configSchema = z.object({
     .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
   UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
+  BETTER_AUTH_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+  BETTER_AUTH_URL: z.url({ protocol: HTTP_OR_HTTPS_PROTOCOL }),
+  GOOGLE_CLIENT_ID: z.string().trim().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
+  RESEND_API_KEY: z.string().trim().min(1),
+  EMAIL_FROM: z.string().trim().min(1),
 });
 
 export type Config = z.infer<typeof configSchema> & typeof FIXED_SETTINGS;

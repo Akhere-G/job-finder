@@ -88,6 +88,12 @@ jobs:
       RATE_LIMIT_SECRET: ci-placeholder-rate-limit-secret-not-real
       UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-token
+      BETTER_AUTH_SECRET: ci-placeholder-better-auth-secret-not-real
+      BETTER_AUTH_URL: http://localhost:3000
+      GOOGLE_CLIENT_ID: ci-placeholder-google-client-id
+      GOOGLE_CLIENT_SECRET: ci-placeholder-google-client-secret
+      RESEND_API_KEY: ci-placeholder-resend-api-key
+      EMAIL_FROM: BuzzScout <noreply@ci-placeholder.invalid>
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

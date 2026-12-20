@@ -17,6 +17,12 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build \
     RATE_LIMIT_SECRET=build-placeholder-rate-limit-key \
     UPSTASH_REDIS_REST_URL=https://example.invalid \
     UPSTASH_REDIS_REST_TOKEN=build-placeholder \
+    BETTER_AUTH_SECRET=build-placeholder-better-auth-secret \
+    BETTER_AUTH_URL=https://example.invalid \
+    GOOGLE_CLIENT_ID=build-placeholder \
+    GOOGLE_CLIENT_SECRET=build-placeholder \
+    RESEND_API_KEY=build-placeholder \
+    EMAIL_FROM="BuzzScout <noreply@example.invalid>" \
     npm run build
 
 FROM base AS runner
