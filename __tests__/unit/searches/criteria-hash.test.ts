@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { canonicaliseCriteria } from "@/lib/domain/canonicalise-criteria";
 import { criteriaHash } from "@/lib/searches/criteria-hash";
@@ -46,6 +47,28 @@ describe("criteriaHash", () => {
 
     expect(Object.keys(reordered)).not.toEqual(Object.keys(canonical));
     expect(criteriaHash(reordered)).toBe(criteriaHash(canonical));
+  });
+
+  it("orders keys by UTF-16 code unit so the hash does not depend on the locale", () => {
+    const canonical = canonicaliseCriteria(CRITERIA);
+    const withMixedCaseKeys = { ...canonical, alpha: 1, Zeta: 2 };
+    const expectedJson = JSON.stringify({
+      Zeta: 2,
+      alpha: 1,
+      location: canonical.location,
+      minSalary: canonical.minSalary,
+      roles: canonical.roles,
+      salaryCurrency: canonical.salaryCurrency,
+      salaryPeriod: canonical.salaryPeriod,
+      schemaVersion: canonical.schemaVersion,
+      skills: canonical.skills,
+      workMode: canonical.workMode,
+      yearsExperience: canonical.yearsExperience,
+    });
+
+    expect(criteriaHash(withMixedCaseKeys)).toBe(
+      createHash("sha256").update(expectedJson).digest("hex"),
+    );
   });
 
   it("gives one hash to reordered, differently cased and duplicated criteria", () => {
