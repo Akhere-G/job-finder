@@ -26,16 +26,16 @@ export default function Home() {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
-            href="/onboarding"
+            href="/search"
             className="inline-flex min-h-11 items-center rounded-md border border-(--primary-border) bg-primary px-5 font-semibold hover:bg-primary-hover"
           >
-            Get started
+            Start a search
           </Link>
           <Link
-            href="/search"
+            href="/onboarding"
             className="inline-flex min-h-11 items-center rounded-md border border-divider bg-surface px-5 font-semibold hover:bg-background"
           >
-            Start a search
+            Get started
           </Link>
           <Link
             href="/sign-in"
