@@ -40,7 +40,7 @@ export async function emptyTables(): Promise<void> {
 
 export async function emptyAuthTables(): Promise<void> {
   await testDb.execute(
-    sql`TRUNCATE TABLE ${sessions}, ${accounts}, ${verifications}, ${users};`,
+    sql`TRUNCATE TABLE ${sessions}, ${accounts}, ${verifications}, ${users} CASCADE;`,
   );
 }
 
