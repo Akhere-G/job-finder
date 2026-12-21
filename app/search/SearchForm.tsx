@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
 import {
   Controller,
   useForm,
@@ -11,13 +10,8 @@ import {
   type UseFormRegisterReturn,
 } from "react-hook-form";
 import { flattenError } from "zod";
+import FormField from "@/components/FormField";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -96,53 +90,6 @@ const resolveSearchForm: Resolver<
   };
 };
 
-type FieldControlProps = {
-  id: string;
-  "aria-invalid": true | undefined;
-  "aria-describedby": string | undefined;
-};
-
-function SearchField({
-  name,
-  label,
-  description,
-  error,
-  children,
-}: {
-  name: string;
-  label: string;
-  description?: string;
-  error?: string;
-  children: (props: FieldControlProps) => ReactNode;
-}) {
-  const descriptionId = `${name}-hint`;
-  const errorId = `${name}-error`;
-  const describedBy = [description && descriptionId, error && errorId]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <Field data-invalid={Boolean(error)} className="min-w-0 gap-1.5">
-      <FieldLabel htmlFor={name} className="font-semibold">
-        {label}
-      </FieldLabel>
-      {description && (
-        <FieldDescription id={descriptionId}>{description}</FieldDescription>
-      )}
-      {children({
-        id: name,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": describedBy || undefined,
-      })}
-      {error && (
-        <FieldError id={errorId} role={undefined}>
-          {error}
-        </FieldError>
-      )}
-    </Field>
-  );
-}
-
 function SearchSelect({
   registration,
   label,
@@ -155,7 +102,7 @@ function SearchSelect({
   error?: string;
 }) {
   return (
-    <SearchField name={registration.name} label={label} error={error}>
+    <FormField id={registration.name} label={label} error={error}>
       {(props) => (
         <NativeSelect {...registration} {...props} required>
           {Object.entries(options).map(([value, text]) => (
@@ -165,7 +112,7 @@ function SearchSelect({
           ))}
         </NativeSelect>
       )}
-    </SearchField>
+    </FormField>
   );
 }
 
@@ -217,8 +164,8 @@ export default function SearchForm({
         name="roles"
         control={control}
         render={({ field, fieldState }) => (
-          <SearchField
-            name={field.name}
+          <FormField
+            id={field.name}
             label="Roles"
             description="Enter a job title, then press Enter or choose Add role. Add up to five roles."
             error={fieldState.error?.message}
@@ -226,7 +173,7 @@ export default function SearchForm({
             {(props) => (
               <TokenInput {...field} {...props} aria-required="true" />
             )}
-          </SearchField>
+          </FormField>
         )}
       />
       <SearchSelect
@@ -241,8 +188,8 @@ export default function SearchForm({
         options={workModeLabels}
         error={errors.workMode?.message}
       />
-      <SearchField
-        name="yearsExperience"
+      <FormField
+        id="yearsExperience"
         label="Years of experience (optional)"
         error={errors.yearsExperience?.message}
       >
@@ -253,16 +200,16 @@ export default function SearchForm({
             inputMode="numeric"
           />
         )}
-      </SearchField>
-      <SearchField
-        name="minSalary"
+      </FormField>
+      <FormField
+        id="minSalary"
         label="Minimum salary (optional)"
         error={errors.minSalary?.message}
       >
         {(props) => (
           <Input {...register("minSalary")} {...props} inputMode="numeric" />
         )}
-      </SearchField>
+      </FormField>
       {salaryEntered && (
         <div className="grid gap-3 border-s-2 border-border ps-3 sm:grid-cols-2">
           <SearchSelect
@@ -283,14 +230,14 @@ export default function SearchForm({
         name="skills"
         control={control}
         render={({ field, fieldState }) => (
-          <SearchField
-            name={field.name}
+          <FormField
+            id={field.name}
             label="Skills (optional)"
             description="Enter a skill, then press Enter or choose Add skill. Add up to 15 skills."
             error={fieldState.error?.message}
           >
             {(props) => <TokenInput {...field} {...props} />}
-          </SearchField>
+          </FormField>
         )}
       />
       <div className="flex flex-wrap gap-2 pt-2">
