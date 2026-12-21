@@ -24,12 +24,26 @@ export default function Home() {
           Tell us what matters. We&apos;ll surface UK tech roles worth your
           time.
         </p>
-        <Link
-          href="/search"
-          className="mt-6 inline-flex min-h-11 items-center rounded-md border border-(--primary-border) bg-primary px-5 font-semibold hover:bg-primary-hover"
-        >
-          Start a search
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            href="/onboarding"
+            className="inline-flex min-h-11 items-center rounded-md border border-(--primary-border) bg-primary px-5 font-semibold hover:bg-primary-hover"
+          >
+            Get started
+          </Link>
+          <Link
+            href="/search"
+            className="inline-flex min-h-11 items-center rounded-md border border-divider bg-surface px-5 font-semibold hover:bg-background"
+          >
+            Start a search
+          </Link>
+          <Link
+            href="/sign-in"
+            className="inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-4"
+          >
+            Sign in
+          </Link>
+        </div>
       </div>
 
       <section
