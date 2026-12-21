@@ -43,3 +43,8 @@ export const companySizeBandEnum = pgEnum("company_size_band", [
   "unknown",
 ]);
 export const fetchStatusEnum = pgEnum("fetch_status", ["ok", "error"]);
+export const savedSearchStatusEnum = pgEnum("saved_search_status", [
+  "active",
+  "paused",
+  "archived",
+]);

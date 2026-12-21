@@ -4,31 +4,70 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { authClient } from "@/lib/auth/client";
+import AccountMenu from "./AccountMenu";
 
-const links = [
+type NavLink = { label: string; href: string };
+
+const guestLinks: NavLink[] = [
   { label: "Search", href: "/search" },
   { label: "Saved", href: "/saved" },
-] as const;
+];
 
-function SiteNavigation({ pathname }: { pathname?: string }) {
+const memberLinks: NavLink[] = [
+  { label: "Search", href: "/search" },
+  { label: "Searches", href: "/searches" },
+  { label: "Saved", href: "/saved" },
+  { label: "Applications", href: "/applications" },
+];
+
+const signInLink: NavLink = { label: "Sign in", href: "/sign-in" };
+
+type Visitor = "loading" | "guest" | "member";
+
+function linksFor(visitor: Visitor): NavLink[] {
+  if (visitor === "member") return memberLinks;
+  if (visitor === "guest") return [...guestLinks, signInLink];
+  return guestLinks;
+}
+
+function SiteNavigation({
+  pathname,
+  visitor = "loading",
+}: {
+  pathname?: string;
+  visitor?: Visitor;
+}) {
   return (
-    <nav aria-label="Main" className="flex flex-wrap gap-1">
-      {links.map(({ label, href }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={pathname === href ? "page" : undefined}
-          className="hover:bg-background aria-[current=page]:bg-primary inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold"
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <nav aria-label="Main" className="flex flex-wrap gap-1">
+        {linksFor(visitor).map(({ label, href }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className="hover:bg-background aria-[current=page]:bg-primary inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {visitor === "member" && <AccountMenu />}
+    </>
   );
 }
 
+function visitorFrom({
+  data,
+  isPending,
+}: ReturnType<typeof authClient.useSession>): Visitor {
+  if (isPending) return "loading";
+  return data ? "member" : "guest";
+}
+
 function CurrentSiteNavigation() {
-  return <SiteNavigation pathname={usePathname()} />;
+  const visitor = visitorFrom(authClient.useSession());
+  return <SiteNavigation pathname={usePathname()} visitor={visitor} />;
 }
 
 export default function SiteHeader() {

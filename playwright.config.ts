@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { EMAIL_OUTBOX_PATH } from "./e2e/email-outbox";
 
 const isCi = Boolean(process.env.CI);
 const e2eDatabaseUrl = process.env.E2E_DATABASE_URL;
@@ -41,14 +42,16 @@ export default defineConfig({
       UPSTASH_REDIS_REST_URL: "https://127.0.0.1:1",
       UPSTASH_REDIS_REST_TOKEN: "playwright-fixture-token",
       BETTER_AUTH_SECRET: "playwright-fixture-auth-key-not-a-secret",
-      BETTER_AUTH_URL: "http://localhost:3000",
+      BETTER_AUTH_URL: baseURL,
       GOOGLE_CLIENT_ID: "playwright-fixture-google-client-id",
       GOOGLE_CLIENT_SECRET: "playwright-fixture-google-client-secret",
       RESEND_API_KEY: "playwright-fixture-resend-key",
       EMAIL_FROM: "BuzzScout <noreply@example.invalid>",
+      E2E_EMAIL_OUTBOX: EMAIL_OUTBOX_PATH,
       NODE_OPTIONS: [
         process.env.NODE_OPTIONS,
         "--require=./e2e/upstash-fixture.cjs",
+        "--require=./e2e/auth-providers-fixture.cjs",
       ]
         .filter(Boolean)
         .join(" "),
