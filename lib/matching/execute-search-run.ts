@@ -13,6 +13,9 @@ import {
   SEARCH_DEADLINE_SECONDS,
 } from "@/lib/config/parse-config";
 import { toSearchCriteria } from "@/lib/domain/to-search-criteria";
+import type { Embedder } from "@/lib/embeddings/bedrock-embedder";
+import { EmbeddingProviderError } from "@/lib/embeddings/embedding-provider-error";
+import { ensureQueryEmbeddings } from "@/lib/embeddings/ensure-query-embeddings";
 import {
   refreshStaleBoards,
   type BoardAdapters,
@@ -35,6 +38,7 @@ export type ExecuteSearchRunDeps = {
   freshnessHours?: number;
   leaseMs?: number;
   deadlineMs?: number;
+  embedder?: Embedder;
 };
 
 export type ExecuteSearchRunResult = {
@@ -55,6 +59,8 @@ export const SCORING_VERSION = "rules-v1";
 
 const DEFAULT_LEASE_MS = 60 * 1000;
 const DEFAULT_DEADLINE_MS = SEARCH_DEADLINE_SECONDS * 1000;
+
+const UNKNOWN_EMBEDDING_FAILURE = "unknown";
 
 const ERROR_CODES = {
   invalidCriteria: "invalid_criteria",
@@ -145,6 +151,23 @@ async function refreshWithinDeadline(
   }
 }
 
+async function embedQueries(
+  run: ClaimedRun,
+  { db, embedder, now }: ExecuteSearchRunDeps,
+): Promise<void> {
+  if (!embedder) return;
+  try {
+    await ensureQueryEmbeddings({ db, embedder, now: now() }, run);
+  } catch (error) {
+    logEvent("embedding_failed", run.id, {
+      code:
+        error instanceof EmbeddingProviderError
+          ? error.code
+          : UNKNOWN_EMBEDDING_FAILURE,
+    });
+  }
+}
+
 async function findMatches(
   run: ClaimedRun,
   deps: ExecuteSearchRunDeps,
@@ -171,6 +194,8 @@ async function findMatches(
   } finally {
     refreshStopped = true;
   }
+
+  await embedQueries(run, deps);
 
   const { boards, ranked } = await readCatalogue(db, criteria);
   const { partialCoverage } = summariseCoverage(boards, {
