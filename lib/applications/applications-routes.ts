@@ -9,6 +9,7 @@ import {
   type Authenticate,
 } from "@/lib/api/read-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
+import { logProductEvent } from "@/lib/metrics/product-events";
 import {
   deleteOwnedApplication,
   findJobClosedAt,
@@ -103,6 +104,9 @@ export function createApplicationHandlers(deps: ApplicationRouteDeps) {
         );
         return { application, closedAt: job.closedAt };
       });
+      if (saved.application.statusChanged) {
+        logProductEvent("application_status_changed", userId);
+      }
       return dataResponse(
         saved.application.created ? CREATED : OK,
         {

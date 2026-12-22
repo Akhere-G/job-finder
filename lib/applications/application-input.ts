@@ -58,6 +58,10 @@ const cursorSchema = z.string().transform((value, context) => {
 
 export const listApplicationsQuerySchema = z.object({
   status: z.enum(APPLICATION_STATUSES).optional(),
+  tracked: z
+    .literal("true")
+    .transform(() => true)
+    .optional(),
   reviewState: z.enum(REVIEW_STATES).optional(),
   limit: z.coerce
     .number()
@@ -71,3 +75,9 @@ export const listApplicationsQuerySchema = z.object({
 export type ListApplicationsQuery = z.output<
   typeof listApplicationsQuerySchema
 >;
+
+export const MAX_IMPORT_JOB_IDS = 200;
+
+export const importSavedJobsSchema = z.strictObject({
+  jobIds: z.array(z.string()).max(MAX_IMPORT_JOB_IDS),
+});

@@ -3,6 +3,7 @@ import * as z from "zod";
 import { profiles } from "@/db/profile-schema";
 import { readIdempotentMutation } from "@/lib/api/read-idempotent-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
+import { logProductEvent } from "@/lib/metrics/product-events";
 import {
   createSavedSearchWithFirstRun,
   creationIdempotencyKey,
@@ -53,6 +54,7 @@ export function createOnboardingHandler(deps: CreationRouteDeps) {
     };
 
     try {
+      let replayed = false;
       const created = await db.transaction(async (tx) => {
         const prior = await findPriorCreation(tx, search);
         if (prior) {
@@ -62,6 +64,7 @@ export function createOnboardingHandler(deps: CreationRouteDeps) {
             prior.searchRun,
             body.profile,
           );
+          replayed = true;
           return prior;
         }
 
@@ -79,6 +82,7 @@ export function createOnboardingHandler(deps: CreationRouteDeps) {
         );
         return first;
       });
+      if (!replayed) logProductEvent("onboarding_completed", userId);
       const { savedSearch, searchRun } = await runCreatedSearch(
         deps,
         created,

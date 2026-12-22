@@ -123,6 +123,8 @@ type RequestOptions = {
   rawBody?: string;
 };
 
+const PRODUCT_EVENT_LINE = /\{"event":"onboarding_completed"[^}]*\}/;
+
 describe("POST /api/onboarding", () => {
   let harness: AuthHarness;
   let users: SignedInUsers;
@@ -351,7 +353,8 @@ describe("POST /api/onboarding", () => {
     expect(body.data.searchRun.errorCode).toMatch(/^[a-z][a-z0-9_]*$/);
     expect(await profilesOf(users.userA.id)).toHaveLength(1);
     expect(await savedSearchesOf(users.userA.id)).toHaveLength(1);
-    expect(logged()).not.toContain(users.userA.id);
+    const failureLogs = logged().replace(PRODUCT_EVENT_LINE, "");
+    expect(failureLogs).not.toContain(users.userA.id);
   });
 
   it("answers 409 ONBOARDING_COMPLETE for a new key and creates and changes nothing", async () => {

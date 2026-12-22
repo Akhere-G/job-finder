@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { SavedJobsImport } from "@/components/applications/SavedJobsImport";
 import { authClient } from "@/lib/auth/client";
 import AccountMenu from "./AccountMenu";
 
@@ -52,7 +53,12 @@ function SiteNavigation({
           </Link>
         ))}
       </nav>
-      {visitor === "member" && <AccountMenu />}
+      {visitor === "member" && (
+        <>
+          <AccountMenu />
+          <SavedJobsImport autoOpen />
+        </>
+      )}
     </>
   );
 }

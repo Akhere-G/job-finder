@@ -1,14 +1,17 @@
 import * as z from "zod";
+import { MAX_IMPORT_JOB_IDS } from "@/lib/applications/application-input";
 import { requestJson } from "@/lib/api/request-json";
 import {
   APPLICATION_STATUSES,
   REVIEW_STATES,
   type ApplicationChange,
+  type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
 
 const APPLICATIONS_PATH = "/api/applications";
 
 export const SAVED_JOBS_PAGE_SIZE = 20;
+export const TRACKED_JOBS_PAGE_SIZE = 20;
 
 const savedApplicationSchema = z.object({
   jobId: z.uuid(),
@@ -45,17 +48,75 @@ export async function saveApplicationChange(
   return response?.ok === true;
 }
 
-export async function loadSavedApplications(
-  cursor: string,
+async function loadApplicationsPage(
+  query: URLSearchParams,
 ): Promise<SavedApplicationsPage | null> {
-  const query = new URLSearchParams({
-    reviewState: "saved",
-    limit: String(SAVED_JOBS_PAGE_SIZE),
-    cursor,
-  });
   const response = await requestJson(`${APPLICATIONS_PATH}?${query}`);
   if (!response?.ok) return null;
 
   const page = savedApplicationsPageSchema.safeParse(response.json);
   return page.success ? page.data.data : null;
+}
+
+export function loadSavedApplications(
+  cursor: string,
+): Promise<SavedApplicationsPage | null> {
+  return loadApplicationsPage(
+    new URLSearchParams({
+      reviewState: "saved",
+      limit: String(SAVED_JOBS_PAGE_SIZE),
+      cursor,
+    }),
+  );
+}
+
+export function loadTrackedApplications(
+  status: ApplicationStatus | undefined,
+  cursor: string,
+): Promise<SavedApplicationsPage | null> {
+  const query = new URLSearchParams({
+    tracked: "true",
+    limit: String(TRACKED_JOBS_PAGE_SIZE),
+    cursor,
+  });
+  if (status) query.set("status", status);
+  return loadApplicationsPage(query);
+}
+
+const importResultSchema = z.object({
+  data: z.object({
+    imported: z.number(),
+    alreadySaved: z.number(),
+    ignored: z.number(),
+  }),
+});
+
+export type ImportResult = z.output<typeof importResultSchema>["data"];
+
+async function importBatch(jobIds: string[]): Promise<ImportResult | null> {
+  const response = await requestJson("/api/imports/saved-jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jobIds }),
+  });
+  if (!response?.ok) return null;
+
+  const result = importResultSchema.safeParse(response.json);
+  return result.success ? result.data.data : null;
+}
+
+export async function importSavedJobs(
+  jobIds: string[],
+): Promise<ImportResult | null> {
+  const total: ImportResult = { imported: 0, alreadySaved: 0, ignored: 0 };
+  for (let start = 0; start < jobIds.length; start += MAX_IMPORT_JOB_IDS) {
+    const result = await importBatch(
+      jobIds.slice(start, start + MAX_IMPORT_JOB_IDS),
+    );
+    if (!result) return null;
+    total.imported += result.imported;
+    total.alreadySaved += result.alreadySaved;
+    total.ignored += result.ignored;
+  }
+  return total;
 }

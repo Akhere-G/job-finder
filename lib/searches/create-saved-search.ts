@@ -134,7 +134,11 @@ export async function createSavedSearchOnce(
   tx: Transaction,
   search: NewSavedSearch,
   now: Date,
-): Promise<CreatedSavedSearch> {
+): Promise<CreatedSavedSearch & { replayed: boolean }> {
   const prior = await findPriorCreation(tx, search);
-  return prior ?? createSavedSearchWithFirstRun(tx, search, now);
+  if (prior) return { ...prior, replayed: true };
+  return {
+    ...(await createSavedSearchWithFirstRun(tx, search, now)),
+    replayed: false,
+  };
 }

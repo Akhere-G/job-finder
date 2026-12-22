@@ -121,3 +121,7 @@ export function removeSavedJob(jobId: string): boolean {
     return jobs.filter((job) => job.jobId !== jobId);
   });
 }
+
+export function clearSavedJobs(): boolean {
+  return updateSavedJobs(() => []);
+}

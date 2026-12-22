@@ -20,7 +20,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "db:seed:validate": "tsx scripts/validate-seed.ts",
-    "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts"
+    "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts",
+    "db:prune-activity": "tsx --env-file=.env scripts/prune-activity-days.ts",
+    "metrics": "tsx --env-file=.env scripts/beta-metrics.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.31",

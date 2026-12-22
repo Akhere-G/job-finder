@@ -1,4 +1,4 @@
-import { date, pgTable, primaryKey, uuid } from "drizzle-orm/pg-core";
+import { date, index, pgTable, primaryKey, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 
 export const userActivityDays = pgTable(
@@ -9,5 +9,8 @@ export const userActivityDays = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     day: date("day").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.userId, table.day] })],
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day] }),
+    index("user_activity_days_day_idx").on(table.day),
+  ],
 );
