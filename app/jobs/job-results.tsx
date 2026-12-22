@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import { SaveToggle } from "@/app/saved/save-toggle";
+import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
+import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
 import { searchHref } from "@/lib/search/search-query";
@@ -25,7 +28,16 @@ function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
   );
 }
 
-function JobCard({ job }: { job: SearchJob }) {
+type ApplicationStates = Record<string, ApplicationSummary> | null;
+
+function JobCard({
+  job,
+  applicationStates,
+}: {
+  job: SearchJob;
+  applicationStates: ApplicationStates;
+}) {
+  const application = applicationStates?.[job.jobId] ?? null;
   const { salary } = job;
   const salaryNotComparable =
     "Salary not comparable in your chosen currency and period";
@@ -101,7 +113,16 @@ function JobCard({ job }: { job: SearchJob }) {
             jobId={job.jobId}
             title={job.title}
             employerName={job.company.name}
+            account={applicationStates ? { application } : undefined}
           />
+          {applicationStates && (
+            <ApplicationStatusSelect
+              jobId={job.jobId}
+              title={job.title}
+              employerName={job.company.name}
+              status={application?.status ?? "not_applied"}
+            />
+          )}
         </div>
       </div>
     </li>
@@ -139,6 +160,9 @@ export default async function JobResults({
 
   const { results } = result.data;
   const { resultCount, oldestCheckAt, partialCoverage } = result.meta;
+  const applicationStates = await loadApplicationStatesAction(
+    results.map((job) => job.jobId),
+  );
   const checks = results.map((job) => job.lastCheckedAt).sort();
   const oldest = checks[0];
   const newest = checks.at(-1);
@@ -178,7 +202,11 @@ export default async function JobResults({
       {results.length > 0 ? (
         <ol className="grid gap-4" aria-label="Ranked jobs" role="list">
           {results.map((job) => (
-            <JobCard key={job.jobId} job={job} />
+            <JobCard
+              key={job.jobId}
+              job={job}
+              applicationStates={applicationStates}
+            />
           ))}
         </ol>
       ) : (

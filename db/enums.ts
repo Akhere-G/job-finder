@@ -1,4 +1,8 @@
 import { pgEnum } from "drizzle-orm/pg-core";
+import {
+  APPLICATION_STATUSES,
+  REVIEW_STATES,
+} from "../lib/domain/application-transitions";
 
 export const providerEnum = pgEnum("provider", [
   "greenhouse",
@@ -63,3 +67,8 @@ export const searchRunStatusEnum = pgEnum("search_run_status", [
   "superseded",
 ]);
 export const scoringMethodEnum = pgEnum("scoring_method", ["rules", "hybrid"]);
+export const applicationStatusEnum = pgEnum(
+  "application_status",
+  APPLICATION_STATUSES,
+);
+export const reviewStateEnum = pgEnum("review_state", REVIEW_STATES);

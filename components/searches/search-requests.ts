@@ -1,0 +1,94 @@
+import * as z from "zod";
+import { IDEMPOTENCY_KEY_HEADER } from "@/lib/api/idempotency-key";
+import { readApiFailure, requestJson } from "@/lib/api/request-json";
+import type { FieldDetail } from "@/lib/api/respond";
+
+const SAVED_SEARCHES_PATH = "/api/saved-searches";
+const CRITERIA_VERSION_CONFLICT = "CRITERIA_VERSION_CONFLICT";
+const INVALID_FIELD = "INVALID_FIELD";
+const RATE_LIMITED = "RATE_LIMITED";
+
+const runResponseSchema = z.object({
+  data: z.object({ searchRun: z.object({ status: z.string() }) }),
+});
+
+const updateResponseSchema = z.object({
+  data: z.object({
+    savedSearch: z.object({ criteriaVersion: z.number().optional() }),
+    searchRun: z.object({ status: z.string() }).nullable(),
+  }),
+});
+
+export type UpdateOutcome =
+  | {
+      kind: "saved";
+      criteriaVersion: number | undefined;
+      runStatus: string | null;
+    }
+  | { kind: "conflict" }
+  | { kind: "rejected"; details: FieldDetail[] }
+  | { kind: "unavailable" };
+
+export type RunOutcome =
+  | { kind: "ran"; status: string }
+  | { kind: "limited" }
+  | { kind: "unavailable" };
+
+function searchPath(searchId: string) {
+  return `${SAVED_SEARCHES_PATH}/${searchId}`;
+}
+
+export async function updateSavedSearch(
+  searchId: string,
+  body: unknown,
+): Promise<UpdateOutcome> {
+  const response = await requestJson(searchPath(searchId), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response) return { kind: "unavailable" };
+
+  const updated = updateResponseSchema.safeParse(response.json);
+  if (response.ok && updated.success) {
+    const { savedSearch, searchRun } = updated.data.data;
+    return {
+      kind: "saved",
+      criteriaVersion: savedSearch.criteriaVersion,
+      runStatus: searchRun?.status ?? null,
+    };
+  }
+  const failure = readApiFailure(response.json);
+  if (failure?.code === CRITERIA_VERSION_CONFLICT) return { kind: "conflict" };
+  if (failure?.code === INVALID_FIELD) {
+    return { kind: "rejected", details: failure.details };
+  }
+  return { kind: "unavailable" };
+}
+
+export async function runSavedSearchNow(
+  searchId: string,
+  idempotencyKey: string,
+): Promise<RunOutcome> {
+  const response = await requestJson(`${searchPath(searchId)}/runs`, {
+    method: "POST",
+    headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
+  });
+  if (!response) return { kind: "unavailable" };
+
+  const ran = runResponseSchema.safeParse(response.json);
+  if (response.ok && ran.success) {
+    return { kind: "ran", status: ran.data.data.searchRun.status };
+  }
+  const failure = readApiFailure(response.json);
+  return failure?.code === RATE_LIMITED
+    ? { kind: "limited" }
+    : { kind: "unavailable" };
+}
+
+export async function deleteSavedSearch(searchId: string): Promise<boolean> {
+  const response = await requestJson(searchPath(searchId), {
+    method: "DELETE",
+  });
+  return response?.ok === true;
+}

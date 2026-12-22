@@ -70,7 +70,7 @@ export function parseSearchValues(values: SearchValues) {
 }
 
 export function searchHref(
-  path: "/jobs" | "/search",
+  path: "/jobs" | "/search" | "/searches/new",
   criteria: SearchCriteria,
 ) {
   const query = new URLSearchParams();
@@ -88,4 +88,18 @@ export function searchHref(
   }
   for (const skill of criteria.skills ?? []) query.append("skills", skill);
   return `${path}?${query}`;
+}
+
+export function criteriaToSearchValues(criteria: SearchCriteria): SearchValues {
+  return {
+    roles: criteria.roles,
+    location: criteria.location,
+    workMode: criteria.workMode,
+    yearsExperience: String(criteria.yearsExperience ?? ""),
+    minSalary: String(criteria.minSalary ?? ""),
+    salaryPeriod: criteria.salaryPeriod ?? defaultSearchValues.salaryPeriod,
+    salaryCurrency:
+      criteria.salaryCurrency ?? defaultSearchValues.salaryCurrency,
+    skills: criteria.skills ?? [],
+  };
 }

@@ -41,14 +41,20 @@ const authMinute = new Ratelimit({
   limiter: Ratelimit.fixedWindow(config.AUTH_RATE_LIMIT_PER_MINUTE, "1 m"),
 });
 
-type RateLimit =
-  | { status: "allowed" }
-  | { status: "invalid-client" }
-  | { status: "limited"; retryAfterSeconds: number };
+const runNowHour = new Ratelimit({
+  ...settings,
+  prefix: "buzzscout:run-now:hour",
+  limiter: Ratelimit.fixedWindow(config.RUN_NOW_RATE_LIMIT_PER_HOUR, "1 h"),
+});
+
+type Allowance =
+  { status: "allowed" } | { status: "limited"; retryAfterSeconds: number };
+
+type RateLimit = Allowance | { status: "invalid-client" };
 
 type FailureReason = "timeout" | "unavailable";
 
-type LimitCheck = RateLimit | { status: "failed"; reason: FailureReason };
+type LimitCheck = Allowance | { status: "failed"; reason: FailureReason };
 
 type AuthRateLimit = RateLimit | { status: "unavailable" };
 
@@ -64,22 +70,21 @@ function readClientIp(forwardedFor: string | null): string | undefined {
   if (family === 6) return new URL(`http://[${ip}]/`).hostname.slice(1, -1);
 }
 
-function identifyClient(forwardedFor: string | null): string | undefined {
-  const ip = readClientIp(forwardedFor);
-  if (!ip) return;
-
+function hashIdentifier(value: string): string {
   return createHmac("sha256", config.RATE_LIMIT_SECRET)
-    .update(ip)
+    .update(value)
     .digest("hex");
 }
 
+function identifyClient(forwardedFor: string | null): string | undefined {
+  const ip = readClientIp(forwardedFor);
+  if (ip) return hashIdentifier(ip);
+}
+
 async function checkLimits(
-  forwardedFor: string | null,
+  identifier: string,
   limiters: Ratelimit[],
 ): Promise<LimitCheck> {
-  const identifier = identifyClient(forwardedFor);
-  if (!identifier) return { status: "invalid-client" };
-
   try {
     const limits = await Promise.all(
       limiters.map((limiter) => limiter.limit(identifier)),
@@ -107,6 +112,15 @@ async function checkLimits(
   }
 }
 
+async function checkClientLimits(
+  forwardedFor: string | null,
+  limiters: Ratelimit[],
+): Promise<LimitCheck | { status: "invalid-client" }> {
+  const identifier = identifyClient(forwardedFor);
+  if (!identifier) return { status: "invalid-client" };
+  return checkLimits(identifier, limiters);
+}
+
 function logServiceFailure(
   code: "RATE_LIMIT_FAIL_OPEN" | "RATE_LIMIT_FAIL_CLOSED",
   reason: FailureReason,
@@ -118,7 +132,7 @@ function logServiceFailure(
 export async function checkSearchRateLimit(
   forwardedFor: string | null,
 ): Promise<RateLimit> {
-  const check = await checkLimits(forwardedFor, [minute, day]);
+  const check = await checkClientLimits(forwardedFor, [minute, day]);
   if (check.status !== "failed") return check;
 
   logServiceFailure("RATE_LIMIT_FAIL_OPEN", check.reason, randomUUID());
@@ -129,9 +143,20 @@ export async function checkAuthRateLimit(
   forwardedFor: string | null,
   requestId: string,
 ): Promise<AuthRateLimit> {
-  const check = await checkLimits(forwardedFor, [authMinute]);
+  const check = await checkClientLimits(forwardedFor, [authMinute]);
   if (check.status !== "failed") return check;
 
   logServiceFailure("RATE_LIMIT_FAIL_CLOSED", check.reason, requestId);
   return { status: "unavailable" };
+}
+
+export async function checkRunNowLimit(
+  userId: string,
+  requestId: string,
+): Promise<Allowance> {
+  const check = await checkLimits(hashIdentifier(userId), [runNowHour]);
+  if (check.status !== "failed") return check;
+
+  logServiceFailure("RATE_LIMIT_FAIL_OPEN", check.reason, requestId);
+  return { status: "allowed" };
 }
