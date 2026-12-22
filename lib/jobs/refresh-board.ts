@@ -15,6 +15,7 @@ export type { BoardAdapters } from "@/lib/ats/job-api";
 export type RefreshOptions = {
   now: Date;
   freshnessHours: number;
+  shouldStop?: () => boolean;
 };
 
 export type RefreshResult = "refreshed" | "failed" | "lease_lost";
@@ -236,9 +237,11 @@ export async function refreshStaleBoards(
   adapters: BoardAdapters,
   options: RefreshOptions,
 ): Promise<Map<string, RefreshResult>> {
+  const { shouldStop = () => false } = options;
   const results = new Map<string, RefreshResult>();
   const claimed = await claimStaleBoards(db, options);
   for (const board of claimed) {
+    if (shouldStop()) break;
     results.set(board.id, await refreshBoard(db, adapters, board, options.now));
   }
   return results;

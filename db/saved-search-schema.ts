@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   char,
   check,
@@ -13,6 +14,7 @@ import {
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
 import { savedSearchStatusEnum } from "./enums";
+import { searchRuns } from "./search-run-schema";
 import { MAX_SAVED_SEARCH_NAME_LENGTH } from "../lib/domain/default-saved-search-name";
 
 export const CRITERIA_HASH_LENGTH = 64;
@@ -32,6 +34,10 @@ export const savedSearches = pgTable(
     criteriaVersion: integer("criteria_version").notNull().default(1),
     status: savedSearchStatusEnum("status").notNull().default("active"),
     alertsEnabled: boolean("alerts_enabled").notNull().default(false),
+    latestSearchRunId: uuid("latest_search_run_id").references(
+      (): AnyPgColumn => searchRuns.id,
+      { onDelete: "set null" },
+    ),
     ...auditFields,
   },
   (table) => [
@@ -49,3 +55,5 @@ export const savedSearches = pgTable(
     ),
   ],
 );
+
+export type SavedSearch = typeof savedSearches.$inferSelect;

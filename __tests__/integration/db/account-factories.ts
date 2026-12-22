@@ -64,6 +64,7 @@ const savedSearchesFactory = defineFactory({
     criteriaVersion: 1,
     status: "active",
     alertsEnabled: false,
+    latestSearchRunId: null,
     createdAt: FIXED_TIME,
     updatedAt: FIXED_TIME,
   }),

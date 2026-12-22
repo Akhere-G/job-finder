@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { employerBoards, employers, jobs, relations } from "../db/schema";
+import {
+  employerBoards,
+  employers,
+  jobMatches,
+  jobs,
+  relations,
+} from "../db/schema";
 import type { BoardSnapshot } from "../lib/ats/job-api";
 import { refreshBoard } from "../lib/jobs/refresh-board";
 
@@ -51,6 +57,13 @@ export default async function seedDatabase() {
   async function cleanup() {
     try {
       await db.transaction(async (tx) => {
+        const boardJobIds = tx
+          .select({ id: jobs.id })
+          .from(jobs)
+          .where(eq(jobs.boardId, boardId));
+        await tx
+          .delete(jobMatches)
+          .where(inArray(jobMatches.jobId, boardJobIds));
         await tx.delete(jobs).where(eq(jobs.boardId, boardId));
         await tx.delete(employerBoards).where(eq(employerBoards.id, boardId));
         await tx.delete(employers).where(eq(employers.id, employerId));

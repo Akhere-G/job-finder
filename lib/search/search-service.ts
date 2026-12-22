@@ -6,7 +6,10 @@ import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
 import type { SearchJob, SearchResponse } from "./response";
-import { searchAndRankJobs } from "./search-jobs";
+import type { searchAndRankJobs } from "./search-jobs";
+import { readCatalogue, summariseCoverage } from "./catalogue";
+
+export { SearchDatabaseUnavailableError } from "./catalogue";
 
 type Database = NodePgDatabase<typeof relations>;
 type RankedJob = Awaited<ReturnType<typeof searchAndRankJobs>>[number];
@@ -18,10 +21,6 @@ type SearchOptions = {
   now: () => Date;
   freshnessHours?: number;
 };
-
-export class SearchDatabaseUnavailableError extends Error {}
-
-const HOUR_MS = 60 * 60 * 1000;
 
 function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
   const employer = job.board?.employer;
@@ -51,39 +50,13 @@ function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
   };
 }
 
-async function readCatalogue(db: Database, criteria: SearchCriteria) {
-  try {
-    return await db.transaction(
-      async (tx) => {
-        const boards = await tx.query.employerBoards.findMany({
-          columns: { lastSuccessfulFetchAt: true },
-          where: { active: true },
-        });
-        const ranked = await searchAndRankJobs(criteria, tx);
-        return { boards, ranked };
-      },
-      { isolationLevel: "repeatable read", accessMode: "read only" },
-    );
-  } catch (cause) {
-    throw new SearchDatabaseUnavailableError(
-      "Search database operation failed",
-      {
-        cause,
-      },
-    );
-  }
-}
-
 export async function runSearch(
   db: Database,
   criteria: SearchCriteria,
   { now, freshnessHours = BOARD_FRESHNESS_HOURS }: SearchOptions,
 ): Promise<SearchResult> {
-  const staleBefore = now().getTime() - freshnessHours * HOUR_MS;
+  const asOf = now();
   const { boards, ranked } = await readCatalogue(db, criteria);
-  const checks = boards.flatMap(({ lastSuccessfulFetchAt }) =>
-    lastSuccessfulFetchAt ? [lastSuccessfulFetchAt.getTime()] : [],
-  );
 
   const results: SearchJob[] = [];
   for (const job of ranked) {
@@ -92,17 +65,15 @@ export async function runSearch(
     if (results.length === criteria.limit) break;
   }
 
+  const coverage = summariseCoverage(boards, { now: asOf, freshnessHours });
+
   return {
     data: { results },
     meta: {
       resultCount: results.length,
-      boardsChecked: boards.length,
-      partialCoverage:
-        checks.length < boards.length ||
-        checks.some((check) => check <= staleBefore),
-      oldestCheckAt: checks.length
-        ? new Date(Math.min(...checks)).toISOString()
-        : null,
+      boardsChecked: coverage.boardsChecked,
+      partialCoverage: coverage.partialCoverage,
+      oldestCheckAt: coverage.oldestCheckAt?.toISOString() ?? null,
     },
   };
 }
