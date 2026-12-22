@@ -3,6 +3,7 @@ import { employers, employerBoards } from "./employer-schema";
 import { jobs } from "./job-schema";
 import { accounts, sessions, users, verifications } from "./auth-schema";
 import { userActivityDays } from "./activity-schema";
+import { applications } from "./application-schema";
 import { profiles } from "./profile-schema";
 import { savedSearches } from "./saved-search-schema";
 import { jobMatches, searchRuns } from "./search-run-schema";
@@ -45,6 +46,6 @@ export const relations = defineRelations(
 export { employers, employerBoards, jobs };
 export { accounts, sessions, users, verifications };
 export { userActivityDays };
-export { profiles, savedSearches };
+export { applications, profiles, savedSearches };
 export { jobMatches, searchRuns };
 export * from "./enums";
