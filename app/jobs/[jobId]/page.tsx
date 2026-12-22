@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { loadJobDetailAction } from "@/app/actions/job-detail";
 import { SaveToggle } from "@/app/saved/save-toggle";
+import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 import {
   ApplyLink,
   BackToResults,
@@ -24,6 +26,11 @@ async function JobDetail({
   const { jobId } = await params;
   const job = await loadJobDetailAction(jobId);
   if (!job) notFound();
+  const normalisedJobId = jobId.toLowerCase();
+  const applicationStates = await loadApplicationStatesAction([
+    normalisedJobId,
+  ]);
+  const application = applicationStates?.[normalisedJobId] ?? null;
 
   return (
     <article className="min-w-0 [overflow-wrap:anywhere]">
@@ -49,10 +56,19 @@ async function JobDetail({
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
           <SaveToggle
-            jobId={jobId.toLowerCase()}
+            jobId={normalisedJobId}
             title={job.title}
             employerName={job.employerName}
+            account={applicationStates ? { application } : undefined}
           />
+          {applicationStates && (
+            <ApplicationStatusSelect
+              jobId={normalisedJobId}
+              title={job.title}
+              employerName={job.employerName}
+              status={application?.status ?? "not_applied"}
+            />
+          )}
           {!job.closed &&
             (job.applyUrl ? (
               <ApplyLink

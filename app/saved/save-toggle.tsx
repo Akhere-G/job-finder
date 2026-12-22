@@ -1,8 +1,11 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { Button } from "@/components/ui/button";
+import { saveApplicationChange } from "@/components/applications/application-requests";
+import type {
+  ApplicationSummary,
+  ReviewState,
+} from "@/lib/domain/application-transitions";
 import {
   getServerSavedJobs,
   readSavedJobs,
@@ -11,8 +14,15 @@ import {
   subscribeToSavedJobs,
   type SavedJob,
 } from "@/lib/jobs/saved-jobs";
+import { SaveControl } from "./save-control";
 
-export function SaveToggle(job: Omit<SavedJob, "savedAt">) {
+type JobToSave = Omit<SavedJob, "savedAt">;
+
+type SaveToggleProps = JobToSave & {
+  account?: { application: ApplicationSummary | null };
+};
+
+function LocalSaveToggle(job: JobToSave) {
   const { status, jobs } = useSyncExternalStore(
     subscribeToSavedJobs,
     readSavedJobs,
@@ -60,37 +70,103 @@ export function SaveToggle(job: Omit<SavedJob, "savedAt">) {
       : savedJob?.savedAt === undo.entry.savedAt);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Button
-        ref={toggleRef}
-        type="button"
-        variant="outline"
-        className="aria-pressed:bg-accent"
-        aria-label={`Save ${job.title} at ${job.employerName}`}
-        aria-pressed={Boolean(savedJob)}
-        disabled={status === "loading"}
-        onClick={toggle}
-      >
-        <Bookmark
-          aria-hidden="true"
-          fill={savedJob ? "currentColor" : "none"}
-        />
-        Save
-      </Button>
-      <p role="status" className="text-sm text-muted [overflow-wrap:anywhere]">
-        {message}
-      </p>
-      {canUndo && (
-        <Button
-          type="button"
-          variant="ghost"
-          className="underline underline-offset-4"
-          aria-label={`Undo ${undo.action === "save" ? "removing" : "saving"} ${job.title} at ${job.employerName}`}
-          onClick={undoChange}
-        >
-          Undo
-        </Button>
-      )}
-    </div>
+    <SaveControl
+      title={job.title}
+      employerName={job.employerName}
+      saved={Boolean(savedJob)}
+      disabled={status === "loading"}
+      message={message}
+      undoLabel={
+        canUndo
+          ? `Undo ${undo.action === "save" ? "removing" : "saving"}`
+          : null
+      }
+      toggleRef={toggleRef}
+      onToggle={toggle}
+      onUndo={undoChange}
+    />
   );
+}
+
+function AccountSaveToggle({
+  job,
+  application,
+}: {
+  job: JobToSave;
+  application: ApplicationSummary | null;
+}) {
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [reviewState, setReviewState] = useState<ReviewState>(
+    application?.reviewState ?? "opened",
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [undo, setUndo] = useState<{
+    restore: ReviewState;
+    label: "Undo saving" | "Undo removing";
+  } | null>(null);
+
+  async function changeReviewState(next: ReviewState): Promise<boolean> {
+    const previous = reviewState;
+    setReviewState(next);
+    setIsSaving(true);
+    const saved = await saveApplicationChange(job.jobId, {
+      reviewState: next,
+    });
+    setIsSaving(false);
+    if (saved) {
+      setMessage(
+        next === "saved" ? `${job.title} saved.` : `${job.title} removed.`,
+      );
+      return true;
+    }
+    setReviewState(previous);
+    setMessage(
+      next === "saved"
+        ? `Couldn’t save ${job.title}. Try again.`
+        : `Couldn’t remove ${job.title}. Try again.`,
+    );
+    return false;
+  }
+
+  async function toggle() {
+    const previous = reviewState;
+    const next = previous === "saved" ? "opened" : "saved";
+    setUndo(null);
+    if (await changeReviewState(next)) {
+      setUndo({
+        restore: previous,
+        label: next === "saved" ? "Undo saving" : "Undo removing",
+      });
+    }
+  }
+
+  async function undoChange() {
+    if (!undo) return;
+    if (await changeReviewState(undo.restore)) {
+      toggleRef.current?.focus();
+      setUndo(null);
+    }
+  }
+
+  return (
+    <SaveControl
+      title={job.title}
+      employerName={job.employerName}
+      saved={reviewState === "saved"}
+      disabled={isSaving}
+      message={message}
+      undoLabel={undo?.label ?? null}
+      toggleRef={toggleRef}
+      onToggle={toggle}
+      onUndo={undoChange}
+    />
+  );
+}
+
+export function SaveToggle({ account, ...job }: SaveToggleProps) {
+  if (account) {
+    return <AccountSaveToggle job={job} application={account.application} />;
+  }
+  return <LocalSaveToggle {...job} />;
 }

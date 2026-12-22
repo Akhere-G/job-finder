@@ -1,11 +1,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import JobResults, { ResultsLoading } from "@/app/jobs/job-results";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import type { SearchJob, SearchResponse } from "@/lib/search/response";
 
 vi.mock("@/app/actions/search", () => ({ searchJobsAction: vi.fn() }));
+vi.mock("@/app/actions/application-states", () => ({
+  loadApplicationStatesAction: vi.fn(),
+}));
 vi.mock("next/server", () => ({ connection: vi.fn() }));
 
 const criteria = searchCriteriaSchema.parse({
@@ -54,7 +58,10 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
   });
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(loadApplicationStatesAction).mockResolvedValue(null);
+});
 afterEach(cleanup);
 
 describe("job results", () => {
@@ -119,6 +126,36 @@ describe("job results", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(container.textContent).not.toContain("%");
+  });
+
+  it("shows no application controls to a guest", async () => {
+    respond([job]);
+
+    render(await JobResults({ criteria }));
+
+    expect(loadApplicationStatesAction).toHaveBeenCalledWith([job.jobId]);
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("shows a signed-in user their saved state and application status for each result", async () => {
+    respond([job]);
+    vi.mocked(loadApplicationStatesAction).mockResolvedValue({
+      [job.jobId]: { status: "applied", reviewState: "saved" },
+    });
+
+    render(await JobResults({ criteria }));
+
+    const status = screen.getByRole("combobox", {
+      name: `Application status for ${job.title} at ${job.company.name}`,
+    });
+    expect(status instanceof HTMLSelectElement && status.value).toBe("applied");
+    expect(
+      screen
+        .getByRole("button", {
+          name: `Save ${job.title} at ${job.company.name}`,
+        })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 
   it("announces partial coverage and shows the stored job's actual check time", async () => {

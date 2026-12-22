@@ -1,10 +1,32 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { loadSavedApplicationsAction } from "@/app/actions/saved-applications";
+import { AccountSavedJobs } from "./account-saved-jobs";
 import { SavedJobsList } from "./saved-jobs-list";
 
 export const metadata: Metadata = {
   title: "Saved jobs",
   robots: { index: false, follow: false },
 };
+
+async function SavedContent() {
+  const saved = await loadSavedApplicationsAction();
+  if (!saved) {
+    return (
+      <>
+        <p className="mt-3 text-muted">Jobs you’ve saved in this browser.</p>
+        <SavedJobsList />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <p className="mt-3 text-muted">Jobs you’ve saved to your account.</p>
+      <AccountSavedJobs initial={saved} />
+    </>
+  );
+}
 
 export default function SavedPage() {
   return (
@@ -13,9 +35,16 @@ export default function SavedPage() {
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Saved jobs
         </h1>
-        <p className="mt-3 text-muted">Jobs you’ve saved in this browser.</p>
+        <Suspense
+          fallback={
+            <p role="status" className="mt-3 text-muted">
+              Loading saved jobs…
+            </p>
+          }
+        >
+          <SavedContent />
+        </Suspense>
       </header>
-      <SavedJobsList />
     </div>
   );
 }

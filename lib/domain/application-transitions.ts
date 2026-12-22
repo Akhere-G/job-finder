@@ -17,6 +17,11 @@ export type ApplicationState = {
   statusChangedAt: Date;
 };
 
+export type ApplicationSummary = Pick<
+  ApplicationState,
+  "status" | "reviewState"
+>;
+
 export type ApplicationChange = {
   status?: ApplicationStatus;
   reviewState?: ReviewState;
