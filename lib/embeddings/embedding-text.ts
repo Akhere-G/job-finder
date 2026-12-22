@@ -1,0 +1,106 @@
+import { createHash } from "node:crypto";
+import type { NormalisedJob } from "@/lib/ats/job-schema";
+import {
+  redactContactDetails,
+  type RedactionOptions,
+} from "./redact-contact-details";
+
+export const MAX_JOB_DESCRIPTION_CHARACTERS = 12_000;
+
+const HIGH_SURROGATE_MIN = 0xd800;
+const HIGH_SURROGATE_MAX = 0xdbff;
+
+const LIST_SEPARATOR = ", ";
+
+export type ProfileEmbeddingInput = {
+  summary: string | null;
+  skills: readonly string[];
+  yearsExperience: number | null;
+};
+
+export type SearchEmbeddingInput = {
+  roles: readonly string[];
+  skills: readonly string[];
+  yearsExperience: number | null;
+};
+
+export function hashEmbeddingText(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
+}
+
+function joinLines(lines: readonly (string | null)[]): string {
+  return lines.filter((line) => line !== null && line !== "").join("\n");
+}
+
+function listLine(label: string, items: readonly string[]): string | null {
+  return items.length === 0 ? null : `${label}: ${items.join(LIST_SEPARATOR)}`;
+}
+
+function experienceLine(yearsExperience: number | null): string | null {
+  return yearsExperience === null
+    ? null
+    : `Years of experience: ${yearsExperience}`;
+}
+
+function isHighSurrogate(codeUnit: number): boolean {
+  return codeUnit >= HIGH_SURROGATE_MIN && codeUnit <= HIGH_SURROGATE_MAX;
+}
+
+function capDescription(description: string): string {
+  if (description.length <= MAX_JOB_DESCRIPTION_CHARACTERS) return description;
+  const cutsPair = isHighSurrogate(
+    description.charCodeAt(MAX_JOB_DESCRIPTION_CHARACTERS - 1),
+  );
+  return description.slice(
+    0,
+    cutsPair
+      ? MAX_JOB_DESCRIPTION_CHARACTERS - 1
+      : MAX_JOB_DESCRIPTION_CHARACTERS,
+  );
+}
+
+function redactedItems(
+  items: readonly string[],
+  redaction: RedactionOptions,
+): string[] {
+  const kept: string[] = [];
+  for (const item of items) {
+    const redacted = redactContactDetails(item, redaction).trim();
+    if (redacted !== "") kept.push(redacted);
+  }
+  return kept;
+}
+
+export function buildJobEmbeddingText(
+  job: Pick<NormalisedJob, "title" | "locationText" | "description">,
+): string {
+  const description = job.description ? capDescription(job.description) : null;
+  return joinLines([
+    job.title,
+    job.locationText,
+    description ? `\n${description}` : null,
+  ]);
+}
+
+export function buildProfileEmbeddingText(
+  profile: ProfileEmbeddingInput,
+  redaction: RedactionOptions,
+): string {
+  const summary = redactContactDetails(profile.summary ?? "", redaction);
+  return joinLines([
+    summary.trim(),
+    listLine("Skills", redactedItems(profile.skills, redaction)),
+    experienceLine(profile.yearsExperience),
+  ]);
+}
+
+export function buildSearchEmbeddingText(
+  criteria: SearchEmbeddingInput,
+  redaction: RedactionOptions,
+): string {
+  return joinLines([
+    listLine("Roles", redactedItems(criteria.roles, redaction)),
+    listLine("Skills", redactedItems(criteria.skills, redaction)),
+    experienceLine(criteria.yearsExperience),
+  ]);
+}

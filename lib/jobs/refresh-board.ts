@@ -6,6 +6,10 @@ import type { BoardAdapters } from "@/lib/ats/job-api";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
 import { classifyLocation } from "@/lib/domain/classify-location";
 import { classifySeniority } from "@/lib/domain/classify-seniority";
+import {
+  buildJobEmbeddingText,
+  hashEmbeddingText,
+} from "@/lib/embeddings/embedding-text";
 import { computeContentHash } from "./content-hash";
 
 type Database = NodePgDatabase<typeof relations>;
@@ -110,6 +114,7 @@ function toJobRow(
     lastSeenAt: now,
     closedAt: null,
     contentHash: computeContentHash(job),
+    embeddingInputHash: hashEmbeddingText(buildJobEmbeddingText(job)),
     contentChangedAt: now,
   };
 }
@@ -169,6 +174,7 @@ async function upsertJobs(
           lastSeenAt: now,
           contentChangedAt: sql`CASE WHEN ${jobs.contentHash} <> ${excluded("content_hash")} OR ${jobs.closedAt} IS NOT NULL THEN ${now.toISOString()}::timestamptz ELSE ${jobs.contentChangedAt} END`,
           contentHash: sql`${excluded("content_hash")}`,
+          embeddingInputHash: sql`${excluded("embedding_input_hash")}`,
           closedAt: null,
           updatedAt: now,
         },

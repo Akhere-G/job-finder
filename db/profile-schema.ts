@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  char,
   check,
   index,
   integer,
@@ -11,6 +12,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
+import {
+  EMBEDDING_HASH_LENGTH,
+  embeddingAllOrNone,
+  embeddingFields,
+} from "./embedding-schema";
 import {
   MAX_PROFILE_SKILLS,
   MAX_PROFILE_SUMMARY_LENGTH,
@@ -34,9 +40,14 @@ export const profiles = pgTable(
     version: integer("version").notNull().default(1),
     timezone: text("timezone").notNull().default(DEFAULT_PROFILE_TIMEZONE),
     onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+    embeddingInputHash: char("embedding_input_hash", {
+      length: EMBEDDING_HASH_LENGTH,
+    }),
+    ...embeddingFields,
     ...auditFields,
   },
   (table) => [
+    embeddingAllOrNone("profiles_embedding_all_or_none", table),
     check(
       "profiles_summary_length",
       sql`char_length(${table.summary}) <= ${sql.raw(String(MAX_PROFILE_SUMMARY_LENGTH))}`,

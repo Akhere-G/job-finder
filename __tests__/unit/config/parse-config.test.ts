@@ -118,6 +118,8 @@ describe("parseConfig", () => {
       SEARCH_RATE_LIMIT_PER_MINUTE: "100000",
       SEARCH_RATE_LIMIT_PER_DAY: "100000",
       RUN_NOW_RATE_LIMIT_PER_HOUR: "100000",
+      EMBEDDING_DAILY_JOB_LIMIT: "100000",
+      EMBEDDING_BATCH_SIZE: "1",
     });
 
     expect(config).toMatchObject({
@@ -127,6 +129,8 @@ describe("parseConfig", () => {
       SEARCH_RATE_LIMIT_PER_MINUTE: 20,
       SEARCH_RATE_LIMIT_PER_DAY: 200,
       RUN_NOW_RATE_LIMIT_PER_HOUR: 10,
+      EMBEDDING_DAILY_JOB_LIMIT: 2000,
+      EMBEDDING_BATCH_SIZE: 50,
     });
   });
 

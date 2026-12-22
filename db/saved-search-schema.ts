@@ -13,6 +13,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
+import {
+  EMBEDDING_HASH_LENGTH,
+  embeddingAllOrNone,
+  embeddingFields,
+} from "./embedding-schema";
 import { savedSearchStatusEnum } from "./enums";
 import { searchRuns } from "./search-run-schema";
 import { MAX_SAVED_SEARCH_NAME_LENGTH } from "../lib/domain/default-saved-search-name";
@@ -38,9 +43,14 @@ export const savedSearches = pgTable(
       (): AnyPgColumn => searchRuns.id,
       { onDelete: "set null" },
     ),
+    embeddingInputHash: char("embedding_input_hash", {
+      length: EMBEDDING_HASH_LENGTH,
+    }),
+    ...embeddingFields,
     ...auditFields,
   },
   (table) => [
+    embeddingAllOrNone("saved_searches_embedding_all_or_none", table),
     index("saved_searches_user_id_status_idx").on(table.userId, table.status),
     index("saved_searches_active_idx")
       .on(table.status)

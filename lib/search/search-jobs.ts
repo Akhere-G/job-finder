@@ -4,6 +4,13 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
 import { rankJob } from "./job-ranker";
 
+const EMBEDDING_COLUMNS_EXCLUDED = {
+  embedding: false,
+  embeddedInputHash: false,
+  embeddingModel: false,
+  embeddedAt: false,
+} as const;
+
 type SearchDatabase = Pick<NodePgDatabase<typeof relations>, "query">;
 
 export async function searchJobs(
@@ -14,6 +21,7 @@ export async function searchJobs(
   const workMode = toDatabaseWorkMode(criteria.workMode);
 
   return db.query.jobs.findMany({
+    columns: EMBEDDING_COLUMNS_EXCLUDED,
     where: {
       closedAt: { isNull: true },
       board: { active: true },
