@@ -117,6 +117,7 @@ export default async function seedDatabase() {
       closedAt: now,
       contentChangedAt: now,
       contentHash: "playwright-closed-role",
+      embeddingInputHash: "f".repeat(64),
     });
   } catch (error) {
     await cleanup();

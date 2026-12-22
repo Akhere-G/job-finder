@@ -5,6 +5,10 @@ import type { EmployerBoard } from "../../../db/employer-schema";
 import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
 import type { NormalisedJob } from "../../../lib/ats/job-schema";
 import {
+  buildJobEmbeddingText,
+  hashEmbeddingText,
+} from "../../../lib/embeddings/embedding-text";
+import {
   claimStaleBoards,
   refreshBoard,
   refreshStaleBoards,
@@ -274,6 +278,72 @@ describe("board refresh", () => {
     expect(second.contentChangedAt).toEqual(changedAt);
     expect(second.seniority).toBe("senior");
   });
+
+  it("stores the embedding input hash of the job's title, location and description", async () => {
+    await staleBoard();
+    const job = buildJob("a", { description: "Build things with Go." });
+    const adapter = new FakeAdapter(() => ({ complete: true, jobs: [job] }));
+
+    await refreshAt(NOW, adapter);
+
+    const [stored] = await allJobs();
+    expect(stored.embeddingInputHash).toBe(
+      hashEmbeddingText(buildJobEmbeddingText(job)),
+    );
+    expect(stored.embeddingInputHash).not.toBe(stored.contentHash);
+  });
+
+  it("keeps the embedding input hash when only the salary or work mode changes", async () => {
+    await staleBoard();
+    let change: Partial<NormalisedJob> = {};
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [buildJob("a", change)],
+    }));
+
+    await refreshAt(NOW, adapter);
+    const [first] = await allJobs();
+    change = {
+      salaryMin: 60000,
+      salaryMax: 80000,
+      salaryCurrency: "GBP",
+      salaryPeriod: "year",
+      workMode: "remote",
+    };
+    await refreshAt(hoursFrom(NOW, 25), adapter);
+    const [second] = await allJobs();
+
+    expect(second.salaryMin).toBe(60000);
+    expect(second.contentHash).not.toBe(first.contentHash);
+    expect(second.embeddingInputHash).toBe(first.embeddingInputHash);
+  });
+
+  it.each([
+    ["title", { title: "Staff Backend Engineer" }],
+    ["location", { locationText: "Leeds, UK" }],
+    ["description", { description: "Build different things." }],
+  ])(
+    "updates the embedding input hash when the %s changes",
+    async (_field, change) => {
+      await staleBoard();
+      let overrides: Partial<NormalisedJob> = {};
+      const adapter = new FakeAdapter(() => ({
+        complete: true,
+        jobs: [buildJob("a", overrides)],
+      }));
+
+      await refreshAt(NOW, adapter);
+      const [first] = await allJobs();
+      overrides = change;
+      await refreshAt(hoursFrom(NOW, 25), adapter);
+      const [second] = await allJobs();
+
+      expect(second.embeddingInputHash).not.toBe(first.embeddingInputHash);
+      expect(second.embeddingInputHash).toBe(
+        hashEmbeddingText(buildJobEmbeddingText(buildJob("a", change))),
+      );
+    },
+  );
 
   it("does not rewrite an unchanged description when a job is seen again", async () => {
     await staleBoard();

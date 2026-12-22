@@ -1,4 +1,4 @@
-import type { Job } from "@/db/job-schema";
+import type { JobWithoutEmbedding } from "@/db/job-schema";
 import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
@@ -61,7 +61,7 @@ function matchingSkills(
 
 function locationMatch(
   criteria: SearchCriteria,
-  job: Job,
+  job: JobWithoutEmbedding,
 ): { weight: number; reason: string } | undefined {
   if (job.locationScope === "remote_uk_eligible") {
     return {
@@ -102,7 +102,10 @@ function locationMatch(
   }
 }
 
-function missingSalary(criteria: SearchCriteria, job: Job): string | undefined {
+function missingSalary(
+  criteria: SearchCriteria,
+  job: JobWithoutEmbedding,
+): string | undefined {
   if (job.salaryMin === null && job.salaryMax === null) {
     return "Salary not listed";
   }
@@ -117,7 +120,10 @@ function missingSalary(criteria: SearchCriteria, job: Job): string | undefined {
   if (job.salaryMin === null) return "Salary minimum not listed";
 }
 
-export function rankJob(criteria: SearchCriteria, job: Job): Rank {
+export function rankJob(
+  criteria: SearchCriteria,
+  job: JobWithoutEmbedding,
+): Rank {
   const reasons: string[] = [];
   const missingInformation: string[] = [];
   const confirmedMatches: string[] = [];

@@ -1,0 +1,619 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6065db2f-8df6-43ca-82f9-e519edd1c95b",
+  "prevIds": [
+    "0835100c-fdb7-407e-8a19-2b6639667887"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "embedding_input_hash"
+      ],
+      "writes": [
+        "s|col|public.jobs.embedding_input_hash",
+        "n|col|public.jobs.embedding_input_hash",
+        "e|col|public.jobs.embedding_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "embedding"
+      ],
+      "writes": [
+        "s|col|public.jobs.embedding",
+        "n|col|public.jobs.embedding",
+        "e|col|public.jobs.embedding"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "embedded_input_hash"
+      ],
+      "writes": [
+        "s|col|public.jobs.embedded_input_hash",
+        "n|col|public.jobs.embedded_input_hash",
+        "e|col|public.jobs.embedded_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "embedding_model"
+      ],
+      "writes": [
+        "s|col|public.jobs.embedding_model",
+        "n|col|public.jobs.embedding_model",
+        "e|col|public.jobs.embedding_model"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "embedded_at"
+      ],
+      "writes": [
+        "s|col|public.jobs.embedded_at",
+        "n|col|public.jobs.embedded_at",
+        "e|col|public.jobs.embedded_at"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "embedding_input_hash"
+      ],
+      "writes": [
+        "s|col|public.profiles.embedding_input_hash",
+        "n|col|public.profiles.embedding_input_hash",
+        "e|col|public.profiles.embedding_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "embedding"
+      ],
+      "writes": [
+        "s|col|public.profiles.embedding",
+        "n|col|public.profiles.embedding",
+        "e|col|public.profiles.embedding"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "embedded_input_hash"
+      ],
+      "writes": [
+        "s|col|public.profiles.embedded_input_hash",
+        "n|col|public.profiles.embedded_input_hash",
+        "e|col|public.profiles.embedded_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "embedding_model"
+      ],
+      "writes": [
+        "s|col|public.profiles.embedding_model",
+        "n|col|public.profiles.embedding_model",
+        "e|col|public.profiles.embedding_model"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "embedded_at"
+      ],
+      "writes": [
+        "s|col|public.profiles.embedded_at",
+        "n|col|public.profiles.embedded_at",
+        "e|col|public.profiles.embedded_at"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "saved_searches",
+        "embedding_input_hash"
+      ],
+      "writes": [
+        "s|col|public.saved_searches.embedding_input_hash",
+        "n|col|public.saved_searches.embedding_input_hash",
+        "e|col|public.saved_searches.embedding_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "saved_searches",
+        "embedding"
+      ],
+      "writes": [
+        "s|col|public.saved_searches.embedding",
+        "n|col|public.saved_searches.embedding",
+        "e|col|public.saved_searches.embedding"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "saved_searches",
+        "embedded_input_hash"
+      ],
+      "writes": [
+        "s|col|public.saved_searches.embedded_input_hash",
+        "n|col|public.saved_searches.embedded_input_hash",
+        "e|col|public.saved_searches.embedded_input_hash"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "saved_searches",
+        "embedding_model"
+      ],
+      "writes": [
+        "s|col|public.saved_searches.embedding_model",
+        "n|col|public.saved_searches.embedding_model",
+        "e|col|public.saved_searches.embedding_model"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "saved_searches",
+        "embedded_at"
+      ],
+      "writes": [
+        "s|col|public.saved_searches.embedded_at",
+        "n|col|public.saved_searches.embedded_at",
+        "e|col|public.saved_searches.embedded_at"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "jobs"
+      ],
+      "writes": [
+        "s|ck|public.jobs.jobs_embedding_all_or_none",
+        "n|ck|public.jobs.jobs_embedding_all_or_none",
+        "e|ck|public.jobs.jobs_embedding_all_or_none",
+        "n|con|public.jobs.jobs_embedding_all_or_none"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "n|col|public.jobs.embedding",
+        "n|col|public.jobs.embedded_input_hash",
+        "n|col|public.jobs.embedding_model",
+        "n|col|public.jobs.embedded_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_embedding_all_or_none",
+        "n|ck|public.profiles.profiles_embedding_all_or_none",
+        "e|ck|public.profiles.profiles_embedding_all_or_none",
+        "n|con|public.profiles.profiles_embedding_all_or_none"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.embedding",
+        "n|col|public.profiles.embedded_input_hash",
+        "n|col|public.profiles.embedding_model",
+        "n|col|public.profiles.embedded_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_searches"
+      ],
+      "writes": [
+        "s|ck|public.saved_searches.saved_searches_embedding_all_or_none",
+        "n|ck|public.saved_searches.saved_searches_embedding_all_or_none",
+        "e|ck|public.saved_searches.saved_searches_embedding_all_or_none",
+        "n|con|public.saved_searches.saved_searches_embedding_all_or_none"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public",
+        "n|col|public.saved_searches.embedding",
+        "n|col|public.saved_searches.embedded_input_hash",
+        "n|col|public.saved_searches.embedding_model",
+        "n|col|public.saved_searches.embedded_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "embedding_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "embedding",
+        "type": "vector(1024)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "embedded_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "embedding_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "embedded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "embedding_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "embedding",
+        "type": "vector(1024)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "embedded_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "embedding_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "embedded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "embedding_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "embedding",
+        "type": "vector(1024)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "embedded_input_hash",
+        "type": "char(64)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "embedding_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "embedded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "jobs_embedding_all_or_none",
+        "value": "num_nonnulls(\"embedding\", \"embedded_input_hash\", \"embedding_model\", \"embedded_at\") IN (0, 4)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_embedding_all_or_none",
+        "value": "num_nonnulls(\"embedding\", \"embedded_input_hash\", \"embedding_model\", \"embedded_at\") IN (0, 4)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "saved_searches",
+        "name": "saved_searches_embedding_all_or_none",
+        "value": "num_nonnulls(\"embedding\", \"embedded_input_hash\", \"embedding_model\", \"embedded_at\") IN (0, 4)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -18,6 +18,11 @@ import {
   workModeEnum,
 } from "./enums";
 import { auditFields } from "./audit-schema";
+import {
+  EMBEDDING_HASH_LENGTH,
+  embeddingAllOrNone,
+  embeddingFields,
+} from "./embedding-schema";
 import { isNull, sql } from "drizzle-orm";
 
 export const jobs = pgTable(
@@ -55,9 +60,14 @@ export const jobs = pgTable(
     contentChangedAt: timestamp("content_changed_at", {
       withTimezone: true,
     }).notNull(),
+    embeddingInputHash: char("embedding_input_hash", {
+      length: EMBEDDING_HASH_LENGTH,
+    }).notNull(),
+    ...embeddingFields,
     ...auditFields,
   },
   (table) => [
+    embeddingAllOrNone("jobs_embedding_all_or_none", table),
     unique("external_source_external_id_unique").on(
       table.externalSource,
       table.externalId,
@@ -85,3 +95,4 @@ export const jobs = pgTable(
 );
 
 export type Job = typeof jobs.$inferSelect;
+export type JobWithoutEmbedding = Omit<Job, keyof typeof embeddingFields>;

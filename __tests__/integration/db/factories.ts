@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { composeFactory, defineFactory } from "@praha/drizzle-factory";
 import { employerBoards, employers, jobs } from "../../../db/schema";
 
@@ -6,6 +7,10 @@ const schema = { employers, employerBoards, jobs };
 const FIXED_TIME = new Date("2026-01-01T00:00:00.000Z");
 const UUID_PREFIX = "00000000-0000-4000-8000-";
 const UUID_SUFFIX_LENGTH = 12;
+
+function embeddingInputHashFor(sequence: number): string {
+  return createHash("sha256").update(`job-${sequence}`).digest("hex");
+}
 
 function sequenceUuid(sequence: number): string {
   return `${UUID_PREFIX}${String(sequence).padStart(UUID_SUFFIX_LENGTH, "0")}`;
@@ -78,6 +83,11 @@ const jobsFactory = defineFactory({
     closedAt: null,
     contentHash: `content-hash-${sequence}`,
     contentChangedAt: FIXED_TIME,
+    embeddingInputHash: embeddingInputHashFor(sequence),
+    embedding: null,
+    embeddedInputHash: null,
+    embeddingModel: null,
+    embeddedAt: null,
     createdAt: FIXED_TIME,
     updatedAt: FIXED_TIME,
   }),
