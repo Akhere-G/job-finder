@@ -55,6 +55,8 @@ async function readResultRows(
     .orderBy(jobMatches.rank);
 }
 
+export type RunResult = Awaited<ReturnType<typeof listRunResults>>[number];
+
 export async function listRunResults(
   db: Database,
   userId: string,
