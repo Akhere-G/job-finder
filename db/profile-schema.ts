@@ -10,10 +10,12 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
+import {
+  MAX_PROFILE_SKILLS,
+  MAX_PROFILE_SUMMARY_LENGTH,
+  MAX_PROFILE_YEARS_EXPERIENCE,
+} from "../lib/domain/profile-limits";
 
-export const MAX_PROFILE_SUMMARY_LENGTH = 1000;
-export const MAX_PROFILE_SKILLS = 30;
-export const MAX_PROFILE_YEARS_EXPERIENCE = 50;
 export const DEFAULT_PROFILE_TIMEZONE = "Europe/London";
 
 export const profiles = pgTable(
@@ -48,3 +50,5 @@ export const profiles = pgTable(
     ),
   ],
 );
+
+export type Profile = typeof profiles.$inferSelect;

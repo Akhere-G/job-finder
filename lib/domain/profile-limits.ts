@@ -1,0 +1,4 @@
+export const MAX_PROFILE_SUMMARY_LENGTH = 1000;
+export const MAX_PROFILE_SKILLS = 30;
+export const MAX_PROFILE_SKILL_LENGTH = 40;
+export const MAX_PROFILE_YEARS_EXPERIENCE = 50;
