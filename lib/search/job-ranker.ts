@@ -1,4 +1,5 @@
 import type { Job } from "@/db/job-schema";
+import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria } from "./criteria";
@@ -12,8 +13,6 @@ const SALARY_WEIGHT = 10;
 const SKILL_WEIGHT = 5;
 const MAX_SKILL_WEIGHT = 20;
 const MISSING_INFORMATION_PENALTY = 10;
-const MIN_SCORE = 0;
-const MAX_SCORE = 100;
 export const MAX_REASONS = 3;
 const NO_MAX_EXPERIENCE = Number.POSITIVE_INFINITY;
 

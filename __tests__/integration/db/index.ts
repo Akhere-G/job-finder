@@ -33,7 +33,7 @@ export async function resetTestDatabase(): Promise<void> {
 
 export async function emptyTables(): Promise<void> {
   await testDb.execute(
-    sql`TRUNCATE TABLE ${jobs}, ${employerBoards}, ${employers};`,
+    sql`TRUNCATE TABLE ${jobs}, ${employerBoards}, ${employers} CASCADE;`,
   );
   testFactories.resetSequence();
 }

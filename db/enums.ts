@@ -48,3 +48,18 @@ export const savedSearchStatusEnum = pgEnum("saved_search_status", [
   "paused",
   "archived",
 ]);
+export const searchRunTriggerEnum = pgEnum("search_run_trigger", [
+  "created",
+  "criteria_changed",
+  "on_demand",
+  "profile_changed",
+  "scheduled",
+]);
+export const searchRunStatusEnum = pgEnum("search_run_status", [
+  "pending",
+  "running",
+  "complete",
+  "failed",
+  "superseded",
+]);
+export const scoringMethodEnum = pgEnum("scoring_method", ["rules", "hybrid"]);

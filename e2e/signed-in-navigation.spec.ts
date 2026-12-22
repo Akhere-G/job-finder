@@ -152,4 +152,31 @@ test.describe("with the isolated database", () => {
       page.getByRole("heading", { level: 1, name: "Searches" }),
     ).toBeVisible();
   });
+
+  test("a person with a profile who opens onboarding is sent to their searches", async ({
+    page,
+    baseURL,
+  }) => {
+    const { email, userId } = await createAccount(page, baseURL);
+    await createProfile(userId);
+    await page.goto("/sign-in");
+    await signInFromPrompt(page, email);
+    await expect(page).toHaveURL(/\/searches$/);
+
+    await page.goto("/onboarding");
+
+    await expect(page).toHaveURL(/\/searches$/);
+  });
+
+  test("a signed-in person without a profile can answer the onboarding steps", async ({
+    page,
+    baseURL,
+  }) => {
+    const { email } = await createAccount(page, baseURL);
+    await page.goto("/sign-in");
+    await signInFromPrompt(page, email);
+    await expect(page).toHaveURL(/\/onboarding$/);
+
+    await expect(page.getByText("Step 1 of 4: Role")).toBeVisible();
+  });
 });

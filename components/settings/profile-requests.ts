@@ -1,0 +1,68 @@
+import * as z from "zod";
+import { readApiFailure, requestJson } from "@/lib/api/request-json";
+import type { FieldDetail } from "@/lib/api/respond";
+
+const PROFILE_PATH = "/api/profile";
+const PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND";
+const PROFILE_VERSION_CONFLICT = "PROFILE_VERSION_CONFLICT";
+const INVALID_FIELD = "INVALID_FIELD";
+
+const profileResponseSchema = z.object({
+  data: z.object({
+    profile: z.object({
+      summary: z.string().nullable(),
+      skills: z.array(z.string()),
+      yearsExperience: z.number().nullable(),
+      version: z.number(),
+    }),
+  }),
+});
+
+export type StoredProfile = z.output<
+  typeof profileResponseSchema
+>["data"]["profile"];
+
+export type LoadOutcome =
+  | { kind: "loaded"; profile: StoredProfile }
+  | { kind: "missing" }
+  | { kind: "unavailable" };
+
+export type SaveOutcome =
+  | { kind: "saved"; profile: StoredProfile }
+  | { kind: "conflict" }
+  | { kind: "rejected"; details: FieldDetail[] }
+  | { kind: "unavailable" };
+
+export async function loadProfile(): Promise<LoadOutcome> {
+  const response = await requestJson(PROFILE_PATH);
+  if (!response) return { kind: "unavailable" };
+
+  const loaded = profileResponseSchema.safeParse(response.json);
+  if (response.ok && loaded.success) {
+    return { kind: "loaded", profile: loaded.data.data.profile };
+  }
+  const failure = readApiFailure(response.json);
+  return failure?.code === PROFILE_NOT_FOUND
+    ? { kind: "missing" }
+    : { kind: "unavailable" };
+}
+
+export async function saveProfile(body: unknown): Promise<SaveOutcome> {
+  const response = await requestJson(PROFILE_PATH, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response) return { kind: "unavailable" };
+
+  const saved = profileResponseSchema.safeParse(response.json);
+  if (response.ok && saved.success) {
+    return { kind: "saved", profile: saved.data.data.profile };
+  }
+  const failure = readApiFailure(response.json);
+  if (failure?.code === PROFILE_VERSION_CONFLICT) return { kind: "conflict" };
+  if (failure?.code === INVALID_FIELD) {
+    return { kind: "rejected", details: failure.details };
+  }
+  return { kind: "unavailable" };
+}
