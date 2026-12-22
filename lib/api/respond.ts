@@ -6,6 +6,11 @@ export const API_ERRORS = {
     message: "This request did not come from BuzzScout.",
   },
   PROFILE_NOT_FOUND: { status: 404, message: "You have no profile yet." },
+  JOB_NOT_FOUND: { status: 404, message: "That job was not found." },
+  APPLICATION_NOT_FOUND: {
+    status: 404,
+    message: "You have no record for that job.",
+  },
   SEARCH_NOT_FOUND: {
     status: 404,
     message: "That saved search was not found.",
