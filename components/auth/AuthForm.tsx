@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ONBOARDING_DRAFT_KEY } from "@/lib/accounts/onboarding-draft";
 import { authClient } from "@/lib/auth/client";
 import { authRedirectPath } from "@/lib/domain/auth-redirect";
 import {
@@ -36,7 +37,6 @@ import GoogleButton from "./GoogleButton";
 import PasswordInput from "./PasswordInput";
 import TextLink from "./TextLink";
 
-const ONBOARDING_DRAFT_KEY = "buzzscout:onboarding:v1";
 const UNAUTHORISED = 401;
 const EXISTING_USER_CODE_PREFIX = "USER_ALREADY_EXISTS";
 

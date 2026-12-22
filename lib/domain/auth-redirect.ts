@@ -1,4 +1,4 @@
-const ONBOARDING_COMPLETE_PATH = "/onboarding/complete";
+export const ONBOARDING_COMPLETE_PATH = "/onboarding/complete";
 const SIGNED_IN_HOME_PATH = "/searches";
 
 export function authRedirectPath(

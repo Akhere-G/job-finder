@@ -2,69 +2,32 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Controller,
-  useForm,
-  useWatch,
-  type Resolver,
-  type UseFormRegisterReturn,
-} from "react-hook-form";
+import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { flattenError } from "zod";
 import FormField from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
-import { UK_CITIES, UK_NATIONS } from "@/lib/domain/uk-locations";
+import SearchSelect from "@/components/search/SearchSelect";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import {
+  locationLabels,
+  salaryCurrencyLabels,
+  salaryPeriodLabels,
+  tokensWithDraft,
+  workModeLabels,
+} from "@/lib/search/search-field-options";
 import {
   defaultSearchValues,
   parseSearchValues,
   searchHref,
   type SearchValues,
 } from "@/lib/search/search-query";
-import TokenInput, { type TokenValue } from "./TokenInput";
-
-const locationLabels = {
-  uk: "Anywhere in the UK",
-  ...Object.fromEntries(
-    [...UK_NATIONS, ...UK_CITIES].map((place) => [
-      place.toLowerCase().replaceAll(" ", "-"),
-      place,
-    ]),
-  ),
-};
-
-const workModeLabels = {
-  unspecified: "No preference",
-  remote: "Remote",
-  hybrid: "Hybrid",
-  "in-office": "In-office",
-} satisfies Record<SearchCriteria["workMode"], string>;
-
-const salaryPeriodLabels = {
-  year: "Per year",
-  day: "Per day",
-  hour: "Per hour",
-} satisfies Record<NonNullable<SearchCriteria["salaryPeriod"]>, string>;
-
-const salaryCurrencyLabels = {
-  GBP: "GBP (£)",
-  EUR: "EUR (€)",
-  USD: "USD ($)",
-} satisfies Record<NonNullable<SearchCriteria["salaryCurrency"]>, string>;
+import TokenInput, { type TokenValue } from "@/components/search/TokenInput";
 
 type SearchFormValues = Omit<SearchValues, "roles" | "skills"> & {
   roles: TokenValue;
   skills: TokenValue;
 };
-
-function tokensWithDraft({ tokens, draft }: TokenValue) {
-  const token = draft.trim();
-  return token ? [...tokens, token] : tokens;
-}
 
 const resolveSearchForm: Resolver<
   SearchFormValues,
@@ -89,32 +52,6 @@ const resolveSearchForm: Resolver<
     ),
   };
 };
-
-function SearchSelect({
-  registration,
-  label,
-  options,
-  error,
-}: {
-  registration: UseFormRegisterReturn;
-  label: string;
-  options: Record<string, string>;
-  error?: string;
-}) {
-  return (
-    <FormField id={registration.name} label={label} error={error}>
-      {(props) => (
-        <NativeSelect {...registration} {...props} required>
-          {Object.entries(options).map(([value, text]) => (
-            <NativeSelectOption key={value} value={value}>
-              {text}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      )}
-    </FormField>
-  );
-}
 
 export default function SearchForm({
   initialValues = defaultSearchValues,
