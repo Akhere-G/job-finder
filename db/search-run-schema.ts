@@ -55,6 +55,7 @@ export const searchRuns = pgTable(
       table.savedSearchId,
       table.requestedAt.desc().nullsFirst(),
     ),
+    index("search_runs_requested_at_idx").on(table.requestedAt),
     index("search_runs_open_lease_idx")
       .on(table.status, table.leaseExpiresAt)
       .where(sql`${table.status} IN ('pending', 'running')`),

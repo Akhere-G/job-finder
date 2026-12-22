@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, or } from "drizzle-orm";
+import { and, desc, eq, lt, ne, or } from "drizzle-orm";
 import { applications, employerBoards, employers, jobs } from "@/db/schema";
 import type { Application } from "@/db/application-schema";
 import type { Database, Transaction } from "@/db/types";
@@ -100,18 +100,24 @@ export async function saveApplication(
   jobId: string,
   change: ApplicationChange,
   now: Date,
-): Promise<Application & { created: boolean }> {
+): Promise<Application & { created: boolean; statusChanged: boolean }> {
   const created = await insertDefaultApplication(tx, userId, jobId, now);
   const current = await lockApplication(tx, userId, jobId);
   const next = applyApplicationChange(toState(current), change, now);
-  if (isUnchanged(current, next)) return { ...current, created };
+  if (isUnchanged(current, next)) {
+    return { ...current, created, statusChanged: false };
+  }
 
   const [updated] = await tx
     .update(applications)
     .set({ ...next, updatedAt: now })
     .where(eq(applications.id, current.id))
     .returning();
-  return { ...updated, created };
+  return {
+    ...updated,
+    created,
+    statusChanged: updated.status !== current.status,
+  };
 }
 
 export async function deleteOwnedApplication(
@@ -127,6 +133,13 @@ export async function deleteOwnedApplication(
   return deleted.length > 0;
 }
 
+function isTracked() {
+  return or(
+    eq(applications.reviewState, "saved"),
+    ne(applications.status, "not_applied"),
+  );
+}
+
 function isOlderThan({ updatedAt, id }: ApplicationCursor) {
   return or(
     lt(applications.updatedAt, updatedAt),
@@ -137,7 +150,7 @@ function isOlderThan({ updatedAt, id }: ApplicationCursor) {
 export async function listOwnedApplications(
   db: Database,
   userId: string,
-  { status, reviewState, limit, cursor }: ListApplicationsQuery,
+  { status, reviewState, tracked, limit, cursor }: ListApplicationsQuery,
 ): Promise<ApplicationsPage> {
   const rows = await db
     .select({
@@ -156,6 +169,7 @@ export async function listOwnedApplications(
         eq(applications.userId, userId),
         status && eq(applications.status, status),
         reviewState && eq(applications.reviewState, reviewState),
+        tracked ? isTracked() : undefined,
         cursor && isOlderThan(cursor),
       ),
     )

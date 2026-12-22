@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  index,
   integer,
   pgTable,
   smallint,
@@ -48,6 +49,7 @@ export const profiles = pgTable(
       "profiles_years_experience_range",
       sql`${table.yearsExperience} BETWEEN 0 AND ${sql.raw(String(MAX_PROFILE_YEARS_EXPERIENCE))}`,
     ),
+    index("profiles_onboarded_at_idx").on(table.onboardedAt),
   ],
 );
 

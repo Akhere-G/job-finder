@@ -1,5 +1,6 @@
 import { readIdempotentMutation } from "@/lib/api/read-idempotent-mutation";
 import { dataResponse } from "@/lib/api/respond";
+import { logProductEvent } from "@/lib/metrics/product-events";
 import {
   creationIdempotencyKey,
   createSavedSearchOnce,
@@ -44,6 +45,7 @@ export function createSavedSearchHandler(deps: CreationRouteDeps) {
           now(),
         ),
       );
+      if (!created.replayed) logProductEvent("search_saved", userId);
       const { savedSearch, searchRun } = await runCreatedSearch(
         deps,
         created,

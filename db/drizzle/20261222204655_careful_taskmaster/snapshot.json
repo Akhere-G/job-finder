@@ -1,0 +1,142 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0835100c-fdb7-407e-8a19-2b6639667887",
+  "prevIds": [
+    "5e5c57f2-70d2-450d-ba95-2848a4aac33f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "profiles",
+        "profiles_onboarded_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.profiles_onboarded_at_idx",
+        "n|idx|public.profiles_onboarded_at_idx",
+        "e|idx|public.profiles_onboarded_at_idx",
+        "n|rel|public.profiles_onboarded_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.onboarded_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "search_runs",
+        "search_runs_requested_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.search_runs_requested_at_idx",
+        "n|idx|public.search_runs_requested_at_idx",
+        "e|idx|public.search_runs_requested_at_idx",
+        "n|rel|public.search_runs_requested_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.search_runs",
+        "n|sch|public",
+        "n|col|public.search_runs.requested_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_activity_days",
+        "user_activity_days_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.user_activity_days_day_idx",
+        "n|idx|public.user_activity_days_day_idx",
+        "e|idx|public.user_activity_days_day_idx",
+        "n|rel|public.user_activity_days_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.user_activity_days",
+        "n|sch|public",
+        "n|col|public.user_activity_days.day"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_onboarded_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "onboarded_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "search_runs",
+        "name": "search_runs_requested_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "requested_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_activity_days",
+        "name": "user_activity_days_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

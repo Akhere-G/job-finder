@@ -84,7 +84,7 @@ test.describe("with the isolated database", () => {
     }
     await expect(nav.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "Account", exact: true }).click();
     await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
     const accessibility = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -98,7 +98,9 @@ test.describe("with the isolated database", () => {
         name: "Sign in",
       }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Account" })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Account", exact: true }),
+    ).toHaveCount(0);
 
     await page.goto("/settings");
     await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings$/);
@@ -112,7 +114,7 @@ test.describe("with the isolated database", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/settings");
     await signInFromPrompt(page, email);
-    await page.getByRole("button", { name: "Account" }).click();
+    await page.getByRole("button", { name: "Account", exact: true }).click();
 
     const menuLink = page.getByRole("link", { name: "Settings" });
     await expect(menuLink).toBeVisible();

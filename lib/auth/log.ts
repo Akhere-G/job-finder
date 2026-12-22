@@ -1,7 +1,7 @@
 const EMAIL_ADDRESS = /\S+@\S+/g;
 const MESSAGE_DETAIL = /[:\n]/;
 
-type AuthLogLevel = "warn" | "error";
+type AuthLogLevel = "info" | "warn" | "error";
 
 export function summariseLogMessage(message: unknown): string {
   if (typeof message !== "string") return errorName(message);
