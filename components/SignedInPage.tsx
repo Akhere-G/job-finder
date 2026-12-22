@@ -2,11 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import { requireProfile } from "@/lib/accounts/require-profile";
 import { requireUser } from "@/lib/auth/session";
 
+type SignedInUser = Awaited<ReturnType<typeof requireUser>>;
+
 type SignedInPageProps = {
   path: string;
   title: string;
   requiresProfile?: boolean;
-  children?: ReactNode;
+  children?: ReactNode | ((user: SignedInUser) => ReactNode);
 };
 
 async function SignedInContent({
@@ -21,7 +23,7 @@ async function SignedInContent({
   return (
     <>
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-      {children}
+      {typeof children === "function" ? children(user) : children}
     </>
   );
 }

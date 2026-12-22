@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import * as z from "zod";
+import { RunHistory } from "@/components/searches/RunHistory";
+import { RunResults } from "@/components/searches/RunResults";
+import { SavedSearchActions } from "@/components/searches/SavedSearchActions";
+import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
 import { db } from "@/db/client";
 import { requireUser } from "@/lib/auth/session";
-import { getOwnedSavedSearch } from "@/lib/searches/get-saved-search";
-import SavedSearchResults from "./saved-search-results";
+import { criteriaToSearchValues } from "@/lib/search/search-query";
+import { summariseCriteria } from "@/lib/searches/criteria-summary";
+import { loadSavedSearchDetail } from "@/lib/searches/saved-search-detail";
+import { criteriaOf, toRunSummary } from "@/lib/searches/saved-search-view";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -13,26 +18,74 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const STATUS_LABELS = {
+  active: "Active",
+  paused: "Paused",
+  archived: "Archived",
+} as const;
+
 async function SavedSearchPage({ params }: PageProps<"/searches/[searchId]">) {
   const { searchId } = await params;
   const user = await requireUser(`/searches/${searchId}`);
-  const parsedId = z.uuid().safeParse(searchId);
-  const savedSearch = parsedId.success
-    ? await getOwnedSavedSearch(db, user.id, parsedId.data)
-    : null;
-  if (!savedSearch) notFound();
+  const detail = await loadSavedSearchDetail(db, user.id, searchId);
+  if (!detail) notFound();
+
+  const { savedSearch, resultsRun, results, newestRun, history } = detail;
+  const criteria = criteriaOf(savedSearch.criteria);
+  const isArchived = savedSearch.status === "archived";
 
   return (
     <>
-      <h1 className="mb-6 text-4xl leading-tight font-bold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
+      <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
         {savedSearch.name}
       </h1>
-      <div className="grid gap-4">
-        <SavedSearchResults
-          latestRun={savedSearch.latestRun}
-          matches={savedSearch.matches}
+      <p className="mb-1 text-muted [overflow-wrap:anywhere]">
+        {summariseCriteria(criteria).join(" · ")}
+      </p>
+      <p className="mb-4 font-semibold">{STATUS_LABELS[savedSearch.status]}</p>
+      <SavedSearchActions
+        searchId={savedSearch.id}
+        name={savedSearch.name}
+        status={savedSearch.status}
+      />
+      <div className="mt-8 grid gap-4">
+        <h2 className="text-2xl leading-tight font-bold">Latest results</h2>
+        <RunResults
+          results={results}
+          resultsRun={resultsRun ? toRunSummary(resultsRun) : null}
+          newestRun={newestRun ? { status: newestRun.status } : null}
         />
       </div>
+      {!isArchived && (
+        <section className="mt-10 grid gap-4" aria-labelledby="edit-heading">
+          <h2 id="edit-heading" className="text-2xl leading-tight font-bold">
+            Edit search
+          </h2>
+          <SavedSearchEditor
+            key={savedSearch.criteriaVersion}
+            mode="edit"
+            searchId={savedSearch.id}
+            initialName={savedSearch.name}
+            criteriaVersion={savedSearch.criteriaVersion}
+            initialValues={criteriaToSearchValues(criteria)}
+          />
+        </section>
+      )}
+      <section className="mt-10 grid gap-2" aria-labelledby="runs-heading">
+        <h2 id="runs-heading" className="text-2xl leading-tight font-bold">
+          Past runs
+        </h2>
+        <RunHistory
+          searchId={savedSearch.id}
+          runs={history.map(({ run, isLatest }) => ({
+            id: run.id,
+            status: run.status,
+            requestedAt: run.requestedAt.toISOString(),
+            resultCount: run.resultCount,
+            isLatest,
+          }))}
+        />
+      </section>
     </>
   );
 }
