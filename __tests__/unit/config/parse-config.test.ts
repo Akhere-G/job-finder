@@ -117,6 +117,7 @@ describe("parseConfig", () => {
       RATE_LIMIT_TIMEOUT_MS: "1",
       SEARCH_RATE_LIMIT_PER_MINUTE: "100000",
       SEARCH_RATE_LIMIT_PER_DAY: "100000",
+      RUN_NOW_RATE_LIMIT_PER_HOUR: "100000",
     });
 
     expect(config).toMatchObject({
@@ -125,6 +126,7 @@ describe("parseConfig", () => {
       RATE_LIMIT_TIMEOUT_MS: 1000,
       SEARCH_RATE_LIMIT_PER_MINUTE: 20,
       SEARCH_RATE_LIMIT_PER_DAY: 200,
+      RUN_NOW_RATE_LIMIT_PER_HOUR: 10,
     });
   });
 

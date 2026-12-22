@@ -6,6 +6,14 @@ export const API_ERRORS = {
     message: "This request did not come from BuzzScout.",
   },
   PROFILE_NOT_FOUND: { status: 404, message: "You have no profile yet." },
+  SEARCH_NOT_FOUND: {
+    status: 404,
+    message: "That saved search was not found.",
+  },
+  SEARCH_RUN_NOT_FOUND: {
+    status: 404,
+    message: "That search run was not found.",
+  },
   ONBOARDING_COMPLETE: {
     status: 409,
     message: "Onboarding is already complete.",
@@ -14,6 +22,15 @@ export const API_ERRORS = {
     status: 409,
     message:
       "Your profile changed elsewhere. Reload to see the latest version.",
+  },
+  CRITERIA_VERSION_CONFLICT: {
+    status: 409,
+    message:
+      "This search changed elsewhere. Reload to see the latest criteria.",
+  },
+  SEARCH_NOT_ACTIVE: {
+    status: 409,
+    message: "Resume this search before running it.",
   },
   IDEMPOTENCY_KEY_REUSED: {
     status: 409,
@@ -24,6 +41,10 @@ export const API_ERRORS = {
     message: "The request body is too large.",
   },
   INVALID_FIELD: { status: 422, message: "Check the highlighted fields." },
+  RATE_LIMITED: {
+    status: 429,
+    message: "You have made too many requests. Try again later.",
+  },
   DATABASE_UNAVAILABLE: {
     status: 503,
     message: "BuzzScout is temporarily unavailable. Try again.",
@@ -67,4 +88,13 @@ export function errorResponse(
       headers: { ...RESPONSE_HEADERS, [REQUEST_ID_HEADER]: requestId },
     },
   );
+}
+
+export function rateLimitedResponse(
+  requestId: string,
+  retryAfterSeconds: number,
+): Response {
+  const response = errorResponse("RATE_LIMITED", requestId);
+  response.headers.set("Retry-After", String(retryAfterSeconds));
+  return response;
 }

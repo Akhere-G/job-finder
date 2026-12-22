@@ -1,7 +1,8 @@
 import type { Mock } from "vitest";
 
 const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 export function mockUpstash(
   fetchUpstash: Mock<typeof fetch>,
@@ -16,7 +17,7 @@ export function mockUpstash(
       !["eval", "evalsha"].includes(String(operation).toLowerCase()) ||
       Number(keyCount) !== 1 ||
       typeof key !== "string" ||
-      ![MINUTE_MS, DAY_MS].includes(Number(window))
+      ![MINUTE_MS, HOUR_MS, DAY_MS].includes(Number(window))
     ) {
       throw new Error("Expected a fixed-window Redis counter");
     }
