@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { SaveSearchLink } from "@/components/searches/SaveSearchLink";
+import { getUser } from "@/lib/auth/session";
 import {
   parseSearchValues,
   readSearchValues,
@@ -31,6 +33,8 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
     );
   }
 
+  const user = await getUser();
+
   return (
     <div className="grid gap-4">
       <nav className="flex flex-wrap gap-x-5" aria-label="Search results">
@@ -46,6 +50,7 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
         >
           Saved jobs
         </Link>
+        <SaveSearchLink criteria={criteria.data} signedIn={user !== null} />
       </nav>
       <Suspense fallback={<ResultsLoading />}>
         <JobResults criteria={criteria.data} />
