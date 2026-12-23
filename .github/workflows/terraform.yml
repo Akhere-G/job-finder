@@ -61,6 +61,27 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build worker bundles
+        run: npm run build:workers
+      - name: Package workers
+        run: |
+          for worker in embedding ingestion matching; do
+            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          done
+      - name: Hash worker packages
+        run: |
+          packages="{}"
+          for worker in embedding ingestion matching; do
+            hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
+            packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
+          done
+          echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
@@ -93,6 +114,27 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build worker bundles
+        run: npm run build:workers
+      - name: Package workers
+        run: |
+          for worker in embedding ingestion matching; do
+            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          done
+      - name: Hash worker packages
+        run: |
+          packages="{}"
+          for worker in embedding ingestion matching; do
+            hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
+            packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
+          done
+          echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
