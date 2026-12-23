@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNull, lt, not, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lt, ne, not, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { employerBoards, jobs, type relations } from "@/db/schema";
 import { EMBEDDING_DAILY_JOB_LIMIT } from "@/lib/config/parse-config";
@@ -10,6 +10,7 @@ type Database = NodePgDatabase<typeof relations>;
 export type ListJobsDeps = { db: Database; now: Date };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const NON_UK_SCOPE = "non_uk";
 
 function startOfUtcDay(moment: Date): Date {
   return new Date(
@@ -49,6 +50,7 @@ export async function listJobsNeedingEmbeddings(
     .where(
       and(
         isNull(jobs.closedAt),
+        ne(jobs.locationScope, NON_UK_SCOPE),
         eq(employerBoards.active, true),
         not(hasValidEmbedding(jobs, EMBEDDING_MODEL_ID)),
       ),
