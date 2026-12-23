@@ -1,0 +1,1181 @@
+{
+  "note": "Synthetic labelled searches for the ranking evaluation tests. Relevance 2 is a strong match, 1 an acceptable match and 0 not relevant.",
+  "searches": [
+    {
+      "id": "backend-engineer-london-typescript",
+      "description": "Backend engineer in London with TypeScript and PostgreSQL",
+      "criteria": {
+        "roles": ["backend engineer"],
+        "location": "london",
+        "workMode": "unspecified",
+        "skills": ["typescript", "postgresql"],
+        "yearsExperience": 4
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-002",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-006",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-004",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-012",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-001",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "qa-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "node-developer-uk-remote",
+      "description": "Remote Node developer anywhere in the UK",
+      "criteria": {
+        "roles": ["node developer"],
+        "location": "uk",
+        "workMode": "remote",
+        "skills": ["node", "typescript"]
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "bk-002",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-007",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-012",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "fe-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "op-009",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-007",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "frontend-engineer-london-react",
+      "description": "Frontend engineer in London using React",
+      "criteria": {
+        "roles": ["frontend engineer"],
+        "location": "london",
+        "workMode": "hybrid",
+        "skills": ["react", "typescript"],
+        "yearsExperience": 3
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "fe-003",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "fe-008",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "qa-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "react-developer-remote",
+      "description": "Remote React developer",
+      "criteria": {
+        "roles": ["react developer"],
+        "location": "uk",
+        "workMode": "remote"
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "fe-002",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-004",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-010",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-007",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-007",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-002",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-002",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "ui-engineer-uk",
+      "description": "UI engineer building component libraries",
+      "criteria": {
+        "roles": ["ui engineer"],
+        "location": "uk",
+        "workMode": "unspecified"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "fe-003",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-010",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-005",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-004",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-003",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-004",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "data-engineer-london-pipelines",
+      "description": "Data engineer in London working on pipelines",
+      "criteria": {
+        "roles": ["data engineer"],
+        "location": "london",
+        "workMode": "unspecified",
+        "skills": ["python", "sql", "airflow"]
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "da-001",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "da-007",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-002",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "da-004",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-006",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "data-analyst-manchester-sql",
+      "description": "Data analyst in Manchester using SQL",
+      "criteria": {
+        "roles": ["data analyst"],
+        "location": "manchester",
+        "workMode": "unspecified",
+        "skills": ["sql"]
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "da-003",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-002",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "da-006",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "da-010",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-006",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "op-003",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-002",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "machine-learning-engineer-uk-python",
+      "description": "Machine learning engineer working in Python",
+      "criteria": {
+        "roles": ["machine learning engineer"],
+        "location": "uk",
+        "workMode": "unspecified",
+        "skills": ["python", "pytorch"]
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "da-004",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-005",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-008",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-008",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "devops-engineer-london-cloud",
+      "description": "DevOps engineer in London with Terraform and Kubernetes",
+      "criteria": {
+        "roles": ["devops engineer"],
+        "location": "london",
+        "workMode": "unspecified",
+        "skills": ["terraform", "aws", "kubernetes"]
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "op-009",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-004",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "op-002",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "op-003",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "site-reliability-engineer-remote",
+      "description": "Remote site reliability engineer",
+      "criteria": {
+        "roles": ["site reliability engineer"],
+        "location": "uk",
+        "workMode": "remote",
+        "skills": ["kubernetes", "observability"]
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "op-002",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "op-009",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-012",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-004",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-004",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-003",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-005",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "platform-engineer-edinburgh",
+      "description": "Platform engineer in Edinburgh",
+      "criteria": {
+        "roles": ["platform engineer"],
+        "location": "edinburgh",
+        "workMode": "hybrid"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "op-004",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-006",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "op-006",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "fe-006",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-006",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "pm-008",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "da-009",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "qa-engineer-london-automation",
+      "description": "QA engineer in London writing automated tests",
+      "criteria": {
+        "roles": ["qa engineer"],
+        "location": "london",
+        "workMode": "hybrid",
+        "skills": ["playwright", "automation"]
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "qa-001",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-008",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-003",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-006",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "test-automation-engineer-remote",
+      "description": "Remote test automation engineer",
+      "criteria": {
+        "roles": ["test automation engineer"],
+        "location": "uk",
+        "workMode": "remote",
+        "skills": ["cypress"]
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "qa-002",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-005",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "fe-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-002",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "op-002",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "product-manager-london",
+      "description": "Product manager in London",
+      "criteria": {
+        "roles": ["product manager"],
+        "location": "london",
+        "workMode": "hybrid",
+        "yearsExperience": 7
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "pm-005",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-004",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "pm-002",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "qa-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "product-owner-uk",
+      "description": "Product owner managing a backlog",
+      "criteria": {
+        "roles": ["product owner"],
+        "location": "uk",
+        "workMode": "unspecified"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "pm-004",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-007",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-003",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-005",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "da-006",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-008",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "ux-designer-manchester-remote",
+      "description": "Remote UX designer",
+      "criteria": {
+        "roles": ["ux designer"],
+        "location": "manchester",
+        "workMode": "remote"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-004",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "fe-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-003",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "qa-002",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-002",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "user-researcher-bristol",
+      "description": "User researcher in Bristol",
+      "criteria": {
+        "roles": ["user researcher"],
+        "location": "bristol",
+        "workMode": "hybrid"
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "ds-003",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-007",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-006",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-003",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-006",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-007",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "product-designer-uk",
+      "description": "Product designer anywhere in the UK",
+      "criteria": {
+        "roles": ["product designer"],
+        "location": "uk",
+        "workMode": "unspecified"
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "ds-001",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-004",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-002",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-005",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "ds-006",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "fe-003",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-008",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-010",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "junior-developer-birmingham-office",
+      "description": "Junior developer working from an office in Birmingham",
+      "criteria": {
+        "roles": ["junior developer"],
+        "location": "birmingham",
+        "workMode": "in-office",
+        "yearsExperience": 1
+      },
+      "labels": [
+        {
+          "source": "greenhouse",
+          "externalId": "bk-010",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "fe-005",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "op-005",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-005",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-008",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-008",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "full-stack-developer-edinburgh",
+      "description": "Full stack developer in Edinburgh with React and Node",
+      "criteria": {
+        "roles": ["full stack developer"],
+        "location": "edinburgh",
+        "workMode": "hybrid",
+        "skills": ["react", "node"]
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "fe-006",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-006",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-001",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "pm-008",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-006",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-004",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "da-009",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "data-scientist-cambridge",
+      "description": "Data scientist in Cambridge",
+      "criteria": {
+        "roles": ["data scientist"],
+        "location": "cambridge",
+        "workMode": "unspecified"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "da-005",
+          "relevance": 2
+        },
+        {
+          "source": "lever",
+          "externalId": "da-004",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "da-008",
+          "relevance": 1
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-008",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "op-005",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-008",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "java-developer-leeds-spring",
+      "description": "Java developer in Leeds using Spring",
+      "criteria": {
+        "roles": ["java developer"],
+        "location": "leeds",
+        "workMode": "hybrid",
+        "skills": ["java", "spring"]
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "bk-003",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "bk-004",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "da-003",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "qa-003",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "ds-005",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "bk-011",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "security-engineer-london",
+      "description": "Security engineer in London",
+      "criteria": {
+        "roles": ["security engineer"],
+        "location": "london",
+        "workMode": "hybrid"
+      },
+      "labels": [
+        {
+          "source": "ashby",
+          "externalId": "op-007",
+          "relevance": 2
+        },
+        {
+          "source": "ashby",
+          "externalId": "op-001",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-001",
+          "relevance": 0
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "ds-006",
+          "relevance": 0
+        },
+        {
+          "source": "ashby",
+          "externalId": "pm-001",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-004",
+          "relevance": 0
+        }
+      ]
+    },
+    {
+      "id": "cloud-engineer-remote-aws",
+      "description": "Remote cloud engineer working with AWS",
+      "criteria": {
+        "roles": ["cloud engineer"],
+        "location": "uk",
+        "workMode": "remote",
+        "skills": ["aws", "terraform"]
+      },
+      "labels": [
+        {
+          "source": "lever",
+          "externalId": "op-009",
+          "relevance": 2
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "op-002",
+          "relevance": 1
+        },
+        {
+          "source": "ashby",
+          "externalId": "bk-012",
+          "relevance": 1
+        },
+        {
+          "source": "greenhouse",
+          "externalId": "fe-004",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "ds-004",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "pm-003",
+          "relevance": 0
+        },
+        {
+          "source": "lever",
+          "externalId": "da-010",
+          "relevance": 0
+        }
+      ]
+    }
+  ]
+}

@@ -22,7 +22,8 @@
     "db:seed:validate": "tsx scripts/validate-seed.ts",
     "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts",
     "db:prune-activity": "tsx --env-file=.env scripts/prune-activity-days.ts",
-    "metrics": "tsx --env-file=.env scripts/beta-metrics.ts"
+    "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
+    "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1196.0",
