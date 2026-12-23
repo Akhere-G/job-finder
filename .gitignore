@@ -53,3 +53,9 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
