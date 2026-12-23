@@ -22,7 +22,6 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import {
-  ADAPTERS,
   CRITERIA_INPUT,
   DEFAULT_NAME,
   allRuns,
@@ -36,6 +35,10 @@ import {
   createSavedSearch,
   findMatchesOf,
 } from "../db/search-run-fixtures";
+import {
+  executingDispatcher,
+  recordingDispatcher,
+} from "../db/search-run-dispatchers";
 
 const KEY = "create-search-key-1";
 const OTHER_KEY = "create-search-key-2";
@@ -56,6 +59,7 @@ const createdSchema = z.object({
       status: z.string(),
       trigger: z.string(),
     }),
+    dispatchStatus: z.enum(["sent", "pending"]),
   }),
   meta: z.object({ requestId: z.string().min(1) }),
 });
@@ -71,7 +75,11 @@ const errorSchema = z.object({
   meta: z.object({ requestId: z.string().min(1) }),
 });
 
-type RequestOptions = { key?: string | null; origin?: string };
+type RequestOptions = {
+  key?: string | null;
+  origin?: string;
+  dispatchSearchRun?: (searchRunId: string) => Promise<void>;
+};
 
 describe("POST /api/saved-searches", () => {
   let harness: AuthHarness;
@@ -99,12 +107,16 @@ describe("POST /api/saved-searches", () => {
   function create(
     headers: Headers,
     body: unknown,
-    { key = KEY, origin = BASE_URL }: RequestOptions = {},
+    {
+      key = KEY,
+      origin = BASE_URL,
+      dispatchSearchRun = executingDispatcher().dispatchSearchRun,
+    }: RequestOptions = {},
   ) {
     const handler = createSavedSearchHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun,
       authenticate: authenticator.as(headers),
       trustedOrigin: BASE_URL,
     });
@@ -173,6 +185,22 @@ describe("POST /api/saved-searches", () => {
     expect(runs[0].idempotencyKey).toBe(`create-search:${userA.id}:${KEY}`);
     expect(await findMatchesOf(runs[0].id)).toHaveLength(1);
     expect(await profilesOf(userA.id)).toEqual([]);
+  });
+
+  it("sends the new run to the queue and answers with it still pending", async () => {
+    const dispatcher = recordingDispatcher();
+
+    const body = await created(
+      await create(
+        users.userA.headers(),
+        { criteria: CRITERIA_INPUT },
+        { dispatchSearchRun: dispatcher.dispatchSearchRun },
+      ),
+    );
+
+    expect(body.data.searchRun.status).toBe("pending");
+    expect(body.data.dispatchStatus).toBe("sent");
+    expect(dispatcher.sent).toEqual([body.data.searchRun.id]);
   });
 
   it("uses the name the person gave", async () => {

@@ -25,7 +25,6 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import {
-  ADAPTERS,
   CRITERIA_INPUT,
   DEFAULT_NAME,
   PROFILE_INPUT,
@@ -39,6 +38,7 @@ import {
   createJob,
   findMatchesOf,
 } from "../db/search-run-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const KEY = "onboarding-key-1";
 const OTHER_KEY = "onboarding-key-2";
@@ -151,8 +151,8 @@ describe("POST /api/onboarding", () => {
   function handlerAs(headers: Headers) {
     return createOnboardingHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: authenticator.as(headers),
       trustedOrigin: BASE_URL,
     });

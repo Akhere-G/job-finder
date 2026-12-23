@@ -25,7 +25,6 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import {
-  ADAPTERS,
   CRITERIA_INPUT,
   PROFILE_INPUT,
   allRuns,
@@ -33,6 +32,7 @@ import {
   savedSearchesOf,
 } from "../db/onboarding-fixtures";
 import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const KEY = "onboarding-replay-key";
 const OTHER_CRITERIA = { ...CRITERIA_INPUT, roles: ["Data Engineer"] };
@@ -83,8 +83,8 @@ describe("POST /api/onboarding replay", () => {
   function onboard(body: unknown) {
     const handler = createOnboardingHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: authenticator.as(users.userA.headers()),
       trustedOrigin: BASE_URL,
     });

@@ -12,8 +12,9 @@ import { createSavedSearchHandler } from "../../../lib/searches/create-saved-sea
 import { BASE_URL } from "../auth/auth-harness";
 import { captureLogs } from "../auth/capture-logs";
 import { emptyTables, endConnection, testDb } from "../db";
-import { ADAPTERS, CRITERIA_INPUT, allRuns } from "../db/onboarding-fixtures";
+import { CRITERIA_INPUT, allRuns } from "../db/onboarding-fixtures";
 import { NOW } from "../db/search-run-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const DATABASE_ERROR_TEXT = "connection refused by 10.0.0.5:5432";
 
@@ -37,8 +38,8 @@ describe("POST /api/saved-searches when authentication cannot reach the database
     const logged = captureLogs();
     const handler = createSavedSearchHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: async () => {
         throw new Error(DATABASE_ERROR_TEXT);
       },

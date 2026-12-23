@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SavedSearchActions } from "@/components/searches/SavedSearchActions";
 import {
+  RUN_ID,
   SEARCH_ID,
   SEARCH_NAME,
   apiData,
@@ -47,8 +48,15 @@ function press(name: RegExp | string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
 
-function runSaved(status = "complete") {
-  return apiData({ searchRun: { id: "run-1", status } }, 201);
+function runQueued(dispatchStatus: "sent" | "pending" = "sent") {
+  return apiData(
+    { searchRun: { id: RUN_ID, status: "pending" }, dispatchStatus },
+    202,
+  );
+}
+
+function runRead(status: string) {
+  return apiData({ id: RUN_ID, status });
 }
 
 beforeEach(stubFetch);
@@ -79,13 +87,14 @@ describe("saved search actions", () => {
     expect(screen.queryByRole("link", { name: /Edit/ })).toBeNull();
   });
 
-  it("shows a pending state while a run is working and announces when results are ready", async () => {
+  it("shows a pending state while a queued run works and announces when results are ready", async () => {
     let finish: (response: Response) => void = () => undefined;
-    fetchMock.mockReturnValue(
+    fetchMock.mockReturnValueOnce(
       new Promise<Response>((resolve) => {
         finish = resolve;
       }),
     );
+    fetchMock.mockResolvedValueOnce(runRead("complete"));
     renderActions("active");
 
     press(/Run now/);
@@ -103,22 +112,46 @@ describe("saved search actions", () => {
       screen.getByRole("button", { name: /Running/ }).hasAttribute("disabled"),
     ).toBe(true);
 
-    finish(runSaved());
+    finish(runQueued());
 
     expect(await screen.findByText("Results are ready.")).toBeTruthy();
+    expect(sentRequests()[1]).toMatchObject({
+      path: `/api/saved-searches/${SEARCH_ID}/runs/${RUN_ID}`,
+      method: "GET",
+    });
     expect(refresh).toHaveBeenCalled();
     expect(
       screen.getByRole("button", { name: /Run now/ }).hasAttribute("disabled"),
     ).toBe(false);
   });
 
-  it("announces a run that could not finish", async () => {
-    fetchMock.mockResolvedValue(runSaved("failed"));
+  it("announces a queued run that could not finish", async () => {
+    fetchMock.mockResolvedValueOnce(runQueued());
+    fetchMock.mockResolvedValueOnce(runRead("failed"));
     renderActions("active");
 
     press(/Run now/);
 
     expect(await screen.findByText(/couldn.t finish this run/i)).toBeTruthy();
+  });
+
+  it("offers a retry that resends the same run when it could not be queued", async () => {
+    fetchMock.mockResolvedValueOnce(runQueued("pending"));
+    renderActions("active");
+
+    press(/Run now/);
+
+    expect(await screen.findByText(/couldn.t start this run/i)).toBeTruthy();
+    fetchMock.mockResolvedValueOnce(runQueued("sent"));
+    fetchMock.mockResolvedValueOnce(runRead("complete"));
+    press(/Try again/);
+
+    expect(await screen.findByText("Results are ready.")).toBeTruthy();
+    const [first, retry] = sentRequests();
+    expect(retry.method).toBe("POST");
+    expect(retry.headers.get("Idempotency-Key")).toBe(
+      first.headers.get("Idempotency-Key"),
+    );
   });
 
   it("announces the run limit and a failed request", async () => {

@@ -120,6 +120,21 @@ async function createSearchForNewAccount(
   await expect(page.getByText(employerName).first()).toBeVisible();
 }
 
+test("run now shows a pending state and then the results", async ({
+  page,
+  baseURL,
+}) => {
+  await createSearchForNewAccount(page, baseURL);
+
+  await page.getByRole("button", { name: /^Run now/ }).click();
+
+  await expect(page.getByText(/^Updating your matches/)).toBeVisible();
+  await expect(page.getByText("Results are ready.")).toBeVisible();
+  const runs = page.getByRole("list", { name: "Past runs" });
+  await expect(runs.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByText(employerName).first()).toBeVisible();
+});
+
 test("a saved search page has no WCAG AA violations or overflow at 320 px", async ({
   page,
   baseURL,

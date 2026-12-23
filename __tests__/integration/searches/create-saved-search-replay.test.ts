@@ -25,13 +25,13 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import {
-  ADAPTERS,
   CRITERIA_INPUT,
   DEFAULT_NAME,
   allRuns,
   savedSearchesOf,
 } from "../db/onboarding-fixtures";
 import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const KEY = "create-search-replay-key";
 const FIRST_NAME = "Remote TypeScript roles";
@@ -78,8 +78,8 @@ describe("POST /api/saved-searches replay", () => {
   function create(body: unknown) {
     const handler = createSavedSearchHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: authenticator.as(users.userA.headers()),
       trustedOrigin: BASE_URL,
     });

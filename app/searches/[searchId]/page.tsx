@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RunHistory } from "@/components/searches/RunHistory";
+import { RunProgress } from "@/components/searches/RunProgress";
 import { RunResults } from "@/components/searches/RunResults";
 import { SavedSearchActions } from "@/components/searches/SavedSearchActions";
 import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
@@ -17,6 +18,10 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
+
+function isUnfinishedRun(status: string): boolean {
+  return status === "pending" || status === "running";
+}
 
 const STATUS_LABELS = {
   active: "Active",
@@ -55,6 +60,9 @@ async function SavedSearchPage({ params }: PageProps<"/searches/[searchId]">) {
           resultsRun={resultsRun ? toRunSummary(resultsRun) : null}
           newestRun={newestRun ? { status: newestRun.status } : null}
         />
+        {newestRun && isUnfinishedRun(newestRun.status) && (
+          <RunProgress searchId={savedSearch.id} runId={newestRun.id} />
+        )}
       </div>
       {!isArchived && (
         <section className="mt-10 grid gap-4" aria-labelledby="edit-heading">

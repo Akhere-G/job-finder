@@ -11,7 +11,7 @@ import {
 } from "@/lib/searches/create-saved-search";
 import {
   creationFailureResponse,
-  runCreatedSearch,
+  dispatchCreatedRun,
   type CreationRouteDeps,
 } from "@/lib/searches/creation-route";
 import { criteriaRequestSchema } from "@/lib/searches/saved-search-input";
@@ -83,11 +83,8 @@ export function createOnboardingHandler(deps: CreationRouteDeps) {
         return first;
       });
       if (!replayed) logProductEvent("onboarding_completed", userId);
-      const { savedSearch, searchRun } = await runCreatedSearch(
-        deps,
-        created,
-        requestId,
-      );
+      const { savedSearch, searchRun, dispatchStatus } =
+        await dispatchCreatedRun(deps, created, requestId);
       const [profile] = await db
         .select()
         .from(profiles)
@@ -98,6 +95,7 @@ export function createOnboardingHandler(deps: CreationRouteDeps) {
           profile: toProfileResponse(profile),
           savedSearch: toSavedSearchResponse(savedSearch),
           searchRun: toSearchRunResponse(searchRun),
+          dispatchStatus,
         },
         requestId,
       );

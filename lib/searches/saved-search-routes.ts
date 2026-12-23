@@ -7,7 +7,7 @@ import {
 } from "@/lib/api/read-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
 import { SavedSearchNotFoundError } from "@/lib/matching/create-search-run";
-import { runCreatedSearch, type CreationRouteDeps } from "./creation-route";
+import { dispatchCreatedRun, type CreationRouteDeps } from "./creation-route";
 import type { RouteHandler, SearchRouteContext } from "./route-types";
 import { updateSavedSearchSchema } from "./saved-search-input";
 import {
@@ -91,17 +91,12 @@ export function createSavedSearchHandlers(deps: CreationRouteDeps) {
       const updated = await db.transaction((tx) =>
         updateSavedSearch(tx, userId, searchId, body, now()),
       );
-      const searchRun = updated.searchRun
-        ? (
-            await runCreatedSearch(
-              deps,
-              {
-                savedSearch: updated.savedSearch,
-                searchRun: updated.searchRun,
-              },
-              requestId,
-            )
-          ).searchRun
+      const dispatched = updated.searchRun
+        ? await dispatchCreatedRun(
+            deps,
+            { savedSearch: updated.savedSearch, searchRun: updated.searchRun },
+            requestId,
+          )
         : null;
       const found = await findOwnedSavedSearch(db, userId, searchId);
       if (!found) return errorResponse("SEARCH_NOT_FOUND", requestId);
@@ -109,7 +104,8 @@ export function createSavedSearchHandlers(deps: CreationRouteDeps) {
         OK,
         {
           savedSearch: toSavedSearchWithLatestRunResponse(found),
-          searchRun: searchRun && toSearchRunResponse(searchRun),
+          searchRun: dispatched && toSearchRunResponse(dispatched.searchRun),
+          dispatchStatus: dispatched?.dispatchStatus ?? null,
         },
         requestId,
       );

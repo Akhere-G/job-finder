@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   deleteSavedSearch,
   runSavedSearchNow,
   updateSavedSearch,
 } from "./search-requests";
+import { isUnfinished, waitForRun } from "./wait-for-run";
 
 type SearchStatus = "active" | "paused" | "archived";
 type StatusChange = { to: SearchStatus; verb: string; done: string };
@@ -17,6 +18,7 @@ const UPDATING_MESSAGE =
   "Updating your matches. You can check your previous results while you wait.";
 const UNAVAILABLE_MESSAGE =
   "Couldn’t reach BuzzScout. Check your connection and try again.";
+const NOT_STARTED_MESSAGE = "We couldn’t start this run. Try again.";
 
 const PAUSE: StatusChange = { to: "paused", verb: "pause", done: "paused" };
 const RESUME: StatusChange = { to: "active", verb: "resume", done: "resumed" };
@@ -53,19 +55,45 @@ export function SavedSearchActions({
   const [isRunning, setIsRunning] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [message, setMessage] = useState("");
+  const [retryKey, setRetryKey] = useState<string | null>(null);
+  const isMounted = useRef(true);
 
-  async function runNow() {
-    setIsBusy(true);
-    setIsRunning(true);
-    setMessage(UPDATING_MESSAGE);
-    const outcome = await runSavedSearchNow(searchId, crypto.randomUUID());
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  function finishRunning(text: string) {
     setIsRunning(false);
     setIsBusy(false);
+    setMessage(text);
+  }
+
+  async function runNow(idempotencyKey: string) {
+    setIsBusy(true);
+    setIsRunning(true);
+    setRetryKey(null);
+    setMessage(UPDATING_MESSAGE);
+    const outcome = await runSavedSearchNow(searchId, idempotencyKey);
     if (outcome.kind === "limited") {
-      return setMessage("You’ve run this search too often. Try again later.");
+      return finishRunning(
+        "You’ve run this search too often. Try again later.",
+      );
     }
-    if (outcome.kind === "unavailable") return setMessage(UNAVAILABLE_MESSAGE);
-    setMessage(runMessage(outcome.status));
+    if (outcome.kind === "unavailable") {
+      return finishRunning(UNAVAILABLE_MESSAGE);
+    }
+    if (!outcome.dispatched) {
+      setRetryKey(idempotencyKey);
+      return finishRunning(NOT_STARTED_MESSAGE);
+    }
+    const status = isUnfinished(outcome.status)
+      ? await waitForRun(searchId, outcome.runId, () => !isMounted.current)
+      : outcome.status;
+    if (!isMounted.current) return;
+    finishRunning(runMessage(status ?? "pending"));
     router.refresh();
   }
 
@@ -117,10 +145,20 @@ export function SavedSearchActions({
             type="button"
             className="border-(--primary-border)"
             disabled={isBusy}
-            onClick={runNow}
+            onClick={() => runNow(crypto.randomUUID())}
           >
             {isRunning ? "Running…" : "Run now"}
             <span className="sr-only"> {name}</span>
+          </Button>
+        )}
+        {status === "active" && retryKey && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isBusy}
+            onClick={() => runNow(retryKey)}
+          >
+            Try again<span className="sr-only"> running {name}</span>
           </Button>
         )}
         {status !== "archived" && (

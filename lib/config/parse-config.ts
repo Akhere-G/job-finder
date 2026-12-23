@@ -22,6 +22,11 @@ const DEFAULT_RATE_LIMIT_TRUSTED_HOPS = 1;
 const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
 const HTTPS_PROTOCOL = /^https$/;
 const HTTP_OR_HTTPS_PROTOCOL = /^https?$/;
+const SQS_QUEUE_URL =
+  /^https:\/\/sqs\.[a-z0-9-]+\.amazonaws\.com\/\d{12}\/[A-Za-z0-9_-]+$/;
+const IAM_ROLE_ARN = /^arn:aws:iam::\d{12}:role\/[A-Za-z0-9+=,.@_\/-]+$/;
+const QUEUE_SETTINGS_TOGETHER =
+  "Set SEARCH_RUN_QUEUE_URL and SEARCH_RUN_DISPATCH_ROLE_ARN together, or neither.";
 
 const FIXED_SETTINGS = {
   BOARD_FRESHNESS_HOURS,
@@ -39,25 +44,44 @@ const FIXED_SETTINGS = {
   HYBRID_WEIGHTS,
 };
 
-const configSchema = z.object({
-  DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
-  RATE_LIMIT_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
-  RATE_LIMIT_TRUSTED_HOPS: z
-    .string()
-    .trim()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.int().positive())
-    .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
-  UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
-  UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
-  BETTER_AUTH_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
-  BETTER_AUTH_URL: z.url({ protocol: HTTP_OR_HTTPS_PROTOCOL }),
-  GOOGLE_CLIENT_ID: z.string().trim().min(1),
-  GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
-  RESEND_API_KEY: z.string().trim().min(1),
-  EMAIL_FROM: z.string().trim().min(1),
-});
+const configSchema = z
+  .object({
+    DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
+    RATE_LIMIT_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+    RATE_LIMIT_TRUSTED_HOPS: z
+      .string()
+      .trim()
+      .regex(/^\d+$/)
+      .transform(Number)
+      .pipe(z.int().positive())
+      .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
+    UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
+    UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
+    BETTER_AUTH_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+    BETTER_AUTH_URL: z.url({ protocol: HTTP_OR_HTTPS_PROTOCOL }),
+    GOOGLE_CLIENT_ID: z.string().trim().min(1),
+    GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
+    RESEND_API_KEY: z.string().trim().min(1),
+    EMAIL_FROM: z.string().trim().min(1),
+    SEARCH_RUN_QUEUE_URL: z.string().trim().regex(SQS_QUEUE_URL).optional(),
+    SEARCH_RUN_DISPATCH_ROLE_ARN: z
+      .string()
+      .trim()
+      .regex(IAM_ROLE_ARN)
+      .optional(),
+  })
+  .superRefine((config, context) => {
+    const hasQueue = config.SEARCH_RUN_QUEUE_URL !== undefined;
+    const hasRole = config.SEARCH_RUN_DISPATCH_ROLE_ARN !== undefined;
+    if (hasQueue === hasRole) return;
+    context.addIssue({
+      code: "custom",
+      path: [
+        hasQueue ? "SEARCH_RUN_DISPATCH_ROLE_ARN" : "SEARCH_RUN_QUEUE_URL",
+      ],
+      message: QUEUE_SETTINGS_TOGETHER,
+    });
+  });
 
 export type Config = z.infer<typeof configSchema> & typeof FIXED_SETTINGS;
 
