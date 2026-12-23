@@ -15,6 +15,13 @@ locals {
     for worker, group in aws_cloudwatch_log_group.worker : worker => group.name
   }
 
+  workflow_log_groups = {
+    for task, group in aws_cloudwatch_log_group.workflow : task => group.name
+  }
+
+  workflow_state_machine_arn = var.state_machine_arn == "" ? aws_sfn_state_machine.daily_workflow.arn : var.state_machine_arn
+  history_log_group_name     = var.workflow_log_group_name == "" ? local.workflow_log_groups["summarise-daily-run"] : var.workflow_log_group_name
+
   pipeline_metric_filters = merge(
     {
       boards_refreshed = {
@@ -66,15 +73,13 @@ locals {
         value       = "1"
       }
       major_provider_outage = {
-        log_group   = local.worker_log_groups["ingestion"]
+        log_group   = local.workflow_log_groups["evaluate-ingestion"]
         pattern     = "{ $.message.event = \"major_outage\" }"
         metric_name = "MajorProviderOutage"
         value       = "1"
       }
-    },
-    var.workflow_log_group_name == "" ? {} : {
       history_events_estimate = {
-        log_group   = var.workflow_log_group_name
+        log_group   = local.history_log_group_name
         pattern     = "{ $.message.event = \"daily_run_summary\" }"
         metric_name = "HistoryEventsEstimate"
         value       = "$.message.historyEventsEstimate"
@@ -83,14 +88,14 @@ locals {
   )
 
   pipeline_alarms = merge(
-    var.state_machine_arn == "" ? {} : {
+    {
       "workflow-failed" = {
         namespace   = "AWS/States"
         metric_name = "ExecutionsFailed"
         statistic   = "Sum"
         comparison  = "GreaterThanOrEqualToThreshold"
         threshold   = 1
-        dimensions  = { StateMachineArn = var.state_machine_arn }
+        dimensions  = { StateMachineArn = local.workflow_state_machine_arn }
         anchor      = local.runbook_recovery
         summary     = "A daily workflow execution failed."
       }
@@ -100,7 +105,7 @@ locals {
         statistic   = "Sum"
         comparison  = "GreaterThanOrEqualToThreshold"
         threshold   = 1
-        dimensions  = { StateMachineArn = var.state_machine_arn }
+        dimensions  = { StateMachineArn = local.workflow_state_machine_arn }
         anchor      = local.runbook_recovery
         summary     = "A daily workflow execution timed out."
       }
@@ -129,7 +134,17 @@ locals {
         summary     = "At least half of the claimed boards failed to refresh."
       }
     },
-    var.workflow_log_group_name == "" ? {} : {
+    {
+      "workflow-starter-errors" = {
+        namespace   = "AWS/Lambda"
+        metric_name = "Errors"
+        statistic   = "Sum"
+        comparison  = "GreaterThanOrEqualToThreshold"
+        threshold   = 1
+        dimensions  = { FunctionName = aws_lambda_function.daily_workflow_starter.function_name }
+        anchor      = local.runbook_recovery
+        summary     = "The daily workflow starter failed, so today's workflow may not have started."
+      }
       "history-budget" = {
         namespace   = local.pipeline_namespace
         metric_name = "HistoryEventsEstimate"
