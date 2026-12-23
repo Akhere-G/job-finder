@@ -18,6 +18,7 @@ import {
   substitutedDefinitionText,
   tasksIn,
   type AslMachine,
+  type AslRetrier,
   type AslState,
   type NamedState,
   type WorkflowFunction,
@@ -46,6 +47,19 @@ const BETA_BOARDS_PER_PROVIDER = 100;
 const BETA_EMBEDDING_BATCHES = 40;
 const BETA_SAVED_SEARCHES = 3000;
 const MIN_SEARCH_RETRY_INTERVAL_SECONDS = 60;
+const THROTTLE_ERRORS = [
+  "Lambda.ServiceException",
+  "Lambda.TooManyRequestsException",
+];
+const MIN_THROTTLE_INTERVAL_SECONDS = 10;
+const MIN_THROTTLE_ATTEMPTS = 5;
+const CATCH_ALL_ERROR = "States.ALL";
+const MAX_THROTTLE_ATTEMPTS = 10;
+const CONCURRENCY_LIMITED_TASKS: [WorkflowFunction, number][] = [
+  ["IngestBoard", PROVIDERS.length],
+  ["EmbedJobs", 1],
+  ["RunScheduledSearch", 1],
+];
 
 const EXPECTED_STAGES = [
   "PrepareDailyRun",
@@ -84,6 +98,18 @@ function stageByKind(definition: AslMachine, kind: string): NamedState {
 function ingestMaps(definition: AslMachine): NamedState[] {
   return mapStates(definition).filter(
     ({ state }) => mapFunctionOf(state) === "IngestBoard",
+  );
+}
+
+function isConcurrencyLimited(state: AslState): boolean {
+  return CONCURRENCY_LIMITED_TASKS.some(
+    ([workflowFunction]) => functionOf(state) === workflowFunction,
+  );
+}
+
+function genericRetriers(state: AslState): AslRetrier[] {
+  return (state.Retry ?? []).filter(({ ErrorEquals }) =>
+    ErrorEquals.includes(CATCH_ALL_ERROR),
   );
 }
 
@@ -251,9 +277,12 @@ describe("daily workflow definition", () => {
       expect(iterationTasks).toHaveLength(1);
       for (const { state: task } of iterationTasks) {
         expect(task.Retry?.length).toBeGreaterThan(0);
+        expect(genericRetriers(task)).toHaveLength(1);
         for (const retrier of task.Retry ?? []) {
           expect(retrier.JitterStrategy).toBe("FULL");
           expect(retrier.BackoffRate).toBeGreaterThanOrEqual(MIN_BACKOFF_RATE);
+        }
+        for (const retrier of genericRetriers(task)) {
           expect(retrier.MaxAttempts).toBe(ITERATION_RETRY_ATTEMPTS);
         }
         const catcher = task.Catch?.find(({ ErrorEquals }) =>
@@ -346,6 +375,9 @@ describe("daily workflow definition", () => {
         expect(retrier.JitterStrategy).toBe("FULL");
         expect(retrier.BackoffRate).toBeGreaterThanOrEqual(MIN_BACKOFF_RATE);
         expect(retrier.MaxAttempts).toBeGreaterThanOrEqual(1);
+      }
+      expect(genericRetriers(state)).toHaveLength(1);
+      for (const retrier of genericRetriers(state)) {
         expect(retrier.MaxAttempts).toBeLessThanOrEqual(MAX_RETRY_ATTEMPTS);
       }
     }
@@ -420,11 +452,52 @@ describe("daily workflow definition", () => {
       ({ state }) => functionOf(state) === "RunScheduledSearch",
     );
 
-    expect(searchTask.state.Retry?.length).toBeGreaterThan(0);
-    for (const retrier of searchTask.state.Retry ?? []) {
+    expect(genericRetriers(searchTask.state)).toHaveLength(1);
+    for (const retrier of genericRetriers(searchTask.state)) {
       expect(retrier.IntervalSeconds).toBeGreaterThanOrEqual(
         MIN_SEARCH_RETRY_INTERVAL_SECONDS,
       );
+    }
+  });
+
+  it.each(CONCURRENCY_LIMITED_TASKS)(
+    "retries a throttled or unavailable %s invoke first, for longer and with more attempts than a generic failure (%i tasks)",
+    (workflowFunction, expectedTasks) => {
+      const definition = loadDefinition();
+      const tasks = tasksIn(definition).filter(
+        ({ state }) => functionOf(state) === workflowFunction,
+      );
+
+      expect(tasks).toHaveLength(expectedTasks);
+      for (const { name, state } of tasks) {
+        const [first, ...rest] = state.Retry ?? [];
+        expect(first, `${name} has no retrier`).toBeDefined();
+        expect([...first.ErrorEquals].sort()).toEqual(THROTTLE_ERRORS);
+        expect(first.IntervalSeconds).toBeGreaterThanOrEqual(
+          MIN_THROTTLE_INTERVAL_SECONDS,
+        );
+        expect(first.BackoffRate).toBeGreaterThanOrEqual(MIN_BACKOFF_RATE);
+        expect(first.MaxAttempts).toBeGreaterThanOrEqual(MIN_THROTTLE_ATTEMPTS);
+        expect(first.MaxAttempts).toBeLessThanOrEqual(MAX_THROTTLE_ATTEMPTS);
+        expect(first.JitterStrategy).toBe("FULL");
+        expect(rest.map(({ ErrorEquals }) => ErrorEquals)).toEqual([
+          [CATCH_ALL_ERROR],
+        ]);
+      }
+    },
+  );
+
+  it("leaves the retry of every other task as a single generic retrier", () => {
+    const definition = loadDefinition();
+
+    const others = tasksIn(definition).filter(
+      ({ state }) => !isConcurrencyLimited(state),
+    );
+
+    expect(others.length).toBeGreaterThan(0);
+    for (const { state } of others) {
+      expect(state.Retry).toHaveLength(1);
+      expect(state.Retry?.[0].ErrorEquals).toEqual([CATCH_ALL_ERROR]);
     }
   });
 });
