@@ -120,8 +120,8 @@ locals {
     for task, settings in local.workflow_tasks : "${settings.placeholder}FunctionArn" => aws_lambda_function.workflow[task].arn
   }
 
-  daily_workflow_state_machine_arn = "arn:aws:states:${var.region}:${local.account_id}:stateMachine:${local.daily_workflow_name}"
-  daily_workflow_schedule_arn      = "arn:aws:scheduler:${var.region}:${local.account_id}:schedule/default/${local.daily_workflow_name}"
+  daily_workflow_state_machine_arn  = "arn:aws:states:${var.region}:${local.account_id}:stateMachine:${local.daily_workflow_name}"
+  daily_workflow_schedule_group_arn = "arn:aws:scheduler:${var.region}:${local.account_id}:schedule-group/default"
 
   lambda_assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -337,7 +337,7 @@ resource "aws_iam_role" "daily_workflow_scheduler" {
         Principal = { Service = ["scheduler.amazonaws.com"] }
         Condition = {
           StringEquals = { "aws:SourceAccount" = local.account_id }
-          ArnLike      = { "aws:SourceArn" = local.daily_workflow_schedule_arn }
+          ArnLike      = { "aws:SourceArn" = local.daily_workflow_schedule_group_arn }
         }
       },
     ]

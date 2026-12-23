@@ -784,9 +784,9 @@ run "the_states_and_scheduler_roles_can_only_be_assumed_for_this_account_and_res
   assert {
     condition = (
       jsondecode(aws_iam_role.daily_workflow_scheduler.assume_role_policy).Statement[0].Condition.StringEquals["aws:SourceAccount"] == "123456789012" &&
-      jsondecode(aws_iam_role.daily_workflow_scheduler.assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:scheduler:eu-west-2:123456789012:schedule/default/buzzscout-production-daily-workflow"
+      jsondecode(aws_iam_role.daily_workflow_scheduler.assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:scheduler:eu-west-2:123456789012:schedule-group/default"
     )
-    error_message = "The scheduler role trust must be limited to this account and to the daily workflow schedule in the default group."
+    error_message = "The scheduler role trust must be limited to this account and to the default schedule group, the only source ARN EventBridge Scheduler accepts."
   }
 
   assert {
@@ -809,8 +809,8 @@ run "the_service_trust_conditions_follow_the_environment" {
   assert {
     condition = (
       jsondecode(aws_iam_role.daily_workflow_state_machine.assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:states:eu-west-2:123456789012:stateMachine:buzzscout-staging-daily-workflow" &&
-      jsondecode(aws_iam_role.daily_workflow_scheduler.assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:scheduler:eu-west-2:123456789012:schedule/default/buzzscout-staging-daily-workflow"
+      jsondecode(aws_iam_role.daily_workflow_scheduler.assume_role_policy).Statement[0].Condition.ArnLike["aws:SourceArn"] == "arn:aws:scheduler:eu-west-2:123456789012:schedule-group/default"
     )
-    error_message = "The source ARN conditions must be built from the environment's resource names."
+    error_message = "The state machine source ARN must follow the environment's name and the scheduler source ARN must be the default schedule group."
   }
 }
