@@ -9,6 +9,7 @@ export type CreateSearchRunRequest = {
   savedSearchId: string;
   trigger: SearchRunTrigger;
   idempotencyKey: string;
+  runDate?: string;
 };
 
 export class SavedSearchNotFoundError extends Error {}
@@ -16,7 +17,7 @@ export class IdempotencyKeyConflictError extends Error {}
 
 export async function createSearchRun(
   db: Database | Transaction,
-  { savedSearchId, trigger, idempotencyKey }: CreateSearchRunRequest,
+  { savedSearchId, trigger, idempotencyKey, runDate }: CreateSearchRunRequest,
   now: Date,
 ): Promise<SearchRun> {
   const [savedSearch] = await db
@@ -36,6 +37,7 @@ export async function createSearchRun(
       savedSearchId,
       trigger,
       idempotencyKey,
+      runDate,
       criteriaVersion: savedSearch.criteriaVersion,
       criteriaSnapshot: savedSearch.criteria,
       requestedAt: now,

@@ -42,6 +42,7 @@ export type ExecuteSearchRunDeps = {
   freshnessHours?: number;
   leaseMs?: number;
   deadlineMs?: number;
+  refreshBoards?: boolean;
   embedder?: Embedder;
 };
 
@@ -179,10 +180,10 @@ async function rankCatalogue(
   return rankByHybrid(db, criteria, queryEmbeddings);
 }
 
-async function findMatches(
-  run: ClaimedRun,
+async function refreshBoardsWithinDeadline(
+  runId: string,
   deps: ExecuteSearchRunDeps,
-): Promise<MatchingResult> {
+): Promise<void> {
   const {
     db,
     adapters,
@@ -190,8 +191,6 @@ async function findMatches(
     freshnessHours = BOARD_FRESHNESS_HOURS,
     deadlineMs = DEFAULT_DEADLINE_MS,
   } = deps;
-  const criteria = toSearchCriteria(run.criteriaSnapshot);
-
   let refreshStopped = false;
   try {
     await refreshWithinDeadline(
@@ -199,12 +198,26 @@ async function findMatches(
         now: now(),
         freshnessHours,
         shouldStop: () => refreshStopped,
-      }).catch(() => logEvent("refresh_failed", run.id)),
+      }).catch(() => logEvent("refresh_failed", runId)),
       deadlineMs,
     );
   } finally {
     refreshStopped = true;
   }
+}
+
+async function findMatches(
+  run: ClaimedRun,
+  deps: ExecuteSearchRunDeps,
+): Promise<MatchingResult> {
+  const {
+    now,
+    freshnessHours = BOARD_FRESHNESS_HOURS,
+    refreshBoards = true,
+  } = deps;
+  const criteria = toSearchCriteria(run.criteriaSnapshot);
+
+  if (refreshBoards) await refreshBoardsWithinDeadline(run.id, deps);
 
   await embedQueries(run, deps);
 
