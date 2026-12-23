@@ -13,7 +13,7 @@ import {
 type RefreshResults = Awaited<ReturnType<typeof refreshStaleBoards>>;
 
 const CONNECTION_FAILURE_MESSAGE =
-  "connect ECONNREFUSED postgresql://worker:pw-3c9d-distinctive@db.internal:5432";
+  "connect ECONNREFUSED db.internal:5432 marker-3c9d-distinctive";
 
 function setup(results: RefreshResults | Error) {
   const runtime = createFakeRuntime();
@@ -122,7 +122,7 @@ describe("ingestion worker", () => {
     await expect(handler({})).rejects.toBe(failure);
 
     expect(logged()).toContain("TypeError");
-    expect(logged()).not.toContain("pw-3c9d-distinctive");
+    expect(logged()).not.toContain("3c9d-distinctive");
   });
 
   it("rejects without refreshing when the runtime cannot be loaded", async () => {

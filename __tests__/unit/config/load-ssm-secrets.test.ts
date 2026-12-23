@@ -5,8 +5,7 @@ import {
 } from "@/lib/config/load-ssm-secrets";
 
 const PREFIX = "/buzzscout/production/ingestion";
-const DATABASE_URL_VALUE =
-  "postgresql://worker:pw-7f3a-distinctive@ep-example-pooler.eu-west-2.aws.neon.tech/buzzscout";
+const DATABASE_URL_VALUE = "opaque-parameter-value-7f3a-distinctive";
 const SSM_MAX_NAMES_PER_REQUEST = 10;
 
 function readerReturning(
@@ -94,7 +93,7 @@ describe("loadSsmSecrets", () => {
     expect(message).toContain("FIRST_MISSING");
     expect(message).toContain("SECOND_MISSING");
     expect(message).not.toContain("DATABASE_URL");
-    expect(message).not.toContain("pw-7f3a-distinctive");
+    expect(message).not.toContain("7f3a-distinctive");
   });
 
   it("treats an empty value as missing", async () => {
