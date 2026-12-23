@@ -152,7 +152,10 @@ describe("matching logs", () => {
       Records: [
         {
           messageId: "message-1",
-          body: JSON.stringify({ searchRunId: SEARCH_RUN_ID }),
+          body: JSON.stringify({
+            schemaVersion: 1,
+            searchRunId: SEARCH_RUN_ID,
+          }),
         },
       ],
     });

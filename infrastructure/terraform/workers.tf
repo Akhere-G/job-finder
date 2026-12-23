@@ -54,11 +54,11 @@ locals {
           Resource = [local.titan_embedding_model_arn]
         },
       ] : [],
-      worker == "matching" && var.matching_queue_arn != "" ? [
+      worker == "matching" ? [
         {
           Effect   = "Allow"
           Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]
-          Resource = [var.matching_queue_arn]
+          Resource = [aws_sqs_queue.search_run_requests.arn]
         },
       ] : [],
     )
@@ -132,9 +132,7 @@ resource "aws_lambda_function" "worker" {
 }
 
 resource "aws_lambda_event_source_mapping" "matching" {
-  count = var.matching_queue_arn == "" ? 0 : 1
-
-  event_source_arn        = var.matching_queue_arn
+  event_source_arn        = aws_sqs_queue.search_run_requests.arn
   function_name           = aws_lambda_function.worker["matching"].arn
   batch_size              = local.matching_batch_size
   function_response_types = ["ReportBatchItemFailures"]

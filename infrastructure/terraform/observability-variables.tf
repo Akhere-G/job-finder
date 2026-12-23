@@ -21,7 +21,7 @@ variable "state_machine_arn" {
 }
 
 variable "dead_letter_queue_names" {
-  description = "Names of the dead-letter queues to chart and alarm on."
+  description = "Names of further dead-letter queues to chart and alarm on, beyond the search run requests queue."
   type        = list(string)
   default     = []
 }

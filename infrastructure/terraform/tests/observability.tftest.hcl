@@ -150,6 +150,7 @@ run "every_alarm_has_a_runbook_link_and_notifies_the_topic" {
       "workflow-timed-out",
       "dlq-buzzscout-production-matching-dlq",
       "dlq-buzzscout-production-digest-dlq",
+      "dlq-buzzscout-production-search-run-requests-dlq",
       "major-provider-outage",
       "history-budget",
       "workflow-starter-errors",
@@ -286,8 +287,9 @@ run "without_any_variables_the_alarms_watch_the_daily_workflow_that_this_configu
       "major-provider-outage",
       "history-budget",
       "workflow-starter-errors",
+      "dlq-buzzscout-production-search-run-requests-dlq",
     ])
-    error_message = "With no variables set the alarms must cover the workflow, outage, history budget and starter errors, and no queues."
+    error_message = "With no variables set the alarms must cover the workflow, outage, history budget, starter errors and the search run requests dead-letter queue."
   }
 
   assert {
@@ -329,10 +331,6 @@ run "a_state_machine_arn_variable_overrides_the_workflow_alarm_dimension" {
 run "the_dashboard_shows_refresh_embedding_runs_and_queue_depth" {
   command = plan
 
-  variables {
-    dead_letter_queue_names = ["buzzscout-production-matching-dlq"]
-  }
-
   assert {
     condition     = aws_cloudwatch_dashboard.pipeline.dashboard_name == "buzzscout-production-pipeline"
     error_message = "The dashboard must be named <name_prefix>-pipeline."
@@ -344,18 +342,6 @@ run "the_dashboard_shows_refresh_embedding_runs_and_queue_depth" {
       contains([for widget in jsondecode(aws_cloudwatch_dashboard.pipeline.dashboard_body).widgets : widget.properties.title], title)
     ])
     error_message = "The dashboard must chart board refresh results, embedding progress, runs per status and DLQ depth."
-  }
-}
-
-run "the_dashboard_has_no_queue_chart_without_queues" {
-  command = plan
-
-  assert {
-    condition = !contains(
-      [for widget in jsondecode(aws_cloudwatch_dashboard.pipeline.dashboard_body).widgets : widget.properties.title],
-      "Dead-letter queue depth"
-    )
-    error_message = "Without dead-letter queues the dashboard must not chart them."
   }
 }
 
