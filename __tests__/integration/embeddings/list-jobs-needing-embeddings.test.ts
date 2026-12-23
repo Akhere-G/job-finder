@@ -65,6 +65,19 @@ describe("listJobsNeedingEmbeddings", () => {
     );
   });
 
+  it("leaves out non-UK jobs, which no search can rank, and lists the other location scopes", async () => {
+    const uk = await factory.jobs.create({ locationScope: "uk" });
+    const remote = await factory.jobs.create({
+      locationScope: "remote_uk_eligible",
+    });
+    const unknown = await factory.jobs.create({ locationScope: "unknown" });
+    await factory.jobs.create({ locationScope: "non_uk" });
+
+    const listed = await listJobsNeedingEmbeddings(deps(), ANY_LIMIT);
+
+    expect([...listed].sort()).toEqual([uk.id, remote.id, unknown.id].sort());
+  });
+
   it("lists never-embedded jobs first, then the oldest embeddings, and gives the same order every time", async () => {
     const newerStale = await factory.jobs.create({
       ...validEmbeddingOf({ embeddingInputHash: "a".repeat(64) }),
