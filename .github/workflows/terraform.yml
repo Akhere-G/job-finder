@@ -71,13 +71,15 @@ jobs:
         run: npm run build:workers
       - name: Package workers
         run: |
-          for worker in embedding ingestion matching; do
-            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          for directory in dist/workers/*/; do
+            worker=$(basename "$directory")
+            (cd "$directory" && zip -qr "../$worker.zip" index.mjs)
           done
       - name: Hash worker packages
         run: |
           packages="{}"
-          for worker in embedding ingestion matching; do
+          for directory in dist/workers/*/; do
+            worker=$(basename "$directory")
             hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
             packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
           done
@@ -124,13 +126,15 @@ jobs:
         run: npm run build:workers
       - name: Package workers
         run: |
-          for worker in embedding ingestion matching; do
-            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          for directory in dist/workers/*/; do
+            worker=$(basename "$directory")
+            (cd "$directory" && zip -qr "../$worker.zip" index.mjs)
           done
       - name: Hash worker packages
         run: |
           packages="{}"
-          for worker in embedding ingestion matching; do
+          for directory in dist/workers/*/; do
+            worker=$(basename "$directory")
             hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
             packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
           done
