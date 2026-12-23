@@ -98,7 +98,7 @@ run "plan_role_trusts_only_pull_requests_of_the_repository" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.plan.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Akhere-G/job-finder:pull_request"
+    condition     = jsondecode(aws_iam_role.plan.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Akhere-G@43610712/job-finder@1467976951:pull_request"
     error_message = "The plan role subject must be exactly the repository's pull request subject."
   }
 
@@ -132,7 +132,7 @@ run "apply_role_trusts_only_the_main_branch_of_the_repository" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.apply.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Akhere-G/job-finder:ref:refs/heads/main"
+    condition     = jsondecode(aws_iam_role.apply.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Akhere-G@43610712/job-finder@1467976951:ref:refs/heads/main"
     error_message = "The apply role subject must be exactly the main branch of the repository."
   }
 
@@ -152,21 +152,21 @@ run "apply_role_trusts_only_the_main_branch_of_the_repository" {
   }
 }
 
-run "trust_follows_the_github_repository_variable" {
+run "trust_follows_the_github_subject_prefix_variable" {
   command = plan
 
   variables {
-    github_repository = "example-owner/example-repo"
+    github_subject_prefix = "repo:example-owner@11/example-repo@22"
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.plan.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:example-owner/example-repo:pull_request"
-    error_message = "The plan role subject must be built from github_repository."
+    condition     = jsondecode(aws_iam_role.plan.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:example-owner@11/example-repo@22:pull_request"
+    error_message = "The plan role subject must be built from github_subject_prefix."
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.apply.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:example-owner/example-repo:ref:refs/heads/main"
-    error_message = "The apply role subject must be built from github_repository."
+    condition     = jsondecode(aws_iam_role.apply.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:example-owner@11/example-repo@22:ref:refs/heads/main"
+    error_message = "The apply role subject must be built from github_subject_prefix."
   }
 }
 
