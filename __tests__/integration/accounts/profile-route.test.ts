@@ -26,7 +26,8 @@ import {
   profilesOf,
   savedSearchesOf,
 } from "../db/onboarding-fixtures";
-import { NOW, createSavedSearch, insertRun } from "../db/search-run-fixtures";
+import { recordingDispatcher } from "../db/search-run-dispatchers";
+import { NOW, createSavedSearch } from "../db/search-run-fixtures";
 
 const EVIL_ORIGIN = "https://evil.example";
 const STORED_VERSION = 3;
@@ -52,7 +53,10 @@ const profileShape = z.strictObject({
 });
 
 const profileSchema = z.object({
-  data: z.strictObject({ profile: profileShape }),
+  data: z.strictObject({
+    profile: profileShape,
+    searchRunIds: z.array(z.uuid()).optional(),
+  }),
   meta: z.object({ requestId: z.string().min(1) }),
 });
 
@@ -68,7 +72,12 @@ const errorSchema = z.object({
 });
 
 type PutBody = Record<string, unknown>;
-type PutOptions = { origin?: string | null; rawBody?: string };
+type Dispatcher = ReturnType<typeof recordingDispatcher>;
+type PutOptions = {
+  origin?: string | null;
+  rawBody?: string;
+  dispatcher?: Dispatcher;
+};
 
 describe("/api/profile", () => {
   let harness: AuthHarness;
@@ -91,10 +100,14 @@ describe("/api/profile", () => {
 
   afterAll(endConnection);
 
-  function handlersFor(headers: Headers) {
+  function handlersFor(
+    headers: Headers,
+    dispatcher: Dispatcher = recordingDispatcher(),
+  ) {
     return createProfileHandlers({
       db: testDb,
       now: () => NOW,
+      dispatchSearchRun: dispatcher.dispatchSearchRun,
       authenticate: authenticator.as(headers),
       trustedOrigin: BASE_URL,
     });
@@ -109,11 +122,11 @@ describe("/api/profile", () => {
   function update(
     headers: Headers,
     body: PutBody,
-    { origin = BASE_URL, rawBody }: PutOptions = {},
+    { origin = BASE_URL, rawBody, dispatcher }: PutOptions = {},
   ) {
     const requestHeaders = new Headers({ "content-type": "application/json" });
     if (origin !== null) requestHeaders.set("origin", origin);
-    return handlersFor(headers).PUT(
+    return handlersFor(headers, dispatcher).PUT(
       new Request(`${BASE_URL}/api/profile`, {
         method: "PUT",
         headers: requestHeaders,
@@ -419,27 +432,72 @@ describe("/api/profile", () => {
       expect(row.summary).toBe(winnerBody.data.profile.summary);
     });
 
-    it("never changes saved searches, their runs or their criteria version", async () => {
-      const { userA } = users;
+    it("creates and sends one profile_changed run per active search when the version rises, and returns their ids", async () => {
+      const { userA, userB } = users;
       await seedProfile(userA.id);
-      const search = await createSavedSearch({
+      const active = await createSavedSearch({
         userId: userA.id,
         criteriaVersion: 2,
       });
-      const run = await insertRun(search.id, { criteriaVersion: 2 });
+      await createSavedSearch({ userId: userA.id, status: "paused" });
+      await createSavedSearch({ userId: userA.id, status: "archived" });
+      await createSavedSearch({ userId: userB.id });
       const searchesBefore = await savedSearchesOf(userA.id);
-      const runsBefore = await allRuns();
+      const dispatcher = recordingDispatcher();
 
-      await ok(
+      const body = await ok(
         await update(
           userA.headers(),
           putBody({ skills: ["Go"], yearsExperience: 9 }),
+          { dispatcher },
         ),
       );
 
+      const runs = await allRuns();
+      expect(runs).toHaveLength(1);
+      expect(runs[0]).toMatchObject({
+        savedSearchId: active.id,
+        trigger: "profile_changed",
+        status: "pending",
+        criteriaVersion: 2,
+        profileVersion: STORED_VERSION + 1,
+        idempotencyKey: `profile-changed:${active.id}:${STORED_VERSION + 1}`,
+      });
+      expect(body.data.searchRunIds).toEqual([runs[0].id]);
+      expect(dispatcher.sent).toEqual([runs[0].id]);
       expect(await savedSearchesOf(userA.id)).toEqual(searchesBefore);
-      expect(await allRuns()).toEqual(runsBefore);
-      expect(runsBefore.map((row) => row.id)).toEqual([run.id]);
+    });
+
+    it("creates no run when the save leaves the version unchanged", async () => {
+      const { userA } = users;
+      await seedProfile(userA.id);
+      await createSavedSearch({ userId: userA.id });
+      const dispatcher = recordingDispatcher();
+
+      const body = await ok(
+        await update(userA.headers(), putBody(), { dispatcher }),
+      );
+
+      expect(body.data.searchRunIds).toEqual([]);
+      expect(await allRuns()).toEqual([]);
+      expect(dispatcher.sent).toEqual([]);
+    });
+
+    it("keeps the saved profile and its pending runs when the queue refuses them", async () => {
+      const { userA } = users;
+      await seedProfile(userA.id);
+      await createSavedSearch({ userId: userA.id });
+
+      const body = await ok(
+        await update(userA.headers(), putBody({ yearsExperience: 7 }), {
+          dispatcher: recordingDispatcher({ failing: true }),
+        }),
+      );
+
+      expect(body.data.profile.version).toBe(STORED_VERSION + 1);
+      const runs = await allRuns();
+      expect(runs.map((run) => run.status)).toEqual(["pending"]);
+      expect(body.data.searchRunIds).toEqual([runs[0].id]);
     });
 
     it("never changes another person's profile, and cannot be pointed at it", async () => {

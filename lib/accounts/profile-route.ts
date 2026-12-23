@@ -10,6 +10,10 @@ import {
   type Authenticate,
 } from "@/lib/api/read-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
+import {
+  dispatchPendingRun,
+  type DispatchSearchRun,
+} from "@/lib/searches/creation-route";
 import { profileInputSchema } from "./profile-input";
 import { toProfileResponse } from "./profile-response";
 import { ProfileVersionConflictError, saveProfile } from "./save-profile";
@@ -24,6 +28,7 @@ const saveProfileSchema = profileInputSchema.extend({
 export type ProfileRouteDeps = {
   db: Database;
   now: () => Date;
+  dispatchSearchRun: DispatchSearchRun;
   authenticate: Authenticate;
   trustedOrigin: string;
 };
@@ -33,6 +38,7 @@ type RouteHandler = (request: Request) => Promise<Response>;
 export function createProfileHandlers({
   db,
   now,
+  dispatchSearchRun,
   authenticate,
   trustedOrigin,
 }: ProfileRouteDeps) {
@@ -71,16 +77,22 @@ export function createProfileHandlers({
     } = read.mutation;
 
     try {
-      const { profile, created } = await saveProfile(
+      const { profile, created, searchRuns } = await saveProfile(
         db,
         userId,
         input,
         expectedVersion,
         now(),
       );
+      for (const searchRun of searchRuns) {
+        await dispatchPendingRun(dispatchSearchRun, searchRun, requestId);
+      }
       return dataResponse(
         created ? CREATED : SAVED,
-        { profile: toProfileResponse(profile) },
+        {
+          profile: toProfileResponse(profile),
+          searchRunIds: searchRuns.map((searchRun) => searchRun.id),
+        },
         requestId,
       );
     } catch (error) {

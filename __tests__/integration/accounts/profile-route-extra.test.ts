@@ -17,6 +17,7 @@ import {
 } from "../auth/auth-harness";
 import { createAuthenticator } from "../auth/authenticator";
 import { captureLogs } from "../auth/capture-logs";
+import { recordingDispatcher } from "../db/search-run-dispatchers";
 import {
   createSignedInUsers,
   type SignedInUsers,
@@ -92,6 +93,7 @@ describe("/api/profile edge cases", () => {
     return createProfileHandlers({
       db,
       now: () => NOW,
+      dispatchSearchRun: recordingDispatcher().dispatchSearchRun,
       authenticate,
       trustedOrigin: BASE_URL,
     });
