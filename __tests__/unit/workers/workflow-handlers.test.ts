@@ -255,7 +255,7 @@ describe("run-scheduled-search worker", () => {
     expect(result).toBe(outcome);
     const [deps, input] = task.mock.calls[0];
     expect(deps.db).toBe(runtime.db);
-    expect(deps.adapters).toBe(runtime.adapters);
+    expect("adapters" in deps).toBe(false);
     expect(deps.embedder).toBe(runtime.embedder);
     expect(deps.now()).toEqual(FIXED_NOW);
     expect(input).toBe(event);

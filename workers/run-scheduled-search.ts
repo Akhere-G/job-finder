@@ -17,8 +17,8 @@ export function createRunScheduledSearchHandler(deps: RunScheduledSearchDeps) {
       event,
       "run_scheduled_search_failed",
       async () => {
-        const { db, adapters, embedder, now } = await deps.loadRuntime();
-        return deps.runScheduledSearch({ db, adapters, embedder, now }, event);
+        const { db, embedder, now } = await deps.loadRuntime();
+        return deps.runScheduledSearch({ db, embedder, now }, event);
       },
     );
   };
