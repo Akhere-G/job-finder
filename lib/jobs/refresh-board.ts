@@ -24,6 +24,12 @@ export type RefreshOptions = {
 
 export type RefreshResult = "refreshed" | "failed" | "lease_lost";
 
+export type RefreshOutcome = {
+  result: RefreshResult;
+  jobsUpserted: number;
+  jobsClosed: number;
+};
+
 const HOUR_MS = 60 * 60 * 1000;
 const FETCH_LEASE_MS = 2 * 60 * 1000;
 const MAX_CONSECUTIVE_FAILURES = 5;
@@ -33,6 +39,28 @@ const INCOMPLETE_SNAPSHOT_ERROR = "Incomplete snapshot";
 const DISABLED_REASON = "Too many consecutive fetch failures";
 const UNKNOWN_ERROR = "Unknown error";
 
+function leaseClaim(now: Date) {
+  return {
+    fetchLeaseToken: sql`gen_random_uuid()`,
+    fetchLeaseExpiresAt: new Date(now.getTime() + FETCH_LEASE_MS),
+    lastAttemptAt: now,
+  };
+}
+
+function leaseIsFree(now: Date) {
+  return or(
+    isNull(employerBoards.fetchLeaseExpiresAt),
+    lte(employerBoards.fetchLeaseExpiresAt, now),
+  );
+}
+
+function notFetchedOnLondonDate(runDate: string) {
+  return or(
+    isNull(employerBoards.lastSuccessfulFetchAt),
+    sql`(${employerBoards.lastSuccessfulFetchAt} AT TIME ZONE 'Europe/London')::date <> ${runDate}::date`,
+  );
+}
+
 export async function claimStaleBoards(
   db: Database,
   { now, freshnessHours }: RefreshOptions,
@@ -40,11 +68,7 @@ export async function claimStaleBoards(
   const staleBefore = new Date(now.getTime() - freshnessHours * HOUR_MS);
   return db
     .update(employerBoards)
-    .set({
-      fetchLeaseToken: sql`gen_random_uuid()`,
-      fetchLeaseExpiresAt: new Date(now.getTime() + FETCH_LEASE_MS),
-      lastAttemptAt: now,
-    })
+    .set(leaseClaim(now))
     .where(
       and(
         eq(employerBoards.active, true),
@@ -52,13 +76,31 @@ export async function claimStaleBoards(
           isNull(employerBoards.lastSuccessfulFetchAt),
           lte(employerBoards.lastSuccessfulFetchAt, staleBefore),
         ),
-        or(
-          isNull(employerBoards.fetchLeaseExpiresAt),
-          lte(employerBoards.fetchLeaseExpiresAt, now),
-        ),
+        leaseIsFree(now),
       ),
     )
     .returning();
+}
+
+export async function claimBoardById(
+  db: Database,
+  boardId: string,
+  now: Date,
+  runDate: string,
+): Promise<EmployerBoard | null> {
+  const [board] = await db
+    .update(employerBoards)
+    .set(leaseClaim(now))
+    .where(
+      and(
+        eq(employerBoards.id, boardId),
+        eq(employerBoards.active, true),
+        notFetchedOnLondonDate(runDate),
+        leaseIsFree(now),
+      ),
+    )
+    .returning();
+  return board ?? null;
 }
 
 function toErrorMessage(error: unknown): string {
@@ -75,11 +117,15 @@ function holdsLease(board: EmployerBoard) {
     : sql`false`;
 }
 
+function withoutJobChanges(result: RefreshResult): RefreshOutcome {
+  return { result, jobsUpserted: 0, jobsClosed: 0 };
+}
+
 async function recordFailure(
   db: Database,
   board: EmployerBoard,
   message: string,
-): Promise<RefreshResult> {
+): Promise<RefreshOutcome> {
   const failures = sql`${employerBoards.consecutiveFailures} + 1`;
   const reachedLimit = sql`${failures} >= ${MAX_CONSECUTIVE_FAILURES}`;
   const released = await db
@@ -95,7 +141,7 @@ async function recordFailure(
     })
     .where(holdsLease(board))
     .returning({ id: employerBoards.id });
-  return released.length > 0 ? "failed" : "lease_lost";
+  return withoutJobChanges(released.length > 0 ? "failed" : "lease_lost");
 }
 
 function toJobRow(
@@ -187,7 +233,7 @@ async function commitSnapshot(
   board: EmployerBoard,
   snapshotJobs: NormalisedJob[],
   now: Date,
-): Promise<RefreshResult> {
+): Promise<RefreshOutcome> {
   return db.transaction(async (tx) => {
     const released = await tx
       .update(employerBoards)
@@ -201,13 +247,13 @@ async function commitSnapshot(
       })
       .where(holdsLease(board))
       .returning({ id: employerBoards.id });
-    if (released.length === 0) return "lease_lost";
+    if (released.length === 0) return withoutJobChanges("lease_lost");
 
     const rows = dedupeByExternalId(snapshotJobs).map((job) =>
       toJobRow(job, board.id, now),
     );
     await upsertJobs(tx, board, rows, now);
-    await tx
+    const closed = await tx
       .update(jobs)
       .set({ closedAt: now })
       .where(
@@ -216,17 +262,22 @@ async function commitSnapshot(
           isNull(jobs.closedAt),
           lt(jobs.lastSeenAt, now),
         ),
-      );
-    return "refreshed";
+      )
+      .returning({ id: jobs.id });
+    return {
+      result: "refreshed",
+      jobsUpserted: rows.length,
+      jobsClosed: closed.length,
+    };
   });
 }
 
-export async function refreshBoard(
+export async function refreshBoardWithCounts(
   db: Database,
   adapters: BoardAdapters,
   board: EmployerBoard,
   now: Date,
-): Promise<RefreshResult> {
+): Promise<RefreshOutcome> {
   try {
     const snapshot = await adapters[board.provider].fetchBoard(board);
     if (!snapshot.complete) {
@@ -236,6 +287,16 @@ export async function refreshBoard(
   } catch (error) {
     return recordFailure(db, board, toErrorMessage(error));
   }
+}
+
+export async function refreshBoard(
+  db: Database,
+  adapters: BoardAdapters,
+  board: EmployerBoard,
+  now: Date,
+): Promise<RefreshResult> {
+  const { result } = await refreshBoardWithCounts(db, adapters, board, now);
+  return result;
 }
 
 export async function refreshStaleBoards(
