@@ -152,6 +152,12 @@ resource "aws_iam_role_policy" "apply" {
         Resource = "*"
       },
       {
+        Sid      = "ValidateStateMachineDefinitions"
+        Effect   = "Allow"
+        Action   = "states:ValidateStateMachineDefinition"
+        Resource = "*"
+      },
+      {
         Sid      = "ManageNamedAlarms"
         Effect   = "Allow"
         Action   = "cloudwatch:*"
