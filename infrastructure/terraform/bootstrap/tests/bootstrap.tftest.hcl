@@ -219,3 +219,46 @@ run "apply_role_policy_is_scoped_and_protects_the_bootstrap_resources" {
     error_message = "Attaching or detaching role policies must be limited by an iam:PolicyARN condition."
   }
 }
+
+run "apply_role_can_manage_the_alarm_topic_and_dashboard_but_only_by_name" {
+  command = plan
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Effect == "Allow" && contains(flatten([s.Action]), "sns:CreateTopic") &&
+      length(flatten([s.Resource])) == 1 && can(regex("^arn:aws:sns:eu-west-2:[^:]+:buzzscout-production-\\*$", flatten([s.Resource])[0]))
+    ])
+    error_message = "The apply role must manage SNS topics named after the project and nothing else."
+  }
+
+  assert {
+    condition = anytrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Effect == "Allow" && contains(flatten([s.Action]), "cloudwatch:PutDashboard") &&
+      length(flatten([s.Resource])) == 1 && can(regex("^arn:aws:cloudwatch::[^:]+:dashboard/buzzscout-production-\\*$", flatten([s.Resource])[0]))
+    ])
+    error_message = "The apply role must manage dashboards named after the project and nothing else."
+  }
+
+  assert {
+    condition = alltrue([
+      for action in ["sns:ListTopics", "cloudwatch:ListDashboards", "logs:DescribeMetricFilters"] :
+      anytrue([
+        for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+        s.Effect == "Allow" && contains(flatten([s.Action]), action)
+      ])
+    ])
+    error_message = "Terraform's refresh needs to list topics and dashboards and describe metric filters."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Effect != "Allow" || !anytrue([
+        for a in flatten([s.Action]) : a == "sns:*" || a == "cloudwatch:*" && contains(flatten([s.Resource]), "*")
+      ])
+    ])
+    error_message = "No statement may grant every SNS action, or every CloudWatch action on every resource."
+  }
+}

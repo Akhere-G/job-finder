@@ -10,6 +10,8 @@ locals {
   queue_arns         = "arn:aws:sqs:${var.region}:${local.account_id}:${local.resource_name}"
   log_group_arns     = "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/*/${local.resource_name}*"
   alarm_arns         = "arn:aws:cloudwatch:${var.region}:${local.account_id}:alarm:${local.resource_name}"
+  topic_arns         = "arn:aws:sns:${var.region}:${local.account_id}:${local.resource_name}"
+  dashboard_arns     = "arn:aws:cloudwatch::${local.account_id}:dashboard/${local.resource_name}"
   schedule_arns      = "arn:aws:scheduler:${var.region}:${local.account_id}:schedule/*/${local.resource_name}"
   parameter_arns     = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/${local.name_prefix}/*"
 
@@ -141,6 +143,35 @@ resource "aws_iam_role_policy" "apply" {
         Resource = local.alarm_arns
       },
       {
+        Sid    = "ManageNamedDashboards"
+        Effect = "Allow"
+        Action = [
+          "cloudwatch:PutDashboard",
+          "cloudwatch:GetDashboard",
+          "cloudwatch:DeleteDashboards",
+        ]
+        Resource = local.dashboard_arns
+      },
+      {
+        Sid    = "ManageNamedTopics"
+        Effect = "Allow"
+        Action = [
+          "sns:CreateTopic",
+          "sns:DeleteTopic",
+          "sns:GetTopicAttributes",
+          "sns:SetTopicAttributes",
+          "sns:Subscribe",
+          "sns:Unsubscribe",
+          "sns:GetSubscriptionAttributes",
+          "sns:SetSubscriptionAttributes",
+          "sns:ListSubscriptionsByTopic",
+          "sns:ListTagsForResource",
+          "sns:TagResource",
+          "sns:UntagResource",
+        ]
+        Resource = local.topic_arns
+      },
+      {
         Sid      = "ManageNamedSchedules"
         Effect   = "Allow"
         Action   = "scheduler:*"
@@ -160,6 +191,9 @@ resource "aws_iam_role_policy" "apply" {
           "sqs:ListQueues",
           "logs:DescribeLogGroups",
           "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListDashboards",
+          "logs:DescribeMetricFilters",
+          "sns:ListTopics",
           "ssm:DescribeParameters",
           "states:ListStateMachines",
           "scheduler:ListSchedules",
