@@ -6,6 +6,11 @@ import { userActivityDays } from "./activity-schema";
 import { applications } from "./application-schema";
 import { profiles } from "./profile-schema";
 import { savedSearches } from "./saved-search-schema";
+import {
+  notificationDeliveries,
+  notificationJobs,
+  notifications,
+} from "./notification-schema";
 import { jobMatches, searchRuns } from "./search-run-schema";
 
 export const relations = defineRelations(
@@ -50,4 +55,5 @@ export { accounts, sessions, users, verifications };
 export { userActivityDays };
 export { applications, profiles, savedSearches };
 export { jobMatches, searchRuns };
+export { notificationDeliveries, notificationJobs, notifications };
 export * from "./enums";

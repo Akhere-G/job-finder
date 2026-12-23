@@ -72,3 +72,12 @@ export const applicationStatusEnum = pgEnum(
   APPLICATION_STATUSES,
 );
 export const reviewStateEnum = pgEnum("review_state", REVIEW_STATES);
+export const deliveryStatusEnum = pgEnum("delivery_status", [
+  "pending",
+  "sent",
+  "failed",
+  "suppressed",
+]);
+export const notificationChannelEnum = pgEnum("notification_channel", [
+  "email",
+]);

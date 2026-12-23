@@ -17,6 +17,9 @@ export const users = pgTable("users", {
   image: text("image"),
   firstName: text("first_name"),
   lastName: text("last_name"),
+  emailDigestsEnabled: boolean("email_digests_enabled")
+    .default(false)
+    .notNull(),
   ...auditFields,
 });
 

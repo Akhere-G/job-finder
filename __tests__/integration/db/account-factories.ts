@@ -25,6 +25,7 @@ const usersFactory = defineFactory({
     image: null,
     firstName: null,
     lastName: null,
+    emailDigestsEnabled: false,
     createdAt: FIXED_TIME,
     updatedAt: FIXED_TIME,
   }),
