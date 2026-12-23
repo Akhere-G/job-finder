@@ -59,3 +59,6 @@ node_modules/
 *.tfstate.*
 .terraform/
 *.tfvars
+
+# lambda worker bundles
+/dist
