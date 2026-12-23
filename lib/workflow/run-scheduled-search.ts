@@ -66,10 +66,7 @@ export async function runScheduledSearch(
     },
     now(),
   );
-  const { searchRunId, status } = await executeSearchRun(
-    { ...deps, refreshBoards: false },
-    run.id,
-  );
+  const { searchRunId, status } = await executeSearchRun(deps, run.id);
   if (status === "pending" || status === "running") {
     throw new SearchRunInProgressError("Search run is still in progress");
   }

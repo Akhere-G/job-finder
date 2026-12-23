@@ -12,6 +12,10 @@ const VALID_GOOGLE_CLIENT_ID = "google-client-id.apps.example";
 const VALID_GOOGLE_CLIENT_SECRET = "google-client-secret-value";
 const VALID_RESEND_API_KEY = "re_valid_resend_api_key";
 const VALID_EMAIL_FROM = "BuzzScout <hello@buzzscout.example>";
+const VALID_QUEUE_URL =
+  "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-search-run-requests";
+const VALID_DISPATCH_ROLE_ARN =
+  "arn:aws:iam::123456789012:role/buzzscout-production-web-dispatch";
 
 const SHORT_DISTINCTIVE_SECRET = "zq7-short-secret";
 const DISTINCTIVE_UPSTASH_TOKEN = "tok-xk93-distinctive-upstash-token";
@@ -200,6 +204,46 @@ describe("parseConfig", () => {
 
     expect(message).toMatch(/^Invalid configuration/);
     expect(message).toContain(key);
+  });
+
+  it("reads the search run queue settings when both are set", () => {
+    const config = parseConfig({
+      ...validEnv(),
+      SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
+      SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
+    });
+
+    expect(config).toMatchObject({
+      SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
+      SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
+    });
+    expect(parseConfig(validEnv()).SEARCH_RUN_QUEUE_URL).toBeUndefined();
+  });
+
+  it.each([
+    ["only the queue URL is set", { SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL }],
+    [
+      "only the role is set",
+      { SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN },
+    ],
+    [
+      "the queue URL is not an SQS endpoint",
+      {
+        SEARCH_RUN_QUEUE_URL: "https://example.com/123456789012/queue",
+        SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
+      },
+    ],
+    [
+      "the role is not an IAM role ARN",
+      {
+        SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
+        SEARCH_RUN_DISPATCH_ROLE_ARN: "arn:aws:sqs:eu-west-2:123456789012:q",
+      },
+    ],
+  ])("rejects the search run queue settings when %s", (_reason, values) => {
+    expect(configErrorMessage({ ...validEnv(), ...values })).toMatch(
+      /SEARCH_RUN_(QUEUE_URL|DISPATCH_ROLE_ARN)/,
+    );
   });
 
   it("names every invalid key when several are missing or malformed", () => {

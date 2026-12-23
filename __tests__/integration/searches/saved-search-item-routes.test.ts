@@ -6,7 +6,6 @@ import { canonicaliseCriteria } from "../../../lib/domain/canonicalise-criteria"
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
 import { createSavedSearchHandlers } from "../../../lib/searches/saved-search-routes";
 import { endConnection, testDb } from "../db";
-import { ADAPTERS } from "../db/onboarding-fixtures";
 import {
   CRITERIA,
   NOW,
@@ -154,7 +153,7 @@ describe("/api/saved-searches/:searchId", () => {
 
         await success(await patch(search.id, { status }), 200, patchedSchema);
         const result = await executeSearchRun(
-          { db: testDb, adapters: ADAPTERS, now: () => NOW },
+          { db: testDb, now: () => NOW },
           run.id,
         );
 

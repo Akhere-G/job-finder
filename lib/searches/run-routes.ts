@@ -9,7 +9,7 @@ import {
   rateLimitedResponse,
 } from "@/lib/api/respond";
 import { createSearchRun } from "@/lib/matching/create-search-run";
-import { runCreatedSearch, type CreationRouteDeps } from "./creation-route";
+import { dispatchCreatedRun, type CreationRouteDeps } from "./creation-route";
 import type { RunRouteContext, SearchRouteContext } from "./route-types";
 import {
   findRunByIdempotencyKey,
@@ -25,7 +25,7 @@ import {
 } from "./saved-search-response";
 
 const OK = 200;
-const CREATED = 201;
+const QUEUED = 202;
 
 export type RunNowLimit =
   { status: "allowed" } | { status: "limited"; retryAfterSeconds: number };
@@ -74,14 +74,17 @@ export function createRunHandlers(deps: RunRouteDeps) {
         );
       }
 
-      const created = await runCreatedSearch(
+      const dispatched = await dispatchCreatedRun(
         deps,
         { savedSearch: found.savedSearch, searchRun },
         requestId,
       );
       return dataResponse(
-        CREATED,
-        { searchRun: toSearchRunResponse(created.searchRun) },
+        QUEUED,
+        {
+          searchRun: toSearchRunResponse(dispatched.searchRun),
+          dispatchStatus: dispatched.dispatchStatus,
+        },
         requestId,
       );
     } catch (error) {

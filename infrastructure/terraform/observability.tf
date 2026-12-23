@@ -9,7 +9,12 @@ locals {
   dashboard_widget_high  = 6
 
   runbook_recovery = "operations-and-recovery"
-  runbook_budget   = "monitoring-and-budget"
+
+  dead_letter_queue_names = concat(
+    [aws_sqs_queue.search_run_requests_dead_letter.name],
+    var.dead_letter_queue_names,
+  )
+  runbook_budget = "monitoring-and-budget"
 
   worker_log_groups = {
     for worker, group in aws_cloudwatch_log_group.worker : worker => group.name
@@ -111,7 +116,7 @@ locals {
       }
     },
     {
-      for queue in var.dead_letter_queue_names : "dlq-${queue}" => {
+      for queue in local.dead_letter_queue_names : "dlq-${queue}" => {
         namespace   = "AWS/SQS"
         metric_name = "ApproximateNumberOfMessagesVisible"
         statistic   = "Maximum"
@@ -176,11 +181,11 @@ locals {
         metrics = [for name in ["SearchRunsComplete", "SearchRunsFailed", "SearchRunsSuperseded"] : [local.pipeline_namespace, name]]
       },
     ],
-    length(var.dead_letter_queue_names) == 0 ? [] : [
+    [
       {
         title   = "Dead-letter queue depth"
         stat    = "Maximum"
-        metrics = [for queue in var.dead_letter_queue_names : ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", queue]]
+        metrics = [for queue in local.dead_letter_queue_names : ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", queue]]
       },
     ],
   )

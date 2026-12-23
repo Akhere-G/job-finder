@@ -9,7 +9,14 @@ const INVALID_FIELD = "INVALID_FIELD";
 const RATE_LIMITED = "RATE_LIMITED";
 
 const runResponseSchema = z.object({
-  data: z.object({ searchRun: z.object({ status: z.string() }) }),
+  data: z.object({
+    searchRun: z.object({ id: z.string(), status: z.string() }),
+    dispatchStatus: z.enum(["sent", "pending"]),
+  }),
+});
+
+const runStatusSchema = z.object({
+  data: z.object({ status: z.string() }),
 });
 
 const updateResponseSchema = z.object({
@@ -30,7 +37,7 @@ export type UpdateOutcome =
   | { kind: "unavailable" };
 
 export type RunOutcome =
-  | { kind: "ran"; status: string }
+  | { kind: "queued"; runId: string; status: string; dispatched: boolean }
   | { kind: "limited" }
   | { kind: "unavailable" };
 
@@ -78,12 +85,27 @@ export async function runSavedSearchNow(
 
   const ran = runResponseSchema.safeParse(response.json);
   if (response.ok && ran.success) {
-    return { kind: "ran", status: ran.data.data.searchRun.status };
+    const { searchRun, dispatchStatus } = ran.data.data;
+    return {
+      kind: "queued",
+      runId: searchRun.id,
+      status: searchRun.status,
+      dispatched: dispatchStatus === "sent",
+    };
   }
   const failure = readApiFailure(response.json);
   return failure?.code === RATE_LIMITED
     ? { kind: "limited" }
     : { kind: "unavailable" };
+}
+
+export async function readRunStatus(
+  searchId: string,
+  runId: string,
+): Promise<string | null> {
+  const response = await requestJson(`${searchPath(searchId)}/runs/${runId}`);
+  const read = runStatusSchema.safeParse(response?.json);
+  return response?.ok && read.success ? read.data.data.status : null;
 }
 
 export async function deleteSavedSearch(searchId: string): Promise<boolean> {

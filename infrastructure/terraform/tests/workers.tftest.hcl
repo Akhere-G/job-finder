@@ -42,9 +42,24 @@ mock_provider "aws" {
   }
 }
 
+override_resource {
+  target          = aws_sqs_queue.search_run_requests
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
+  }
+}
+
+override_resource {
+  target          = aws_sqs_queue.search_run_requests_dead_letter
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests-dlq"
+  }
+}
+
 variables {
   budget_alert_emails = ["alerts@example.com"]
-  matching_queue_arn  = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-matching"
 
   reserve_worker_concurrency = true
 
@@ -397,9 +412,9 @@ run "only_the_matching_worker_reads_its_queue" {
       toset(flatten([
         for statement in jsondecode(aws_iam_role_policy.worker["matching"].policy).Statement :
         statement.Resource if anytrue([for action in statement.Action : startswith(action, "sqs:")])
-      ])) == toset([var.matching_queue_arn])
+      ])) == toset([aws_sqs_queue.search_run_requests.arn])
     )
-    error_message = "The matching role must receive, delete and read attributes on exactly the matching queue."
+    error_message = "The matching role must receive, delete and read attributes on exactly the search run requests queue."
   }
 }
 
@@ -407,70 +422,32 @@ run "the_queue_triggers_matching_with_partial_batch_failures_and_bounded_fan_out
   command = plan
 
   assert {
-    condition     = length(aws_lambda_event_source_mapping.matching) == 1
-    error_message = "A queue ARN must create one event source mapping."
+    condition     = aws_lambda_event_source_mapping.matching.event_source_arn == aws_sqs_queue.search_run_requests.arn
+    error_message = "The mapping must read the search run requests queue."
   }
 
   assert {
-    condition     = aws_lambda_event_source_mapping.matching[0].event_source_arn == var.matching_queue_arn
-    error_message = "The mapping must read the matching queue."
-  }
-
-  assert {
-    condition     = toset(aws_lambda_event_source_mapping.matching[0].function_response_types) == toset(["ReportBatchItemFailures"])
+    condition     = toset(aws_lambda_event_source_mapping.matching.function_response_types) == toset(["ReportBatchItemFailures"])
     error_message = "The mapping must report batch item failures."
   }
 
   assert {
-    condition     = aws_lambda_event_source_mapping.matching[0].batch_size >= 1 && aws_lambda_event_source_mapping.matching[0].batch_size <= 10
+    condition     = aws_lambda_event_source_mapping.matching.batch_size >= 1 && aws_lambda_event_source_mapping.matching.batch_size <= 10
     error_message = "The batch size must be small, between 1 and 10."
   }
 
   assert {
-    condition     = aws_lambda_function.worker["matching"].timeout >= aws_lambda_event_source_mapping.matching[0].batch_size * 15
+    condition     = aws_lambda_function.worker["matching"].timeout >= aws_lambda_event_source_mapping.matching.batch_size * 15
     error_message = "The matching timeout must cover a full batch at 15 seconds per run."
   }
 
   assert {
     condition = (
-      aws_lambda_event_source_mapping.matching[0].scaling_config[0].maximum_concurrency >= 2 &&
-      aws_lambda_event_source_mapping.matching[0].scaling_config[0].maximum_concurrency <= aws_lambda_function.worker["matching"].reserved_concurrent_executions
+      aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency >= 2 &&
+      aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency <= aws_lambda_function.worker["matching"].reserved_concurrent_executions
     )
     error_message = "The mapping's maximum concurrency must be at least 2 and within the reserved concurrency."
   }
-}
-
-run "without_a_queue_there_is_no_mapping_and_no_sqs_permission" {
-  command = plan
-
-  variables {
-    matching_queue_arn = ""
-  }
-
-  assert {
-    condition     = length(aws_lambda_event_source_mapping.matching) == 0
-    error_message = "No queue ARN must mean no event source mapping."
-  }
-
-  assert {
-    condition = !anytrue(flatten([
-      for worker, policy in aws_iam_role_policy.worker : [
-        for statement in jsondecode(policy.policy).Statement :
-        [for action in statement.Action : startswith(action, "sqs:")]
-      ]
-    ]))
-    error_message = "No queue ARN must mean no SQS permission on any role."
-  }
-}
-
-run "a_queue_arn_must_be_an_sqs_arn" {
-  command = plan
-
-  variables {
-    matching_queue_arn = "arn:aws:sns:eu-west-2:123456789012:buzzscout-topic"
-  }
-
-  expect_failures = [var.matching_queue_arn]
 }
 
 run "names_and_paths_follow_the_environment" {
@@ -500,6 +477,22 @@ run "names_and_paths_follow_the_environment" {
 
 run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   command = apply
+
+  override_resource {
+    target          = aws_sqs_queue.search_run_requests
+    override_during = apply
+    values = {
+      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
+    }
+  }
+
+  override_resource {
+    target          = aws_sqs_queue.search_run_requests_dead_letter
+    override_during = apply
+    values = {
+      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests-dlq"
+    }
+  }
 
   override_resource {
     target = aws_iam_role.worker["ingestion"]
@@ -543,7 +536,7 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   }
 
   assert {
-    condition     = contains([aws_lambda_function.worker["matching"].function_name, aws_lambda_function.worker["matching"].arn], aws_lambda_event_source_mapping.matching[0].function_name)
+    condition     = contains([aws_lambda_function.worker["matching"].function_name, aws_lambda_function.worker["matching"].arn], aws_lambda_event_source_mapping.matching.function_name)
     error_message = "The queue mapping must invoke the matching function."
   }
 }
@@ -564,7 +557,7 @@ run "workers_run_unreserved_until_the_account_quota_allows_reservations" {
   }
 
   assert {
-    condition     = aws_lambda_event_source_mapping.matching[0].scaling_config[0].maximum_concurrency == 5
+    condition     = aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency == 5
     error_message = "The queue mapping must still cap matching at five concurrent runs."
   }
 }

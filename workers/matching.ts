@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { errorName } from "@/lib/auth/log";
-import { executeSearchRun } from "@/lib/matching/execute-search-run";
+import {
+  executeSearchRun,
+  SearchRunNotFoundError,
+} from "@/lib/matching/execute-search-run";
+import { SEARCH_RUN_REQUEST_SCHEMA_VERSION } from "@/lib/matching/search-run-request";
 import type { Logger } from "@/lib/logging/logger";
 import { loadRuntime, logger } from "./runtime";
 import type { WorkerRuntime } from "./runtime/worker-runtime";
@@ -10,7 +14,11 @@ const eventSchema = z.looseObject({
     z.looseObject({ messageId: z.string().min(1), body: z.string() }),
   ),
 });
-const bodySchema = z.strictObject({ searchRunId: z.uuid() });
+const bodySchema = z.strictObject({
+  schemaVersion: z.literal(SEARCH_RUN_REQUEST_SCHEMA_VERSION),
+  searchRunId: z.uuid(),
+});
+const UNFINISHED_STATUSES = new Set(["pending", "running"]);
 
 type MatchingDeps = {
   loadRuntime: () => Promise<WorkerRuntime>;
@@ -48,7 +56,6 @@ export function createMatchingHandler(deps: MatchingDeps) {
         const result = await deps.executeSearchRun(
           {
             db: runtime.db,
-            adapters: runtime.adapters,
             now: runtime.now,
             embedder: runtime.embedder,
           },
@@ -59,7 +66,17 @@ export function createMatchingHandler(deps: MatchingDeps) {
           messageId: record.messageId,
           status: result.status,
         });
+        if (UNFINISHED_STATUSES.has(result.status)) {
+          batchItemFailures.push({ itemIdentifier: record.messageId });
+        }
       } catch (error) {
+        if (error instanceof SearchRunNotFoundError) {
+          deps.logger.info("matching_run_missing", {
+            searchRunId,
+            messageId: record.messageId,
+          });
+          continue;
+        }
         deps.logger.error("matching_run_failed", {
           searchRunId,
           errorClass: errorName(error),

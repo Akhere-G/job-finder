@@ -7,7 +7,7 @@ import {
 } from "./create-saved-search";
 import {
   creationFailureResponse,
-  runCreatedSearch,
+  dispatchCreatedRun,
   type CreationRouteDeps,
 } from "./creation-route";
 import { createSavedSearchSchema } from "./saved-search-input";
@@ -46,16 +46,14 @@ export function createSavedSearchHandler(deps: CreationRouteDeps) {
         ),
       );
       if (!created.replayed) logProductEvent("search_saved", userId);
-      const { savedSearch, searchRun } = await runCreatedSearch(
-        deps,
-        created,
-        requestId,
-      );
+      const { savedSearch, searchRun, dispatchStatus } =
+        await dispatchCreatedRun(deps, created, requestId);
       return dataResponse(
         201,
         {
           savedSearch: toSavedSearchResponse(savedSearch),
           searchRun: toSearchRunResponse(searchRun),
+          dispatchStatus,
         },
         requestId,
       );

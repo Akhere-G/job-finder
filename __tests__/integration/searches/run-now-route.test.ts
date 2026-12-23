@@ -4,6 +4,10 @@ import { createRunHandlers } from "../../../lib/searches/run-routes";
 import { createSavedSearchHandlers } from "../../../lib/searches/saved-search-routes";
 import { endConnection } from "../db";
 import {
+  executingDispatcher,
+  recordingDispatcher,
+} from "../db/search-run-dispatchers";
+import {
   findMatchesOf,
   findRunsOf,
   findSavedSearch,
@@ -28,7 +32,13 @@ const KEY = "run-now-key-1";
 const OTHER_KEY = "run-now-key-2";
 const RETRY_AFTER_SECONDS = 1800;
 
-const ranSchema = z.object({ searchRun: runSummarySchema });
+const ranSchema = z.object({
+  searchRun: runSummarySchema,
+  dispatchStatus: z.enum(["sent", "pending"]),
+});
+const QUEUED = 202;
+
+type Dispatcher = { dispatchSearchRun: (searchRunId: string) => Promise<void> };
 
 describe("POST /api/saved-searches/:searchId/runs", () => {
   let kit: RouteKit;
@@ -46,6 +56,7 @@ describe("POST /api/saved-searches/:searchId/runs", () => {
     key?: string | null;
     origin?: string;
     limit?: ReturnType<typeof limiter>;
+    dispatcher?: Dispatcher;
   };
 
   function runNow(searchId: string, options: RunNowOptions = {}) {
@@ -54,9 +65,10 @@ describe("POST /api/saved-searches/:searchId/runs", () => {
       key = KEY,
       origin,
       limit = limiter(),
+      dispatcher = executingDispatcher(),
     } = options;
     const { POST } = createRunHandlers({
-      ...routeDeps(kit, headers),
+      ...routeDeps(kit, headers, dispatcher.dispatchSearchRun),
       checkRunNowLimit: limit.checkRunNowLimit,
     });
     return POST(
@@ -65,49 +77,108 @@ describe("POST /api/saved-searches/:searchId/runs", () => {
     );
   }
 
-  it("creates an on_demand run, executes it in-process and answers 201 with the completed run", async () => {
+  it("creates an on_demand run, sends it to the queue and answers 202 with the pending run", async () => {
     const { userA } = kit.users;
     const search = await createOwnedSearch(userA.id);
     const limit = limiter();
+    const dispatcher = recordingDispatcher();
 
-    const { searchRun } = await success(
-      await runNow(search.id, { limit }),
-      201,
+    const body = await success(
+      await runNow(search.id, { limit, dispatcher }),
+      QUEUED,
       ranSchema,
     );
 
-    expect(searchRun).toMatchObject({
-      status: "complete",
-      trigger: "on_demand",
-      criteriaVersion: 1,
-      resultCount: 1,
+    expect(body).toMatchObject({
+      searchRun: {
+        status: "pending",
+        trigger: "on_demand",
+        criteriaVersion: 1,
+      },
+      dispatchStatus: "sent",
     });
     const runs = await findRunsOf(search.id);
     expect(runs).toHaveLength(1);
     expect(runs[0].idempotencyKey).toBe(`on-demand:${search.id}:${KEY}`);
-    expect(await findMatchesOf(runs[0].id)).toHaveLength(1);
-    expect((await findSavedSearch(search.id)).latestSearchRunId).toBe(
-      runs[0].id,
-    );
+    expect(dispatcher.sent).toEqual([runs[0].id]);
+    expect(await findMatchesOf(runs[0].id)).toEqual([]);
     expect(limit.checkedUsers).toEqual([userA.id]);
   });
 
-  it("returns the original run when the same key is replayed and creates nothing more", async () => {
+  it("keeps the run and answers 202 with dispatchStatus pending when the send fails", async () => {
     const search = await createOwnedSearch(kit.users.userA.id);
-    const first = await success(await runNow(search.id), 201, ranSchema);
 
-    const replay = await success(await runNow(search.id), 201, ranSchema);
+    const body = await success(
+      await runNow(search.id, {
+        dispatcher: recordingDispatcher({ failing: true }),
+      }),
+      QUEUED,
+      ranSchema,
+    );
 
-    expect(replay.searchRun.id).toBe(first.searchRun.id);
+    expect(body).toMatchObject({
+      searchRun: { status: "pending" },
+      dispatchStatus: "pending",
+    });
+    const runs = await findRunsOf(search.id);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ id: body.searchRun.id, status: "pending" });
+  });
+
+  it("re-sends the same run when the key is retried after a failed send", async () => {
+    const search = await createOwnedSearch(kit.users.userA.id);
+    const first = await success(
+      await runNow(search.id, {
+        dispatcher: recordingDispatcher({ failing: true }),
+      }),
+      QUEUED,
+      ranSchema,
+    );
+    const dispatcher = recordingDispatcher();
+
+    const retry = await success(
+      await runNow(search.id, { dispatcher }),
+      QUEUED,
+      ranSchema,
+    );
+
+    expect(retry).toMatchObject({
+      searchRun: { id: first.searchRun.id, status: "pending" },
+      dispatchStatus: "sent",
+    });
+    expect(dispatcher.sent).toEqual([first.searchRun.id]);
     expect(await findRunsOf(search.id)).toHaveLength(1);
+  });
+
+  it("returns the finished run without sending it again when the same key is replayed", async () => {
+    const search = await createOwnedSearch(kit.users.userA.id);
+    const first = await success(await runNow(search.id), QUEUED, ranSchema);
+    const dispatcher = recordingDispatcher();
+
+    const replay = await success(
+      await runNow(search.id, { dispatcher }),
+      QUEUED,
+      ranSchema,
+    );
+
+    expect(replay.searchRun).toMatchObject({
+      id: first.searchRun.id,
+      status: "complete",
+    });
+    expect(replay.dispatchStatus).toBe("sent");
+    expect(dispatcher.sent).toEqual([]);
+    expect(await findRunsOf(search.id)).toHaveLength(1);
+    expect((await findSavedSearch(search.id)).latestSearchRunId).toBe(
+      first.searchRun.id,
+    );
   });
 
   it("returns the original run when the key is replayed after the criteria changed", async () => {
     const search = await createOwnedSearch(kit.users.userA.id);
-    const first = await success(await runNow(search.id), 201, ranSchema);
+    const first = await success(await runNow(search.id), QUEUED, ranSchema);
     await editCriteria(search.id);
 
-    const replay = await success(await runNow(search.id), 201, ranSchema);
+    const replay = await success(await runNow(search.id), QUEUED, ranSchema);
 
     expect(replay.searchRun.id).toBe(first.searchRun.id);
     expect(replay.searchRun.criteriaVersion).toBe(1);
@@ -132,8 +203,8 @@ describe("POST /api/saved-searches/:searchId/runs", () => {
     const first = await createOwnedSearch(userA.id);
     const second = await createOwnedSearch(userA.id);
 
-    const firstRun = await success(await runNow(first.id), 201, ranSchema);
-    const secondRun = await success(await runNow(second.id), 201, ranSchema);
+    const firstRun = await success(await runNow(first.id), QUEUED, ranSchema);
+    const secondRun = await success(await runNow(second.id), QUEUED, ranSchema);
 
     expect(secondRun.searchRun.id).not.toBe(firstRun.searchRun.id);
     expect(await findRunsOf(first.id)).toHaveLength(1);
@@ -142,9 +213,13 @@ describe("POST /api/saved-searches/:searchId/runs", () => {
 
   it("creates a new run for a new key", async () => {
     const search = await createOwnedSearch(kit.users.userA.id);
-    await success(await runNow(search.id), 201, ranSchema);
+    await success(await runNow(search.id), QUEUED, ranSchema);
 
-    await success(await runNow(search.id, { key: OTHER_KEY }), 201, ranSchema);
+    await success(
+      await runNow(search.id, { key: OTHER_KEY }),
+      QUEUED,
+      ranSchema,
+    );
 
     expect(await findRunsOf(search.id)).toHaveLength(2);
   });

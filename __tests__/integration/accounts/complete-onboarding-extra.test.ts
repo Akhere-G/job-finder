@@ -23,7 +23,6 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import {
-  ADAPTERS,
   CRITERIA_INPUT,
   PROFILE_INPUT,
   allRuns,
@@ -31,6 +30,7 @@ import {
   savedSearchesOf,
 } from "../db/onboarding-fixtures";
 import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const NUL = "\u0000";
 const KEY = "onboarding-extra-key";
@@ -111,8 +111,8 @@ describe("POST /api/onboarding edge cases", () => {
   ) {
     return createOnboardingHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: authenticator.as(users.userA.headers()),
       trustedOrigin: BASE_URL,
     })(onboardingRequest(body));
@@ -122,6 +122,7 @@ describe("POST /api/onboarding edge cases", () => {
     return createProfileHandlers({
       db: testDb,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: authenticator.as(users.userA.headers()),
       trustedOrigin: BASE_URL,
     }).PUT(
@@ -185,8 +186,8 @@ describe("POST /api/onboarding edge cases", () => {
     const logged = captureLogs();
     const handler = createOnboardingHandler({
       db: testDb,
-      adapters: ADAPTERS,
       now: () => NOW,
+      dispatchSearchRun: executingDispatcher().dispatchSearchRun,
       authenticate: async () => {
         throw new Error(DATABASE_ERROR_TEXT);
       },
@@ -222,13 +223,14 @@ describe("POST /api/onboarding edge cases", () => {
       );
       expect(edited.data.profile.version).toBe(onboardedVersion + 1);
       const profileBefore = await profilesOf(userA.id);
+      const runsBefore = await allRuns();
 
       const replay = await created(await onboard());
 
       expect(replay.data.savedSearch.id).toBe(first.data.savedSearch.id);
       expect(replay.data.searchRun.id).toBe(first.data.searchRun.id);
       expect(await savedSearchesOf(userA.id)).toHaveLength(1);
-      expect(await allRuns()).toHaveLength(1);
+      expect(await allRuns()).toEqual(runsBefore);
       expect(await profilesOf(userA.id)).toEqual(profileBefore);
       expect(profileBefore[0]).toMatchObject({
         ...EDITED_PROFILE,
@@ -245,9 +247,10 @@ describe("POST /api/onboarding edge cases", () => {
 
       await created(await onboard());
 
-      const [run] = await allRuns();
-      expect(run.id).toBe(first.data.searchRun.id);
-      expect(run.profileVersion).toBe(first.data.profile.version);
+      const run = (await allRuns()).find(
+        (row) => row.id === first.data.searchRun.id,
+      );
+      expect(run?.profileVersion).toBe(first.data.profile.version);
     });
   });
 

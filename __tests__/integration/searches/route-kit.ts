@@ -15,7 +15,7 @@ import {
   type SignedInUsers,
 } from "../auth/signed-in-users";
 import { emptyTables, testDb } from "../db";
-import { ADAPTERS } from "../db/onboarding-fixtures";
+import { executingDispatcher } from "../db/search-run-dispatchers";
 import {
   CRITERIA,
   NOW,
@@ -65,11 +65,15 @@ export async function stopRouteKit(kit: RouteKit): Promise<void> {
   vi.restoreAllMocks();
 }
 
-export function routeDeps(kit: RouteKit, headers: Headers) {
+export function routeDeps(
+  kit: RouteKit,
+  headers: Headers,
+  dispatchSearchRun = executingDispatcher().dispatchSearchRun,
+) {
   return {
     db: testDb,
-    adapters: ADAPTERS,
     now: () => NOW,
+    dispatchSearchRun,
     authenticate: kit.authenticator.as(headers),
     trustedOrigin: BASE_URL,
   };

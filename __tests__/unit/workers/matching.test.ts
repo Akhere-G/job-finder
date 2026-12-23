@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import type { executeSearchRun } from "@/lib/matching/execute-search-run";
+import {
+  SearchRunNotFoundError,
+  type executeSearchRun,
+} from "@/lib/matching/execute-search-run";
 import { createMatchingHandler } from "@/workers/matching";
 import {
   createFakeLogger,
@@ -32,7 +35,7 @@ function record(messageId: string, body: string) {
 }
 
 function runRecord(messageId: string, searchRunId: string) {
-  return record(messageId, JSON.stringify({ searchRunId }));
+  return record(messageId, JSON.stringify({ schemaVersion: 1, searchRunId }));
 }
 
 function sqsEvent(records: ReturnType<typeof record>[]) {
@@ -76,7 +79,6 @@ describe("matching worker", () => {
     expect(execute.mock.calls[1][1]).toBe(SECOND_RUN_ID);
     const deps: RunDeps = firstDeps;
     expect(deps.db).toBe(runtime.db);
-    expect(deps.adapters).toBe(runtime.adapters);
     expect(deps.embedder).toBe(runtime.embedder);
     expect(deps.now()).toEqual(FIXED_NOW);
   });
@@ -95,11 +97,20 @@ describe("matching worker", () => {
     ["is not JSON", "not json at all"],
     ["is empty", ""],
     ["is a JSON array", JSON.stringify([FIRST_RUN_ID])],
-    ["has no search run id", JSON.stringify({})],
-    ["has an id that is not a UUID", JSON.stringify({ searchRunId: "run-1" })],
+    ["has no search run id", JSON.stringify({ schemaVersion: 1 })],
+    [
+      "has an id that is not a UUID",
+      JSON.stringify({ schemaVersion: 1, searchRunId: "run-1" }),
+    ],
+    ["has no schema version", JSON.stringify({ searchRunId: FIRST_RUN_ID })],
+    [
+      "has an unknown schema version",
+      JSON.stringify({ schemaVersion: 2, searchRunId: FIRST_RUN_ID }),
+    ],
     [
       "carries more than the id",
       JSON.stringify({
+        schemaVersion: 1,
         searchRunId: FIRST_RUN_ID,
         criteria: { roles: ["Engineer"] },
       }),
@@ -176,6 +187,47 @@ describe("matching worker", () => {
     },
   );
 
+  it("acknowledges a duplicate message for a run that already completed", async () => {
+    const { execute, handler } = setup();
+
+    const result = await handler(
+      sqsEvent([
+        runRecord("message-1", FIRST_RUN_ID),
+        runRecord("message-1-again", FIRST_RUN_ID),
+      ]),
+    );
+
+    expect(result).toEqual({ batchItemFailures: [] });
+    expect(execute).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a record whose run another worker still holds", async () => {
+    const { handler } = setup(async (_deps, searchRunId) => ({
+      searchRunId,
+      status: "running",
+    }));
+
+    await expect(
+      handler(sqsEvent([runRecord("message-1", FIRST_RUN_ID)])),
+    ).resolves.toEqual({
+      batchItemFailures: [{ itemIdentifier: "message-1" }],
+    });
+  });
+
+  it("acknowledges and logs a record whose run no longer exists", async () => {
+    const { handler, logged } = setup(async () => {
+      throw new SearchRunNotFoundError("Search run not found");
+    });
+
+    const result = await handler(
+      sqsEvent([runRecord("message-1", FIRST_RUN_ID)]),
+    );
+
+    expect(result).toEqual({ batchItemFailures: [] });
+    expect(logged()).toContain("matching_run_missing");
+    expect(logged()).toContain(FIRST_RUN_ID);
+  });
+
   it("runs one record at a time", async () => {
     let inFlight = 0;
     let peak = 0;
@@ -208,7 +260,11 @@ describe("matching worker", () => {
         runRecord("message-1", FIRST_RUN_ID),
         record(
           "message-2",
-          JSON.stringify({ searchRunId: "x", note: PRIVATE_BODY_MARKER }),
+          JSON.stringify({
+            schemaVersion: 1,
+            searchRunId: "x",
+            note: PRIVATE_BODY_MARKER,
+          }),
         ),
       ]),
     );
