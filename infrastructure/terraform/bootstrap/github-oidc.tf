@@ -20,7 +20,7 @@ resource "aws_iam_role" "plan" {
         Condition = {
           StringEquals = {
             "${local.github_oidc_host}:aud" = local.sts_audience
-            "${local.github_oidc_host}:sub" = "repo:${var.github_repository}:pull_request"
+            "${local.github_oidc_host}:sub" = "${var.github_subject_prefix}:pull_request"
           }
         }
       }
@@ -43,7 +43,7 @@ resource "aws_iam_role" "apply" {
         Condition = {
           StringEquals = {
             "${local.github_oidc_host}:aud" = local.sts_audience
-            "${local.github_oidc_host}:sub" = "repo:${var.github_repository}:ref:refs/heads/main"
+            "${local.github_oidc_host}:sub" = "${var.github_subject_prefix}:ref:refs/heads/main"
           }
         }
       }
