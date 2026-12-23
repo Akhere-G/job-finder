@@ -28,6 +28,8 @@ variables {
   budget_alert_emails = ["alerts@example.com"]
   matching_queue_arn  = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-matching"
 
+  reserve_worker_concurrency = true
+
   worker_packages = {
     ingestion = {
       filename         = "dist/workers/ingestion.zip"
@@ -525,5 +527,26 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   assert {
     condition     = contains([aws_lambda_function.worker["matching"].function_name, aws_lambda_function.worker["matching"].arn], aws_lambda_event_source_mapping.matching[0].function_name)
     error_message = "The queue mapping must invoke the matching function."
+  }
+}
+
+run "workers_run_unreserved_until_the_account_quota_allows_reservations" {
+  command = plan
+
+  variables {
+    reserve_worker_concurrency = false
+  }
+
+  assert {
+    condition = alltrue([
+      for worker, fn in aws_lambda_function.worker :
+      fn.reserved_concurrent_executions == null
+    ])
+    error_message = "Without reservations no worker may reserve concurrency, because a new account's quota of 10 leaves no room to reserve."
+  }
+
+  assert {
+    condition     = aws_lambda_event_source_mapping.matching[0].scaling_config[0].maximum_concurrency == 5
+    error_message = "The queue mapping must still cap matching at five concurrent runs."
   }
 }

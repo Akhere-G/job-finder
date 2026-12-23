@@ -3,9 +3,10 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id = data.aws_caller_identity.current.account_id
 
-  titan_embedding_model_arn = "arn:aws:bedrock:${var.region}::foundation-model/amazon.titan-embed-text-v2:0"
-  worker_log_retention_days = 14
-  matching_batch_size       = 5
+  titan_embedding_model_arn      = "arn:aws:bedrock:${var.region}::foundation-model/amazon.titan-embed-text-v2:0"
+  worker_log_retention_days      = 14
+  matching_batch_size            = 5
+  matching_queue_max_concurrency = 5
 
   workers = {
     ingestion = {
@@ -114,7 +115,7 @@ resource "aws_lambda_function" "worker" {
   filename         = try(var.worker_packages[each.key].filename, "${path.root}/../../dist/workers/${each.key}.zip")
   source_code_hash = try(var.worker_packages[each.key].source_code_hash, null)
 
-  reserved_concurrent_executions = each.value.reserved_concurrency
+  reserved_concurrent_executions = var.reserve_worker_concurrency ? each.value.reserved_concurrency : null
 
   environment {
     variables = {
@@ -139,6 +140,6 @@ resource "aws_lambda_event_source_mapping" "matching" {
   function_response_types = ["ReportBatchItemFailures"]
 
   scaling_config {
-    maximum_concurrency = local.workers["matching"].reserved_concurrency
+    maximum_concurrency = local.matching_queue_max_concurrency
   }
 }
