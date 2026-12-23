@@ -17,3 +17,9 @@ variable "matching_queue_arn" {
     error_message = "matching_queue_arn must be empty or an SQS queue ARN."
   }
 }
+
+variable "reserve_worker_concurrency" {
+  description = "Reserve Lambda concurrency for each worker. Keep false while the account's concurrent executions quota is the default of 10, because AWS refuses reservations that leave fewer than 10 unreserved. Set true once the quota is raised."
+  type        = bool
+  default     = false
+}
