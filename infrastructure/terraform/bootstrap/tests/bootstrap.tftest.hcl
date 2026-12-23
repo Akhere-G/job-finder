@@ -202,11 +202,11 @@ run "apply_role_policy_is_scoped_and_protects_the_bootstrap_resources" {
   assert {
     condition = alltrue([
       for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
-      s.Effect != "Allow" || !contains(flatten([s.Resource]), "*") || alltrue([
+      s.Effect != "Allow" || s.Sid == "LogDeliveryForStateMachines" || !contains(flatten([s.Resource]), "*") || alltrue([
         for a in flatten([s.Action]) : can(regex("^[a-z0-9-]+:(List|Describe|Get)", a))
       ])
     ])
-    error_message = "Statements on every resource may only list, describe or get."
+    error_message = "Statements on every resource may only list, describe or get, except the log delivery statement."
   }
 
   assert {
@@ -260,5 +260,81 @@ run "apply_role_can_manage_the_alarm_topic_and_dashboard_but_only_by_name" {
       ])
     ])
     error_message = "No statement may grant every SNS action, or every CloudWatch action on every resource."
+  }
+}
+
+run "apply_role_can_set_up_log_delivery_for_state_machines_on_every_resource" {
+  command = plan
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
+      if s.Sid == "LogDeliveryForStateMachines"
+    ]) == 1
+    error_message = "The apply role policy must have exactly one LogDeliveryForStateMachines statement."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Sid != "LogDeliveryForStateMachines" || (
+        s.Effect == "Allow" &&
+        flatten([s.Resource]) == ["*"] &&
+        length(flatten([s.Action])) == 8 &&
+        toset(flatten([s.Action])) == toset([
+          "logs:CreateLogDelivery",
+          "logs:GetLogDelivery",
+          "logs:UpdateLogDelivery",
+          "logs:DeleteLogDelivery",
+          "logs:ListLogDeliveries",
+          "logs:PutResourcePolicy",
+          "logs:DescribeResourcePolicies",
+          "logs:DescribeLogGroups",
+        ])
+      )
+    ])
+    error_message = "Log delivery must allow exactly the eight CloudWatch Logs delivery actions on every resource."
+  }
+}
+
+run "log_delivery_is_the_only_new_statement_on_every_resource" {
+  command = plan
+
+  assert {
+    condition = toset([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Sid if s.Effect == "Allow" && contains(flatten([s.Resource]), "*")
+    ]) == toset(["ListAndDescribeForRefresh", "LogDeliveryForStateMachines"])
+    error_message = "Only the refresh listing and the log delivery statements may apply to every resource."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Effect != "Allow" || !contains(flatten([s.Resource]), "*") || !anytrue([
+        for a in flatten([s.Action]) : strcontains(a, "*")
+      ])
+    ])
+    error_message = "No statement on every resource may use an action wildcard."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Effect != "Allow" || !contains(flatten([s.Resource]), "*") || !anytrue([
+        for a in flatten([s.Action]) : startswith(a, "iam:") && !startswith(a, "iam:List")
+      ])
+    ])
+    error_message = "No IAM write action may apply to every resource."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Sid != "ManageNamedLogGroups" || (
+        flatten([s.Action]) == ["logs:*"] && length(flatten([s.Resource])) == 2 && !contains(flatten([s.Resource]), "*")
+      )
+    ])
+    error_message = "Managing log groups must stay limited to the named log group ARNs."
   }
 }
