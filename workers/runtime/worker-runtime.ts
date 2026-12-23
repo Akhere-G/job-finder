@@ -13,6 +13,7 @@ import {
   createBedrockEmbedder,
   type Embedder,
 } from "@/lib/embeddings/bedrock-embedder";
+import { createPacedEmbedder } from "@/lib/embeddings/paced-embedder";
 
 const PARAMETER_PREFIX_VARIABLE = "SSM_PARAMETER_PREFIX";
 const MAX_POOL_CONNECTIONS = 2;
@@ -52,7 +53,7 @@ async function createRuntime({
       relations: schemaRelations,
     }),
     adapters: boardAdapters,
-    embedder: createBedrockEmbedder(),
+    embedder: createPacedEmbedder(createBedrockEmbedder()),
     now: () => new Date(),
   };
 }
