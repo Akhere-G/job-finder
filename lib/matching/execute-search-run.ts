@@ -21,12 +21,16 @@ import {
   type BoardAdapters,
 } from "@/lib/jobs/refresh-board";
 import {
-  readCatalogue,
   SearchDatabaseUnavailableError,
   summariseCoverage,
 } from "@/lib/search/catalogue";
-import { MAX_LIMIT } from "@/lib/search/criteria";
-import { selectTopMatches } from "./select-top-matches";
+import type { SearchCriteria } from "@/lib/search/criteria";
+import {
+  rankByHybrid,
+  rankByRules,
+  type RankedCatalogue,
+} from "./rank-catalogue";
+import { readQueryEmbeddings } from "./read-query-embeddings";
 
 type Database = NodePgDatabase<typeof relations>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -48,14 +52,9 @@ export type ExecuteSearchRunResult = {
 
 type ClaimedRun = SearchRun & { leaseExpiresAt: Date };
 type RunStatus = SearchRun["status"];
-type MatchingResult = {
-  candidateCount: number;
-  matches: ReturnType<typeof selectTopMatches>;
+type MatchingResult = Omit<RankedCatalogue, "boards"> & {
   partialCoverage: boolean;
 };
-
-export const MAX_MATCHES = MAX_LIMIT;
-export const SCORING_VERSION = "rules-v1";
 
 const DEFAULT_LEASE_MS = 60 * 1000;
 const DEFAULT_DEADLINE_MS = SEARCH_DEADLINE_SECONDS * 1000;
@@ -168,6 +167,18 @@ async function embedQueries(
   }
 }
 
+async function rankCatalogue(
+  run: ClaimedRun,
+  { db, embedder }: ExecuteSearchRunDeps,
+  criteria: SearchCriteria,
+): Promise<RankedCatalogue> {
+  const queryEmbeddings = embedder
+    ? await readQueryEmbeddings(db, run.savedSearchId)
+    : undefined;
+  if (!queryEmbeddings) return rankByRules(db, criteria);
+  return rankByHybrid(db, criteria, queryEmbeddings);
+}
+
 async function findMatches(
   run: ClaimedRun,
   deps: ExecuteSearchRunDeps,
@@ -197,16 +208,12 @@ async function findMatches(
 
   await embedQueries(run, deps);
 
-  const { boards, ranked } = await readCatalogue(db, criteria);
+  const { boards, ...ranking } = await rankCatalogue(run, deps, criteria);
   const { partialCoverage } = summariseCoverage(boards, {
     now: now(),
     freshnessHours,
   });
-  return {
-    candidateCount: ranked.length,
-    matches: selectTopMatches(ranked, MAX_MATCHES),
-    partialCoverage,
-  };
+  return { ...ranking, partialCoverage };
 }
 
 async function moveLatestPointer(
@@ -242,6 +249,7 @@ async function insertMatches(
       finalScore: match.score,
       reasons: match.reasons,
       missingInformation: match.missingInformation,
+      scoreBreakdown: match.scoreBreakdown,
       createdAt: now,
     })),
   );
@@ -276,8 +284,8 @@ async function finishRun(
         leaseExpiresAt: null,
         completedAt: now,
         ...(stillCurrent && {
-          scoringMethod: "rules",
-          scoringVersion: SCORING_VERSION,
+          scoringMethod: result.scoringMethod,
+          scoringVersion: result.scoringVersion,
           candidateCount: result.candidateCount,
           resultCount: result.matches.length,
           partialCoverage: result.partialCoverage,

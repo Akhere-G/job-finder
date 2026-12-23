@@ -11,33 +11,41 @@ const EMBEDDING_COLUMNS_EXCLUDED = {
   embeddedAt: false,
 } as const;
 
-type SearchDatabase = Pick<NodePgDatabase<typeof relations>, "query">;
+export type SearchDatabase = Pick<NodePgDatabase<typeof relations>, "query">;
+
+export const JOB_RESULT_SHAPE = {
+  columns: EMBEDDING_COLUMNS_EXCLUDED,
+  with: {
+    board: {
+      columns: { id: true },
+      with: {
+        employer: { columns: { id: true, name: true, websiteUrl: true } },
+      },
+    },
+  },
+} as const;
+
+export function hardJobFilter(criteria: SearchCriteria) {
+  const workMode = toDatabaseWorkMode(criteria.workMode);
+  return {
+    closedAt: { isNull: true as const },
+    board: { active: true },
+    locationScope: { ne: "non_uk" as const },
+    ...(workMode !== "unspecified" && {
+      workMode: { in: [workMode, "unspecified" as const] },
+    }),
+  };
+}
 
 export async function searchJobs(
   criteria: SearchCriteria,
   database?: SearchDatabase,
 ) {
   const db = database ?? (await import("@/db/client")).db;
-  const workMode = toDatabaseWorkMode(criteria.workMode);
 
   return db.query.jobs.findMany({
-    columns: EMBEDDING_COLUMNS_EXCLUDED,
-    where: {
-      closedAt: { isNull: true },
-      board: { active: true },
-      locationScope: { ne: "non_uk" },
-      ...(workMode !== "unspecified" && {
-        workMode: { in: [workMode, "unspecified"] },
-      }),
-    },
-    with: {
-      board: {
-        columns: { id: true },
-        with: {
-          employer: { columns: { id: true, name: true, websiteUrl: true } },
-        },
-      },
-    },
+    ...JOB_RESULT_SHAPE,
+    where: hardJobFilter(criteria),
   });
 }
 

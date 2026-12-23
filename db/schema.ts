@@ -28,6 +28,7 @@ export const relations = defineRelations(
       employer: r.one.employers({
         from: r.employerBoards.employerId,
         to: r.employers.id,
+        optional: false,
       }),
       jobs: r.many.jobs({
         from: r.employerBoards.id,
@@ -38,6 +39,7 @@ export const relations = defineRelations(
       board: r.one.employerBoards({
         from: r.jobs.boardId,
         to: r.employerBoards.id,
+        optional: false,
       }),
     },
   }),

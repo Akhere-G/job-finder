@@ -1,0 +1,71 @@
+import type { Database } from "@/db/types";
+import {
+  HYBRID_SCORING_VERSION,
+  HYBRID_TITLE_CANDIDATE_LIMIT,
+  HYBRID_VECTOR_CANDIDATE_LIMIT,
+  HYBRID_WEIGHTS,
+} from "@/lib/config/parse-config";
+import type { HybridWeights } from "@/lib/domain/hybrid-score";
+import {
+  readCatalogue,
+  readCatalogueWith,
+  type BoardCheck,
+} from "@/lib/search/catalogue";
+import { MAX_LIMIT, type SearchCriteria } from "@/lib/search/criteria";
+import {
+  findHybridCandidates,
+  type HybridCandidate,
+} from "./find-hybrid-candidates";
+import { rankHybridCandidates } from "./rank-hybrid-candidates";
+import type { QueryEmbeddings } from "./read-query-embeddings";
+import { selectTopMatches, type SelectedMatch } from "./select-top-matches";
+
+export type RankedCatalogue = {
+  boards: BoardCheck[];
+  scoringMethod: "rules" | "hybrid";
+  scoringVersion: string;
+  candidateCount: number;
+  matches: SelectedMatch<HybridCandidate["job"]>[];
+};
+
+export const MAX_MATCHES = MAX_LIMIT;
+export const RULES_SCORING_VERSION = "rules-v1";
+
+export async function rankByRules(
+  db: Database,
+  criteria: SearchCriteria,
+): Promise<RankedCatalogue> {
+  const { boards, ranked } = await readCatalogue(db, criteria);
+  return {
+    boards,
+    scoringMethod: "rules",
+    scoringVersion: RULES_SCORING_VERSION,
+    candidateCount: ranked.length,
+    matches: selectTopMatches(ranked, MAX_MATCHES),
+  };
+}
+
+export async function rankByHybrid(
+  db: Database,
+  criteria: SearchCriteria,
+  queryEmbeddings: QueryEmbeddings,
+  weights: HybridWeights = HYBRID_WEIGHTS,
+): Promise<RankedCatalogue> {
+  const { boards, jobs: candidates } = await readCatalogueWith(db, (tx) =>
+    findHybridCandidates(tx, criteria, {
+      ...queryEmbeddings,
+      limits: {
+        vector: HYBRID_VECTOR_CANDIDATE_LIMIT,
+        title: HYBRID_TITLE_CANDIDATE_LIMIT,
+      },
+    }),
+  );
+  const ranked = rankHybridCandidates(criteria, candidates, weights);
+  return {
+    boards,
+    scoringMethod: "hybrid",
+    scoringVersion: HYBRID_SCORING_VERSION,
+    candidateCount: ranked.length,
+    matches: selectTopMatches(ranked, MAX_MATCHES),
+  };
+}
