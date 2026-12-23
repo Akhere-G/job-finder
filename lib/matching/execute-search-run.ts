@@ -8,18 +8,11 @@ import {
   type relations,
 } from "@/db/schema";
 import type { SearchRun } from "@/db/search-run-schema";
-import {
-  BOARD_FRESHNESS_HOURS,
-  SEARCH_DEADLINE_SECONDS,
-} from "@/lib/config/parse-config";
+import { BOARD_FRESHNESS_HOURS } from "@/lib/config/parse-config";
 import { toSearchCriteria } from "@/lib/domain/to-search-criteria";
 import type { Embedder } from "@/lib/embeddings/bedrock-embedder";
 import { EmbeddingProviderError } from "@/lib/embeddings/embedding-provider-error";
 import { ensureQueryEmbeddings } from "@/lib/embeddings/ensure-query-embeddings";
-import {
-  refreshStaleBoards,
-  type BoardAdapters,
-} from "@/lib/jobs/refresh-board";
 import {
   SearchDatabaseUnavailableError,
   summariseCoverage,
@@ -37,12 +30,9 @@ type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export type ExecuteSearchRunDeps = {
   db: Database;
-  adapters: BoardAdapters;
   now: () => Date;
   freshnessHours?: number;
   leaseMs?: number;
-  deadlineMs?: number;
-  refreshBoards?: boolean;
   embedder?: Embedder;
 };
 
@@ -58,7 +48,6 @@ type MatchingResult = Omit<RankedCatalogue, "boards"> & {
 };
 
 const DEFAULT_LEASE_MS = 60 * 1000;
-const DEFAULT_DEADLINE_MS = SEARCH_DEADLINE_SECONDS * 1000;
 
 const UNKNOWN_EMBEDDING_FAILURE = "unknown";
 
@@ -136,21 +125,6 @@ async function readStatus(
   return run.status;
 }
 
-async function refreshWithinDeadline(
-  refresh: Promise<unknown>,
-  deadlineMs: number,
-): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, deadlineMs);
-  });
-  try {
-    await Promise.race([refresh, deadline]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function embedQueries(
   run: ClaimedRun,
   { db, embedder, now }: ExecuteSearchRunDeps,
@@ -180,44 +154,12 @@ async function rankCatalogue(
   return rankByHybrid(db, criteria, queryEmbeddings);
 }
 
-async function refreshBoardsWithinDeadline(
-  runId: string,
-  deps: ExecuteSearchRunDeps,
-): Promise<void> {
-  const {
-    db,
-    adapters,
-    now,
-    freshnessHours = BOARD_FRESHNESS_HOURS,
-    deadlineMs = DEFAULT_DEADLINE_MS,
-  } = deps;
-  let refreshStopped = false;
-  try {
-    await refreshWithinDeadline(
-      refreshStaleBoards(db, adapters, {
-        now: now(),
-        freshnessHours,
-        shouldStop: () => refreshStopped,
-      }).catch(() => logEvent("refresh_failed", runId)),
-      deadlineMs,
-    );
-  } finally {
-    refreshStopped = true;
-  }
-}
-
 async function findMatches(
   run: ClaimedRun,
   deps: ExecuteSearchRunDeps,
 ): Promise<MatchingResult> {
-  const {
-    now,
-    freshnessHours = BOARD_FRESHNESS_HOURS,
-    refreshBoards = true,
-  } = deps;
+  const { now, freshnessHours = BOARD_FRESHNESS_HOURS } = deps;
   const criteria = toSearchCriteria(run.criteriaSnapshot);
-
-  if (refreshBoards) await refreshBoardsWithinDeadline(run.id, deps);
 
   await embedQueries(run, deps);
 

@@ -1,11 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
 import {
   HYBRID_SCORING_VERSION,
   HYBRID_WEIGHTS,
 } from "../../../lib/config/parse-config";
 import { EMBEDDING_MODEL_ID } from "../../../lib/embeddings/embedding-model";
-import type { BoardAdapters } from "../../../lib/jobs/refresh-board";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
@@ -43,22 +41,9 @@ const OTHER_TITLE = "Software Developer, Payments";
 const UNRELATED_TITLE = "Pastry Chef";
 const SIMILARITIES_FOR_REPEAT_RUN = [0.9, 0.9, 0.7, 0.3];
 
-const idleAdapter: JobApi = {
-  async fetchBoard(): Promise<BoardSnapshot> {
-    return { complete: true, jobs: [] };
-  },
-};
-
-const adapters: BoardAdapters = {
-  greenhouse: idleAdapter,
-  lever: idleAdapter,
-  ashby: idleAdapter,
-};
-
 function runDeps(embedder?: FakeEmbedder) {
   return {
     db: testDb,
-    adapters,
     now: () => NOW,
     freshnessHours: FRESHNESS_HOURS,
     ...(embedder && { embedder }),

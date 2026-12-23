@@ -10,17 +10,14 @@ import {
 } from "vitest";
 import type { Job } from "../../../db/job-schema";
 import { savedSearches } from "../../../db/saved-search-schema";
-import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
-import type { NormalisedJob } from "../../../lib/ats/job-schema";
+import type { Embedder } from "../../../lib/embeddings/bedrock-embedder";
 import {
   IdempotencyKeyConflictError,
   createSearchRun,
 } from "../../../lib/matching/create-search-run";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
-import type { BoardAdapters } from "../../../lib/jobs/refresh-board";
 import { MAX_LIMIT } from "../../../lib/search/criteria";
 import { employerBoards } from "../../../db/employer-schema";
-import { captureLogs } from "../auth/capture-logs";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 import {
@@ -42,55 +39,14 @@ import {
   minutesFrom,
 } from "../db/search-run-fixtures";
 
-const FETCH_DELAY_MS = 20;
-const SHORT_DEADLINE_MS = 50;
 const LEASE_MS = 60 * 1000;
 const EXCESS_JOBS = 5;
 const SANITISED_ERROR_CODE = /^[a-z][a-z0-9_]*$/;
 const SECRET_FRAGMENT = "postgres://secret-host";
-const SLOW_FETCH_MS = 150;
-const SETTLE_MS = 400;
 const LEASE_EXPIRED_AFTER_MS = LEASE_MS + 1000;
-const STALE_BOARD_COUNT = 3;
 
 type RunDeps = Parameters<typeof executeSearchRun>[0];
 type SavedSearchChange = Partial<typeof savedSearches.$inferInsert>;
-
-function normalisedJob(externalId: string): NormalisedJob {
-  return {
-    externalSource: "ashby",
-    externalId,
-    title: `Backend Engineer ${externalId}`,
-    seniority: "mid",
-    locationText: "London, UK",
-    locationScope: "unknown",
-    locationPlaces: [],
-    workMode: "remote",
-    salaryMin: null,
-    salaryMax: null,
-    salaryCurrency: null,
-    salaryPeriod: null,
-    description: "Build things.",
-    applyUrl: `https://jobs.ashbyhq.com/example/${externalId}`,
-    postedAt: null,
-  };
-}
-
-class FakeAdapter implements JobApi {
-  calls = 0;
-  constructor(
-    private readonly respond: () => Promise<BoardSnapshot> = async () => ({
-      complete: true,
-      jobs: [normalisedJob("a"), normalisedJob("b"), normalisedJob("c")],
-    }),
-  ) {}
-
-  async fetchBoard(): Promise<BoardSnapshot> {
-    this.calls += 1;
-    await new Promise((resolve) => setTimeout(resolve, FETCH_DELAY_MS));
-    return this.respond();
-  }
-}
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => {};
@@ -100,53 +56,28 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-class BlockingAdapter implements JobApi {
-  readonly started = deferred<void>();
-  readonly release = deferred<BoardSnapshot>();
-
-  async fetchBoard(): Promise<BoardSnapshot> {
-    this.started.resolve();
-    return this.release.promise;
-  }
-}
-
-class SlowFirstFetchAdapter implements JobApi {
-  calls = 0;
-
-  async fetchBoard(): Promise<BoardSnapshot> {
-    this.calls += 1;
-    const delay = this.calls === 1 ? SLOW_FETCH_MS : FETCH_DELAY_MS;
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    return { complete: true, jobs: [normalisedJob(`job-${this.calls}`)] };
-  }
-}
-
-function withFailingBoardClaim(db: RunDeps["db"]): RunDeps["db"] {
-  const handler: ProxyHandler<RunDeps["db"]> = {
-    get(target, property) {
-      if (property === "update") {
-        return (table: unknown) => {
-          if (table === employerBoards) {
-            throw new Error(`connect failed: ${SECRET_FRAGMENT}`);
-          }
-          return Reflect.apply(target.update, target, [table]);
-        };
-      }
-      const value = Reflect.get(target, property, target);
-      return typeof value === "function" ? value.bind(target) : value;
+function embedderThat(during: () => Promise<void>): Embedder {
+  return {
+    async embed() {
+      await during();
+      throw new Error("no embeddings in this test");
     },
   };
-  return new Proxy(db, handler);
 }
 
-function adaptersFor(adapter: JobApi): BoardAdapters {
-  return { greenhouse: adapter, lever: adapter, ashby: adapter };
+function blockingEmbedder() {
+  const started = deferred<void>();
+  const release = deferred<void>();
+  const embedder = embedderThat(async () => {
+    started.resolve();
+    await release.promise;
+  });
+  return { embedder, started, release };
 }
 
-function depsWith(adapter: JobApi, overrides: Partial<RunDeps> = {}): RunDeps {
+function runDeps(overrides: Partial<RunDeps> = {}): RunDeps {
   return {
     db: testDb,
-    adapters: adaptersFor(adapter),
     now: () => NOW,
     freshnessHours: FRESHNESS_HOURS,
     leaseMs: LEASE_MS,
@@ -374,10 +305,7 @@ describe("search runs", () => {
       ]);
       const { savedSearch, run } = await pendingRunOf();
 
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter()),
-        run.id,
-      );
+      const result = await executeSearchRun(runDeps(), run.id);
 
       const matches = await findMatchesOf(run.id);
       expect(result).toEqual({ searchRunId: run.id, status: "complete" });
@@ -413,7 +341,7 @@ describe("search runs", () => {
       await createReadyJobs(candidates);
       const { run } = await pendingRunOf();
 
-      await executeSearchRun(depsWith(new FakeAdapter()), run.id);
+      await executeSearchRun(runDeps(), run.id);
 
       expect(await findRun(run.id)).toMatchObject({
         candidateCount: MAX_LIMIT + EXCESS_JOBS,
@@ -426,7 +354,7 @@ describe("search runs", () => {
       await createFreshBoard();
       const { run } = await pendingRunOf();
 
-      await executeSearchRun(depsWith(new FakeAdapter()), run.id);
+      await executeSearchRun(runDeps(), run.id);
 
       expect(await findRun(run.id)).toMatchObject({
         status: "complete",
@@ -442,7 +370,7 @@ describe("search runs", () => {
         criteriaSnapshot: { ...CRITERIA, roles: ["data engineer"] },
       });
 
-      await executeSearchRun(depsWith(new FakeAdapter()), run.id);
+      await executeSearchRun(runDeps(), run.id);
 
       const [top] = await findMatchesOf(run.id);
       const topJob = await testDb.query.jobs.findFirst({
@@ -454,107 +382,20 @@ describe("search runs", () => {
       });
     });
 
-    it("refreshes a stale board before ranking", async () => {
-      await createStaleBoard();
-      const { run } = await pendingRunOf();
-      const adapter = new FakeAdapter();
-
-      await executeSearchRun(depsWith(adapter), run.id);
-
-      expect(adapter.calls).toBe(1);
-      expect(await findRun(run.id)).toMatchObject({
-        status: "complete",
-        resultCount: 3,
-        partialCoverage: false,
-      });
-    });
-
-    it("does not fetch a stale board when board refreshing is turned off, and reports partial coverage", async () => {
+    it("never fetches a stale board and reports partial coverage", async () => {
       const board = await createStaleBoard();
       await createJob(board.id);
       const { run } = await pendingRunOf();
-      const adapter = new FakeAdapter();
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
 
-      await executeSearchRun(
-        depsWith(adapter, { refreshBoards: false }),
-        run.id,
-      );
+      await executeSearchRun(runDeps(), run.id);
 
-      expect(adapter.calls).toBe(0);
-      expect(await findRun(run.id)).toMatchObject({
-        status: "complete",
-        resultCount: 1,
-        partialCoverage: true,
-      });
-    });
-
-    it("reports partial coverage when a board could not be refreshed", async () => {
-      const board = await createStaleBoard();
-      await createJob(board.id);
-      const { run } = await pendingRunOf();
-      const adapter = new FakeAdapter(() =>
-        Promise.reject(new Error("provider down")),
-      );
-
-      await executeSearchRun(depsWith(adapter), run.id);
-
-      expect(await findRun(run.id)).toMatchObject({
-        status: "complete",
-        resultCount: 1,
-        partialCoverage: true,
-      });
-    });
-
-    it("does not start fetching more boards after the deadline has passed", async () => {
-      for (let count = 0; count < STALE_BOARD_COUNT; count += 1) {
-        await createStaleBoard();
-      }
-      const { run } = await pendingRunOf();
-      const adapter = new SlowFirstFetchAdapter();
-
-      const result = await executeSearchRun(
-        depsWith(adapter, { deadlineMs: SHORT_DEADLINE_MS }),
-        run.id,
-      );
-      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-
-      expect(result.status).toBe("complete");
-      expect(await findRun(run.id)).toMatchObject({ partialCoverage: true });
-      expect(adapter.calls).toBe(1);
-    });
-
-    it("completes and logs one refresh_failed event when the refresh itself fails", async () => {
-      const readLogs = captureLogs();
-      await createStaleBoard();
-      const { run } = await pendingRunOf();
-
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter(), { db: withFailingBoardClaim(testDb) }),
-        run.id,
-      );
-
-      const logs = readLogs();
-      expect(result.status).toBe("complete");
-      expect(logs.match(/"event":"refresh_failed"/g)).toHaveLength(1);
-      expect(logs.match(/"event"/g)).toHaveLength(1);
-      expect(logs).not.toContain(SECRET_FRAGMENT);
-      expect(logs).not.toContain("connect failed");
-      expect(logs).not.toContain("backend engineer");
-    });
-
-    it("reports partial coverage when the search deadline passes first", async () => {
-      const board = await createStaleBoard();
-      await createJob(board.id);
-      const { run } = await pendingRunOf();
-      const adapter = new FakeAdapter(
-        () => new Promise<BoardSnapshot>(() => {}),
-      );
-
-      await executeSearchRun(
-        depsWith(adapter, { deadlineMs: SHORT_DEADLINE_MS }),
-        run.id,
-      );
-
+      expect(fetchSpy).not.toHaveBeenCalled();
+      const [storedBoard] = await testDb
+        .select()
+        .from(employerBoards)
+        .where(eq(employerBoards.id, board.id));
+      expect(storedBoard).toEqual(board);
       expect(await findRun(run.id)).toMatchObject({
         status: "complete",
         resultCount: 1,
@@ -565,10 +406,9 @@ describe("search runs", () => {
 
   describe("claiming a run", () => {
     it("completes a run once when two workers execute it together", async () => {
-      await createStaleBoard();
+      await createReadyJobs(titled("Backend A", "Backend B", "Backend C"));
       const { run } = await pendingRunOf();
-      const adapter = new FakeAdapter();
-      const deps = depsWith(adapter);
+      const deps = runDeps();
 
       const results = await Promise.all([
         executeSearchRun(deps, run.id),
@@ -580,7 +420,6 @@ describe("search runs", () => {
         run.id,
       ]);
       expect(results.map((result) => result.status)).toContain("complete");
-      expect(adapter.calls).toBe(1);
       await expectCompleteRunHasItsMatches(run.id);
       expect(await findMatchesOf(run.id)).toHaveLength(3);
     });
@@ -588,11 +427,11 @@ describe("search runs", () => {
     it("leaves a completed run untouched when it is executed again", async () => {
       await createReadyJobs(titled("Backend Engineer"));
       const { run } = await pendingRunOf();
-      await executeSearchRun(depsWith(new FakeAdapter()), run.id);
+      await executeSearchRun(runDeps(), run.id);
       const before = await findRun(run.id);
 
       const result = await executeSearchRun(
-        depsWith(new FakeAdapter(), { now: () => minutesFrom(NOW, 30) }),
+        runDeps({ now: () => minutesFrom(NOW, 30) }),
         run.id,
       );
 
@@ -609,10 +448,7 @@ describe("search runs", () => {
         leaseExpiresAt: minutesFrom(NOW, 1),
       });
 
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter()),
-        run.id,
-      );
+      const result = await executeSearchRun(runDeps(), run.id);
 
       expect(result).toEqual({ searchRunId: run.id, status: "running" });
       expect(await findRun(run.id)).toMatchObject({ status: "running" });
@@ -620,15 +456,17 @@ describe("search runs", () => {
     });
 
     it("ignores a worker that lost its lease and finishes after another completed the run", async () => {
-      const board = await createStaleBoard();
-      await createJob(board.id);
+      await createReadyJobs(titled("Backend Engineer"));
       const { savedSearch, run } = await pendingRunOf();
-      const slowWorker = new BlockingAdapter();
-      const slowResult = executeSearchRun(depsWith(slowWorker), run.id);
+      const slowWorker = blockingEmbedder();
+      const slowResult = executeSearchRun(
+        runDeps({ embedder: slowWorker.embedder }),
+        run.id,
+      );
       await slowWorker.started.promise;
 
       const takeover = await executeSearchRun(
-        depsWith(new FakeAdapter(), {
+        runDeps({
           now: () => new Date(NOW.getTime() + LEASE_EXPIRED_AFTER_MS),
         }),
         run.id,
@@ -636,7 +474,7 @@ describe("search runs", () => {
       const completedRun = await findRun(run.id);
       const matches = await findMatchesOf(run.id);
       const pointer = await findSavedSearch(savedSearch.id);
-      slowWorker.release.resolve({ complete: false, jobs: [] });
+      slowWorker.release.resolve();
       const lateResult = await slowResult;
 
       expect(takeover.status).toBe("complete");
@@ -656,10 +494,7 @@ describe("search runs", () => {
         leaseExpiresAt: minutesFrom(NOW, -1),
       });
 
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter()),
-        run.id,
-      );
+      const result = await executeSearchRun(runDeps(), run.id);
 
       expect(result.status).toBe("complete");
       await expectCompleteRunHasItsMatches(run.id);
@@ -673,14 +508,13 @@ describe("search runs", () => {
     ])(
       "supersedes the run when the search is %s during the run",
       async (_description, change) => {
-        await createStaleBoard();
+        await createReadyJobs(titled("Backend Engineer"));
         const { savedSearch, run } = await pendingRunOf();
-        const adapter = new FakeAdapter(async () => {
-          await changeSavedSearch(savedSearch.id, change);
-          return { complete: true, jobs: [normalisedJob("a")] };
-        });
+        const embedder = embedderThat(() =>
+          changeSavedSearch(savedSearch.id, change),
+        );
 
-        const result = await executeSearchRun(depsWith(adapter), run.id);
+        const result = await executeSearchRun(runDeps({ embedder }), run.id);
 
         expect(result).toEqual({ searchRunId: run.id, status: "superseded" });
         expect(await findRun(run.id)).toMatchObject({ status: "superseded" });
@@ -698,10 +532,7 @@ describe("search runs", () => {
         { criteriaVersion: 2 },
       );
 
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter()),
-        run.id,
-      );
+      const result = await executeSearchRun(runDeps(), run.id);
 
       expect(result.status).toBe("superseded");
       expect(await findMatchesOf(run.id)).toEqual([]);
@@ -714,10 +545,7 @@ describe("search runs", () => {
       await createReadyJobs(titled("Backend Engineer"));
       const { run } = await pendingRunOf({}, { status: "archived" });
 
-      const result = await executeSearchRun(
-        depsWith(new FakeAdapter()),
-        run.id,
-      );
+      const result = await executeSearchRun(runDeps(), run.id);
 
       expect(result.status).toBe("superseded");
       expect(await findMatchesOf(run.id)).toEqual([]);
@@ -737,7 +565,7 @@ describe("search runs", () => {
 
     it("stays on the newer run when an older run finishes afterwards", async () => {
       const { savedSearch, olderRun, newerRun } = await twoRunsOfOneSearch();
-      const deps = depsWith(new FakeAdapter());
+      const deps = runDeps();
 
       await executeSearchRun(deps, newerRun.id);
       await executeSearchRun(deps, olderRun.id);
@@ -751,7 +579,7 @@ describe("search runs", () => {
 
     it("moves to the newer run when it finishes after an older one", async () => {
       const { savedSearch, olderRun, newerRun } = await twoRunsOfOneSearch();
-      const deps = depsWith(new FakeAdapter());
+      const deps = runDeps();
 
       await executeSearchRun(deps, olderRun.id);
       await executeSearchRun(deps, newerRun.id);
@@ -763,7 +591,7 @@ describe("search runs", () => {
 
     it("stays on the newer run when both runs finish at the same time", async () => {
       const { savedSearch, olderRun, newerRun } = await twoRunsOfOneSearch();
-      const deps = depsWith(new FakeAdapter());
+      const deps = runDeps();
 
       await Promise.all([
         executeSearchRun(deps, olderRun.id),
@@ -780,7 +608,7 @@ describe("search runs", () => {
     it("marks the run failed with a sanitised code and saves nothing", async () => {
       await createReadyJobs(titled("Backend Engineer"));
       const { savedSearch, run } = await pendingRunOf();
-      const failing = depsWith(new FakeAdapter(), {
+      const failing = runDeps({
         db: withFailingJobReads(testDb),
       });
 
@@ -818,7 +646,7 @@ describe("search runs", () => {
       const matchesBefore = await findMatchesOf(earlier.id);
 
       await executeSearchRun(
-        depsWith(new FakeAdapter(), { db: withFailingJobReads(testDb) }),
+        runDeps({ db: withFailingJobReads(testDb) }),
         later.id,
       );
 

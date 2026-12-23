@@ -7,8 +7,6 @@ import {
   it,
   vi,
 } from "vitest";
-import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
-import type { BoardAdapters } from "../../../lib/jobs/refresh-board";
 import { EMBEDDING_MODEL_ID } from "../../../lib/embeddings/embedding-model";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
 import { captureLogs } from "../auth/capture-logs";
@@ -42,22 +40,9 @@ const EDITED_VERSION = 2;
 const LATER_RUN_MINUTES = 30;
 const SECRET_ERROR_MESSAGE = "provider exploded with secret-token-123";
 
-const idleAdapter: JobApi = {
-  async fetchBoard(): Promise<BoardSnapshot> {
-    return { complete: true, jobs: [] };
-  },
-};
-
-const adapters: BoardAdapters = {
-  greenhouse: idleAdapter,
-  lever: idleAdapter,
-  ashby: idleAdapter,
-};
-
 function runDeps(embedder?: FakeEmbedder) {
   return {
     db: testDb,
-    adapters,
     now: () => NOW,
     freshnessHours: FRESHNESS_HOURS,
     ...(embedder && { embedder }),

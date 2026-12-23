@@ -2,8 +2,6 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { savedSearches } from "../../../db/saved-search-schema";
 import { searchRuns } from "../../../db/search-run-schema";
-import type { BoardSnapshot, JobApi } from "../../../lib/ats/job-api";
-import type { BoardAdapters } from "../../../lib/jobs/refresh-board";
 import { SavedSearchNotFoundError } from "../../../lib/matching/create-search-run";
 import {
   SearchRunInProgressError,
@@ -32,22 +30,8 @@ const PAST_LEASE_MINUTES = 2;
 const UNKNOWN_SAVED_SEARCH_ID = "11111111-1111-4111-8111-111111111111";
 const INVALID_CRITERIA = { unknownField: true };
 
-class UnusedAdapter implements JobApi {
-  calls = 0;
-
-  async fetchBoard(): Promise<BoardSnapshot> {
-    this.calls += 1;
-    return { complete: true, jobs: [] };
-  }
-}
-
-function depsFor(adapter: JobApi, now: () => Date = () => NOW) {
-  const adapters: BoardAdapters = {
-    greenhouse: adapter,
-    lever: adapter,
-    ashby: adapter,
-  };
-  return { db: testDb, adapters, now };
+function depsFor(now: () => Date = () => NOW) {
+  return { db: testDb, now };
 }
 
 function runIdOf(result: { searchRunId: string | null }): string {
@@ -74,7 +58,7 @@ describe("runScheduledSearch", () => {
   it("creates one scheduled run for the run date, executes it and reports it eligible for notification", async () => {
     const savedSearch = await searchWithJobs({ alertsEnabled: true });
 
-    const result = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    const result = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
@@ -102,12 +86,9 @@ describe("runScheduledSearch", () => {
     const savedSearch = await searchWithJobs({ alertsEnabled: true });
     const input = { savedSearchId: savedSearch.id, runDate: RUN_DATE };
 
-    const first = await runScheduledSearch(depsFor(new UnusedAdapter()), input);
+    const first = await runScheduledSearch(depsFor(), input);
     const storedAfterFirst = await findRun(runIdOf(first));
-    const second = await runScheduledSearch(
-      depsFor(new UnusedAdapter()),
-      input,
-    );
+    const second = await runScheduledSearch(depsFor(), input);
 
     expect(second).toEqual(first);
     expect(await findRunsOf(savedSearch.id)).toHaveLength(1);
@@ -118,11 +99,11 @@ describe("runScheduledSearch", () => {
   it("creates a separate run for another run date", async () => {
     const savedSearch = await searchWithJobs();
 
-    const first = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    const first = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
-    const next = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    const next = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: NEXT_RUN_DATE,
     });
@@ -131,18 +112,15 @@ describe("runScheduledSearch", () => {
     expect(await findRunsOf(savedSearch.id)).toHaveLength(2);
   });
 
-  it("does not fetch a stale board, completes and still reports partial coverage", async () => {
+  it("completes with a stale board and reports partial coverage", async () => {
     const staleBoard = await createStaleBoard();
     await createJob(staleBoard.id);
     const savedSearch = await createSavedSearch();
-    const adapter = new UnusedAdapter();
-
-    const result = await runScheduledSearch(depsFor(adapter), {
+    const result = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
 
-    expect(adapter.calls).toBe(0);
     expect(result.status).toBe("complete");
     expect(await findRun(runIdOf(result))).toMatchObject({
       status: "complete",
@@ -162,16 +140,16 @@ describe("runScheduledSearch", () => {
     });
     const input = { savedSearchId: savedSearch.id, runDate: RUN_DATE };
 
-    await expect(
-      runScheduledSearch(depsFor(new UnusedAdapter()), input),
-    ).rejects.toBeInstanceOf(SearchRunInProgressError);
+    await expect(runScheduledSearch(depsFor(), input)).rejects.toBeInstanceOf(
+      SearchRunInProgressError,
+    );
     expect(await findRun(inProgress.id)).toMatchObject({
       status: "running",
       leaseExpiresAt: inProgress.leaseExpiresAt,
     });
 
     const afterLease = await runScheduledSearch(
-      depsFor(new UnusedAdapter(), () => minutesFrom(NOW, PAST_LEASE_MINUTES)),
+      depsFor(() => minutesFrom(NOW, PAST_LEASE_MINUTES)),
       input,
     );
 
@@ -186,7 +164,7 @@ describe("runScheduledSearch", () => {
   it("is not eligible for notification when alerts are off", async () => {
     const savedSearch = await searchWithJobs({ alertsEnabled: false });
 
-    const result = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    const result = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
@@ -203,7 +181,7 @@ describe("runScheduledSearch", () => {
       criteria: INVALID_CRITERIA,
     });
 
-    const result = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    const result = await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
@@ -223,7 +201,7 @@ describe("runScheduledSearch", () => {
         alertsEnabled: true,
       });
 
-      const result = await runScheduledSearch(depsFor(new UnusedAdapter()), {
+      const result = await runScheduledSearch(depsFor(), {
         savedSearchId: savedSearch.id,
         runDate: RUN_DATE,
       });
@@ -239,7 +217,7 @@ describe("runScheduledSearch", () => {
 
   it("throws for a saved search that does not exist", async () => {
     await expect(
-      runScheduledSearch(depsFor(new UnusedAdapter()), {
+      runScheduledSearch(depsFor(), {
         savedSearchId: UNKNOWN_SAVED_SEARCH_ID,
         runDate: RUN_DATE,
       }),
@@ -262,9 +240,7 @@ describe("runScheduledSearch", () => {
     ],
     ["a missing run date", { savedSearchId: UNKNOWN_SAVED_SEARCH_ID }],
   ])("rejects %s without creating a run", async (_description, input) => {
-    await expect(
-      runScheduledSearch(depsFor(new UnusedAdapter()), input),
-    ).rejects.toThrow();
+    await expect(runScheduledSearch(depsFor(), input)).rejects.toThrow();
 
     expect(await testDb.select().from(searchRuns)).toEqual([]);
   });
@@ -272,7 +248,7 @@ describe("runScheduledSearch", () => {
   it("leaves the saved search row as it was", async () => {
     const savedSearch = await searchWithJobs({ alertsEnabled: true });
 
-    await runScheduledSearch(depsFor(new UnusedAdapter()), {
+    await runScheduledSearch(depsFor(), {
       savedSearchId: savedSearch.id,
       runDate: RUN_DATE,
     });
