@@ -1,0 +1,523 @@
+{
+  "Comment": "BuzzScout daily workflow: prepare, ingest, evaluate, embed, match, reconcile, summarise",
+  "TimeoutSeconds": 14400,
+  "StartAt": "PrepareDailyRun",
+  "States": {
+    "PrepareDailyRun": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${PrepareDailyRunFunctionArn}",
+        "Payload": {
+          "runDate.$": "$.runDate"
+        }
+      },
+      "TimeoutSeconds": 300,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 3,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "DailyWorkflowFailed",
+          "ResultPath": "$.error"
+        }
+      ],
+      "OutputPath": "$.Payload",
+      "Next": "IngestBoards"
+    },
+    "IngestBoards": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "IngestBoards_greenhouse",
+          "States": {
+            "IngestBoards_greenhouse": {
+              "Type": "Map",
+              "ItemsPath": "$.boardIdsByProvider.greenhouse",
+              "MaxConcurrency": 4,
+              "ItemSelector": {
+                "boardId.$": "$$.Map.Item.Value",
+                "runDate.$": "$.runDate"
+              },
+              "ItemProcessor": {
+                "ProcessorConfig": {
+                  "Mode": "INLINE"
+                },
+                "StartAt": "IngestBoard_greenhouse",
+                "States": {
+                  "IngestBoard_greenhouse": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${IngestBoardFunctionArn}",
+                      "Payload": {
+                        "boardId.$": "$.boardId",
+                        "runDate.$": "$.runDate"
+                      }
+                    },
+                    "TimeoutSeconds": 300,
+                    "Retry": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "IntervalSeconds": 2,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 2,
+                        "JitterStrategy": "FULL"
+                      }
+                    ],
+                    "Catch": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "Next": "RecordFailedBoard_greenhouse",
+                        "ResultPath": "$.error"
+                      }
+                    ],
+                    "OutputPath": "$.Payload",
+                    "End": true
+                  },
+                  "RecordFailedBoard_greenhouse": {
+                    "Type": "Pass",
+                    "Parameters": {
+                      "boardId.$": "$.boardId",
+                      "outcome": "failed",
+                      "jobsUpserted": 0,
+                      "jobsClosed": 0
+                    },
+                    "End": true
+                  }
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "IngestBoards_lever",
+          "States": {
+            "IngestBoards_lever": {
+              "Type": "Map",
+              "ItemsPath": "$.boardIdsByProvider.lever",
+              "MaxConcurrency": 4,
+              "ItemSelector": {
+                "boardId.$": "$$.Map.Item.Value",
+                "runDate.$": "$.runDate"
+              },
+              "ItemProcessor": {
+                "ProcessorConfig": {
+                  "Mode": "INLINE"
+                },
+                "StartAt": "IngestBoard_lever",
+                "States": {
+                  "IngestBoard_lever": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${IngestBoardFunctionArn}",
+                      "Payload": {
+                        "boardId.$": "$.boardId",
+                        "runDate.$": "$.runDate"
+                      }
+                    },
+                    "TimeoutSeconds": 300,
+                    "Retry": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "IntervalSeconds": 2,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 2,
+                        "JitterStrategy": "FULL"
+                      }
+                    ],
+                    "Catch": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "Next": "RecordFailedBoard_lever",
+                        "ResultPath": "$.error"
+                      }
+                    ],
+                    "OutputPath": "$.Payload",
+                    "End": true
+                  },
+                  "RecordFailedBoard_lever": {
+                    "Type": "Pass",
+                    "Parameters": {
+                      "boardId.$": "$.boardId",
+                      "outcome": "failed",
+                      "jobsUpserted": 0,
+                      "jobsClosed": 0
+                    },
+                    "End": true
+                  }
+                }
+              },
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "IngestBoards_ashby",
+          "States": {
+            "IngestBoards_ashby": {
+              "Type": "Map",
+              "ItemsPath": "$.boardIdsByProvider.ashby",
+              "MaxConcurrency": 4,
+              "ItemSelector": {
+                "boardId.$": "$$.Map.Item.Value",
+                "runDate.$": "$.runDate"
+              },
+              "ItemProcessor": {
+                "ProcessorConfig": {
+                  "Mode": "INLINE"
+                },
+                "StartAt": "IngestBoard_ashby",
+                "States": {
+                  "IngestBoard_ashby": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${IngestBoardFunctionArn}",
+                      "Payload": {
+                        "boardId.$": "$.boardId",
+                        "runDate.$": "$.runDate"
+                      }
+                    },
+                    "TimeoutSeconds": 300,
+                    "Retry": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "IntervalSeconds": 2,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 2,
+                        "JitterStrategy": "FULL"
+                      }
+                    ],
+                    "Catch": [
+                      {
+                        "ErrorEquals": ["States.ALL"],
+                        "Next": "RecordFailedBoard_ashby",
+                        "ResultPath": "$.error"
+                      }
+                    ],
+                    "OutputPath": "$.Payload",
+                    "End": true
+                  },
+                  "RecordFailedBoard_ashby": {
+                    "Type": "Pass",
+                    "Parameters": {
+                      "boardId.$": "$.boardId",
+                      "outcome": "failed",
+                      "jobsUpserted": 0,
+                      "jobsClosed": 0
+                    },
+                    "End": true
+                  }
+                }
+              },
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.ingestResults",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "SkipIngestionEvaluation",
+          "ResultPath": null
+        }
+      ],
+      "Next": "EvaluateIngestion"
+    },
+    "EvaluateIngestion": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EvaluateIngestionFunctionArn}",
+        "Payload": {
+          "results.$": "$.ingestResults"
+        }
+      },
+      "TimeoutSeconds": 60,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "SkipIngestionEvaluation",
+          "ResultPath": null
+        }
+      ],
+      "ResultSelector": {
+        "majorOutage.$": "$.Payload.majorOutage",
+        "totalBoards.$": "$.Payload.totalBoards",
+        "failedBoards.$": "$.Payload.failedBoards",
+        "failedProviders.$": "$.Payload.failedProviders"
+      },
+      "ResultPath": "$.ingestion",
+      "Next": "KeepIngestionEvaluation"
+    },
+    "KeepIngestionEvaluation": {
+      "Type": "Pass",
+      "Parameters": {
+        "runDate.$": "$.runDate",
+        "savedSearchIds.$": "$.savedSearchIds",
+        "ingestion.$": "$.ingestion"
+      },
+      "Next": "ListEmbeddingBatches"
+    },
+    "SkipIngestionEvaluation": {
+      "Type": "Pass",
+      "Parameters": {
+        "runDate.$": "$.runDate",
+        "savedSearchIds.$": "$.savedSearchIds",
+        "ingestion": null
+      },
+      "Next": "ListEmbeddingBatches"
+    },
+    "ListEmbeddingBatches": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${ListEmbeddingBatchesFunctionArn}",
+        "Payload": {}
+      },
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "DropEmbeddingBatches",
+          "ResultPath": null
+        }
+      ],
+      "ResultSelector": {
+        "batches.$": "$.Payload.batches"
+      },
+      "ResultPath": "$.embedding",
+      "Next": "EmbedJobBatches"
+    },
+    "EmbedJobBatches": {
+      "Type": "Map",
+      "ItemsPath": "$.embedding.batches",
+      "MaxConcurrency": 2,
+      "ItemSelector": {
+        "jobIds.$": "$$.Map.Item.Value"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "EmbedJobs",
+        "States": {
+          "EmbedJobs": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${EmbedJobsFunctionArn}",
+              "Payload": {
+                "jobIds.$": "$.jobIds"
+              }
+            },
+            "TimeoutSeconds": 300,
+            "Retry": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "IntervalSeconds": 2,
+                "BackoffRate": 2,
+                "MaxAttempts": 2,
+                "JitterStrategy": "FULL"
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "Next": "SkipFailedEmbeddingBatch",
+                "ResultPath": "$.error"
+              }
+            ],
+            "End": true,
+            "OutputPath": null
+          },
+          "SkipFailedEmbeddingBatch": {
+            "Type": "Pass",
+            "End": true,
+            "Parameters": {}
+          }
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "DropEmbeddingBatches",
+          "ResultPath": null
+        }
+      ],
+      "Next": "DropEmbeddingBatches"
+    },
+    "DropEmbeddingBatches": {
+      "Type": "Pass",
+      "Parameters": {
+        "runDate.$": "$.runDate",
+        "savedSearchIds.$": "$.savedSearchIds",
+        "ingestion.$": "$.ingestion"
+      },
+      "Next": "RunScheduledSearches"
+    },
+    "RunScheduledSearches": {
+      "Type": "Map",
+      "ItemsPath": "$.savedSearchIds",
+      "MaxConcurrency": 10,
+      "ItemSelector": {
+        "savedSearchId.$": "$$.Map.Item.Value",
+        "runDate.$": "$.runDate"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "RunScheduledSearch",
+        "States": {
+          "RunScheduledSearch": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${RunScheduledSearchFunctionArn}",
+              "Payload": {
+                "savedSearchId.$": "$.savedSearchId",
+                "runDate.$": "$.runDate"
+              }
+            },
+            "TimeoutSeconds": 300,
+            "Retry": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "IntervalSeconds": 60,
+                "BackoffRate": 2,
+                "MaxAttempts": 2,
+                "JitterStrategy": "FULL"
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "Next": "SkipFailedSearch",
+                "ResultPath": "$.error"
+              }
+            ],
+            "End": true,
+            "OutputPath": null
+          },
+          "SkipFailedSearch": {
+            "Type": "Pass",
+            "End": true,
+            "Parameters": {}
+          }
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "DropSavedSearchIds",
+          "ResultPath": null
+        }
+      ],
+      "Next": "DropSavedSearchIds"
+    },
+    "DropSavedSearchIds": {
+      "Type": "Pass",
+      "Parameters": {
+        "runDate.$": "$.runDate",
+        "ingestion.$": "$.ingestion"
+      },
+      "Next": "ReconcileNotifications"
+    },
+    "ReconcileNotifications": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${ReconcileNotificationsFunctionArn}",
+        "Payload": {
+          "runDate.$": "$.runDate"
+        }
+      },
+      "TimeoutSeconds": 300,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "SummariseDailyRun",
+          "ResultPath": null
+        }
+      ],
+      "ResultPath": null,
+      "Next": "SummariseDailyRun"
+    },
+    "SummariseDailyRun": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SummariseDailyRunFunctionArn}",
+        "Payload": {
+          "runDate.$": "$.runDate",
+          "ingestion.$": "$.ingestion"
+        }
+      },
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 3,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "DailyWorkflowFailed",
+          "ResultPath": "$.error"
+        }
+      ],
+      "OutputPath": "$.Payload",
+      "End": true
+    },
+    "DailyWorkflowFailed": {
+      "Type": "Fail",
+      "Error": "DailyWorkflowFailed",
+      "Cause": "The daily workflow could not prepare or summarise the run"
+    }
+  }
+}

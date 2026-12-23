@@ -62,6 +62,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "asl-validator": "^4.0.0",
     "drizzle-kit": "^1.0.0-rc.6",
     "esbuild": "^0.28.2",
     "eslint": "^9",
