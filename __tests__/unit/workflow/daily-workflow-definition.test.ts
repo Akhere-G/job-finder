@@ -26,7 +26,7 @@ import {
 
 const PROVIDERS = ["greenhouse", "lever", "ashby"];
 const INGEST_MAX_CONCURRENCY = 4;
-const EMBED_MAX_CONCURRENCY = 2;
+const EMBED_MAX_CONCURRENCY = 1;
 const MATCH_MAX_CONCURRENCY = 10;
 const OVERALL_TIMEOUT_SECONDS = 14400;
 const MIN_BACKOFF_RATE = 2;
@@ -220,7 +220,7 @@ describe("daily workflow definition", () => {
     });
   });
 
-  it("embeds batches two at a time and matches saved searches ten at a time", () => {
+  it("embeds batches one at a time and matches saved searches ten at a time", () => {
     const definition = loadDefinition();
 
     const embed = stageByKind(definition, "Map:EmbedJobs").state;
