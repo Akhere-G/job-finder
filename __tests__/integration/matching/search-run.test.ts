@@ -469,6 +469,25 @@ describe("search runs", () => {
       });
     });
 
+    it("does not fetch a stale board when board refreshing is turned off, and reports partial coverage", async () => {
+      const board = await createStaleBoard();
+      await createJob(board.id);
+      const { run } = await pendingRunOf();
+      const adapter = new FakeAdapter();
+
+      await executeSearchRun(
+        depsWith(adapter, { refreshBoards: false }),
+        run.id,
+      );
+
+      expect(adapter.calls).toBe(0);
+      expect(await findRun(run.id)).toMatchObject({
+        status: "complete",
+        resultCount: 1,
+        partialCoverage: true,
+      });
+    });
+
     it("reports partial coverage when a board could not be refreshed", async () => {
       const board = await createStaleBoard();
       await createJob(board.id);
