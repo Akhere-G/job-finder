@@ -1,0 +1,154 @@
+name: Terraform
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: 1.17.3
+  AWS_REGION: eu-west-2
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  validate:
+    name: Validate Terraform
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+        working-directory: infrastructure/terraform
+      - name: Initialise bootstrap
+        run: terraform init -backend=false -input=false
+        working-directory: infrastructure/terraform/bootstrap
+      - name: Validate bootstrap
+        run: terraform validate
+        working-directory: infrastructure/terraform/bootstrap
+      - name: Test bootstrap
+        run: terraform test
+        working-directory: infrastructure/terraform/bootstrap
+      - name: Initialise
+        run: terraform init -backend=false -input=false
+        working-directory: infrastructure/terraform
+      - name: Validate
+        run: terraform validate
+        working-directory: infrastructure/terraform
+      - name: Test
+        run: terraform test
+        working-directory: infrastructure/terraform
+
+  plan:
+    name: Plan Terraform
+    needs: validate
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != '' && vars.BUDGET_ALERT_EMAILS != ''
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build worker bundles
+        run: npm run build:workers
+      - name: Package workers
+        run: |
+          for worker in embedding ingestion matching; do
+            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          done
+      - name: Hash worker packages
+        run: |
+          packages="{}"
+          for worker in embedding ingestion matching; do
+            hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
+            packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
+          done
+          echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Initialise
+        run: terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
+        working-directory: infrastructure/terraform
+      - name: Plan
+        run: terraform plan -input=false -lock-timeout=5m
+        working-directory: infrastructure/terraform
+
+  apply:
+    name: Apply Terraform
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_APPLY_ROLE_ARN != '' && vars.TF_STATE_BUCKET != '' && vars.BUDGET_ALERT_EMAILS != ''
+    concurrency:
+      group: terraform-apply
+      cancel-in-progress: false
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build worker bundles
+        run: npm run build:workers
+      - name: Package workers
+        run: |
+          for worker in embedding ingestion matching; do
+            (cd "dist/workers/$worker" && zip -qr "../$worker.zip" index.mjs)
+          done
+      - name: Hash worker packages
+        run: |
+          packages="{}"
+          for worker in embedding ingestion matching; do
+            hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
+            packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
+          done
+          echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Initialise
+        run: terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET"
+        working-directory: infrastructure/terraform
+      - name: Plan
+        run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+        working-directory: infrastructure/terraform
+      - name: Apply
+        run: terraform apply -input=false tfplan
+        working-directory: infrastructure/terraform

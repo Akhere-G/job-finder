@@ -120,6 +120,10 @@ describe("parseConfig", () => {
       RUN_NOW_RATE_LIMIT_PER_HOUR: "100000",
       EMBEDDING_DAILY_JOB_LIMIT: "100000",
       EMBEDDING_BATCH_SIZE: "1",
+      HYBRID_VECTOR_CANDIDATE_LIMIT: "1",
+      HYBRID_TITLE_CANDIDATE_LIMIT: "1",
+      HYBRID_SCORING_VERSION: "other",
+      HYBRID_WEIGHTS: "{}",
     });
 
     expect(config).toMatchObject({
@@ -131,6 +135,14 @@ describe("parseConfig", () => {
       RUN_NOW_RATE_LIMIT_PER_HOUR: 10,
       EMBEDDING_DAILY_JOB_LIMIT: 2000,
       EMBEDDING_BATCH_SIZE: 50,
+      HYBRID_VECTOR_CANDIDATE_LIMIT: 80,
+      HYBRID_TITLE_CANDIDATE_LIMIT: 20,
+      HYBRID_SCORING_VERSION: "hybrid-v1",
+      HYBRID_WEIGHTS: {
+        rules: 0.6,
+        searchSimilarity: 0.25,
+        profileSimilarity: 0.15,
+      },
     });
   });
 

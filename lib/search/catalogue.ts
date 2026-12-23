@@ -1,9 +1,6 @@
-import type { relations } from "@/db/schema";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { Database, Transaction } from "@/db/types";
 import type { SearchCriteria } from "./criteria";
 import { searchAndRankJobs } from "./search-jobs";
-
-type Database = NodePgDatabase<typeof relations>;
 
 export type BoardCheck = { lastSuccessfulFetchAt: Date | null };
 
@@ -16,7 +13,10 @@ export class SearchDatabaseUnavailableError extends Error {}
 
 const HOUR_MS = 60 * 60 * 1000;
 
-export async function readCatalogue(db: Database, criteria: SearchCriteria) {
+export async function readCatalogueWith<Jobs>(
+  db: Database,
+  readJobs: (tx: Transaction) => Promise<Jobs>,
+) {
   try {
     return await db.transaction(
       async (tx) => {
@@ -24,8 +24,8 @@ export async function readCatalogue(db: Database, criteria: SearchCriteria) {
           columns: { lastSuccessfulFetchAt: true },
           where: { active: true },
         });
-        const ranked = await searchAndRankJobs(criteria, tx);
-        return { boards, ranked };
+        const jobs = await readJobs(tx);
+        return { boards, jobs };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );
@@ -37,6 +37,13 @@ export async function readCatalogue(db: Database, criteria: SearchCriteria) {
       },
     );
   }
+}
+
+export async function readCatalogue(db: Database, criteria: SearchCriteria) {
+  const { boards, jobs } = await readCatalogueWith(db, (tx) =>
+    searchAndRankJobs(criteria, tx),
+  );
+  return { boards, ranked: jobs };
 }
 
 export function summariseCoverage(

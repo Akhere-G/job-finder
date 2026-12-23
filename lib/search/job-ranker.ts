@@ -1,4 +1,5 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
+import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
@@ -33,12 +34,12 @@ export type Rank = {
   missingInformation: string[];
 };
 
-function normaliseText(value: string): string {
+export function normaliseText(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
 }
 
 function containsPhrase(text: string, phrase: string): boolean {
-  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = escapeRegExp(phrase);
   return new RegExp(
     `(?<![\\p{L}\\p{N}+#])${escaped}(?![\\p{L}\\p{N}+#])`,
     "u",
