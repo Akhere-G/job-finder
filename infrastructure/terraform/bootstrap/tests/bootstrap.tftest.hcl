@@ -202,11 +202,11 @@ run "apply_role_policy_is_scoped_and_protects_the_bootstrap_resources" {
   assert {
     condition = alltrue([
       for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
-      s.Effect != "Allow" || s.Sid == "LogDeliveryForStateMachines" || !contains(flatten([s.Resource]), "*") || alltrue([
+      s.Effect != "Allow" || contains(["LogDeliveryForStateMachines", "ValidateStateMachineDefinitions"], s.Sid) || !contains(flatten([s.Resource]), "*") || alltrue([
         for a in flatten([s.Action]) : can(regex("^[a-z0-9-]+:(List|Describe|Get)", a))
       ])
     ])
-    error_message = "Statements on every resource may only list, describe or get, except the log delivery statement."
+    error_message = "Statements on every resource may only list, describe or get, except the log delivery and state machine validation statements."
   }
 
   assert {
@@ -297,15 +297,15 @@ run "apply_role_can_set_up_log_delivery_for_state_machines_on_every_resource" {
   }
 }
 
-run "log_delivery_is_the_only_new_statement_on_every_resource" {
+run "log_delivery_and_validation_are_the_only_statements_on_every_resource" {
   command = plan
 
   assert {
     condition = toset([
       for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
       s.Sid if s.Effect == "Allow" && contains(flatten([s.Resource]), "*")
-    ]) == toset(["ListAndDescribeForRefresh", "LogDeliveryForStateMachines"])
-    error_message = "Only the refresh listing and the log delivery statements may apply to every resource."
+    ]) == toset(["ListAndDescribeForRefresh", "LogDeliveryForStateMachines", "ValidateStateMachineDefinitions"])
+    error_message = "Only the refresh listing, log delivery and state machine validation statements may apply to every resource."
   }
 
   assert {
@@ -336,5 +336,29 @@ run "log_delivery_is_the_only_new_statement_on_every_resource" {
       )
     ])
     error_message = "Managing log groups must stay limited to the named log group ARNs."
+  }
+}
+
+run "apply_role_can_validate_state_machine_definitions_before_creating_them" {
+  command = plan
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
+      if s.Sid == "ValidateStateMachineDefinitions"
+    ]) == 1
+    error_message = "The apply role policy must have exactly one ValidateStateMachineDefinitions statement."
+  }
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement :
+      s.Sid != "ValidateStateMachineDefinitions" || (
+        s.Effect == "Allow" &&
+        flatten([s.Resource]) == ["*"] &&
+        flatten([s.Action]) == ["states:ValidateStateMachineDefinition"]
+      )
+    ])
+    error_message = "Validation must allow only states:ValidateStateMachineDefinition, on every resource, because the action cannot be scoped."
   }
 }
