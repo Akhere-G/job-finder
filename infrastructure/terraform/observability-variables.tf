@@ -10,7 +10,7 @@ variable "runbook_base_url" {
 }
 
 variable "state_machine_arn" {
-  description = "ARN of the daily workflow state machine. Leave empty until it exists."
+  description = "ARN of the daily workflow state machine. Leave empty to watch the state machine this configuration creates."
   type        = string
   default     = ""
 
@@ -27,7 +27,7 @@ variable "dead_letter_queue_names" {
 }
 
 variable "workflow_log_group_name" {
-  description = "Log group that receives the daily run summary. Leave empty until the workflow writes one."
+  description = "Log group that receives the daily run summary. Leave empty to read the summarise-daily-run function's log group."
   type        = string
   default     = ""
 }

@@ -65,6 +65,16 @@
                     "TimeoutSeconds": 300,
                     "Retry": [
                       {
+                        "ErrorEquals": [
+                          "Lambda.ServiceException",
+                          "Lambda.TooManyRequestsException"
+                        ],
+                        "IntervalSeconds": 10,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 6,
+                        "JitterStrategy": "FULL"
+                      },
+                      {
                         "ErrorEquals": ["States.ALL"],
                         "IntervalSeconds": 2,
                         "BackoffRate": 2,
@@ -128,6 +138,16 @@
                     "TimeoutSeconds": 300,
                     "Retry": [
                       {
+                        "ErrorEquals": [
+                          "Lambda.ServiceException",
+                          "Lambda.TooManyRequestsException"
+                        ],
+                        "IntervalSeconds": 10,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 6,
+                        "JitterStrategy": "FULL"
+                      },
+                      {
                         "ErrorEquals": ["States.ALL"],
                         "IntervalSeconds": 2,
                         "BackoffRate": 2,
@@ -190,6 +210,16 @@
                     },
                     "TimeoutSeconds": 300,
                     "Retry": [
+                      {
+                        "ErrorEquals": [
+                          "Lambda.ServiceException",
+                          "Lambda.TooManyRequestsException"
+                        ],
+                        "IntervalSeconds": 10,
+                        "BackoffRate": 2,
+                        "MaxAttempts": 6,
+                        "JitterStrategy": "FULL"
+                      },
                       {
                         "ErrorEquals": ["States.ALL"],
                         "IntervalSeconds": 2,
@@ -343,6 +373,16 @@
             "TimeoutSeconds": 300,
             "Retry": [
               {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 10,
+                "BackoffRate": 2,
+                "MaxAttempts": 6,
+                "JitterStrategy": "FULL"
+              },
+              {
                 "ErrorEquals": ["States.ALL"],
                 "IntervalSeconds": 2,
                 "BackoffRate": 2,
@@ -412,6 +452,16 @@
             },
             "TimeoutSeconds": 300,
             "Retry": [
+              {
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 10,
+                "BackoffRate": 2,
+                "MaxAttempts": 6,
+                "JitterStrategy": "FULL"
+              },
               {
                 "ErrorEquals": ["States.ALL"],
                 "IntervalSeconds": 60,

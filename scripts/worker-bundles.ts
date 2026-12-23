@@ -2,7 +2,20 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { build } from "esbuild";
 
-const WORKER_NAMES = ["embedding", "ingestion", "matching"];
+const WORKER_NAMES = [
+  "embedding",
+  "ingestion",
+  "matching",
+  "prepare-daily-run",
+  "ingest-board",
+  "evaluate-ingestion",
+  "list-embedding-batches",
+  "embed-jobs",
+  "run-scheduled-search",
+  "reconcile-notifications",
+  "summarise-daily-run",
+  "start-daily-workflow",
+];
 const BUNDLE_FILE_NAME = "index.mjs";
 const NODE_TARGET = "node24";
 const SERVER_ONLY_CONDITION = "react-server";

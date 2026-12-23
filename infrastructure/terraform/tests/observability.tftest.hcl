@@ -18,6 +18,22 @@ mock_provider "aws" {
   }
 }
 
+override_resource {
+  target          = aws_sfn_state_machine.daily_workflow
+  override_during = plan
+  values = {
+    arn = "arn:aws:states:eu-west-2:123456789012:stateMachine:buzzscout-production-daily-workflow"
+  }
+}
+
+override_resource {
+  target          = aws_sns_topic.alarms
+  override_during = plan
+  values = {
+    arn = "arn:aws:sns:eu-west-2:123456789012:buzzscout-production-alarms"
+  }
+}
+
 variables {
   budget_alert_emails = ["alerts@example.com"]
 }
@@ -41,7 +57,7 @@ run "alarms_notify_the_owner_through_one_topic_with_email_subscriptions" {
   }
 }
 
-run "log_metrics_come_from_the_worker_log_groups_in_one_namespace" {
+run "log_metrics_come_from_the_log_groups_of_the_functions_that_write_the_events" {
   command = plan
 
   assert {
@@ -55,8 +71,9 @@ run "log_metrics_come_from_the_worker_log_groups_in_one_namespace" {
       "search_runs_failed",
       "search_runs_superseded",
       "major_provider_outage",
+      "history_events_estimate",
     ])
-    error_message = "The metric filters must cover board results, embedding, runs per status and major outages."
+    error_message = "The metric filters must cover board results, embedding, runs per status, major outages and the history estimate."
   }
 
   assert {
@@ -79,10 +96,23 @@ run "log_metrics_come_from_the_worker_log_groups_in_one_namespace" {
     condition = (
       aws_cloudwatch_log_metric_filter.pipeline["boards_refreshed"].log_group_name == "/aws/lambda/buzzscout-production-ingestion" &&
       aws_cloudwatch_log_metric_filter.pipeline["jobs_embedded"].log_group_name == "/aws/lambda/buzzscout-production-embedding" &&
-      aws_cloudwatch_log_metric_filter.pipeline["search_runs_complete"].log_group_name == "/aws/lambda/buzzscout-production-matching" &&
-      aws_cloudwatch_log_metric_filter.pipeline["major_provider_outage"].log_group_name == "/aws/lambda/buzzscout-production-ingestion"
+      aws_cloudwatch_log_metric_filter.pipeline["search_runs_complete"].log_group_name == "/aws/lambda/buzzscout-production-matching"
     )
     error_message = "Each filter must read the log group of the worker that writes the event."
+  }
+
+  assert {
+    condition     = aws_cloudwatch_log_metric_filter.pipeline["major_provider_outage"].log_group_name == "/aws/lambda/buzzscout-production-evaluate-ingestion"
+    error_message = "The major outage filter must read the evaluate-ingestion function log group, where major_outage is logged."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_log_metric_filter.pipeline["history_events_estimate"].log_group_name == "/aws/lambda/buzzscout-production-summarise-daily-run" &&
+      strcontains(aws_cloudwatch_log_metric_filter.pipeline["history_events_estimate"].pattern, "daily_run_summary") &&
+      aws_cloudwatch_log_metric_filter.pipeline["history_events_estimate"].metric_transformation[0].name == "HistoryEventsEstimate"
+    )
+    error_message = "The history estimate filter must read the summarise-daily-run function log group, where daily_run_summary is logged."
   }
 
   assert {
@@ -122,8 +152,9 @@ run "every_alarm_has_a_runbook_link_and_notifies_the_topic" {
       "dlq-buzzscout-production-digest-dlq",
       "major-provider-outage",
       "history-budget",
+      "workflow-starter-errors",
     ])
-    error_message = "The alarms must be failed or timed-out workflow, one per DLQ, major outage and history budget."
+    error_message = "The alarms must be failed or timed-out workflow, one per DLQ, major outage, history budget and starter errors."
   }
 
   assert {
@@ -212,17 +243,86 @@ run "alarms_watch_the_right_metrics_at_the_right_thresholds" {
   }
 }
 
-run "without_a_workflow_or_queues_only_the_outage_alarm_exists" {
+run "the_starter_alarm_fires_on_one_starter_error_and_notifies_the_alarm_topic" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_cloudwatch_metric_alarm.pipeline)) == toset(["major-provider-outage"])
-    error_message = "Alarms for resources that do not exist yet must not be created."
+    condition = (
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].namespace == "AWS/Lambda" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].metric_name == "Errors" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].statistic == "Sum" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].comparison_operator == "GreaterThanOrEqualToThreshold" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].threshold == 1 &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].period == 300 &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].evaluation_periods == 1
+    )
+    error_message = "The starter alarm must fire when the Sum of Lambda Errors is at least one in a five minute period."
   }
 
   assert {
-    condition     = !contains(keys(aws_cloudwatch_log_metric_filter.pipeline), "history_events_estimate")
-    error_message = "The history metric filter needs a workflow log group."
+    condition = (
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].dimensions["FunctionName"] == "buzzscout-production-start-daily-workflow" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].dimensions["FunctionName"] == aws_lambda_function.daily_workflow_starter.function_name
+    )
+    error_message = "The starter alarm must watch the starter function by name."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].alarm_actions == toset([aws_sns_topic.alarms.arn]) &&
+      strcontains(aws_cloudwatch_metric_alarm.pipeline["workflow-starter-errors"].alarm_description, "#operations-and-recovery")
+    )
+    error_message = "The starter alarm must notify the alarm topic and link to the operations and recovery runbook."
+  }
+}
+
+run "without_any_variables_the_alarms_watch_the_daily_workflow_that_this_configuration_creates" {
+  command = plan
+
+  assert {
+    condition = toset(keys(aws_cloudwatch_metric_alarm.pipeline)) == toset([
+      "workflow-failed",
+      "workflow-timed-out",
+      "major-provider-outage",
+      "history-budget",
+      "workflow-starter-errors",
+    ])
+    error_message = "With no variables set the alarms must cover the workflow, outage, history budget and starter errors, and no queues."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.pipeline["workflow-failed"].dimensions["StateMachineArn"] == aws_sfn_state_machine.daily_workflow.arn &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-timed-out"].dimensions["StateMachineArn"] == aws_sfn_state_machine.daily_workflow.arn &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-failed"].metric_name == "ExecutionsFailed" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-timed-out"].metric_name == "ExecutionsTimedOut"
+    )
+    error_message = "The workflow alarms must watch aws_sfn_state_machine.daily_workflow when state_machine_arn is empty."
+  }
+
+  assert {
+    condition = (
+      contains(keys(aws_cloudwatch_log_metric_filter.pipeline), "history_events_estimate") &&
+      aws_cloudwatch_log_metric_filter.pipeline["history_events_estimate"].log_group_name == "/aws/lambda/buzzscout-production-summarise-daily-run" &&
+      aws_cloudwatch_metric_alarm.pipeline["history-budget"].threshold == 17500
+    )
+    error_message = "The history budget alarm and its metric must exist by default and read the summarise-daily-run log group."
+  }
+}
+
+run "a_state_machine_arn_variable_overrides_the_workflow_alarm_dimension" {
+  command = plan
+
+  variables {
+    state_machine_arn = "arn:aws:states:eu-west-2:123456789012:stateMachine:another-machine"
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.pipeline["workflow-failed"].dimensions["StateMachineArn"] == "arn:aws:states:eu-west-2:123456789012:stateMachine:another-machine" &&
+      aws_cloudwatch_metric_alarm.pipeline["workflow-timed-out"].dimensions["StateMachineArn"] == "arn:aws:states:eu-west-2:123456789012:stateMachine:another-machine"
+    )
+    error_message = "state_machine_arn must override the default state machine."
   }
 }
 
