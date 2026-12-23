@@ -16,7 +16,20 @@ import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildWorkers } from "@/scripts/worker-bundles";
 
-const WORKER_NAMES = ["embedding", "ingestion", "matching"];
+const WORKER_NAMES = [
+  "embed-jobs",
+  "embedding",
+  "evaluate-ingestion",
+  "ingest-board",
+  "ingestion",
+  "list-embedding-batches",
+  "matching",
+  "prepare-daily-run",
+  "reconcile-notifications",
+  "run-scheduled-search",
+  "start-daily-workflow",
+  "summarise-daily-run",
+];
 const BUNDLE_FILE = "index.mjs";
 const BUNDLE_SIZE_BUDGET_BYTES = 4 * 1024 * 1024;
 const BUILD_TIMEOUT_MS = 60_000;
@@ -60,7 +73,7 @@ describe("buildWorkers", () => {
   });
 
   it("writes exactly one index.mjs per worker and removes anything left from an earlier build", async () => {
-    expect((await readdir(outDir)).toSorted()).toEqual(WORKER_NAMES);
+    expect((await readdir(outDir)).toSorted()).toEqual(WORKER_NAMES.toSorted());
     for (const name of WORKER_NAMES) {
       expect(await readdir(join(outDir, name))).toEqual([BUNDLE_FILE]);
     }
