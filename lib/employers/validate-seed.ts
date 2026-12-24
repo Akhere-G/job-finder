@@ -20,7 +20,10 @@ async function validateBoard(
   try {
     const snapshot = await adapters[board.provider].fetchBoard(board);
     const ukJobs = snapshot.jobs.filter((job) => {
-      const { scope } = classifyLocation(job.locationText ?? "");
+      const { scope } = classifyLocation(
+        job.locationText ?? "",
+        job.locationHints,
+      );
       return (
         (scope === "uk" || scope === "remote_uk_eligible") &&
         approvedApplyUrl(job.applyUrl, job.externalSource, employer.websiteUrl)
