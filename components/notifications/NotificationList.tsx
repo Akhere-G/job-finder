@@ -112,7 +112,7 @@ export default function NotificationList({
               <>
                 <strong>Unread</strong>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   className="px-3 sm:ms-auto"
                   disabled={pendingId === item.id}
                   aria-label={`Mark ${item.searchName} digest as read`}
