@@ -10,7 +10,7 @@ vi.mock("@/lib/search/search-service", async (importOriginal) => ({
 }));
 
 const VALID_CRITERIA = {
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "remote",
 };

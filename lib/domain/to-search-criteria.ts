@@ -5,49 +5,51 @@ import {
   type SearchCriteria,
 } from "@/lib/search/criteria";
 
-const NON_CRITERIA_FIELDS = new Set(["schemaVersion"]);
-const ROLE_YEARS_SCHEMA_VERSION = 2;
+const LEGACY_SCHEMA_VERSION = 1;
 
-const snapshotRolesSchema = z.array(
-  z.object({
-    title: z.string(),
-    yearsExperience: z.number().nullable(),
-  }),
-);
+const legacyRolesSchema = z.array(z.string());
 
-type SnapshotRoles = z.infer<typeof snapshotRolesSchema>;
+type SnapshotFields = Record<string, unknown>;
 
 export function toSearchCriteria(snapshot: unknown): SearchCriteria {
-  const fields = criteriaFields(snapshot);
-  if (fields.schemaVersion === ROLE_YEARS_SCHEMA_VERSION) {
-    Object.assign(
-      fields,
-      flattenRoles(snapshotRolesSchema.parse(fields.roles)),
-    );
-  }
-  for (const name of NON_CRITERIA_FIELDS) delete fields[name];
-  return searchCriteriaSchema.parse({ ...fields, limit: MAX_LIMIT });
+  const { schemaVersion, ...fields } = withoutNulls(snapshot);
+  const isLegacy =
+    schemaVersion === undefined || schemaVersion === LEGACY_SCHEMA_VERSION;
+  const criteria = isLegacy ? upcastLegacyRoles(fields) : fields;
+  return searchCriteriaSchema.parse({
+    ...criteria,
+    roles: readRoles(criteria.roles),
+    limit: MAX_LIMIT,
+  });
 }
 
-function criteriaFields(snapshot: unknown): Record<string, unknown> {
-  const fields: Record<string, unknown> = {};
-  if (typeof snapshot !== "object" || snapshot === null) return fields;
-  for (const [name, value] of Object.entries(snapshot)) {
-    if (value !== null) fields[name] = value;
+function upcastLegacyRoles(fields: SnapshotFields): SnapshotFields {
+  const titles = legacyRolesSchema.safeParse(fields.roles);
+  if (!titles.success) return fields;
+  const { yearsExperience, ...rest } = fields;
+  return {
+    ...rest,
+    roles: titles.data.map((title) => ({
+      title,
+      ...(yearsExperience !== undefined && { yearsExperience }),
+    })),
+  };
+}
+
+function readRoles(roles: unknown): unknown {
+  if (!Array.isArray(roles)) return roles;
+  return roles.map((role) => (isObject(role) ? withoutNulls(role) : role));
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+function withoutNulls(value: unknown): SnapshotFields {
+  const fields: SnapshotFields = {};
+  if (!isObject(value)) return fields;
+  for (const [name, member] of Object.entries(value)) {
+    if (member !== null) fields[name] = member;
   }
   return fields;
-}
-
-function flattenRoles(roles: SnapshotRoles): Record<string, unknown> {
-  const titles: string[] = [];
-  let largestYears: number | undefined;
-  for (const role of roles) {
-    titles.push(role.title);
-    if (role.yearsExperience === null) continue;
-    if (largestYears === undefined || role.yearsExperience > largestYears) {
-      largestYears = role.yearsExperience;
-    }
-  }
-  if (largestYears === undefined) return { roles: titles };
-  return { roles: titles, yearsExperience: largestYears };
 }

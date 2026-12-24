@@ -84,6 +84,7 @@ async function findTitleMatches(
   criteria: SearchCriteria,
   limit: number,
 ) {
+  const titles = criteria.roles.map((role) => role.title);
   return db.query.jobs.findMany({
     ...JOB_RESULT_SHAPE,
     where: {
@@ -91,7 +92,7 @@ async function findTitleMatches(
         hardJobFilter(criteria),
         {
           RAW: (table, { sql: raw }) =>
-            raw`NOT ${hasValidEmbedding(table, EMBEDDING_MODEL_ID)} AND ${titleMatchesAnyRole(table.title, criteria.roles)}`,
+            raw`NOT ${hasValidEmbedding(table, EMBEDDING_MODEL_ID)} AND ${titleMatchesAnyRole(table.title, titles)}`,
         },
       ],
     },

@@ -157,7 +157,6 @@ function searchTarget(
     {
       roles: criteria.roles,
       skills: criteria.skills ?? [],
-      yearsExperience: criteria.yearsExperience ?? null,
     },
     { knownNames },
   );

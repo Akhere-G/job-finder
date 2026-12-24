@@ -65,7 +65,10 @@ const savedSearchesFactory = defineFactory({
         .create()
         .then((user) => user.id),
     name: `Search ${sequence}`,
-    criteria: { roles: ["backend engineer"], location: "london" },
+    criteria: {
+      roles: [{ title: "backend engineer", yearsExperience: null }],
+      location: "london",
+    },
     criteriaHash: CRITERIA_HASH,
     criteriaVersion: 1,
     status: "active",

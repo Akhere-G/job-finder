@@ -201,7 +201,10 @@ describe("search runs", () => {
       );
 
       await changeSavedSearch(savedSearch.id, {
-        criteria: { ...CRITERIA, roles: ["data engineer"] },
+        criteria: {
+          ...CRITERIA,
+          roles: [{ title: "data engineer", yearsExperience: null }],
+        },
         criteriaVersion: 2,
       });
 
@@ -367,7 +370,10 @@ describe("search runs", () => {
     it("ranks with the criteria snapshotted on the run, not the saved search", async () => {
       await createReadyJobs(titled("Backend Engineer", "Data Engineer"));
       const { savedSearch, run } = await pendingRunOf({
-        criteriaSnapshot: { ...CRITERIA, roles: ["data engineer"] },
+        criteriaSnapshot: {
+          ...CRITERIA,
+          roles: [{ title: "data engineer", yearsExperience: null }],
+        },
       });
 
       await executeSearchRun(runDeps(), run.id);

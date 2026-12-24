@@ -7,10 +7,9 @@ import { searchCriteriaSchema } from "../../../lib/search/criteria";
 import { testDb } from "./index";
 
 export const CRITERIA_INPUT: z.input<typeof searchCriteriaSchema> = {
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer", yearsExperience: 4 }],
   location: "london",
   workMode: "remote",
-  yearsExperience: 4,
   skills: ["TypeScript"],
 };
 

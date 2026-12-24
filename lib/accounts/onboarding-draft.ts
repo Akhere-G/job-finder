@@ -1,26 +1,44 @@
 import * as z from "zod";
+import type { SearchRoleValues } from "@/lib/search/search-query";
 import {
   ONBOARDING_STEPS,
   type OnboardingStepNumber,
 } from "./onboarding-steps";
 
-const version = 1;
-export const ONBOARDING_DRAFT_KEY = `buzzscout:onboarding:v${version}`;
+const version = 2;
+const legacyVersion = 1;
+const draftKey = (draftVersion: number) =>
+  `buzzscout:onboarding:v${draftVersion}`;
+export const ONBOARDING_DRAFT_KEY = draftKey(version);
+const LEGACY_DRAFT_KEY = draftKey(legacyVersion);
 
 const stepNumbers = ONBOARDING_STEPS.map((step) => step.number);
+
+const sharedValues = {
+  location: z.string(),
+  workMode: z.string(),
+  minSalary: z.string(),
+  salaryPeriod: z.string(),
+  salaryCurrency: z.string(),
+  skills: z.array(z.string()),
+};
 
 const draftSchema = z.strictObject({
   version: z.literal(version),
   step: z.literal(stepNumbers),
   values: z.strictObject({
+    ...sharedValues,
+    roles: z.array(z.strictObject({ title: z.string(), years: z.string() })),
+  }),
+});
+
+const legacyDraftSchema = z.strictObject({
+  version: z.literal(legacyVersion),
+  step: z.literal(stepNumbers),
+  values: z.strictObject({
+    ...sharedValues,
     roles: z.array(z.string()),
-    location: z.string(),
-    workMode: z.string(),
     yearsExperience: z.string(),
-    minSalary: z.string(),
-    salaryPeriod: z.string(),
-    salaryCurrency: z.string(),
-    skills: z.array(z.string()),
   }),
 });
 
@@ -40,38 +58,86 @@ const unavailable: OnboardingDraftSnapshot = {
   draft: null,
 };
 
-function parseDraft(value: string): OnboardingDraft | null {
-  let data: unknown;
+function parseJson(value: string): unknown {
   try {
-    data = JSON.parse(value);
+    return JSON.parse(value);
   } catch {
     return null;
   }
+}
 
-  const parsed = draftSchema.safeParse(data);
+function parseDraft(value: string): OnboardingDraft | null {
+  const parsed = draftSchema.safeParse(parseJson(value));
   if (!parsed.success) return null;
   return { step: parsed.data.step, values: parsed.data.values };
 }
 
-export function clearOnboardingDraft(): void {
+function upcastLegacyRoles(
+  titles: readonly string[],
+  years: string,
+): SearchRoleValues[] {
+  if (!titles.length) return [{ title: "", years: "" }];
+  return titles.map((title) => ({ title, years }));
+}
+
+function parseLegacyDraft(value: string): OnboardingDraft | null {
+  const parsed = legacyDraftSchema.safeParse(parseJson(value));
+  if (!parsed.success) return null;
+  const { roles, yearsExperience, ...values } = parsed.data.values;
+  return {
+    step: parsed.data.step,
+    values: { ...values, roles: upcastLegacyRoles(roles, yearsExperience) },
+  };
+}
+
+function removeKey(key: string): void {
   try {
-    window.localStorage.removeItem(ONBOARDING_DRAFT_KEY);
+    window.localStorage.removeItem(key);
   } catch {
     return;
   }
 }
 
+export function clearOnboardingDraft(): void {
+  removeKey(ONBOARDING_DRAFT_KEY);
+  removeKey(LEGACY_DRAFT_KEY);
+}
+
+export function hasOnboardingDraft(): boolean {
+  try {
+    return [ONBOARDING_DRAFT_KEY, LEGACY_DRAFT_KEY].some(
+      (key) => window.localStorage.getItem(key) !== null,
+    );
+  } catch {
+    return false;
+  }
+}
+
+function readLegacyDraft(value: string | null): OnboardingDraftSnapshot {
+  if (value === null) return noDraft;
+  const draft = parseLegacyDraft(value);
+  if (!draft) {
+    removeKey(LEGACY_DRAFT_KEY);
+    return noDraft;
+  }
+  if (saveOnboardingDraft(draft)) removeKey(LEGACY_DRAFT_KEY);
+  return { status: "ready", draft };
+}
+
 export function readOnboardingDraft(): OnboardingDraftSnapshot {
   let value: string | null;
+  let legacyValue: string | null;
   try {
     value = window.localStorage.getItem(ONBOARDING_DRAFT_KEY);
+    legacyValue =
+      value === null ? window.localStorage.getItem(LEGACY_DRAFT_KEY) : null;
   } catch {
     return unavailable;
   }
-  if (value === null) return noDraft;
+  if (value === null) return readLegacyDraft(legacyValue);
 
   const draft = parseDraft(value);
-  if (!draft) clearOnboardingDraft();
+  if (!draft) removeKey(ONBOARDING_DRAFT_KEY);
   return { status: "ready", draft };
 }
 

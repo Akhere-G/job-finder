@@ -3,7 +3,7 @@ import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
-import type { SearchCriteria } from "./criteria";
+import type { SearchCriteria, SearchRole } from "./criteria";
 
 const ROLE_WEIGHT = 30;
 const LOCATION_WEIGHT = 20;
@@ -58,6 +58,27 @@ function matchingSkills(
     }
   }
   return [...matches.values()];
+}
+
+function matchedRole(
+  title: string,
+  roles: readonly SearchRole[],
+): SearchRole | undefined {
+  let best: { role: SearchRole; length: number } | undefined;
+  for (const role of roles) {
+    const phrase = normaliseText(role.title);
+    if (best && phrase.length <= best.length) continue;
+    if (containsPhrase(title, phrase)) best = { role, length: phrase.length };
+  }
+  return best?.role;
+}
+
+function experienceMatches(
+  years: number,
+  seniority: keyof typeof EXPERIENCE_BY_SENIORITY,
+): boolean {
+  const [min, max] = EXPERIENCE_BY_SENIORITY[seniority];
+  return years >= min && years <= max;
 }
 
 function locationMatch(
@@ -136,11 +157,8 @@ export function rankJob(
     if (criterion) confirmedMatches.push(criterion);
   }
 
-  const title = normaliseText(job.title);
-  const role = criteria.roles.find((role) =>
-    containsPhrase(title, normaliseText(role)),
-  );
-  if (role) addMatch(ROLE_WEIGHT, `Title matches ${role}`, "role");
+  const role = matchedRole(normaliseText(job.title), criteria.roles);
+  if (role) addMatch(ROLE_WEIGHT, `Title matches ${role.title}`, "role");
 
   const location = locationMatch(criteria, job);
   if (job.locationScope === "unknown") {
@@ -160,15 +178,15 @@ export function rankJob(
 
   if (job.seniority === "unknown") {
     missingInformation.push("Job seniority unknown");
-  } else if (criteria.yearsExperience !== undefined) {
-    const [min, max] = EXPERIENCE_BY_SENIORITY[job.seniority];
-    if (criteria.yearsExperience >= min && criteria.yearsExperience <= max) {
-      addMatch(
-        EXPERIENCE_WEIGHT,
-        "Title seniority aligns with your years of experience",
-        "experience",
-      );
-    }
+  } else if (
+    role?.yearsExperience !== undefined &&
+    experienceMatches(role.yearsExperience, job.seniority)
+  ) {
+    addMatch(
+      EXPERIENCE_WEIGHT,
+      "Title seniority aligns with your years of experience",
+      "experience",
+    );
   }
 
   const salaryInformation = missingSalary(criteria, job);

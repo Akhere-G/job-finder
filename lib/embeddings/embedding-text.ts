@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
+import { pluralYears } from "@/lib/domain/plural-years";
 import {
   redactContactDetails,
   type RedactionOptions,
@@ -18,10 +19,14 @@ export type ProfileEmbeddingInput = {
   yearsExperience: number | null;
 };
 
+export type SearchEmbeddingRole = {
+  title: string;
+  yearsExperience?: number | null;
+};
+
 export type SearchEmbeddingInput = {
-  roles: readonly string[];
+  roles: readonly SearchEmbeddingRole[];
   skills: readonly string[];
-  yearsExperience: number | null;
 };
 
 export function hashEmbeddingText(text: string): string {
@@ -94,13 +99,29 @@ export function buildProfileEmbeddingText(
   ]);
 }
 
+function roleItems(
+  roles: readonly SearchEmbeddingRole[],
+  redaction: RedactionOptions,
+): string[] {
+  const items: string[] = [];
+  for (const role of roles) {
+    const title = redactContactDetails(role.title, redaction).trim();
+    if (title === "") continue;
+    items.push(
+      role.yearsExperience === undefined || role.yearsExperience === null
+        ? title
+        : `${title} (${pluralYears(role.yearsExperience)})`,
+    );
+  }
+  return items;
+}
+
 export function buildSearchEmbeddingText(
   criteria: SearchEmbeddingInput,
   redaction: RedactionOptions,
 ): string {
   return joinLines([
-    listLine("Roles", redactedItems(criteria.roles, redaction)),
+    listLine("Roles", roleItems(criteria.roles, redaction)),
     listLine("Skills", redactedItems(criteria.skills, redaction)),
-    experienceLine(criteria.yearsExperience),
   ]);
 }

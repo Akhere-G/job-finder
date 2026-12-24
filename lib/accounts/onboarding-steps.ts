@@ -1,4 +1,3 @@
-import { flattenError } from "zod";
 import {
   parseSearchValues,
   type SearchValues,
@@ -9,7 +8,7 @@ export const ONBOARDING_STEPS = [
     number: 1,
     label: "Role",
     title: "What roles are you looking for?",
-    fields: ["roles", "yearsExperience"],
+    fields: ["roles"],
   },
   {
     number: 2,
@@ -40,7 +39,9 @@ export type OnboardingStepNumber = (typeof ONBOARDING_STEPS)[number]["number"];
 
 export const LAST_ONBOARDING_STEP: OnboardingStepNumber = 4;
 
-export type StepErrors = Partial<Record<keyof SearchValues, string>>;
+const ROW_FIELDS: ReadonlySet<PropertyKey> = new Set(["roles"]);
+
+export type StepErrors = Partial<Record<string, string>>;
 
 export function validateOnboardingStep(
   step: OnboardingStepNumber,
@@ -49,12 +50,19 @@ export function validateOnboardingStep(
   const result = parseSearchValues(values);
   if (result.success) return {};
 
-  const { fieldErrors } = flattenError(result.error);
-  const errors: StepErrors = {};
-  for (const field of ONBOARDING_STEPS[step - 1].fields) {
-    const messages: readonly string[] = fieldErrors[field] ?? [];
-    if (messages.length) errors[field] = [...new Set(messages)].join(" ");
+  const fields: readonly PropertyKey[] = ONBOARDING_STEPS[step - 1].fields;
+  const messages = new Map<string, Set<string>>();
+  for (const issue of result.error.issues) {
+    const [field] = issue.path;
+    if (field === undefined || !fields.includes(field)) continue;
+    const name = ROW_FIELDS.has(field) ? issue.path.join(".") : String(field);
+    const named = messages.get(name) ?? new Set<string>();
+    named.add(issue.message);
+    messages.set(name, named);
   }
+
+  const errors: StepErrors = {};
+  for (const [name, named] of messages) errors[name] = [...named].join(" ");
   return errors;
 }
 

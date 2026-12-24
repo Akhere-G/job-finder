@@ -286,8 +286,14 @@ describe("/api/saved-searches/:searchId", () => {
 
     it("applies only one of two racing criteria edits made at the same version", async () => {
       const search = await createOwnedSearch(kit.users.userA.id);
-      const first = { ...OTHER_CRITERIA_INPUT, roles: ["Platform Engineer"] };
-      const second = { ...OTHER_CRITERIA_INPUT, roles: ["Site Reliability"] };
+      const first = {
+        ...OTHER_CRITERIA_INPUT,
+        roles: [{ title: "Platform Engineer" }],
+      };
+      const second = {
+        ...OTHER_CRITERIA_INPUT,
+        roles: [{ title: "Site Reliability" }],
+      };
 
       const responses = await Promise.all([
         patch(search.id, { criteria: first, expectedCriteriaVersion: 1 }),
