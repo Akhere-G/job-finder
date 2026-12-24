@@ -21,6 +21,7 @@ const CHARACTERS_PER_TOKEN = 4;
 const TOKENS_PER_PRICE_UNIT = 1000;
 const MEDIAN_PERCENTILE = 0.5;
 const SLOW_PERCENTILE = 0.95;
+const METRIC_TOLERANCE = 1e-9;
 const NO_KNOWN_NAMES: string[] = [];
 
 export type EvaluationDeps = {
@@ -111,6 +112,10 @@ function scoreResult(
   };
 }
 
+function isAtLeast(value: number, baseline: number): boolean {
+  return value >= baseline - METRIC_TOLERANCE;
+}
+
 function mean(values: readonly number[]): number {
   let total = 0;
   for (const value of values) total += value;
@@ -184,7 +189,7 @@ export async function evaluateRanking({
     hybrid,
     cost: estimateCost(texts),
     passes:
-      hybrid.ndcgAt10 >= rules.ndcgAt10 &&
-      hybrid.precisionAt10 >= rules.precisionAt10,
+      isAtLeast(hybrid.ndcgAt10, rules.ndcgAt10) &&
+      isAtLeast(hybrid.precisionAt10, rules.precisionAt10),
   };
 }

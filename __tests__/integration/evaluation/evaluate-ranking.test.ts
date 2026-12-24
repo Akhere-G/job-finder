@@ -61,6 +61,8 @@ function evaluateWith(
   });
 }
 
+const METRIC_TOLERANCE = 1e-9;
+
 describe("evaluateRanking", () => {
   beforeAll(async () => {
     await emptyTables();
@@ -98,10 +100,10 @@ describe("evaluateRanking", () => {
     const report = await evaluateWith(createHashingEmbedder());
 
     expect(report.hybrid.ndcgAt10).toBeGreaterThanOrEqual(
-      report.rules.ndcgAt10,
+      report.rules.ndcgAt10 - METRIC_TOLERANCE,
     );
     expect(report.hybrid.precisionAt10).toBeGreaterThanOrEqual(
-      report.rules.precisionAt10,
+      report.rules.precisionAt10 - METRIC_TOLERANCE,
     );
     expect(report.passes).toBe(true);
   });
