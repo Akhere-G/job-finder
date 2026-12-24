@@ -41,6 +41,7 @@ export default async function seedDatabase() {
         locationText: "London, UK",
         locationScope: "uk",
         locationPlaces: ["London"],
+        locationHints: [],
         seniority: "unknown",
         workMode: "hybrid",
         salaryMin: 52000,

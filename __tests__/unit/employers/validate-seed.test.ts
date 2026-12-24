@@ -196,3 +196,22 @@ it("counts searchable UK postings with tech titles separately from a UK sales po
     techUkJobCount: 2,
   });
 });
+
+it("counts a posting as UK when only its office hints place it in the UK", async () => {
+  const { validateSeedBoards } = await import("@/lib/employers/validate-seed");
+  const hintOnlyUkJob = {
+    id: 6,
+    title: "Platform Engineer",
+    location: { name: "N/A" },
+    offices: [{ id: 7, name: "London", location: null }],
+    absolute_url: "https://job-boards.greenhouse.io/example/jobs/6",
+  };
+  const listedJobs = [...greenhouseJobs, hintOnlyUkJob];
+  mockBoards(listedJobs.length, listedJobs);
+
+  const results = await validateSeedBoards(employers, adapters);
+
+  expect(
+    results.find(({ provider }) => provider === "greenhouse"),
+  ).toMatchObject({ ukJobCount: 3, techUkJobCount: 3 });
+});

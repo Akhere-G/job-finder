@@ -2,12 +2,10 @@
   {
     "categories": {
       "department": "Finance",
-      "team": "Accounting",
-      "allLocations": ["New York, NY"]
+      "team": "Accounting"
     },
     "id": "b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
     "text": "Accounting Analyst, Content Accounting",
-    "country": "US",
     "opening": "",
     "openingPlain": "",
     "hostedUrl": "https://jobs.lever.co/spotify/b24fe5e5-dcb2-4238-a883-5fdb6bd404db",
@@ -22,7 +20,7 @@
     "id": "bcd66391-12eb-4b15-b938-2b5b844e4f2b",
     "lists": [],
     "text": "Backend Engineer - Subscriptions",
-    "country": "GB",
+    "country": null,
     "workplaceType": null,
     "opening": "",
     "openingPlain": "",
