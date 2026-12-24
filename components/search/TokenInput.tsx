@@ -61,7 +61,7 @@ export default function TokenInput({
             <li className="max-w-full" key={`${token}-${index}`}>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 className="h-auto min-h-11 max-w-full bg-accent whitespace-normal"
                 aria-label={`Remove ${token}`}
                 onClick={() => removeToken(index)}
@@ -98,7 +98,7 @@ export default function TokenInput({
             }
           }}
         />
-        <Button type="button" variant="outline" onClick={addToken}>
+        <Button type="button" variant="secondary" onClick={addToken}>
           Add {item}
         </Button>
       </div>

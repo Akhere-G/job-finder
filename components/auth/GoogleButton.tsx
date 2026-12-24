@@ -31,7 +31,7 @@ export default function GoogleButton(
     <Button
       {...props}
       type="button"
-      variant="outline"
+      variant="secondary"
       className="w-full font-semibold aria-disabled:pointer-events-none aria-disabled:opacity-50"
     >
       <GoogleLogo />
