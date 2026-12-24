@@ -77,7 +77,12 @@ describe("Save this search", () => {
     expect(request).toMatchObject({
       path: "/api/saved-searches",
       method: "POST",
-      body: { criteria: { roles: [{ title: "Backend Engineer" }], location: "london" } },
+      body: {
+        criteria: {
+          roles: [{ title: "Backend Engineer" }],
+          location: "london",
+        },
+      },
     });
     expect(request.headers.get("Idempotency-Key")).toBeTruthy();
   });

@@ -35,20 +35,13 @@ vi.mock("next/navigation", async () => {
 const EDIT_VERSION = 3;
 const storedValues = {
   ...defaultSearchValues,
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer", years: "6" }],
   location: "london",
   workMode: "hybrid",
 };
 
 function change(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
-}
-
-function addRole(value: string) {
-  change("Roles", value);
-  fireEvent.keyDown(screen.getByRole("textbox", { name: "Roles" }), {
-    key: "Enter",
-  });
 }
 
 function renderCreate(initialValues = defaultSearchValues) {
@@ -80,7 +73,8 @@ describe("saved search editor", () => {
     );
     renderCreate();
 
-    addRole("Data Engineer");
+    change("Role 1", "Data Engineer");
+    change("Years of experience for role 1", "2");
     change("Location", "bristol");
     fireEvent.click(screen.getByRole("button", { name: "Create search" }));
 
@@ -91,7 +85,12 @@ describe("saved search editor", () => {
     expect(request).toMatchObject({
       path: "/api/saved-searches",
       method: "POST",
-      body: { criteria: { roles: ["Data Engineer"], location: "bristol" } },
+      body: {
+        criteria: {
+          roles: [{ title: "Data Engineer", yearsExperience: 2 }],
+          location: "bristol",
+        },
+      },
     });
     expect(request.headers.get("Idempotency-Key")).toBeTruthy();
     expect(request.body).not.toHaveProperty("name");
@@ -134,6 +133,22 @@ describe("saved search editor", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("opens with each saved role and its years and treats a changed year as unsaved", () => {
+    renderEdit();
+
+    expect(screen.getByLabelText<HTMLInputElement>("Role 1").value).toBe(
+      "Backend Engineer",
+    );
+    const years = screen.getByLabelText<HTMLInputElement>(
+      "Years of experience for role 1",
+    );
+    expect(years.value).toBe("6");
+
+    change("Years of experience for role 1", "7");
+
+    expect(screen.getByText("You have unsaved changes.")).toBeTruthy();
+  });
+
   it("announces unsaved changes and saves them against the version it was opened at", async () => {
     fetchMock.mockResolvedValue(
       apiData({
@@ -163,7 +178,10 @@ describe("saved search editor", () => {
         body: {
           name: SEARCH_NAME,
           expectedCriteriaVersion: EDIT_VERSION,
-          criteria: { workMode: "remote", roles: ["Backend Engineer"] },
+          criteria: {
+            workMode: "remote",
+            roles: [{ title: "Backend Engineer", yearsExperience: 6 }],
+          },
         },
       },
     ]);

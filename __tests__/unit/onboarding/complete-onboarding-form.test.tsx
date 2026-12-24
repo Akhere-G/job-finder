@@ -27,17 +27,19 @@ const SUMMARY = "Career summary (optional)";
 
 const draftValues = {
   ...defaultSearchValues,
-  roles: ["Data Engineer"],
+  roles: [
+    { title: "Data Engineer", years: "4" },
+    { title: "Analytics Engineer", years: "6" },
+  ],
   location: "london",
   workMode: "hybrid",
-  yearsExperience: "4",
   skills: ["typescript"],
 };
 
 function storeDraft(values: typeof draftValues = draftValues) {
   localStorage.setItem(
     ONBOARDING_DRAFT_KEY,
-    JSON.stringify({ version: 1, step: 4, values }),
+    JSON.stringify({ version: 2, step: 4, values }),
   );
 }
 
@@ -130,7 +132,7 @@ describe("CompleteOnboardingForm", () => {
     vi.restoreAllMocks();
   });
 
-  it("asks for the career fields, prefilled with the skills and years of experience from the draft", () => {
+  it("asks for the career fields, prefilled with the skills and the largest role years from the draft", () => {
     storeDraft();
 
     render(<CompleteOnboardingForm />);
@@ -138,7 +140,7 @@ describe("CompleteOnboardingForm", () => {
     expect(
       screen.getByRole("button", { name: "Remove typescript" }),
     ).toBeTruthy();
-    expect(screen.getByLabelText<HTMLInputElement>(YEARS).value).toBe("4");
+    expect(screen.getByLabelText<HTMLInputElement>(YEARS).value).toBe("6");
     expect(screen.getByLabelText<HTMLTextAreaElement>(SUMMARY).value).toBe("");
     expect(screen.getByRole("button", { name: START })).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -197,16 +199,18 @@ describe("CompleteOnboardingForm", () => {
     expect(request.headers.get("idempotency-key")).toMatch(UUID_PATTERN);
     expect(request.body).toEqual({
       criteria: expect.objectContaining({
-        roles: ["Data Engineer"],
+        roles: [
+          { title: "Data Engineer", yearsExperience: 4 },
+          { title: "Analytics Engineer", yearsExperience: 6 },
+        ],
         location: "london",
         workMode: "hybrid",
-        yearsExperience: 4,
         skills: ["typescript"],
       }),
       profile: {
         summary: "Payments APIs",
         skills: ["typescript", "postgresql"],
-        yearsExperience: 4,
+        yearsExperience: 6,
       },
     });
     expect(draftWhenNavigating).toBeNull();
@@ -323,7 +327,10 @@ describe("CompleteOnboardingForm", () => {
       expect(request.method).toBe("POST");
       expect(request.body).toEqual({
         criteria: expect.objectContaining({
-          roles: ["Data Engineer"],
+          roles: [
+            { title: "Data Engineer", yearsExperience: 4 },
+            { title: "Analytics Engineer", yearsExperience: 6 },
+          ],
           location: "london",
           workMode: "hybrid",
           skills: ["typescript"],
