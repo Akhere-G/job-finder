@@ -680,5 +680,182 @@
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "plentific" }
     ]
+  },
+  {
+    "name": "Frontier Developments",
+    "websiteUrl": "https://www.frontier.co.uk",
+    "boards": [
+      { "provider": "lever", "region": "eu", "boardToken": "frontier" }
+    ]
+  },
+  {
+    "name": "Fireworks AI",
+    "websiteUrl": "https://fireworks.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "fireworks" }
+    ]
+  },
+  {
+    "name": "Dataiku",
+    "websiteUrl": "https://www.dataiku.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "dataiku" }
+    ]
+  },
+  {
+    "name": "IMC Trading",
+    "websiteUrl": "https://www.imc.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "imc" }
+    ]
+  },
+  {
+    "name": "Beamery",
+    "websiteUrl": "https://beamery.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "beamery" }
+    ]
+  },
+  {
+    "name": "Elliptic",
+    "websiteUrl": "https://www.elliptic.co",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "elliptic" }
+    ]
+  },
+  {
+    "name": "Accurx",
+    "websiteUrl": "https://www.accurx.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "accurx" }
+    ]
+  },
+  {
+    "name": "ClearBank",
+    "websiteUrl": "https://clear.bank",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "clearbank" }
+    ]
+  },
+  {
+    "name": "Vanta",
+    "websiteUrl": "https://www.vanta.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "vanta" }
+    ]
+  },
+  {
+    "name": "Ophelos",
+    "websiteUrl": "https://www.ophelos.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "ophelos" }
+    ]
+  },
+  {
+    "name": "Causaly",
+    "websiteUrl": "https://www.causaly.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "causaly" }
+    ]
+  },
+  {
+    "name": "Rockstar Games",
+    "websiteUrl": "https://www.rockstargames.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "rockstargames"
+      }
+    ]
+  },
+  {
+    "name": "LangChain",
+    "websiteUrl": "https://www.langchain.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "langchain" }
+    ]
+  },
+  {
+    "name": "Snyk",
+    "websiteUrl": "https://snyk.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "snyk" }
+    ]
+  },
+  {
+    "name": "Moneybox",
+    "websiteUrl": "https://www.moneyboxapp.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "moneybox" }
+    ]
+  },
+  {
+    "name": "Form3",
+    "websiteUrl": "https://www.form3.tech",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "form3" }
+    ]
+  },
+  {
+    "name": "Algolia",
+    "websiteUrl": "https://www.algolia.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "algolia" }
+    ]
+  },
+  {
+    "name": "Docker",
+    "websiteUrl": "https://www.docker.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "docker" }
+    ]
+  },
+  {
+    "name": "Zego",
+    "websiteUrl": "https://www.zego.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "zego" }
+    ]
+  },
+  {
+    "name": "Numan",
+    "websiteUrl": "https://www.numan.com",
+    "boards": [{ "provider": "lever", "region": "eu", "boardToken": "numan" }]
+  },
+  {
+    "name": "1Password",
+    "websiteUrl": "https://1password.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "1password" }
+    ]
+  },
+  {
+    "name": "Supercell",
+    "websiteUrl": "https://www.supercell.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "supercell" }
+    ]
+  },
+  {
+    "name": "Griffin",
+    "websiteUrl": "https://griffin.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "griffin" }
+    ]
+  },
+  {
+    "name": "Modal",
+    "websiteUrl": "https://modal.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "modal" }
+    ]
+  },
+  {
+    "name": "Cube",
+    "websiteUrl": "https://www.cubesoftware.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "cube" }
+    ]
   }
 ]
