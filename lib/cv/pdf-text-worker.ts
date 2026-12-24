@@ -33,5 +33,4 @@ async function readPdf({
 }
 
 const input: PdfWorkerInput = workerData;
-const output = await readPdf(input);
-parentPort?.postMessage(output);
+void readPdf(input).then((output) => parentPort?.postMessage(output));
