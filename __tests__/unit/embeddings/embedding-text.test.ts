@@ -24,6 +24,7 @@ function buildJob(overrides: Partial<NormalisedJob> = {}): NormalisedJob {
     locationText: "London, UK",
     locationScope: "uk",
     locationPlaces: ["london"],
+    locationHints: [],
     workMode: "hybrid",
     salaryMin: 55000,
     salaryMax: 65000,
@@ -86,6 +87,14 @@ describe("job embedding text", () => {
     });
 
     expect(jobHash(changed)).toBe(original);
+  });
+
+  it("keeps the text when only the location hints change", () => {
+    const withHints = buildJob({ locationHints: ["United Kingdom", "GB"] });
+
+    expect(buildJobEmbeddingText(withHints)).toBe(
+      buildJobEmbeddingText(buildJob()),
+    );
   });
 
   it("keeps the hash when a salary is added to a job without one", () => {

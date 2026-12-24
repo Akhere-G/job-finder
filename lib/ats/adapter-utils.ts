@@ -8,6 +8,17 @@ export const optionalIsoDate = z.iso
   .nullable()
   .catch(null);
 
+export const optionalText = z.string().nullable().catch(null);
+
+export function toLocationHints(values: readonly (string | null)[]): string[] {
+  const hints = new Set<string>();
+  for (const value of values) {
+    const hint = value?.trim();
+    if (hint) hints.add(hint);
+  }
+  return [...hints];
+}
+
 export function parseBoardJobs<Job>(
   values: unknown[],
   schema: z.ZodType<Job>,

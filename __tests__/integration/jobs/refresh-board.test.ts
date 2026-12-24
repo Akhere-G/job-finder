@@ -57,6 +57,7 @@ function buildJob(
     locationText: "London, UK",
     locationScope: "unknown",
     locationPlaces: [],
+    locationHints: [],
     workMode: "unspecified",
     salaryMin: null,
     salaryMax: null,
@@ -408,6 +409,24 @@ describe("board refresh", () => {
       locationScope: "uk",
       locationPlaces: ["Manchester"],
     });
+  });
+
+  it("classifies a job from its location hints when its text says nothing", async () => {
+    await staleBoard();
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [
+        buildJob("a", {
+          locationText: "N/A",
+          locationHints: ["United Kingdom"],
+        }),
+      ],
+    }));
+
+    await refreshAt(NOW, adapter);
+
+    const [job] = await allJobs();
+    expect(job).toMatchObject({ locationText: "N/A", locationScope: "uk" });
   });
 
   it("closes nothing, including a stored non-tech job, and records a failure for an incomplete snapshot", async () => {

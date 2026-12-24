@@ -159,9 +159,10 @@ function toJobRow(
   boardId: string,
   now: Date,
 ): typeof jobs.$inferInsert {
-  const location = classifyLocation(job.locationText ?? "");
+  const { locationHints, ...storedJob } = job;
+  const location = classifyLocation(job.locationText ?? "", locationHints);
   return {
-    ...job,
+    ...storedJob,
     boardId,
     seniority: classifySeniority(job.title),
     locationScope: location.scope,

@@ -37,6 +37,7 @@ function buildJob(
     locationText: "London, UK",
     locationScope: "unknown",
     locationPlaces: [],
+    locationHints: [],
     workMode: "unspecified",
     salaryMin: null,
     salaryMax: null,
