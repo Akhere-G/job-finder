@@ -36,6 +36,10 @@ function savedItem(jobId: string, title: string, jobClosed = false) {
     jobClosed,
     title,
     company: { id: COMPANY_ID, name: EMPLOYER },
+    location: "London, UK",
+    salary: { min: 52000, max: 65000, currency: "GBP", period: "year" },
+    applyUrl: jobClosed ? null : `https://jobs.ashbyhq.com/acme/${jobId}`,
+    lastCheckedAt: "2026-12-21T09:00:00.000Z",
   } as const;
 }
 
@@ -82,6 +86,22 @@ describe("saved jobs in the account", () => {
         name: `Application status for Platform Engineer at ${EMPLOYER}`,
       }),
     ).toBeTruthy();
+  });
+
+  it("shows where and what an open role pays, with a link to apply on the employer's site", () => {
+    render(
+      <AccountSavedJobs
+        initial={{ applications: [savedItem(JOB_ID, TITLE)], nextCursor: null }}
+      />,
+    );
+
+    expect(screen.getByText("London, UK")).toBeTruthy();
+    expect(screen.getByText("£52,000–£65,000 per year")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: /Apply on the employer's site/ })
+        .getAttribute("href"),
+    ).toBe(`https://jobs.ashbyhq.com/acme/${JOB_ID}`);
   });
 
   it("shows the empty state when nothing is saved", () => {

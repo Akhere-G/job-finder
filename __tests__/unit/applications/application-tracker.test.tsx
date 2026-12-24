@@ -47,6 +47,10 @@ function item(
     reviewState: "saved",
     jobClosed: false,
     company: { id: COMPANY_ID, name: EMPLOYER },
+    location: null,
+    salary: null,
+    applyUrl: null,
+    lastCheckedAt: "2026-12-21T09:00:00.000Z",
     ...overrides,
   };
 }
