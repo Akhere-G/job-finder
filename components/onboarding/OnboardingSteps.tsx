@@ -318,7 +318,7 @@ function OnboardingForm({
         {step > 1 && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="font-semibold"
             onClick={goBack}
           >
@@ -335,7 +335,7 @@ function OnboardingForm({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               className="font-semibold"
               onClick={createAccount}
             >

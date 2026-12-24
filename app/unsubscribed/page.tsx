@@ -49,7 +49,7 @@ export default function UnsubscribedPage(props: PageProps<"/unsubscribed">) {
         <Button asChild className="border-(--primary-border) px-4">
           <Link href="/searches">Your searches</Link>
         </Button>
-        <Button asChild variant="outline" className="px-4">
+        <Button asChild variant="secondary" className="px-4">
           <Link href="/settings">Settings</Link>
         </Button>
       </div>

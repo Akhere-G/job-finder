@@ -1,0 +1,136 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const WIDTHS = [1280, 320];
+const VIEWPORT_HEIGHT = 900;
+const MINIMUM_TARGET_PX = 44;
+
+async function openGallery(page: Page) {
+  const response = await page.goto("/design-system");
+  expect(response?.ok()).toBe(true);
+  return page.getByRole("main");
+}
+
+test("the gallery is not indexed by search engines", async ({ page }) => {
+  await openGallery(page);
+
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+});
+
+test("the gallery shows every primitive", async ({ page }) => {
+  const main = await openGallery(page);
+
+  for (const variant of ["primary", "secondary", "ghost", "quiet", "danger"]) {
+    await expect(
+      main.locator(`[data-variant="${variant}"]`).first(),
+    ).toBeVisible();
+  }
+  await expect(main.locator("button:disabled").first()).toBeVisible();
+  await expect(main.locator('[aria-disabled="true"]').first()).toBeVisible();
+
+  await expect(main.getByRole("textbox").first()).toBeVisible();
+  await expect(main.getByRole("combobox").first()).toBeVisible();
+  await expect(main.locator("textarea").first()).toBeVisible();
+  await expect(main.locator('[aria-invalid="true"]').first()).toBeVisible();
+  await expect(main.locator("input:disabled").first()).toBeAttached();
+  await expect(main.getByRole("checkbox").first()).toBeVisible();
+
+  await expect(
+    main.getByRole("button", { name: /^Remove / }).first(),
+  ).toBeVisible();
+  await expect(
+    main.getByText("Example", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(main.getByRole("listitem").first()).toBeVisible();
+  await expect(main.getByRole("heading", { level: 2 }).first()).toBeVisible();
+  await expect(page.getByRole("status").first()).toBeAttached();
+  await expect(
+    page.getByRole("button", { name: "Undo" }).first(),
+  ).toBeVisible();
+  await expect(main.getByRole("button", { name: "Open dialog" })).toBeVisible();
+});
+
+test("every gallery Button is at least 44 px tall", async ({ page }) => {
+  const main = await openGallery(page);
+
+  const heights = await main
+    .locator('[data-slot="button"]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().height),
+    );
+
+  expect(heights.length).toBeGreaterThan(0);
+  for (const height of heights) {
+    expect(height).toBeGreaterThanOrEqual(MINIMUM_TARGET_PX);
+  }
+});
+
+test("the decorative hills are hidden from assistive technology", async ({
+  page,
+}) => {
+  await openGallery(page);
+
+  const hidden = await page.locator("body > [aria-hidden='true']").count();
+  expect(hidden).toBeGreaterThan(0);
+});
+
+for (const width of WIDTHS) {
+  test(`the gallery has no WCAG 2.2 AA violations at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
+    await openGallery(page);
+
+    expect(
+      await page.locator("html").evaluate((html) => html.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
+
+test("the dialog opens and closes with the keyboard", async ({
+  browserName,
+  page,
+}) => {
+  const tab = (modifier = "") =>
+    page.keyboard.press(
+      `${modifier}${
+        browserName === "webkit" && process.platform === "darwin"
+          ? "Alt+Tab"
+          : "Tab"
+      }`,
+    );
+  const main = await openGallery(page);
+  const opener = main.getByRole("button", { name: "Open dialog" });
+
+  await opener.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const focusInside = () =>
+    dialog.evaluate((element) => element.contains(document.activeElement));
+  expect(await focusInside()).toBe(true);
+
+  const axe = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
+  expect(axe.violations).toEqual([]);
+
+  for (let press = 0; press < 4; press += 1) {
+    await tab();
+    expect(await focusInside()).toBe(true);
+  }
+  await tab("Shift+");
+  expect(await focusInside()).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});

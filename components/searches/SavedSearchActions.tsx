@@ -127,7 +127,7 @@ export function SavedSearchActions({
       <Button
         key={change.verb}
         type="button"
-        variant="outline"
+        variant="secondary"
         disabled={isBusy}
         onClick={() => changeStatus(change)}
       >
@@ -154,7 +154,7 @@ export function SavedSearchActions({
         {status === "active" && retryKey && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             disabled={isBusy}
             onClick={() => runNow(retryKey)}
           >
@@ -162,7 +162,7 @@ export function SavedSearchActions({
           </Button>
         )}
         {status !== "archived" && (
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary">
             <Link href={`/searches/${searchId}#edit`}>
               Edit<span className="sr-only"> {name}</span>
             </Link>
@@ -200,7 +200,7 @@ export function SavedSearchActions({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => setIsConfirmingDelete(false)}
             >
               Keep search

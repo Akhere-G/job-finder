@@ -227,7 +227,7 @@ function CompleteOnboarding({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="font-semibold"
             disabled={isBusy}
             onClick={discard}
