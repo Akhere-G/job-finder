@@ -133,6 +133,34 @@ describe("job results", () => {
     expect(container.textContent).not.toContain("%");
   });
 
+  it("says how many more times the employer listed the same posting", async () => {
+    respond([
+      { ...job, collapsedCount: 2 },
+      {
+        ...job,
+        jobId: "10000000-0000-4000-8000-000000000003",
+        collapsedCount: 1,
+      },
+      {
+        ...job,
+        jobId: "10000000-0000-4000-8000-000000000004",
+      },
+    ]);
+
+    render(await JobResults({ criteria }));
+
+    const cards = screen
+      .getAllByRole("listitem")
+      .filter((item) => item.querySelector("h2"));
+    expect(cards[0].textContent).toContain(
+      "Also listed 2 more times by this employer",
+    );
+    expect(cards[1].textContent).toContain(
+      "Also listed 1 more time by this employer",
+    );
+    expect(cards[2].textContent).not.toContain("Also listed");
+  });
+
   it("shows no application controls to a guest", async () => {
     respond([job]);
 
