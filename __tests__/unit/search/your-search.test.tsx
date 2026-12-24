@@ -1,7 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { YourSearch } from "@/app/jobs/your-search";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
+import { DEFAULT_RESULT_VIEW } from "@/lib/search/result-view";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 afterEach(cleanup);
 
@@ -21,7 +24,13 @@ describe("your search", () => {
       skills: ["Go"],
     });
 
-    render(<YourSearch criteria={criteria} saveAction={null} />);
+    render(
+      <YourSearch
+        criteria={criteria}
+        view={DEFAULT_RESULT_VIEW}
+        saveAction={null}
+      />,
+    );
 
     const section = screen.getByRole("region", { name: "Your search" });
     expect(rows(section)).toEqual([

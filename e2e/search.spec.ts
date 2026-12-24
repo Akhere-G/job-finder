@@ -87,21 +87,22 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   );
   await editSearch.press("Enter");
   await expect(page).toHaveURL(/\/search\?/);
+  const searchForm = page.getByRole("form", { name: "Search criteria" });
   for (const token of ["Backend Engineer", "Platform Engineer", "typescript"]) {
     await expect(
       page.getByRole("button", { name: `Remove ${token}` }),
     ).toBeVisible();
   }
-  await expect(page.getByLabel("Location")).toHaveValue("london");
-  await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
-  await expect(page.getByLabel("Years of experience (optional)")).toHaveValue(
-    "0",
-  );
-  await expect(page.getByLabel("Minimum salary (optional)")).toHaveValue(
+  await expect(searchForm.getByLabel("Location")).toHaveValue("london");
+  await expect(searchForm.getByLabel("Work mode")).toHaveValue("hybrid");
+  await expect(
+    searchForm.getByLabel("Years of experience (optional)"),
+  ).toHaveValue("0");
+  await expect(searchForm.getByLabel("Minimum salary (optional)")).toHaveValue(
     "65000",
   );
-  await expect(page.getByLabel("Salary period")).toHaveValue("year");
-  await expect(page.getByLabel("Currency")).toHaveValue("GBP");
+  await expect(searchForm.getByLabel("Salary period")).toHaveValue("year");
+  await expect(searchForm.getByLabel("Currency")).toHaveValue("GBP");
 });
 
 test("validation has no WCAG AA violations or horizontal overflow at 320 px", async ({
