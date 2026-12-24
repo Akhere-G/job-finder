@@ -13,6 +13,13 @@ const APPLICATIONS_PATH = "/api/applications";
 export const SAVED_JOBS_PAGE_SIZE = 20;
 export const TRACKED_JOBS_PAGE_SIZE = 20;
 
+const salarySchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  currency: z.string(),
+  period: z.enum(["year", "day", "hour"]),
+});
+
 const savedApplicationSchema = z.object({
   jobId: z.uuid(),
   status: z.enum(APPLICATION_STATUSES),
@@ -20,6 +27,10 @@ const savedApplicationSchema = z.object({
   jobClosed: z.boolean(),
   title: z.string(),
   company: z.object({ id: z.uuid(), name: z.string() }),
+  location: z.string().nullable(),
+  salary: salarySchema.nullable(),
+  applyUrl: z.url({ protocol: /^https$/ }).nullable(),
+  lastCheckedAt: z.iso.datetime(),
 });
 
 const savedApplicationsPageSchema = z.object({

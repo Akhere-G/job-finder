@@ -59,6 +59,8 @@ export function runResult(overrides: Partial<RunResult> = {}): RunResult {
     ],
     missingInformation: ["Job seniority unknown"],
     jobClosed: false,
+    applyUrl: "https://job-boards.greenhouse.io/acme/jobs/1",
+    lastCheckedAt: new Date(COMPLETED_AT),
     application: null,
     ...overrides,
   };

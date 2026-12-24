@@ -114,25 +114,32 @@ describe("job results", () => {
     );
     expect(
       Array.from(
-        screen.getAllByRole("heading", { level: 2 }),
+        screen.getAllByRole("heading", { level: 3 }),
         (h) => h.textContent,
       ),
     ).toEqual(["Backend Engineer", "Platform Engineer"]);
+    expect(
+      within(screen.getByRole("list", { name: "Ranked jobs" })).getAllByText(
+        "Best match",
+      ),
+    ).toHaveLength(1);
+    const chips = screen.getAllByRole("list", { name: "Why it fits" })[0];
+    expect(
+      Array.from(chips.querySelectorAll("li"), (li) => li.textContent),
+    ).toEqual(job.reasons);
     for (const copy of [
       "Acme Engineering",
       "London, UK",
       "Hybrid",
       "£52,000–£65,000 per year",
       job.fitSummary,
-      job.reasons[0],
-      job.missingInformation[0],
-      "Ashby",
       "Location not stated",
       "Work mode not listed",
       "Salary not listed",
     ]) {
       expect(screen.getAllByText(copy).length).toBeGreaterThan(0);
     }
+    expect(screen.getAllByText(/Source: Ashby/).length).toBe(2);
     for (const timestamp of [firstSeenAt, lastCheckedAt, laterCheckAt]) {
       expect(
         container.querySelector(`time[datetime="${timestamp}"]`),
@@ -145,6 +152,17 @@ describe("job results", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(container.textContent).not.toContain("%");
+  });
+
+  it("links each job to its detail with the search that found it", async () => {
+    respond([job]);
+
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
+
+    const link = screen.getByRole("link", { name: /View job/ });
+    expect(link.getAttribute("href")).toBe(
+      `/jobs/${job.jobId}?roles=Backend+Engineer&location=london&workMode=hybrid`,
+    );
   });
 
   it("says how many more times the employer listed the same posting", async () => {
@@ -165,7 +183,7 @@ describe("job results", () => {
 
     const cards = screen
       .getAllByRole("listitem")
-      .filter((item) => item.querySelector("h2"));
+      .filter((item) => item.querySelector("h3"));
     expect(cards[0].textContent).toContain(
       "Also listed 2 more times by this employer",
     );
@@ -194,10 +212,10 @@ describe("job results", () => {
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
-    const status = screen.getByRole("combobox", {
-      name: `Application status for ${job.title} at ${job.company.name}`,
-    });
-    expect(status instanceof HTMLSelectElement && status.value).toBe("applied");
+    expect(screen.getByText("Applied")).toBeTruthy();
+    expect(
+      screen.queryByRole("combobox", { name: /Application status/ }),
+    ).toBeNull();
     expect(
       screen
         .getByRole("button", {
@@ -252,7 +270,7 @@ describe("job results", () => {
       "href",
       expect.stringContaining(resultsHref(criteria, { ...view, page: 2 })),
     );
-    const headings = screen.getAllByRole("heading", { level: 2 });
+    const headings = screen.getAllByRole("heading", { level: 3 });
     expect(headings.map((heading) => heading.id)).toEqual([
       "result-0",
       "result-1",
@@ -302,10 +320,13 @@ describe("job results", () => {
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
-    const empty = screen.getByText(/No roles meet all your criteria yet/);
-    expect(empty.textContent).toBe(
-      "No roles meet all your criteria yet. BuzzScout searches 36 UK tech employers. Try broadening a filter.",
-    );
+    expect(
+      screen.getByRole("heading", {
+        name: "No roles meet all your criteria yet.",
+      }),
+    ).toBeTruthy();
+    const empty = screen.getByText(/BuzzScout searches/);
+    expect(empty.textContent).toBe("BuzzScout searches 36 UK tech employers.");
     expect(
       within(empty).getByRole("link", { name: "36 UK tech employers" }),
     ).toHaveProperty("pathname", "/employers");
@@ -317,10 +338,13 @@ describe("job results", () => {
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     expect(
-      screen.getByText(
-        "No roles meet all your criteria yet. Try broadening a filter.",
-      ),
+      screen.getByRole("heading", {
+        name: "No roles meet all your criteria yet.",
+      }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Edit search" }).getAttribute("href"),
+    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
     expect(screen.queryByRole("link", { name: /UK tech employer/ })).toBeNull();
   });
 
@@ -344,9 +368,9 @@ describe("job results", () => {
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
-    expect(
-      screen.getByText("We couldn't load results. Try again."),
-    ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "We couldn't load results just now. Your search is still here.",
+    );
     expect(screen.queryByText(/private diagnostic/)).toBeNull();
     expect(
       screen.getByRole("link", { name: "Try again" }).getAttribute("href"),

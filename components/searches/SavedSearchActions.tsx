@@ -1,8 +1,10 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import {
   deleteSavedSearch,
@@ -12,6 +14,7 @@ import {
 import { isUnfinished, waitForRun } from "./wait-for-run";
 
 type SearchStatus = "active" | "paused" | "archived";
+type ButtonVariant = "primary" | "secondary" | "ghost";
 type StatusChange = { to: SearchStatus; verb: string; done: string };
 
 const UPDATING_MESSAGE =
@@ -45,11 +48,14 @@ export function SavedSearchActions({
   searchId,
   name,
   status,
+  layout = "detail",
 }: {
   searchId: string;
   name: string;
   status: SearchStatus;
+  layout?: "list" | "detail";
 }) {
+  const isList = layout === "list";
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -79,7 +85,7 @@ export function SavedSearchActions({
     const outcome = await runSavedSearchNow(searchId, idempotencyKey);
     if (outcome.kind === "limited") {
       return finishRunning(
-        "You’ve run this search too often. Try again later.",
+        "You’ve used Run now 10 times this hour. Try again later.",
       );
     }
     if (outcome.kind === "unavailable") {
@@ -121,21 +127,23 @@ export function SavedSearchActions({
     router.refresh();
   }
 
-  function statusButton(change: StatusChange) {
+  function statusButton(change: StatusChange, variant: ButtonVariant) {
     const label = change.verb[0].toUpperCase() + change.verb.slice(1);
     return (
       <Button
         key={change.verb}
         type="button"
-        variant="secondary"
+        variant={variant}
+        size={isList ? "sm" : "default"}
         disabled={isBusy}
         onClick={() => changeStatus(change)}
       >
-        {label}
-        <span className="sr-only"> {name}</span>
+        {label} <span className="sr-only">{name}</span>
       </Button>
     );
   }
+
+  const size = isList ? "sm" : "default";
 
   return (
     <div className="grid gap-2">
@@ -143,72 +151,82 @@ export function SavedSearchActions({
         {status === "active" && (
           <Button
             type="button"
-            className="border-(--primary-border)"
+            variant={isList ? "secondary" : "primary"}
+            size={size}
             disabled={isBusy}
             onClick={() => runNow(crypto.randomUUID())}
           >
-            {isRunning ? "Running…" : "Run now"}
-            <span className="sr-only"> {name}</span>
+            {isRunning ? "Running…" : "Run now"}{" "}
+            <span className="sr-only">{name}</span>
           </Button>
         )}
         {status === "active" && retryKey && (
           <Button
             type="button"
             variant="secondary"
+            size={size}
             disabled={isBusy}
             onClick={() => runNow(retryKey)}
           >
-            Try again<span className="sr-only"> running {name}</span>
+            Try again <span className="sr-only">running {name}</span>
           </Button>
         )}
-        {status !== "archived" && (
-          <Button asChild variant="secondary">
-            <Link href={`/searches/${searchId}#edit`}>
-              Edit<span className="sr-only"> {name}</span>
-            </Link>
-          </Button>
-        )}
-        {status === "active" && statusButton(PAUSE)}
-        {status === "paused" && statusButton(RESUME)}
-        {status !== "archived" && statusButton(ARCHIVE)}
-        {status === "archived" && statusButton(RESTORE)}
-        {status === "archived" && !isConfirmingDelete && (
+        {status === "active" &&
+          statusButton(PAUSE, isList ? "ghost" : "secondary")}
+        {status === "paused" &&
+          statusButton(RESUME, isList ? "secondary" : "primary")}
+        {!isList && status !== "archived" && statusButton(ARCHIVE, "ghost")}
+        {status === "archived" && statusButton(RESTORE, "secondary")}
+        {!isList && !isConfirmingDelete && (
           <Button
             type="button"
             variant="ghost"
-            className="underline underline-offset-4"
             disabled={isBusy}
             onClick={() => setIsConfirmingDelete(true)}
           >
-            Delete…<span className="sr-only"> {name}</span>
+            Delete <span className="sr-only">{name}</span>
           </Button>
+        )}
+        {isList && (
+          <Link
+            href={`/searches/${searchId}`}
+            className="inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-primary-border decoration-2 underline-offset-4"
+          >
+            Open <span className="sr-only">{name}</span>
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         )}
       </div>
       {isConfirmingDelete && (
-        <div
-          role="group"
-          aria-label={`Delete ${name}`}
-          className="grid gap-2 rounded-lg border border-divider bg-surface p-3"
+        <Banner
+          tone="error"
+          role={null}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                disabled={isBusy}
+                onClick={confirmDelete}
+              >
+                Delete search
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsConfirmingDelete(false)}
+              >
+                Keep it
+              </Button>
+            </>
+          }
         >
-          <p>
-            Delete {name}? Its runs and results are removed. This can’t be
-            undone.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={isBusy} onClick={confirmDelete}>
-              Delete search
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsConfirmingDelete(false)}
-            >
-              Keep search
-            </Button>
-          </div>
-        </div>
+          <p>Delete “{name}” and its run history? This can’t be undone.</p>
+        </Banner>
       )}
-      <p role="status" className="text-sm text-muted [overflow-wrap:anywhere]">
+      <p role="status" className="text-sm [overflow-wrap:anywhere]">
         {message}
       </p>
     </div>

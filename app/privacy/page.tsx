@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHero } from "@/components/ui/page-hero";
+import { SectionRow } from "@/components/ui/section-row";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -10,27 +12,25 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <article className="site-content max-w-3xl py-10 sm:py-16">
-      <header className="border-b border-divider pb-6">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Privacy
-        </h1>
-        <p className="mt-3 text-muted">
-          Effective <time dateTime="2026-12-24">24 December 2026</time>
-        </p>
-      </header>
+    <article className="site-content pb-10">
+      <PageHero
+        title="Privacy"
+        lede={
+          <>
+            Effective <time dateTime="2026-12-24">24 December 2026</time>
+          </>
+        }
+      />
 
-      <div className="grid gap-8 pt-6 leading-relaxed">
-        <section>
-          <h2 className="mb-2 text-xl font-semibold">Who we are</h2>
+      <div className="max-w-[70ch] leading-relaxed">
+        <SectionRow heading="Who we are">
           <p>
             BuzzScout is the data controller. We help people aged 16 or over
             find UK tech roles from selected public employer job boards.
           </p>
-        </section>
+        </SectionRow>
 
-        <section>
-          <h2 className="mb-2 text-xl font-semibold">What we use</h2>
+        <SectionRow heading="What we use">
           <dl className="grid gap-4">
             <div>
               <dt className="font-semibold">Guest search</dt>
@@ -112,12 +112,9 @@ export default function PrivacyPage() {
             Our lawful basis for running and securing the service is legitimate
             interests. Our lawful basis for account features is contract.
           </p>
-        </section>
+        </SectionRow>
 
-        <section>
-          <h2 className="mb-2 text-xl font-semibold">
-            Who processes the information
-          </h2>
+        <SectionRow heading="Who processes the information">
           <p>
             For the beta, Google Cloud hosts BuzzScout in Belgium and provides
             request logging. Neon stores the jobs catalogue and account data in
@@ -137,12 +134,9 @@ export default function PrivacyPage() {
             If you follow a job’s apply link, the employer or job board handles
             the information you give them under their own privacy notice.
           </p>
-        </section>
+        </SectionRow>
 
-        <section>
-          <h2 className="mb-2 text-xl font-semibold">
-            Your choices and rights
-          </h2>
+        <SectionRow heading="Your choices and rights">
           <p>
             You have the right to object to how we use your personal information
             on the basis of legitimate interests.
@@ -179,7 +173,7 @@ export default function PrivacyPage() {
           <p className="mt-3">
             We update this notice when our use of your information changes.
           </p>
-        </section>
+        </SectionRow>
       </div>
     </article>
   );

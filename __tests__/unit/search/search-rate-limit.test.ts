@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUpstash } from "../../helpers/mock-upstash";
@@ -194,5 +195,13 @@ describe("guest search rate limiting", () => {
       (await search(CLIENT_IP, `${RESULTS_URL}&workMode=invalid`)).status,
     ).toBe(200);
     expect(fetchUpstash).not.toHaveBeenCalled();
+  });
+
+  it("counts a job detail view that carries search criteria against the same limit", async () => {
+    const { config } = await import("@/proxy");
+    const detailUrl =
+      "https://buzzscout.example/jobs/10000000-0000-4000-8000-000000000001?roles=Backend+Engineer";
+
+    expect(unstable_doesMiddlewareMatch({ config, url: detailUrl })).toBe(true);
   });
 });

@@ -13,7 +13,11 @@ export default function ApplicationsPage({
   searchParams,
 }: PageProps<"/applications">) {
   return (
-    <SignedInPage path="/applications" title="Applications">
+    <SignedInPage
+      path="/applications"
+      title="Applications"
+      lede="A private record of what you’ve done. Statuses are yours to set."
+    >
       {async (user) => {
         const status = parseTrackerStatus((await searchParams).status);
         return (

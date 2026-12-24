@@ -1,13 +1,23 @@
-import { BackToResults } from "../job-presentation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function JobNotFound() {
   return (
-    <div className="site-content grid justify-items-start gap-3 py-8 sm:py-12">
-      <h1 className="text-4xl leading-tight font-bold tracking-tight">
-        Job not found
-      </h1>
-      <p>We couldn&apos;t find this role in BuzzScout.</p>
-      <BackToResults />
+    <div className="site-content pt-6">
+      <EmptyState
+        title="We can't find that job."
+        headingLevel={1}
+        actions={
+          <Button asChild>
+            <Link href="/jobs">Back to results</Link>
+          </Button>
+        }
+      >
+        <p className="text-muted">
+          The link may be wrong or the role has been removed.
+        </p>
+      </EmptyState>
     </div>
   );
 }

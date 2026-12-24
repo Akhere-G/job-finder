@@ -2,15 +2,17 @@ import { cn } from "cn";
 
 type ReasonChipsProps = {
   reasons: string[];
+  label?: string;
   className?: string;
 };
 
-function ReasonChips({ reasons, className }: ReasonChipsProps) {
+function ReasonChips({ reasons, label, className }: ReasonChipsProps) {
   if (reasons.length === 0) return null;
 
   return (
     <ul
       role="list"
+      aria-label={label}
       data-slot="reason-chips"
       className={cn("m-0 flex list-none flex-wrap gap-1.5 p-0", className)}
     >

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AuthPage from "@/components/auth/AuthPage";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="site-content max-w-120 py-8 sm:py-16">
+    <AuthPage>
       <ForgotPasswordForm />
-    </div>
+    </AuthPage>
   );
 }
