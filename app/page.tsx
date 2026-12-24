@@ -1,7 +1,8 @@
-import { ArrowRight, Check, Laptop, MapPin } from "lucide-react";
+import { ArrowRight, Laptop, MapPin } from "lucide-react";
 import Link from "next/link";
 import { ExampleTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TickList } from "@/components/ui/tick-list";
 
 const HOW_IT_WORKS_ID = "how-it-works";
 
@@ -182,23 +183,7 @@ export default function Home() {
             Your criteria decide the ranking — nothing else.
           </p>
         </div>
-        <ul role="list" className="grid gap-3.5">
-          {controls.map((control) => (
-            <li key={control.title} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-primary-soft"
-              >
-                <Check className="size-3.5" strokeWidth={3.2} />
-              </span>
-              <p>
-                <b>{control.title}</b>
-                <br />
-                <span className="text-muted">{control.body}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <TickList items={controls} />
       </section>
     </div>
   );
