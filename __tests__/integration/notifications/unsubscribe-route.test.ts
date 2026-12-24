@@ -66,10 +66,7 @@ describe("GET /api/unsubscribe", () => {
     const search = await createDigestSearch();
     const token = createUnsubscribeToken(SECRET, search.id);
     const tampered = `${token.slice(0, -2)}${token.endsWith("AA") ? "BB" : "AA"}`;
-    const foreign = createUnsubscribeToken(
-      "v".repeat(40),
-      search.id,
-    );
+    const foreign = createUnsubscribeToken("v".repeat(40), search.id);
 
     for (const candidate of [null, "", tampered, foreign]) {
       const response = await unsubscribe(candidate);
