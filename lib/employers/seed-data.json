@@ -560,7 +560,7 @@
     "name": "Helsing",
     "websiteUrl": "https://helsing.ai",
     "boards": [
-      { "provider": "greenhouse", "region": "global", "boardToken": "helsing" }
+      { "provider": "ashby", "region": "global", "boardToken": "helsing" }
     ]
   },
   {
