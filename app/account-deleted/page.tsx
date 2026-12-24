@@ -21,7 +21,7 @@ export default function AccountDeletedPage() {
         <Button asChild className="border-(--primary-border) px-4">
           <Link href="/sign-in">Sign in</Link>
         </Button>
-        <Button asChild variant="outline" className="px-4">
+        <Button asChild variant="secondary" className="px-4">
           <Link href="/search">Search jobs</Link>
         </Button>
       </div>

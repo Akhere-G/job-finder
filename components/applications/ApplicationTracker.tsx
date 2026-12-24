@@ -184,7 +184,7 @@ export function ApplicationTracker({
       {nextCursor && (
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           className="mt-4"
           disabled={isLoadingMore}
           onClick={showMore}

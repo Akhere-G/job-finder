@@ -71,7 +71,7 @@ export default function ModalDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-4">
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-[rgba(33,27,18,0.45)] p-4">
       <div
         ref={dialogRef}
         role="dialog"
@@ -79,9 +79,9 @@ export default function ModalDialog({
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="grid w-full max-w-md gap-4 rounded-xl border border-divider bg-surface p-5 shadow-lg [overflow-wrap:anywhere] sm:p-6"
+        className="grid max-h-[calc(100vh-2rem)] w-full max-w-120 gap-4 overflow-auto rounded-[10px] border border-divider bg-surface p-6 [overflow-wrap:anywhere]"
       >
-        <h2 id={titleId} className="text-xl leading-tight font-bold">
+        <h2 id={titleId} className="m-0 text-section font-extrabold">
           {title}
         </h2>
         {children}

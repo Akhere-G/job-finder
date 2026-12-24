@@ -118,22 +118,21 @@ test.describe("home page smoke", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
 
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Search" })
-      .click();
+    const menu = page.getByRole("banner").getByRole("button", { name: "Menu" });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await menu.click();
+    await nav.getByRole("link", { name: "New search" }).click();
     await expect(page).toHaveURL(/\/search$/);
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Search" }),
-    ).toHaveAttribute("aria-current", "page");
+    await menu.click();
+    await expect(nav.getByRole("link", { name: "New search" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }),
     ).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Saved" })
-      .click();
+    await nav.getByRole("link", { name: "Saved", exact: true }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Saved jobs" }),
     ).toBeVisible();

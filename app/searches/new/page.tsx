@@ -11,7 +11,7 @@ import {
 const NEW_SEARCH_PATH = "/searches/new";
 
 export const metadata: Metadata = {
-  title: "New search",
+  title: "New saved search",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
@@ -30,7 +30,7 @@ export default function NewSearchPage(props: PageProps<"/searches/new">) {
   return (
     <div className="site-content max-w-168 py-8 sm:py-12">
       <h1 className="mb-6 text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-        New search
+        New saved search
       </h1>
       <Suspense fallback={<p role="status">Loading…</p>}>
         <NewSearch {...props} />

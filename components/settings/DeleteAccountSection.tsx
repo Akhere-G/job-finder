@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 import FormField from "@/components/FormField";
-import ModalDialog from "@/components/ModalDialog";
+import ModalDialog from "@/components/ui/modal-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { clearOnboardingDraft } from "@/lib/accounts/onboarding-draft";
@@ -102,7 +102,7 @@ export default function DeleteAccountSection({
         <Button
           ref={openerRef}
           type="button"
-          variant="destructive"
+          variant="danger"
           onClick={() => setIsOpen(true)}
         >
           Delete account
@@ -152,13 +152,13 @@ export default function DeleteAccountSection({
             <div className="flex flex-wrap justify-end gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 disabled={isDeleting}
                 onClick={close}
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="destructive" disabled={isDeleting}>
+              <Button type="submit" variant="danger" disabled={isDeleting}>
                 Delete my account
               </Button>
             </div>

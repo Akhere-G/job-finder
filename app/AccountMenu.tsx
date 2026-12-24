@@ -6,11 +6,15 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { authClient } from "@/lib/auth/client";
 
 const itemClass =
-  "flex min-h-11 w-full items-center rounded-md px-3 text-start text-sm font-semibold hover:bg-background";
+  "flex min-h-11 w-full cursor-pointer items-center rounded-lg px-3 text-start no-underline hover:bg-primary-wash disabled:cursor-not-allowed disabled:opacity-55";
 
-export default function AccountMenu() {
+function initialOf(email: string): string {
+  return email.charAt(0).toUpperCase();
+}
+
+export default function AccountMenu({ email }: { email: string }) {
   const router = useRouter();
-  const menuId = useId();
+  const popupId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -20,9 +24,11 @@ export default function AccountMenu() {
   useEffect(() => {
     if (!isOpen) return;
     function closeOnOutsidePress(event: PointerEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
+      const target = event.target;
+      if (target instanceof Node && containerRef.current?.contains(target)) {
+        return;
       }
+      setIsOpen(false);
     }
     document.addEventListener("pointerdown", closeOnOutsidePress);
     return () =>
@@ -48,32 +54,39 @@ export default function AccountMenu() {
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="relative ms-auto"
-      onKeyDown={closeOnEscape}
-    >
+    <div ref={containerRef} onKeyDown={closeOnEscape}>
       <button
         ref={triggerRef}
         type="button"
+        aria-label="Account menu"
         aria-expanded={isOpen}
-        aria-controls={menuId}
+        aria-controls={popupId}
         onClick={() => setIsOpen((open) => !open)}
-        className="hover:bg-background aria-expanded:bg-accent inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold"
+        className="border-divider bg-primary-soft inline-flex size-11 cursor-pointer items-center justify-center rounded-full border font-bold"
       >
-        Account
+        {initialOf(email)}
       </button>
       {isOpen && (
         <div
-          id={menuId}
-          className="border-divider bg-surface absolute end-0 top-full z-10 mt-1 grid min-w-44 gap-1 rounded-md border p-1 shadow-md"
+          id={popupId}
+          className="border-divider bg-surface absolute end-4 top-full z-10 mt-1 w-max max-w-[calc(100%-2rem)] min-w-50 rounded-[0.625rem] border p-1.5 shadow-[0_4px_12px_rgb(33_27_18/0.1)] sm:end-8"
         >
+          <p className="text-muted mx-3 mt-1.5 mb-2 text-[0.8125rem] wrap-anywhere">
+            Signed in as {email}
+          </p>
           <Link
             href="/settings"
             className={itemClass}
             onClick={() => setIsOpen(false)}
           >
             Settings
+          </Link>
+          <Link
+            href="/privacy"
+            className={itemClass}
+            onClick={() => setIsOpen(false)}
+          >
+            Privacy
           </Link>
           <button
             type="button"
