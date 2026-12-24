@@ -5,6 +5,11 @@ export const API_ERRORS = {
     status: 403,
     message: "This request did not come from BuzzScout.",
   },
+  INVALID_CLIENT: {
+    status: 403,
+    message: "We couldn't verify this request. Try again later.",
+  },
+  NOT_FOUND: { status: 404, message: "That page was not found." },
   PROFILE_NOT_FOUND: { status: 404, message: "You have no profile yet." },
   JOB_NOT_FOUND: { status: 404, message: "That job was not found." },
   APPLICATION_NOT_FOUND: {
@@ -53,10 +58,32 @@ export const API_ERRORS = {
     status: 413,
     message: "The request body is too large.",
   },
+  UNSUPPORTED_MEDIA_TYPE: {
+    status: 415,
+    message: "Upload a PDF or Word (.docx) file.",
+  },
   INVALID_FIELD: { status: 422, message: "Check the highlighted fields." },
+  CV_ENCRYPTED: {
+    status: 422,
+    message: "Remove the password from your CV and try again.",
+  },
+  CV_NO_TEXT: {
+    status: 422,
+    message:
+      "We couldn't find any text in your CV. If it is a scan, upload a version with selectable text.",
+  },
+  CV_UNREADABLE: {
+    status: 422,
+    message:
+      "We couldn't read that file. Try saving it again as a PDF or .docx.",
+  },
   RATE_LIMITED: {
     status: 429,
     message: "You have made too many requests. Try again later.",
+  },
+  RATE_LIMIT_UNAVAILABLE: {
+    status: 503,
+    message: "BuzzScout is temporarily unavailable. Try again.",
   },
   DATABASE_UNAVAILABLE: {
     status: 503,
