@@ -71,9 +71,7 @@ describe("saved search actions", () => {
     expect(screen.getByRole("button", { name: /Run now/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Pause/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Archive/ })).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: /Edit/ }).getAttribute("href"),
-    ).toBe(`/searches/${SEARCH_ID}#edit`);
+    expect(screen.getByRole("button", { name: /Delete/ })).toBeTruthy();
     cleanup();
 
     renderActions("paused");
@@ -84,7 +82,22 @@ describe("saved search actions", () => {
     renderActions("archived");
     expect(screen.getByRole("button", { name: /Restore/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Delete/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Edit/ })).toBeNull();
+  });
+
+  it("offers only the quick actions on the list", () => {
+    render(
+      <SavedSearchActions
+        searchId={SEARCH_ID}
+        name={SEARCH_NAME}
+        status="active"
+        layout="list"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /Run now/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Pause/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Archive/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
   });
 
   it("shows a pending state while a queued run works and announces when results are ready", async () => {
@@ -159,7 +172,9 @@ describe("saved search actions", () => {
     renderActions("active");
 
     press(/Run now/);
-    expect(await screen.findByText(/run this search too often/i)).toBeTruthy();
+    expect(
+      await screen.findByText(/used Run now 10 times this hour/i),
+    ).toBeTruthy();
 
     fetchMock.mockRejectedValueOnce(new TypeError("offline"));
     press(/Run now/);
@@ -210,7 +225,7 @@ describe("saved search actions", () => {
 
     expect(screen.getByText(/can.t be undone/i)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
-    press("Keep search");
+    press("Keep it");
     expect(screen.queryByText(/can.t be undone/i)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });

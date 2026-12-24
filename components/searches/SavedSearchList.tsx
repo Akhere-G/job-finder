@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { JobTime } from "@/app/jobs/job-presentation";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import { summariseCriteria } from "@/lib/searches/criteria-summary";
+import { topMatches } from "./match-count";
 import { SavedSearchActions } from "./SavedSearchActions";
+import { SearchStatusBadge } from "./SearchStatusBadge";
 
 export type ListedSearch = {
   id: string;
   name: string;
   status: "active" | "paused" | "archived";
+  alertsEnabled: boolean;
   criteria: SearchCriteria;
   latestRun: {
     status: string;
@@ -17,58 +23,53 @@ export type ListedSearch = {
   } | null;
 };
 
-const STATUS_LABELS = {
-  active: "Active",
-  paused: "Paused",
-  archived: "Archived",
-} as const;
-
 function LastRun({ latestRun }: Pick<ListedSearch, "latestRun">) {
-  if (!latestRun?.completedAt) {
-    return <span>Not run yet</span>;
-  }
-  const count = latestRun.resultCount ?? 0;
+  if (!latestRun?.completedAt) return <>Not run yet</>;
   return (
     <>
-      <span>
-        Last run <JobTime value={latestRun.completedAt} />
-      </span>
-      <span>
-        {count} {count === 1 ? "result" : "results"}
-      </span>
+      Last run <JobTime value={latestRun.completedAt} /> ·{" "}
+      {topMatches(latestRun.resultCount ?? 0)}
       {latestRun.partialCoverage && (
-        <span>Some employers couldn’t be checked just now.</span>
+        <> · Some employers couldn’t be checked for this run.</>
       )}
     </>
   );
 }
 
-function SearchCard({ search }: { search: ListedSearch }) {
+function SearchRow({ search }: { search: ListedSearch }) {
+  const [roles, ...rest] = summariseCriteria(search.criteria);
   return (
-    <li className="grid gap-3 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-xl leading-tight font-bold [overflow-wrap:anywhere]">
-          <Link
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-            href={`/searches/${search.id}`}
-          >
-            {search.name}
-          </Link>
-        </h2>
-        <span className="rounded-full border border-divider px-2 text-sm font-semibold">
-          {STATUS_LABELS[search.status]}
-        </span>
+    <li className="grid gap-2.5 border-t border-divider px-4 py-4.5 last:border-b sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h3 className="text-row-title font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">
+            <Link
+              href={`/searches/${search.id}`}
+              className="no-underline hover:underline"
+            >
+              {search.name}
+            </Link>
+          </h3>
+          <SearchStatusBadge status={search.status} />
+          {search.alertsEnabled && (
+            <Badge tone="outline">Email digest on</Badge>
+          )}
+        </div>
+        <p className="mt-1 [overflow-wrap:anywhere]">{roles}</p>
+        {rest.length > 0 && (
+          <p className="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">
+            {rest.join(" · ")}
+          </p>
+        )}
+        <p className="mt-1.5 text-[0.8125rem] text-muted">
+          <LastRun latestRun={search.latestRun} />
+        </p>
       </div>
-      <p className="text-muted [overflow-wrap:anywhere]">
-        {summariseCriteria(search.criteria).join(" · ")}
-      </p>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-        <LastRun latestRun={search.latestRun} />
-      </p>
       <SavedSearchActions
         searchId={search.id}
         name={search.name}
         status={search.status}
+        layout="list"
       />
     </li>
   );
@@ -80,42 +81,38 @@ export function SavedSearchList({ searches }: { searches: ListedSearch[] }) {
 
   if (searches.length === 0) {
     return (
-      <div className="grid justify-items-center gap-2 rounded-xl border border-divider bg-surface px-4 py-8 text-center sm:py-12">
-        <h2 className="text-xl font-bold">No saved searches yet.</h2>
-        <p className="max-w-sm text-muted">
-          Save a search to see its latest matches here.
+      <EmptyState
+        title="No saved searches yet."
+        actions={
+          <Button asChild>
+            <Link href="/searches/new">Create a search</Link>
+          </Button>
+        }
+      >
+        <p className="text-muted">
+          Save a search to get matches without filling the form again.
         </p>
-        <Link
-          className="mt-3 inline-flex min-h-11 items-center rounded-md border border-(--primary-border) px-4 font-semibold"
-          href="/searches/new"
-        >
-          Create a search
-        </Link>
-      </div>
+      </EmptyState>
     );
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-5">
       {current.length > 0 && (
-        <ul className="grid gap-4" role="list" aria-label="Saved searches">
+        <ul role="list" aria-label="Saved searches">
           {current.map((search) => (
-            <SearchCard key={search.id} search={search} />
+            <SearchRow key={search.id} search={search} />
           ))}
         </ul>
       )}
       {archived.length > 0 && (
-        <details>
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">
-            Archived searches ({archived.length})
+        <details className="border-t border-divider pt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold">
+            Archived ({archived.length})
           </summary>
-          <ul
-            className="mt-3 grid gap-4"
-            role="list"
-            aria-label="Archived searches"
-          >
+          <ul role="list" aria-label="Archived searches">
             {archived.map((search) => (
-              <SearchCard key={search.id} search={search} />
+              <SearchRow key={search.id} search={search} />
             ))}
           </ul>
         </details>
