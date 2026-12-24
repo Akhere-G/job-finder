@@ -17,7 +17,7 @@ describe("back to results", () => {
 
     expect(
       screen
-        .getByRole("link", { name: "Back to results" })
+        .getByRole("link", { name: /Back to Backend Engineer results/ })
         .getAttribute("href"),
     ).toBe("/jobs?roles=Backend+Engineer&location=london&workMode=hybrid");
   });
