@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
+import { CvExtractionError } from "@/lib/cv/cv-extraction-error";
 import { createCvImportHandler } from "@/lib/cv/cv-import-route";
 import { MAX_CV_BYTES, MAX_CV_TEXT_CHARS } from "@/lib/cv/cv-limits";
 import {
@@ -23,6 +24,14 @@ type Allowance = Awaited<ReturnType<HandlerDeps["checkLimit"]>>;
 
 const USER_ID = "0b6f1c2e-5d4a-4f7e-9a1b-3c8d2e4f6a10";
 const SPOOFED_USER_ID = "7e2d9a4c-1f3b-4c6d-8e5a-9b0c1d2e3f40";
+const KNOWN_NAMES = ["Alex Example", "Alex", "Example"];
+const SESSION_USER = { id: USER_ID, knownNames: KNOWN_NAMES };
+const SUGGESTION = {
+  roles: [{ title: "Backend Engineer", yearsExperience: 4 }],
+  skills: ["TypeScript", "PostgreSQL"],
+  location: "london" as const,
+  workMode: "hybrid" as const,
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const RETRY_AFTER_SECONDS = 120;
 const MEBIBYTE = 1024 * 1024;
@@ -34,7 +43,7 @@ type ErrorBody = {
   meta: { requestId: string };
 };
 type SuccessBody = {
-  data: { characterCount: number; truncated: boolean };
+  data: { suggestion: typeof SUGGESTION & { truncated: boolean } };
   meta: { requestId: string };
 };
 
@@ -42,15 +51,24 @@ function buildHandler(overrides: Partial<HandlerDeps> = {}) {
   const checkLimit = vi.fn<HandlerDeps["checkLimit"]>(
     async (): Promise<Allowance> => ({ status: "allowed" }),
   );
-  const getUserId = vi.fn<HandlerDeps["getUserId"]>(async () => null);
+  const getUser = vi.fn<HandlerDeps["getUser"]>(async () => null);
+  const extractSuggestion = vi.fn<HandlerDeps["extractSuggestion"]>(
+    async () => SUGGESTION,
+  );
   const deps: HandlerDeps = {
     enabled: true,
     trustedOrigin: TRUSTED_ORIGIN,
-    getUserId,
+    getUser,
     checkLimit,
+    extractSuggestion,
     ...overrides,
   };
-  return { handle: createCvImportHandler(deps), checkLimit, getUserId };
+  return {
+    handle: createCvImportHandler(deps),
+    checkLimit,
+    getUser,
+    extractSuggestion: deps.extractSuggestion,
+  };
 }
 
 async function readEnvelope<Body extends { meta: { requestId: string } }>(
@@ -107,7 +125,7 @@ function streamingRequest(totalBytes: number): Request {
 
 describe("POST /api/cv-imports", () => {
   it("answers 404 when CV import is turned off, before the origin or the limit", async () => {
-    const { handle, checkLimit, getUserId } = buildHandler({ enabled: false });
+    const { handle, checkLimit, getUser } = buildHandler({ enabled: false });
 
     const response = await handle(
       cvUploadRequest({ origin: "https://attacker.example" }),
@@ -115,7 +133,7 @@ describe("POST /api/cv-imports", () => {
 
     await expectError(response, 404, "NOT_FOUND");
     expect(checkLimit).not.toHaveBeenCalled();
-    expect(getUserId).not.toHaveBeenCalled();
+    expect(getUser).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -193,7 +211,7 @@ describe("POST /api/cv-imports", () => {
 
   it("keys a signed-in user's limit on the session user and ignores user IDs sent by the client", async () => {
     const { handle, checkLimit } = buildHandler({
-      getUserId: async () => USER_ID,
+      getUser: async () => SESSION_USER,
     });
 
     const response = await handle(
@@ -212,11 +230,11 @@ describe("POST /api/cv-imports", () => {
     );
   });
 
-  it.each<[string, string | null, CvFixture, string, string]>([
+  it.each<[string, typeof SESSION_USER | null, CvFixture, string, string]>([
     ["a guest's PDF", null, "text-cv.pdf", "cv.pdf", "application/pdf"],
     [
       "a signed-in user's DOCX",
-      USER_ID,
+      SESSION_USER,
       "text-cv.docx",
       "cv.docx",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -230,9 +248,11 @@ describe("POST /api/cv-imports", () => {
     ],
     ["a PDF with no extension or type", null, "text-cv.pdf", "cv", ""],
   ])(
-    "reads %s and answers only the character count, never the text",
-    async (_case, userId, fixture, name, type) => {
-      const { handle } = buildHandler({ getUserId: async () => userId });
+    "reads %s, extracts a suggestion from its text and never returns the text",
+    async (_case, user, fixture, name, type) => {
+      const { handle, extractSuggestion } = buildHandler({
+        getUser: async () => user,
+      });
 
       const response = await handle(
         cvUploadRequest({
@@ -243,23 +263,26 @@ describe("POST /api/cv-imports", () => {
       expect(response.status).toBe(200);
       const body = await readEnvelope<SuccessBody>(response);
       expect(body.data).toEqual({
-        characterCount: expect.any(Number),
-        truncated: false,
+        suggestion: { ...SUGGESTION, truncated: false },
       });
-      expect(body.data.characterCount).toBeGreaterThan(0);
       expect(JSON.stringify(body)).not.toContain(CANARY);
+      expect(extractSuggestion).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(CANARY),
+        user ? KNOWN_NAMES : [],
+      );
     },
   );
 
   it("says a long CV was truncated at the character cap", async () => {
-    const { handle } = buildHandler();
+    const { handle, extractSuggestion } = buildHandler();
 
     const response = await handle(uploadFixture("long-text-cv.pdf"));
 
     expect(response.status).toBe(200);
     const body = await readEnvelope<SuccessBody>(response);
-    expect(body.data.truncated).toBe(true);
-    expect(body.data.characterCount).toBeLessThanOrEqual(MAX_CV_TEXT_CHARS);
+    expect(body.data.suggestion.truncated).toBe(true);
+    const [text] = vi.mocked(extractSuggestion).mock.calls[0] ?? [""];
+    expect(text.length).toBeLessThanOrEqual(MAX_CV_TEXT_CHARS);
   });
 
   it("gives every response its own request ID", async () => {
@@ -469,9 +492,9 @@ describe("POST /api/cv-imports", () => {
       "We couldn't read that file. Try saving it again as a PDF or .docx.",
     ],
   ])(
-    "answers %s with %i %s and plain copy",
+    "answers %s with %i %s and plain copy, without calling the model",
     async (_case, bytes, status, code, message) => {
-      const { handle } = buildHandler();
+      const { handle, extractSuggestion } = buildHandler();
 
       const response = await handle(
         cvUploadRequest({ files: [fileEntry(bytes())] }),
@@ -479,6 +502,94 @@ describe("POST /api/cv-imports", () => {
 
       const body = await expectError(response, status, code);
       expect(body.error.message).toBe(message);
+      expect(extractSuggestion).not.toHaveBeenCalled();
     },
   );
+
+  it.each<[CvExtractionError["code"], number, string, string]>([
+    [
+      "throttled",
+      503,
+      "CV_EXTRACTION_UNAVAILABLE",
+      "We couldn't read your CV right now. Try again in a few minutes.",
+    ],
+    [
+      "timeout",
+      503,
+      "CV_EXTRACTION_UNAVAILABLE",
+      "We couldn't read your CV right now. Try again in a few minutes.",
+    ],
+    [
+      "unavailable",
+      503,
+      "CV_EXTRACTION_UNAVAILABLE",
+      "We couldn't read your CV right now. Try again in a few minutes.",
+    ],
+    [
+      "rejected",
+      502,
+      "CV_EXTRACTION_FAILED",
+      "We couldn't turn your CV into search criteria. Enter them yourself instead.",
+    ],
+    [
+      "invalid_output",
+      502,
+      "CV_EXTRACTION_FAILED",
+      "We couldn't turn your CV into search criteria. Enter them yourself instead.",
+    ],
+  ])(
+    "answers an extraction failure of %s with %i %s",
+    async (failure, status, code, message) => {
+      const { handle } = buildHandler({
+        extractSuggestion: async () => {
+          throw new CvExtractionError(failure);
+        },
+      });
+
+      const body = await expectError(
+        await handle(uploadFixture("text-cv.pdf")),
+        status,
+        code,
+      );
+      expect(body.error.message).toBe(message);
+    },
+  );
+
+  it("logs a completed import with counts only", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const { handle } = buildHandler();
+
+    const response = await handle(uploadFixture("text-cv.docx"));
+
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(info.mock.calls[0]?.[0]))).toEqual({
+      event: "cv_import_completed",
+      requestId: response.headers.get("x-request-id"),
+      fileType: "docx",
+      truncated: false,
+      roleCount: 1,
+      skillCount: 2,
+      durationMs: expect.any(Number),
+    });
+    info.mockRestore();
+  });
+
+  it("logs a failed import with its code only", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { handle } = buildHandler({
+      extractSuggestion: async () => {
+        throw new CvExtractionError("invalid_output");
+      },
+    });
+
+    const response = await handle(uploadFixture("text-cv.pdf"));
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(warn.mock.calls[0]?.[0]))).toEqual({
+      event: "cv_import_failed",
+      requestId: response.headers.get("x-request-id"),
+      code: "CV_EXTRACTION_FAILED",
+    });
+    warn.mockRestore();
+  });
 });

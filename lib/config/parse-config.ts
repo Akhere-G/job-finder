@@ -74,6 +74,7 @@ const configSchema = z
       .trim()
       .regex(IAM_ROLE_ARN)
       .optional(),
+    CV_BEDROCK_ROLE_ARN: z.string().trim().regex(IAM_ROLE_ARN).optional(),
     CV_IMPORT_ENABLED: z
       .enum(["true", "false"])
       .default("false")

@@ -1,7 +1,11 @@
 import "server-only";
 import mammoth from "mammoth";
 import { MAX_DOCX_UNCOMPRESSED_BYTES } from "./cv-limits";
-import { detectCvType, isEncryptedOfficeFile } from "./detect-cv-type";
+import {
+  detectCvType,
+  isEncryptedOfficeFile,
+  type CvType,
+} from "./detect-cv-type";
 import { normaliseCvText, type CvText } from "./normalise-cv-text";
 import { readPdfText } from "./read-pdf-text";
 import { inflatesWithin, readZipDirectory } from "./zip-directory";
@@ -9,7 +13,8 @@ import { inflatesWithin, readZipDirectory } from "./zip-directory";
 export type CvReadFailure =
   "unsupported" | "encrypted" | "no_text" | "unreadable";
 
-export type CvReadResult = CvText | { ok: false; code: CvReadFailure };
+export type CvReadResult =
+  (CvText & { fileType: CvType }) | { ok: false; code: CvReadFailure };
 
 type RawText = { ok: true; text: string } | { ok: false; code: CvReadFailure };
 
@@ -55,5 +60,6 @@ export async function readCvText(bytes: Uint8Array): Promise<CvReadResult> {
   const raw =
     type === "pdf" ? await readPdfText(bytes) : await readDocxText(bytes);
   if (!raw.ok) return raw;
-  return normaliseCvText(raw.text) ?? failure("no_text");
+  const text = normaliseCvText(raw.text);
+  return text ? { ...text, fileType: type } : failure("no_text");
 }
