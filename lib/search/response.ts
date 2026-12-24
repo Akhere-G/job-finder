@@ -39,6 +39,7 @@ export const searchResponseSchema = z.strictObject({
   meta: z.strictObject({
     resultCount: count,
     boardsChecked: count,
+    employerCount: count,
     partialCoverage: z.boolean(),
     oldestCheckAt: timestamp.nullable(),
     requestId,
