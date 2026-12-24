@@ -42,6 +42,7 @@ export default defineConfig({
       UPSTASH_REDIS_REST_URL: "https://127.0.0.1:1",
       UPSTASH_REDIS_REST_TOKEN: "playwright-fixture-token",
       BETTER_AUTH_SECRET: "playwright-fixture-auth-key-not-a-secret",
+      UNSUBSCRIBE_SECRET: "playwright-fixture-unsubscribe-key-not-secret",
       BETTER_AUTH_URL: baseURL,
       GOOGLE_CLIENT_ID: "playwright-fixture-google-client-id",
       GOOGLE_CLIENT_SECRET: "playwright-fixture-google-client-secret",

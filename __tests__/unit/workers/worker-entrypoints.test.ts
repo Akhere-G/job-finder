@@ -7,6 +7,8 @@ import { handler as ingestBoardHandler } from "@/workers/ingest-board";
 import { handler as ingestionHandler } from "@/workers/ingestion";
 import { handler as listEmbeddingBatchesHandler } from "@/workers/list-embedding-batches";
 import { handler as matchingHandler } from "@/workers/matching";
+import { handler as notificationHandler } from "@/workers/notification";
+import { handler as retentionHandler } from "@/workers/retention";
 import { handler as prepareDailyRunHandler } from "@/workers/prepare-daily-run";
 import { handler as reconcileNotificationsHandler } from "@/workers/reconcile-notifications";
 import { handler as runScheduledSearchHandler } from "@/workers/run-scheduled-search";
@@ -59,6 +61,13 @@ describe("worker entry points", () => {
     ["ingestion", ingestionHandler, SCHEDULER_EVENT],
     ["embedding", embeddingHandler, SCHEDULER_EVENT],
     ["matching", matchingHandler, SQS_EVENT],
+    ["notification", notificationHandler, SQS_EVENT],
+    ["retention", retentionHandler, SCHEDULER_EVENT],
+    [
+      "reconcile-notifications",
+      reconcileNotificationsHandler,
+      { runDate: RUN_DATE },
+    ],
     ["prepare-daily-run", prepareDailyRunHandler, { runDate: RUN_DATE }],
     [
       "ingest-board",
@@ -90,12 +99,6 @@ describe("worker entry points", () => {
     await expect(
       evaluateIngestionHandler(EMPTY_INGESTION_RESULTS),
     ).resolves.toMatchObject({ majorOutage: false, totalBoards: 0 });
-  });
-
-  it("reconcile-notifications runs without SSM_PARAMETER_PREFIX because it needs no runtime", async () => {
-    await expect(
-      reconcileNotificationsHandler({ runDate: RUN_DATE }),
-    ).resolves.toEqual({});
   });
 
   it("start-daily-workflow fails on the missing STATE_MACHINE_ARN before any network call", async () => {

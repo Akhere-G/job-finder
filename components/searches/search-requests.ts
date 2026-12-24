@@ -1,4 +1,5 @@
 import * as z from "zod";
+import type { SwitchSave } from "@/components/ConfirmedSwitch";
 import { IDEMPOTENCY_KEY_HEADER } from "@/lib/api/idempotency-key";
 import { readApiFailure, requestJson } from "@/lib/api/request-json";
 import type { FieldDetail } from "@/lib/api/respond";
@@ -7,6 +8,7 @@ const SAVED_SEARCHES_PATH = "/api/saved-searches";
 const CRITERIA_VERSION_CONFLICT = "CRITERIA_VERSION_CONFLICT";
 const INVALID_FIELD = "INVALID_FIELD";
 const RATE_LIMITED = "RATE_LIMITED";
+const ALERTS_FAILED_MESSAGE = "Email alerts could not be changed. Try again.";
 
 const runResponseSchema = z.object({
   data: z.object({
@@ -24,6 +26,10 @@ const updateResponseSchema = z.object({
     savedSearch: z.object({ criteriaVersion: z.number().optional() }),
     searchRun: z.object({ status: z.string() }).nullable(),
   }),
+});
+
+const alertsResponseSchema = z.object({
+  data: z.object({ savedSearch: z.object({ alertsEnabled: z.boolean() }) }),
 });
 
 export type UpdateOutcome =
@@ -71,6 +77,25 @@ export async function updateSavedSearch(
     return { kind: "rejected", details: failure.details };
   }
   return { kind: "unavailable" };
+}
+
+export async function saveSearchAlerts(
+  searchId: string,
+  enabled: boolean,
+): Promise<SwitchSave> {
+  const response = await requestJson(searchPath(searchId), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ alertsEnabled: enabled }),
+  });
+  const saved = alertsResponseSchema.safeParse(response?.json);
+  if (response?.ok && saved.success) {
+    return {
+      kind: "saved",
+      checked: saved.data.data.savedSearch.alertsEnabled,
+    };
+  }
+  return { kind: "failed", message: ALERTS_FAILED_MESSAGE };
 }
 
 export async function runSavedSearchNow(

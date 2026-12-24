@@ -33,6 +33,14 @@ export const API_ERRORS = {
     message:
       "This search changed elsewhere. Reload to see the latest criteria.",
   },
+  EMAIL_NOT_VERIFIED: {
+    status: 409,
+    message: "Verify your email address before turning on email digests.",
+  },
+  NOTIFICATION_NOT_FOUND: {
+    status: 404,
+    message: "That notification was not found.",
+  },
   SEARCH_NOT_ACTIVE: {
     status: 409,
     message: "Resume this search before running it.",

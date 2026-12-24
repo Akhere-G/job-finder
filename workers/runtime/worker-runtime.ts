@@ -26,50 +26,66 @@ export type WorkerRuntime = {
   now: () => Date;
 };
 
-type WorkerRuntimeLoaderOptions = {
-  env: Record<string, string | undefined>;
-  secretReader: SecretReader;
-};
+export type WorkerDatabase = WorkerRuntime["db"];
 
-async function createRuntime({
-  env,
-  secretReader,
-}: WorkerRuntimeLoaderOptions): Promise<WorkerRuntime> {
+export function createWorkerDatabase(databaseUrl: string): WorkerDatabase {
+  return drizzle({
+    connection: { connectionString: databaseUrl, max: MAX_POOL_CONNECTIONS },
+    relations: schemaRelations,
+  });
+}
+
+export function parameterPrefixOf(
+  env: Record<string, string | undefined>,
+): string {
   const prefix = env[PARAMETER_PREFIX_VARIABLE];
   if (!prefix) {
     throw new Error(`${PARAMETER_PREFIX_VARIABLE} is not set.`);
   }
-  const secrets = await loadSsmSecrets(secretReader, {
-    prefix,
-    names: SECRET_NAMES,
-  });
-  const config = parseWorkerConfig(secrets);
-  return {
-    db: drizzle({
-      connection: {
-        connectionString: config.DATABASE_URL,
-        max: MAX_POOL_CONNECTIONS,
-      },
-      relations: schemaRelations,
-    }),
-    adapters: boardAdapters,
-    embedder: createPacedEmbedder(createBedrockEmbedder()),
-    now: () => new Date(),
-  };
+  return prefix;
 }
 
-export function createWorkerRuntimeLoader(
-  options: WorkerRuntimeLoaderOptions,
-): () => Promise<WorkerRuntime> {
-  let cached: Promise<WorkerRuntime> | null = null;
+export function cachedLoader<Runtime>(
+  create: () => Promise<Runtime>,
+): () => Promise<Runtime> {
+  let cached: Promise<Runtime> | null = null;
 
-  return function loadRuntime(): Promise<WorkerRuntime> {
+  return function load(): Promise<Runtime> {
     if (cached) return cached;
-    const loading = createRuntime(options);
+    const loading = create();
     cached = loading;
     loading.catch(() => {
       if (cached === loading) cached = null;
     });
     return loading;
   };
+}
+
+async function createRuntime({
+  env,
+  secretReader,
+}: WorkerRuntimeLoaderOptions): Promise<WorkerRuntime> {
+  const prefix = parameterPrefixOf(env);
+  const secrets = await loadSsmSecrets(secretReader, {
+    prefix,
+    names: SECRET_NAMES,
+  });
+  const config = parseWorkerConfig(secrets);
+  return {
+    db: createWorkerDatabase(config.DATABASE_URL),
+    adapters: boardAdapters,
+    embedder: createPacedEmbedder(createBedrockEmbedder()),
+    now: () => new Date(),
+  };
+}
+
+export type WorkerRuntimeLoaderOptions = {
+  env: Record<string, string | undefined>;
+  secretReader: SecretReader;
+};
+
+export function createWorkerRuntimeLoader(
+  options: WorkerRuntimeLoaderOptions,
+): () => Promise<WorkerRuntime> {
+  return cachedLoader(() => createRuntime(options));
 }

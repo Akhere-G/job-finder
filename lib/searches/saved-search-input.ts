@@ -35,11 +35,17 @@ const hasChange = ({
   name,
   status,
   criteria,
+  alertsEnabled,
 }: {
   name?: string;
   status?: string;
   criteria?: unknown;
-}) => name !== undefined || status !== undefined || criteria !== undefined;
+  alertsEnabled?: boolean;
+}) =>
+  name !== undefined ||
+  status !== undefined ||
+  criteria !== undefined ||
+  alertsEnabled !== undefined;
 
 export const updateSavedSearchSchema = z
   .strictObject({
@@ -47,6 +53,7 @@ export const updateSavedSearchSchema = z
     status: z.enum(savedSearchStatusEnum.enumValues).optional(),
     criteria: criteriaRequestSchema.optional(),
     expectedCriteriaVersion: z.number().int().min(1).optional(),
+    alertsEnabled: z.boolean().optional(),
   })
   .refine(hasChange, { error: "Send at least one change." })
   .refine(

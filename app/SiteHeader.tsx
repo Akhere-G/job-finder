@@ -17,9 +17,11 @@ const guestLinks: NavLink[] = [
 
 const memberLinks: NavLink[] = [
   { label: "Search", href: "/search" },
+  { label: "Signals", href: "/signals" },
   { label: "Searches", href: "/searches" },
   { label: "Saved", href: "/saved" },
   { label: "Applications", href: "/applications" },
+  { label: "Notifications", href: "/notifications" },
 ];
 
 const signInLink: NavLink = { label: "Sign in", href: "/sign-in" };

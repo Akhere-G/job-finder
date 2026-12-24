@@ -89,6 +89,7 @@ jobs:
       UPSTASH_REDIS_REST_URL: https://ci-placeholder.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci-placeholder-token
       BETTER_AUTH_SECRET: ci-placeholder-better-auth-secret-not-real
+      UNSUBSCRIBE_SECRET: ci-placeholder-unsubscribe-secret-not-real
       BETTER_AUTH_URL: http://localhost:3000
       GOOGLE_CLIENT_ID: ci-placeholder-google-client-id
       GOOGLE_CLIENT_SECRET: ci-placeholder-google-client-secret

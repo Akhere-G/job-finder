@@ -110,6 +110,7 @@ describe("auth route request limits", () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", UPSTASH_URL);
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "example-redis-token");
     vi.stubEnv("BETTER_AUTH_SECRET", "example-auth-secret-0123456789abcdef");
+    vi.stubEnv("UNSUBSCRIBE_SECRET", "example-unsubscribe-0123456789abcdef");
     vi.stubEnv("BETTER_AUTH_URL", BASE_URL);
     vi.stubEnv("GOOGLE_CLIENT_ID", "example-google-client-id");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "example-google-client-secret");

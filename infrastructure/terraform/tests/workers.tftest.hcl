@@ -58,6 +58,22 @@ override_resource {
   }
 }
 
+override_resource {
+  target          = aws_sqs_queue.notifications
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications"
+  }
+}
+
+override_resource {
+  target          = aws_sqs_queue.notifications_dead_letter
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications-dlq"
+  }
+}
+
 variables {
   budget_alert_emails = ["alerts@example.com"]
 
@@ -76,6 +92,14 @@ variables {
       filename         = "dist/workers/matching.zip"
       source_code_hash = "bWF0Y2hpbmctaGFzaA=="
     }
+    notification = {
+      filename         = "dist/workers/notification.zip"
+      source_code_hash = "bm90aWZpY2F0aW9uLWhhc2g="
+    }
+    retention = {
+      filename         = "dist/workers/retention.zip"
+      source_code_hash = "cmV0ZW50aW9uLWhhc2g="
+    }
   }
 }
 
@@ -83,8 +107,8 @@ run "there_is_one_function_per_worker_on_nodejs24_arm64" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_lambda_function.worker)) == toset(["ingestion", "embedding", "matching"])
-    error_message = "There must be exactly the ingestion, embedding and matching functions."
+    condition     = toset(keys(aws_lambda_function.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
+    error_message = "There must be exactly the ingestion, embedding, matching, notification and retention functions."
   }
 
   assert {
@@ -206,7 +230,7 @@ run "roles_can_only_be_assumed_by_lambda" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_iam_role.worker)) == toset(["ingestion", "embedding", "matching"])
+    condition     = toset(keys(aws_iam_role.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
     error_message = "Each worker must have its own role."
   }
 
@@ -330,7 +354,7 @@ run "log_groups_are_per_function_with_fourteen_day_retention" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_cloudwatch_log_group.worker)) == toset(["ingestion", "embedding", "matching"])
+    condition     = toset(keys(aws_cloudwatch_log_group.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
     error_message = "Each worker must have its own log group."
   }
 
@@ -362,13 +386,13 @@ run "only_the_embedding_and_matching_workers_may_invoke_the_titan_model" {
         [for action in statement.Action : startswith(action, "bedrock:")]
       ]))
     ]) == toset(["embedding", "matching"])
-    error_message = "Only the embedding and matching roles may use Bedrock; ingestion has no model access."
+    error_message = "Only the embedding and matching roles may use Bedrock; ingestion and notification have no model access."
   }
 
   assert {
     condition = alltrue([
       for worker, policy in aws_iam_role_policy.worker : (
-        worker == "ingestion" ? (
+        contains(["ingestion", "notification", "retention"], worker) ? (
           length(flatten([
             for statement in jsondecode(policy.policy).Statement :
             statement.Resource if anytrue([for action in statement.Action : startswith(action, "bedrock:")])
@@ -389,7 +413,7 @@ run "only_the_embedding_and_matching_workers_may_invoke_the_titan_model" {
   }
 }
 
-run "only_the_matching_worker_reads_its_queue" {
+run "only_the_queue_consumers_read_queues" {
   command = plan
 
   assert {
@@ -399,8 +423,8 @@ run "only_the_matching_worker_reads_its_queue" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in statement.Action : startswith(action, "sqs:")]
       ]))
-    ]) == toset(["matching"])
-    error_message = "Only the matching role may have SQS permissions."
+    ]) == toset(["matching", "notification"])
+    error_message = "Only the matching and notification roles may have SQS permissions."
   }
 
   assert {
@@ -487,6 +511,22 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   }
 
   override_resource {
+    target          = aws_sqs_queue.notifications
+    override_during = apply
+    values = {
+      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications"
+    }
+  }
+
+  override_resource {
+    target          = aws_sqs_queue.notifications_dead_letter
+    override_during = apply
+    values = {
+      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications-dlq"
+    }
+  }
+
+  override_resource {
     target          = aws_sqs_queue.search_run_requests_dead_letter
     override_during = apply
     values = {
@@ -516,6 +556,20 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   }
 
   override_resource {
+    target = aws_iam_role.worker["notification"]
+    values = {
+      arn = "arn:aws:iam::123456789012:role/buzzscout-production-notification-role"
+    }
+  }
+
+  override_resource {
+    target = aws_iam_role.worker["retention"]
+    values = {
+      arn = "arn:aws:iam::123456789012:role/buzzscout-production-retention-role"
+    }
+  }
+
+  override_resource {
     target = aws_lambda_function.worker["matching"]
     values = {
       arn = "arn:aws:lambda:eu-west-2:123456789012:function:buzzscout-production-matching"
@@ -531,8 +585,8 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   }
 
   assert {
-    condition     = length(distinct([for worker, fn in aws_lambda_function.worker : fn.role])) == 3
-    error_message = "The three functions must not share a role."
+    condition     = length(distinct([for worker, fn in aws_lambda_function.worker : fn.role])) == length(aws_lambda_function.worker)
+    error_message = "The functions must not share a role."
   }
 
   assert {

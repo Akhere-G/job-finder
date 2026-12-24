@@ -23,6 +23,7 @@ locals {
       reserved_concurrency = null
       uses_database        = true
       uses_bedrock         = false
+      publishes_digests    = false
     }
     ingest-board = {
       placeholder          = "IngestBoard"
@@ -31,6 +32,7 @@ locals {
       reserved_concurrency = 4
       uses_database        = true
       uses_bedrock         = false
+      publishes_digests    = false
     }
     evaluate-ingestion = {
       placeholder          = "EvaluateIngestion"
@@ -39,6 +41,7 @@ locals {
       reserved_concurrency = null
       uses_database        = false
       uses_bedrock         = false
+      publishes_digests    = false
     }
     list-embedding-batches = {
       placeholder          = "ListEmbeddingBatches"
@@ -47,6 +50,7 @@ locals {
       reserved_concurrency = null
       uses_database        = true
       uses_bedrock         = false
+      publishes_digests    = false
     }
     embed-jobs = {
       placeholder          = "EmbedJobs"
@@ -55,6 +59,7 @@ locals {
       reserved_concurrency = 2
       uses_database        = true
       uses_bedrock         = true
+      publishes_digests    = false
     }
     run-scheduled-search = {
       placeholder          = "RunScheduledSearch"
@@ -63,14 +68,16 @@ locals {
       reserved_concurrency = 4
       uses_database        = true
       uses_bedrock         = true
+      publishes_digests    = true
     }
     reconcile-notifications = {
       placeholder          = "ReconcileNotifications"
       timeout_seconds      = 60
       memory_mb            = 256
       reserved_concurrency = null
-      uses_database        = false
+      uses_database        = true
       uses_bedrock         = false
+      publishes_digests    = true
     }
     summarise-daily-run = {
       placeholder          = "SummariseDailyRun"
@@ -79,6 +86,7 @@ locals {
       reserved_concurrency = null
       uses_database        = true
       uses_bedrock         = false
+      publishes_digests    = false
     }
   }
 
@@ -111,6 +119,13 @@ locals {
           Effect   = "Allow"
           Action   = ["bedrock:InvokeModel"]
           Resource = [local.titan_embedding_model_arn]
+        },
+      ] : [],
+      settings.publishes_digests ? [
+        {
+          Effect   = "Allow"
+          Action   = ["sqs:SendMessage"]
+          Resource = [aws_sqs_queue.notifications.arn]
         },
       ] : [],
     )
@@ -181,9 +196,10 @@ resource "aws_lambda_function" "workflow" {
     for_each = each.value.uses_database ? [local.workflow_parameter_prefix] : []
 
     content {
-      variables = {
-        SSM_PARAMETER_PREFIX = environment.value
-      }
+      variables = merge(
+        { SSM_PARAMETER_PREFIX = environment.value },
+        each.value.publishes_digests ? { NOTIFICATIONS_QUEUE_URL = aws_sqs_queue.notifications.url } : {},
+      )
     }
   }
 

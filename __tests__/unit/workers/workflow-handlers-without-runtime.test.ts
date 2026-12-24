@@ -6,7 +6,6 @@ import {
   startDailyWorkflow,
 } from "@/lib/workflow/start-daily-workflow";
 import { createEvaluateIngestionHandler } from "@/workers/evaluate-ingestion";
-import { createReconcileNotificationsHandler } from "@/workers/reconcile-notifications";
 import { createStartDailyWorkflowHandler } from "@/workers/start-daily-workflow";
 import { createFakeLogger } from "./fake-worker-runtime";
 
@@ -86,19 +85,6 @@ describe("evaluate-ingestion worker", () => {
 
     expect(logged()).toContain("RangeError");
     expect(logged()).not.toContain("6d1b-distinctive");
-  });
-});
-
-describe("reconcile-notifications worker", () => {
-  it("logs that reconciliation was skipped and returns an empty object", async () => {
-    const { logger, entries } = createFakeLogger();
-    const handler = createReconcileNotificationsHandler({ logger });
-
-    await expect(handler({ runDate: RUN_DATE })).resolves.toEqual({});
-
-    expect(entries.map(({ level, event }) => ({ level, event }))).toEqual([
-      { level: "info", event: "reconcile_notifications_skipped" },
-    ]);
   });
 });
 

@@ -63,6 +63,7 @@ const configSchema = z
     GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
     RESEND_API_KEY: z.string().trim().min(1),
     EMAIL_FROM: z.string().trim().min(1),
+    UNSUBSCRIBE_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
     SEARCH_RUN_QUEUE_URL: z.string().trim().regex(SQS_QUEUE_URL).optional(),
     SEARCH_RUN_DISPATCH_ROLE_ARN: z
       .string()

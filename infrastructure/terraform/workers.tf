@@ -7,6 +7,8 @@ locals {
   worker_log_retention_days      = 14
   matching_batch_size            = 5
   matching_queue_max_concurrency = 5
+  notification_batch_size        = 5
+  notification_max_concurrency   = 2
 
   workers = {
     ingestion = {
@@ -27,6 +29,23 @@ locals {
       reserved_concurrency = 5
       uses_bedrock         = true
     }
+    notification = {
+      timeout_seconds      = 60
+      memory_mb            = 256
+      reserved_concurrency = 2
+      uses_bedrock         = false
+    }
+    retention = {
+      timeout_seconds      = 120
+      memory_mb            = 256
+      reserved_concurrency = 1
+      uses_bedrock         = false
+    }
+  }
+
+  worker_queue_arns = {
+    matching     = aws_sqs_queue.search_run_requests.arn
+    notification = aws_sqs_queue.notifications.arn
   }
 
   worker_function_names = {
@@ -54,11 +73,11 @@ locals {
           Resource = [local.titan_embedding_model_arn]
         },
       ] : [],
-      worker == "matching" ? [
+      contains(keys(local.worker_queue_arns), worker) ? [
         {
           Effect   = "Allow"
           Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]
-          Resource = [aws_sqs_queue.search_run_requests.arn]
+          Resource = [local.worker_queue_arns[worker]]
         },
       ] : [],
     )
@@ -139,5 +158,16 @@ resource "aws_lambda_event_source_mapping" "matching" {
 
   scaling_config {
     maximum_concurrency = local.matching_queue_max_concurrency
+  }
+}
+
+resource "aws_lambda_event_source_mapping" "notification" {
+  event_source_arn        = aws_sqs_queue.notifications.arn
+  function_name           = aws_lambda_function.worker["notification"].arn
+  batch_size              = local.notification_batch_size
+  function_response_types = ["ReportBatchItemFailures"]
+
+  scaling_config {
+    maximum_concurrency = local.notification_max_concurrency
   }
 }
