@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   FormProvider,
   useForm,
+  type FieldErrors,
   type Resolver,
   type ResolverResult,
   type SubmitHandler,
@@ -12,6 +13,7 @@ import {
 import FormField from "@/components/FormField";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
+  errorMessages,
   toFormDefaults,
   validateCriteriaValues,
   type SearchFormValues,
@@ -72,8 +74,9 @@ function resolverFor(
     if (criteria.success && !problem) {
       return { values: { name, criteria: criteria.criteria }, errors: {} };
     }
-    const errors: Record<string, { type: string; message: string }> = {};
-    if (!criteria.success) Object.assign(errors, criteria.errors);
+    const errors: FieldErrors<EditorValues> = criteria.success
+      ? {}
+      : { ...criteria.errors };
     if (problem) errors.name = problem;
     return { values: {}, errors };
   };
@@ -96,7 +99,7 @@ function fieldFromDetail(detail: FieldDetail): keyof EditorValues | null {
     "roles",
     "location",
     "workMode",
-    "yearsExperience",
+    "seniority",
     "minSalary",
     "salaryPeriod",
     "salaryCurrency",
@@ -197,11 +200,7 @@ export function SavedSearchEditor(props: SavedSearchEditorProps) {
     setIsSaving(false);
   };
 
-  const validationMessages = [
-    ...new Set(Object.values(errors).map((error) => error?.message)),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const validationMessages = errorMessages(errors).join(" ");
   const status = (() => {
     if (isSaving) return "Saving…";
     if (isEdit && isDirty) return "You have unsaved changes.";
