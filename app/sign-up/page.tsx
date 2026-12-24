@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import AuthForm from "@/components/auth/AuthForm";
+import AuthPage from "@/components/auth/AuthPage";
 import { safeNextPath } from "@/lib/domain/safe-next-path";
 
 export const metadata: Metadata = {
@@ -30,13 +31,10 @@ async function SignUpFromUrl({ searchParams }: PageProps<"/sign-up">) {
 
 export default function SignUpPage(props: PageProps<"/sign-up">) {
   return (
-    <div className="site-content max-w-120 py-8 sm:py-16">
-      <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight">
-        Create your account
-      </h1>
+    <AuthPage title="Create your account">
       <Suspense fallback={<p role="status">Loading sign-up form…</p>}>
         <SignUpFromUrl {...props} />
       </Suspense>
-    </div>
+    </AuthPage>
   );
 }

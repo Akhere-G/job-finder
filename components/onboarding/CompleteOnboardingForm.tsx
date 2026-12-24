@@ -9,6 +9,7 @@ import TextLink from "@/components/auth/TextLink";
 import { useFocusOnChange } from "@/components/auth/useFocusOnChange";
 import AuthPanel from "@/components/auth/AuthPanel";
 import TokenInput, { type TokenValue } from "@/components/search/TokenInput";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -195,53 +196,47 @@ function CompleteOnboarding({
     router.push(SEARCHES_PATH);
   }
 
-  const alert = alertMessage && (
-    <p role="alert" className="rounded-lg border border-divider bg-accent p-3">
-      {alertMessage}
-    </p>
-  );
+  const alert = alertMessage && <Banner tone="error">{alertMessage}</Banner>;
 
   if (choice === "already-onboarded") {
     return (
-      <AuthPanel>
+      <div className="grid gap-4">
         {alert}
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-2xl leading-tight font-bold tracking-tight outline-none"
-        >
-          You’ve already set up BuzzScout
-        </h2>
-        <p className="text-muted">
-          Your account already has a first search. Save these answers as another
-          search, or discard them. Nothing changes until you choose.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            className="border-(--primary-border) px-6 font-semibold"
-            disabled={isBusy}
-            onClick={saveAsAnotherSearch}
-          >
-            Save as another search
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            className="font-semibold"
-            disabled={isBusy}
-            onClick={discard}
-          >
-            Discard
-          </Button>
-        </div>
-      </AuthPanel>
+        <Banner tone="notice" role={null}>
+          <h2 ref={headingRef} tabIndex={-1} className="font-bold outline-none">
+            You’ve already set up BuzzScout
+          </h2>
+          <p>
+            Your account already has a first search. Save these answers as
+            another search, or discard them. Nothing changes until you choose.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={isBusy}
+              onClick={saveAsAnotherSearch}
+            >
+              Save as another search
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={discard}
+            >
+              Discard
+            </Button>
+          </div>
+        </Banner>
+      </div>
     );
   }
 
   return (
     <form
-      className="grid gap-5 rounded-2xl border border-divider bg-surface p-4 sm:p-8"
+      className="grid gap-5"
       noValidate
       onSubmit={startSearch}
       onChange={() => clearErrors()}
@@ -250,7 +245,7 @@ function CompleteOnboarding({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="text-2xl leading-tight font-bold tracking-tight outline-none"
+        className="text-section leading-tight font-extrabold tracking-[-0.02em] outline-none"
       >
         Tell us about your background
       </h2>

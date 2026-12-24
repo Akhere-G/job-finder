@@ -1,3 +1,4 @@
+import { Banner } from "@/components/ui/banner";
 import { safeNextPath } from "@/lib/domain/safe-next-path";
 
 const SIGN_IN_PATH = "/sign-in";
@@ -14,10 +15,7 @@ export default function SessionExpiredNotice({
   returnTo: string;
 }) {
   return (
-    <div
-      role="alert"
-      className="grid gap-1 rounded-md border border-s-4 border-divider border-s-destructive p-3 text-sm leading-6"
-    >
+    <Banner tone="error" role="alert">
       <p>
         Your session has ended. Sign in again, then come back here to carry on.
         What you’ve entered is still on this page.
@@ -30,6 +28,6 @@ export default function SessionExpiredNotice({
       >
         Sign in again (opens in a new tab)
       </a>
-    </div>
+    </Banner>
   );
 }

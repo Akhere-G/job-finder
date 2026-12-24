@@ -73,7 +73,7 @@ export function parseSearchValues(values: SearchValues) {
 }
 
 export function searchHref(
-  path: "/jobs" | "/search" | "/searches/new",
+  path: "/jobs" | `/jobs/${string}` | "/search" | "/searches/new",
   criteria: SearchCriteria,
 ) {
   const query = new URLSearchParams();

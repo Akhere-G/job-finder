@@ -40,7 +40,7 @@ describe("rankJob", () => {
     expect(related.reasons).toContain(
       "Related Backend role to Software Engineer",
     );
-    expect(related.fitSummary).toMatch(/role/);
+    expect(related.fitSummary).not.toMatch(/role/);
   });
 
   it("prefers an exact match for any role to a family match for another", () => {

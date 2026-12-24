@@ -41,10 +41,7 @@ export default function AuthSuccess({
           </p>
         )}
       </div>
-      <Button
-        asChild
-        className="w-full border-(--primary-border) px-6 font-semibold"
-      >
+      <Button asChild className="w-full">
         <Link href={destination}>Continue</Link>
       </Button>
     </div>

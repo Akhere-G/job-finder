@@ -31,7 +31,7 @@ export function SaveControl({
         ref={toggleRef}
         type="button"
         variant="secondary"
-        className="aria-pressed:bg-accent"
+        className="aria-pressed:border-sage-ink/40 aria-pressed:bg-sage aria-pressed:text-sage-ink"
         aria-label={`Save ${title} at ${employerName}`}
         aria-pressed={saved}
         disabled={disabled}

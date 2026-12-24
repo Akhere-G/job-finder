@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useId, useState, type ReactNode } from "react";
 import { cn } from "cn";
 import { SavedJobsImport } from "@/components/applications/SavedJobsImport";
+import { BeeMark } from "@/components/ui/bee-mark";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
 import {
@@ -20,31 +21,6 @@ const GET_STARTED_HREF = "/onboarding";
 
 const navLinkClass =
   "inline-flex min-h-11 items-center rounded-lg px-3.5 text-[0.9375rem] font-medium no-underline hover:bg-primary-wash aria-[current=page]:bg-primary-soft aria-[current=page]:font-bold aria-[current=page]:shadow-[inset_0_-2px_0_var(--primary-border)]";
-
-function BeeIcon() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
-      <path
-        d="M17 9c-2-4-5-5-6-4M31 9c2-4 5-5 6-4"
-        className="stroke-foreground"
-        strokeWidth="2.4"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24 44c-9-5-13-12-13-20a13 13 0 0 1 26 0c0 8-4 15-13 20Z"
-        className="fill-primary stroke-foreground"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M12.5 21h23M11.8 28h24.4"
-        className="stroke-foreground"
-        strokeWidth="4.4"
-      />
-      <path d="M15 34.5h18" className="stroke-foreground" strokeWidth="3.6" />
-    </svg>
-  );
-}
 
 function MenuIcon() {
   return (
@@ -69,7 +45,7 @@ function Brand() {
       href="/"
       className="inline-flex min-h-11 items-center gap-2.5 rounded-md text-[1.375rem] font-extrabold tracking-[-0.03em] no-underline"
     >
-      <BeeIcon />
+      <BeeMark />
       BuzzScout
     </Link>
   );

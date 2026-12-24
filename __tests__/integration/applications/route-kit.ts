@@ -141,4 +141,15 @@ export const applicationSchema = z.object({
 export const listedApplicationSchema = applicationSchema.extend({
   title: z.string().min(1),
   company: z.object({ id: z.uuid(), name: z.string().min(1) }),
+  location: z.string().nullable(),
+  salary: z
+    .object({
+      min: z.number(),
+      max: z.number(),
+      currency: z.string(),
+      period: z.string(),
+    })
+    .nullable(),
+  applyUrl: z.url().nullable(),
+  lastCheckedAt: z.iso.datetime(),
 });

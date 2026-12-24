@@ -37,16 +37,18 @@ test.describe("home page smoke", () => {
     await expect(
       main.getByRole("heading", {
         level: 1,
-        name: "Stop job hunting. Start matching.",
+        name: "Spend less time searching. Find more worth pursuing.",
       }),
     ).toBeVisible();
     await expect(
       main.getByText(
-        "Tell us what matters. We'll surface UK tech roles worth your time.",
+        "Tell us what matters. We check UK tech employers' own job boards and explain why each role fits.",
       ),
     ).toBeVisible();
 
-    const examples = main.getByRole("region", { name: "Example results" });
+    const examples = main.getByRole("region", {
+      name: "What a result looks like",
+    });
     await expect(examples).toBeVisible();
     const rows = await examples.getByRole("listitem").all();
     expect(rows.length).toBeGreaterThanOrEqual(2);
@@ -78,7 +80,7 @@ test.describe("home page smoke", () => {
 
       const main = page.getByRole("main");
       await expect(
-        main.getByRole("region", { name: "Example results" }),
+        main.getByRole("region", { name: "What a result looks like" }),
       ).toBeVisible();
       await main.getByRole("link", { name: "Start a search" }).tap();
 
