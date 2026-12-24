@@ -274,9 +274,9 @@ describe("search runs with hybrid ranking", () => {
 
   it("returns the same jobs, order, scores and breakdowns when the search runs again", async () => {
     const board = await createFreshBoard();
-    for (const similarity of SIMILARITIES_FOR_REPEAT_RUN) {
+    for (const [index, similarity] of SIMILARITIES_FOR_REPEAT_RUN.entries()) {
       await createJob(board.id, {
-        title: OTHER_TITLE,
+        title: `${OTHER_TITLE} ${index + 1}`,
         ...similarToSearch(similarity),
       });
     }
@@ -300,5 +300,24 @@ describe("search runs with hybrid ranking", () => {
       expect(match.scoreBreakdown).not.toBeNull();
     }
     expect(await summaryOf(nextRun.id)).toEqual(first);
+  });
+
+  it("stores one match for postings that share employer, title and location", async () => {
+    const board = await createFreshBoard();
+    await createJob(board.id, {
+      title: BACKEND_TITLE,
+      ...similarToSearch(0.6),
+      firstSeenAt: minutesFrom(NOW, -LATER_RUN_MINUTES),
+    });
+    const newer = await createJob(board.id, {
+      title: BACKEND_TITLE,
+      ...similarToSearch(0.6),
+      firstSeenAt: NOW,
+    });
+
+    const { run } = await completedHybridRun();
+
+    const matches = await findMatchesOf(run.id);
+    expect(matches.map((match) => match.jobId)).toEqual([newer.id]);
   });
 });

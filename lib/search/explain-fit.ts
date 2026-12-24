@@ -1,15 +1,19 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
 import { escapeRegExp } from "@/lib/domain/escape-regexp";
+import { normaliseText } from "@/lib/domain/normalise-text";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria } from "./criteria";
-import { workModeLabels } from "./search-field-options";
+import { seniorityLabels, workModeLabels } from "./search-field-options";
+
+export { normaliseText };
 
 const ROLE_WEIGHT = 30;
 const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
 const EXPERIENCE_WEIGHT = 10;
+const LEVEL_WEIGHT = 10;
 const SALARY_WEIGHT = 10;
 const SKILL_WEIGHT = 5;
 const MAX_SKILL_WEIGHT = 20;
@@ -29,6 +33,7 @@ const SUMMARY_LABELS = {
   role: "role",
   location: "location",
   work_mode: "work mode",
+  level: "level",
   experience: "experience",
   salary: "salary",
   skills: "skills",
@@ -60,10 +65,6 @@ export type FitRow = {
 };
 export type WeightedFitRow = FitRow & { weight: number };
 export type FitAssessment = { fitSummary: string; rows: WeightedFitRow[] };
-
-export function normaliseText(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
-}
 
 function containsPhrase(text: string, phrase: string): boolean {
   const escaped = escapeRegExp(phrase);
@@ -198,6 +199,26 @@ function workModeRow(
   );
 }
 
+function levelRow(
+  criteria: SearchCriteria,
+  job: FitJob,
+): WeightedFitRow | undefined {
+  if (!criteria.seniority || job.seniority === "unknown") return;
+  if (job.seniority === criteria.seniority) {
+    return fitRow(
+      "level",
+      "matches",
+      "Title seniority matches your level",
+      LEVEL_WEIGHT,
+    );
+  }
+  return fitRow(
+    "level",
+    "doesnt_match",
+    `Title reads as ${seniorityLabels[job.seniority].toLowerCase()}`,
+  );
+}
+
 function experienceRow(
   criteria: SearchCriteria,
   job: FitJob,
@@ -309,6 +330,7 @@ export function assessFit(
     roleRow(criteria, job),
     locationRow(criteria, job),
     workModeRow(criteria, job),
+    levelRow(criteria, job),
     experienceRow(criteria, job),
     salaryRow(criteria, job),
     skillsRow(criteria, job),

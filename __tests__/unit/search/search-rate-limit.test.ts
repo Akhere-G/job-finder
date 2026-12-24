@@ -53,6 +53,16 @@ describe("guest search rate limiting", () => {
     vi.useRealTimers();
   });
 
+  it("counts each Show more or sort request as one search", async () => {
+    mockUpstash(fetchUpstash, UPSTASH_URL);
+    const pagedUrl = `${RESULTS_URL}&sort=newest&page=2`;
+    for (let index = 0; index < 20; index++) {
+      expect((await search(CLIENT_IP, pagedUrl)).status).toBe(200);
+    }
+
+    expect((await search(CLIENT_IP, pagedUrl)).status).toBe(429);
+  });
+
   it("returns 429 with Retry-After after 20 searches in one minute and resets at the boundary", async () => {
     mockUpstash(fetchUpstash, UPSTASH_URL);
     for (let index = 0; index < 20; index++) {

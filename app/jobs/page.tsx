@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
 import { getUser } from "@/lib/auth/session";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import { readResultView } from "@/lib/search/result-view";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 import JobResults, { ResultsLoading } from "./job-results";
 import { YourSearch } from "./your-search";
@@ -23,7 +24,9 @@ function resultsTitle({ roles }: SearchCriteria) {
 }
 
 async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
-  const criteria = parseSearchValues(readSearchValues(await searchParams));
+  const query = await searchParams;
+  const criteria = parseSearchValues(readSearchValues(query));
+  const view = readResultView(query);
 
   if (!criteria.success) {
     return (
@@ -71,7 +74,7 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
             </div>
           </details>
           <Suspense fallback={<ResultsLoading />}>
-            <JobResults criteria={criteria.data} />
+            <JobResults criteria={criteria.data} view={view} />
           </Suspense>
         </section>
         <aside className="hidden content-start border-l border-divider pl-8 lg:grid">

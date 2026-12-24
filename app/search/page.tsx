@@ -4,6 +4,7 @@ import { BulletList } from "@/components/ui/bullet-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { ScoutNote } from "@/components/ui/scout-note";
 import { readSearchValues } from "@/lib/search/search-query";
+import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import SearchForm from "./SearchForm";
 
 export const metadata: Metadata = {
@@ -34,6 +35,9 @@ export default function SearchPage(props: PageProps<"/search">) {
         <div className="min-w-0 max-w-168">
           <Suspense fallback={<p role="status">Loading search form…</p>}>
             <SearchFormFromUrl {...props} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <CatalogueCoverage className="mt-6 text-muted" />
           </Suspense>
         </div>
         <aside className="grid content-start gap-8 lg:border-l lg:border-divider lg:pl-8">

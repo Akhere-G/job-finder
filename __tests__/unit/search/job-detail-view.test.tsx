@@ -49,6 +49,7 @@ const other: SearchJob = {
   firstSeenAt: job.firstSeenAt,
   lastCheckedAt: job.lastCheckedAt,
   postedAt: null,
+  collapsedCount: 0,
 };
 const search: JobDetailForSearch["search"] = {
   fitSummary: "Matches your role and location",

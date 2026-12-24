@@ -11,6 +11,7 @@ const CRITERION_LABELS = {
   role: "Role",
   location: "Location",
   work_mode: "Work mode",
+  level: "Level",
   experience: "Experience",
   salary: "Salary",
   skills: "Skills",

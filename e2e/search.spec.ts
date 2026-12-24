@@ -44,6 +44,9 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await page.keyboard.press("h");
   await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
   await tab();
+  await expect(page.getByLabel("Level (optional)")).toBeFocused();
+  await expect(page.getByLabel("Level (optional)")).toHaveValue("");
+  await tab();
   await page.keyboard.type("0");
   await tab();
   await page.keyboard.type("65000");

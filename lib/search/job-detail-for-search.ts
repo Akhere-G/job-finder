@@ -4,6 +4,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
 import { explainFit, type FitRow } from "./explain-fit";
 import type { SearchJob } from "./response";
+import { DEFAULT_RESULT_VIEW } from "./result-view";
 import { runSearch, SearchDatabaseUnavailableError } from "./search-service";
 
 const MORE_FROM_RESULTS_LIMIT = 3;
@@ -48,7 +49,9 @@ async function moreFromResults(
   now: () => Date,
 ): Promise<SearchJob[]> {
   try {
-    const { data } = await runSearch(db, criteria, { now });
+    const { data } = await runSearch(db, criteria, DEFAULT_RESULT_VIEW, {
+      now,
+    });
     const others: SearchJob[] = [];
     for (const result of data.results) {
       if (result.jobId === jobId) continue;

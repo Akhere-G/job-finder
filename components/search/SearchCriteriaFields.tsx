@@ -7,6 +7,7 @@ import {
   locationLabels,
   salaryCurrencyLabels,
   salaryPeriodLabels,
+  seniorityOptions,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 import type { SearchFormValues } from "./search-form-values";
@@ -48,6 +49,13 @@ export default function SearchCriteriaFields() {
         label="Work mode"
         options={workModeLabels}
         error={errors.workMode?.message}
+      />
+      <SearchSelect
+        registration={register("seniority")}
+        label="Level (optional)"
+        options={seniorityOptions}
+        error={errors.seniority?.message}
+        required={false}
       />
       <FormField
         id="yearsExperience"

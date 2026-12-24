@@ -20,6 +20,8 @@ export type JobRowProps = {
   badge?: ReactNode;
   saveControl?: ReactNode;
   onOpen?: () => void;
+  headingId?: string;
+  note?: ReactNode;
 };
 
 const ROW_CLASS = "grid gap-2.5 border-t border-divider px-4 py-4.5";
@@ -41,6 +43,8 @@ export function JobRow({
   badge,
   saveControl,
   onOpen,
+  headingId,
+  note,
 }: JobRowProps) {
   return (
     <li className={cn(ROW_CLASS, featured && FEATURED_CLASS)}>
@@ -51,7 +55,11 @@ export function JobRow({
           </p>
         ) : null}
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h3 className="text-row-title font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">
+          <h3
+            id={headingId}
+            tabIndex={headingId ? -1 : undefined}
+            className="text-row-title font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]"
+          >
             <Link
               href={href}
               prefetch={false}
@@ -65,6 +73,7 @@ export function JobRow({
         </div>
         <p className="mt-0.5 font-semibold">{employerName}</p>
         <JobFacts location={location} workMode={workMode} salary={salary} />
+        {note ? <p className="mt-1 text-sm text-muted">{note}</p> : null}
         {fitSummary ? (
           <p className="mt-1.5 text-[0.9375rem]">{fitSummary}</p>
         ) : null}

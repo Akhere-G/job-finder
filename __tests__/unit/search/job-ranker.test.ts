@@ -88,6 +88,16 @@ describe("rankJob", () => {
     expect(junior.reasons.join(" ")).toMatch(/experience|junior/i);
   });
 
+  it("ranks a job at the chosen level above one whose level is unknown", () => {
+    const search = criteria({ seniority: "senior" });
+    const senior = rankJob(search, jobFixture({ seniority: "senior" }));
+    const unknown = rankJob(search, jobFixture({ seniority: "unknown" }));
+
+    expect(senior.score).toBeGreaterThan(unknown.score);
+    expect(senior.reasons).toContain("Title seniority matches your level");
+    expect(senior.fitSummary).toMatch(/level/);
+  });
+
   it("reports unknown seniority without claiming an experience match", () => {
     const listing = jobFixture({ seniority: "unknown" });
     const withExperience = rankJob(criteria({ yearsExperience: 4 }), listing);

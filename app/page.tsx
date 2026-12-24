@@ -1,5 +1,7 @@
 import { ArrowRight, Laptop, MapPin } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import { ExampleTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TickList } from "@/components/ui/tick-list";
@@ -117,6 +119,9 @@ export default function Home() {
               See how it works
             </Link>
           </p>
+          <Suspense fallback={null}>
+            <CatalogueCoverage className="mt-2 max-w-[42ch] text-sm text-muted" />
+          </Suspense>
         </div>
 
         <section

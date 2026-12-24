@@ -4,8 +4,14 @@ import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import { SaveToggle } from "@/app/saved/save-toggle";
 import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
+import {
+  CoverageLine,
+  CoverageLink,
+} from "@/components/catalogue/CoverageLine";
 import { JobRow } from "@/components/jobs/JobRow";
 import { OfflineNotice } from "@/components/OfflineNotice";
+import { ResultsFocus } from "@/components/search/ResultsFocus";
+import { SortResultsForm } from "@/components/search/SortResultsForm";
 import { Banner } from "@/components/ui/banner";
 import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
@@ -14,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
+import { type ResultView, resultsHref } from "@/lib/search/result-view";
 import { searchHref } from "@/lib/search/search-query";
 import {
   JobTime,
@@ -43,6 +50,13 @@ function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
   );
 }
 
+function countLine(resultCount: number, totalCount: number) {
+  if (resultCount < totalCount) {
+    return `Top ${resultCount} of ${totalCount} matches`;
+  }
+  return `${totalCount} ${totalCount === 1 ? "match" : "matches"}`;
+}
+
 function Provenance({ job }: { job: SearchJob }) {
   return (
     <>
@@ -55,12 +69,12 @@ function Provenance({ job }: { job: SearchJob }) {
 
 function ResultRow({
   job,
-  featured,
+  index,
   criteria,
   applicationStates,
 }: {
   job: SearchJob;
-  featured: boolean;
+  index: number;
   criteria: SearchCriteria;
   applicationStates: ApplicationStates;
 }) {
@@ -78,7 +92,13 @@ function ResultRow({
       reasons={job.reasons}
       provenance={<Provenance job={job} />}
       applyUrl={job.applyUrl}
-      featured={featured}
+      featured={index === 0}
+      headingId={`result-${index}`}
+      note={
+        job.collapsedCount > 0
+          ? `Also listed ${job.collapsedCount} more ${job.collapsedCount === 1 ? "time" : "times"} by this employer`
+          : undefined
+      }
       badge={<ApplicationStatusBadge application={application} />}
       saveControl={
         <SaveToggle
@@ -129,11 +149,13 @@ export function ResultsLoading() {
 
 export default async function JobResults({
   criteria,
+  view,
 }: {
   criteria: SearchCriteria;
+  view: ResultView;
 }) {
   await connection();
-  const result = await searchJobsAction(criteria);
+  const result = await searchJobsAction(criteria, view);
   const offline = <OfflineNotice message={OFFLINE_MESSAGE} />;
   if (!result.ok) {
     return (
@@ -159,7 +181,15 @@ export default async function JobResults({
   }
 
   const { results } = result.data;
-  const { resultCount, partialCoverage } = result.meta;
+  const {
+    resultCount,
+    totalCount,
+    hasMore,
+    employerCount,
+    oldestCheckAt,
+    partialCoverage,
+  } = result.meta;
+  const capped = !hasMore && resultCount < totalCount;
   const applicationStates = await loadApplicationStatesAction(
     results.map((job) => job.jobId),
   );
@@ -189,15 +219,21 @@ export default async function JobResults({
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
             role="status"
           >
-            <p className="font-bold">
-              {resultCount} {resultCount === 1 ? "match" : "matches"}
+            <p className="font-bold">{countLine(resultCount, totalCount)}</p>
+            <p className="flex flex-wrap gap-x-3 text-sm text-muted">
+              {oldest && newest && (
+                <span>
+                  Jobs checked <CheckRange oldest={oldest} newest={newest} />
+                </span>
+              )}
+              <CoverageLine
+                as="span"
+                employerCount={employerCount}
+                checkedAt={oldestCheckAt}
+              />
             </p>
-            {oldest && newest && (
-              <p className="text-sm text-muted">
-                Jobs checked <CheckRange oldest={oldest} newest={newest} />
-              </p>
-            )}
           </div>
+          <SortResultsForm criteria={criteria} view={view} />
           <ol
             role="list"
             aria-label="Ranked jobs"
@@ -207,18 +243,41 @@ export default async function JobResults({
               <ResultRow
                 key={job.jobId}
                 job={job}
-                featured={index === 0}
+                index={index}
                 criteria={criteria}
                 applicationStates={applicationStates}
               />
             ))}
           </ol>
+          <ResultsFocus page={view.page} />
+          {hasMore && (
+            <Button asChild variant="secondary" className="justify-self-start">
+              <Link
+                href={resultsHref(criteria, { ...view, page: view.page + 1 })}
+                prefetch={false}
+                scroll={false}
+              >
+                Show more results
+              </Link>
+            </Button>
+          )}
+          {capped && (
+            <p className="text-muted">
+              Showing the first {resultCount} matches. Refine your search to see
+              others.
+            </p>
+          )}
         </>
       ) : (
         <EmptyState
           title="No roles meet all your criteria yet."
           actions={<EditSearchLink criteria={criteria} primary />}
         >
+          {employerCount > 0 && (
+            <p className="text-muted">
+              BuzzScout searches <CoverageLink employerCount={employerCount} />.
+            </p>
+          )}
           <p className="text-muted">Try widening one thing at a time:</p>
           <BulletList items={WIDENING_TIPS} className="my-1.5 text-left" />
         </EmptyState>

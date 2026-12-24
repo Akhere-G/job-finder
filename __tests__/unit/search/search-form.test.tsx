@@ -126,6 +126,27 @@ describe("SearchForm", () => {
     );
   });
 
+  it("searches any level by default and only the chosen level once one is picked", async () => {
+    render(<SearchForm />);
+    change("Roles", "DevOps Engineer");
+
+    expect(screen.getByDisplayValue("Any level")).toBeTruthy();
+    submit();
+    await waitFor(() =>
+      expect(push).toHaveBeenLastCalledWith(
+        "/jobs?roles=DevOps+Engineer&location=uk&workMode=unspecified",
+      ),
+    );
+
+    change("Level (optional)", "senior");
+    submit();
+    await waitFor(() =>
+      expect(push).toHaveBeenLastCalledWith(
+        "/jobs?roles=DevOps+Engineer&location=uk&workMode=unspecified&seniority=senior",
+      ),
+    );
+  });
+
   it("restores the initial criteria and clears token drafts on reset", () => {
     render(
       <SearchForm
