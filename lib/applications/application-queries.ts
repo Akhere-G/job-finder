@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, lt, ne, or } from "drizzle-orm";
 import { applications, employerBoards, employers, jobs } from "@/db/schema";
 import type { Application } from "@/db/application-schema";
 import type { Database, Transaction } from "@/db/types";
@@ -6,6 +6,7 @@ import {
   applyApplicationChange,
   type ApplicationChange,
   type ApplicationState,
+  type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
 import { isUuid } from "@/lib/searches/saved-search-queries";
 import {
@@ -22,6 +23,10 @@ export type ApplicationWithJob = {
 export type ListedApplication = ApplicationWithJob & {
   title: string;
   company: { id: string; name: string };
+};
+
+export type TrackedApplicationCounts = Record<ApplicationStatus, number> & {
+  all: number;
 };
 
 export type ApplicationsPage = {
@@ -189,4 +194,31 @@ export async function listOwnedApplications(
     nextCursor:
       hasMore && last ? encodeApplicationCursor(last.application) : null,
   };
+}
+
+export async function countTrackedApplications(
+  db: Database,
+  userId: string,
+): Promise<TrackedApplicationCounts> {
+  const rows = await db
+    .select({ status: applications.status, total: count() })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
+    .innerJoin(employers, eq(employers.id, employerBoards.employerId))
+    .where(and(eq(applications.userId, userId), isTracked()))
+    .groupBy(applications.status);
+
+  const counts: TrackedApplicationCounts = {
+    all: 0,
+    not_applied: 0,
+    applied: 0,
+    user_withdrew: 0,
+    company_rejected: 0,
+  };
+  for (const { status, total } of rows) {
+    counts[status] = total;
+    counts.all += total;
+  }
+  return counts;
 }
