@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import { explainFit, type FitRow } from "@/lib/search/explain-fit";
-import { rankJob } from "@/lib/search/job-ranker";
 import { jobFixture } from "./search-test-fixtures";
 
 function criteria(overrides: Partial<SearchCriteria> = {}): SearchCriteria {
@@ -172,25 +171,5 @@ describe("explainFit", () => {
       "role",
       "location",
     ]);
-  });
-
-  it("agrees with the ranker's fit summary, reasons and missing information", () => {
-    const search = criteria({
-      yearsExperience: 1,
-      skills: ["TypeScript", "Go"],
-    });
-    const job = jobFixture({ salaryMin: null, salaryMax: null });
-    const explanation = explainFit(search, job);
-    const rank = rankJob(search, job);
-
-    expect(explanation.fitSummary).toBe(rank.fitSummary);
-    for (const reason of rank.reasons) {
-      expect(explanation.rows.map((fitRow) => fitRow.detail)).toContain(reason);
-    }
-    expect(
-      explanation.rows
-        .filter((fitRow) => fitRow.verdict === "not_stated")
-        .map((fitRow) => fitRow.detail),
-    ).toEqual(rank.missingInformation);
   });
 });

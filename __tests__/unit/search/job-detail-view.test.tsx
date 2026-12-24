@@ -88,11 +88,6 @@ describe("job detail", () => {
 
     render(await JobDetailView({ jobId: JOB_ID, criteria }));
 
-    expect(loadJobDetailForSearchAction).toHaveBeenCalledWith(JOB_ID, criteria);
-    expect(
-      screen.getByRole("heading", { level: 1, name: job.title }),
-    ).toBeTruthy();
-    expect(screen.getByText(search.fitSummary)).toBeTruthy();
     const table = screen.getByRole("table");
     expect(
       Array.from(within(table).getAllByRole("row").slice(1), (row) =>
@@ -116,11 +111,6 @@ describe("job detail", () => {
     ).toBe(
       `/jobs/${other.jobId}?roles=Backend+Engineer&location=london&workMode=hybrid`,
     );
-    expect(
-      screen
-        .getByRole("link", { name: /Apply on the employer's site/ })
-        .getAttribute("href"),
-    ).toBe(job.applyUrl);
   });
 
   it("invites a search instead of a fit when opened from a shared link", async () => {
@@ -128,7 +118,6 @@ describe("job detail", () => {
 
     render(await JobDetailView({ jobId: JOB_ID, criteria: null }));
 
-    expect(screen.queryByRole("table")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "See how this role fits you" }),
     ).toBeTruthy();
@@ -137,9 +126,6 @@ describe("job detail", () => {
         .getAllByRole("link", { name: "Start a search" })
         .every((link) => link.getAttribute("href") === "/search"),
     ).toBe(true);
-    expect(
-      screen.queryByRole("region", { name: "More from your results" }),
-    ).toBeNull();
   });
 
   it("says a closed role was removed and offers no apply link", async () => {

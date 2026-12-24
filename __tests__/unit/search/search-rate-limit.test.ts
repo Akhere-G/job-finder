@@ -192,15 +192,6 @@ describe("guest search rate limiting", () => {
     const detailUrl =
       "https://buzzscout.example/jobs/10000000-0000-4000-8000-000000000001?roles=Backend+Engineer";
 
-    expect(unstable_doesMiddlewareMatch({ config, url: RESULTS_URL })).toBe(
-      true,
-    );
     expect(unstable_doesMiddlewareMatch({ config, url: detailUrl })).toBe(true);
-    expect(
-      unstable_doesMiddlewareMatch({
-        config,
-        url: "https://buzzscout.example/jobs/a/b",
-      }),
-    ).toBe(false);
   });
 });

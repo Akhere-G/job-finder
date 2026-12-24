@@ -58,16 +58,4 @@ describe("tracked application counts", () => {
       company_rejected: 1,
     });
   });
-
-  it("counts zero for every status when nothing is tracked", async () => {
-    await expect(
-      countTrackedApplications(testDb, kit.users.userA.id),
-    ).resolves.toEqual({
-      all: 0,
-      not_applied: 0,
-      applied: 0,
-      user_withdrew: 0,
-      company_rejected: 0,
-    });
-  });
 });

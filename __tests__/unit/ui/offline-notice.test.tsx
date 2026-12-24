@@ -13,16 +13,12 @@ function goOffline() {
 }
 
 describe("offline notice", () => {
-  it("stays silent while online", () => {
-    render(<OfflineNotice message="You're offline." />);
-
-    expect(screen.queryByRole("alert")).toBeNull();
-  });
-
   it("says the person is offline and offers a retry until they reconnect", () => {
     render(
       <OfflineNotice message="You're offline. Reconnect to load results — your search is kept." />,
     );
+
+    expect(screen.queryByRole("alert")).toBeNull();
 
     act(goOffline);
 

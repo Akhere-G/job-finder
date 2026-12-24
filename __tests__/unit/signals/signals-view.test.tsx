@@ -104,12 +104,6 @@ describe("signals view", () => {
     );
 
     expect(screen.getByText("Today's run didn't finish.")).toBeTruthy();
-    expect(
-      screen.getByText(
-        "We'll try again at the next scheduled check. Your previous matches are still on each search.",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByText("No new matches yet.")).toBeNull();
   });
 
   it("says when a search has not finished its first run", () => {

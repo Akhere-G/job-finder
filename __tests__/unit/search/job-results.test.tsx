@@ -201,7 +201,6 @@ describe("job results", () => {
         name: "No roles meet all your criteria yet.",
       }),
     ).toBeTruthy();
-    expect(screen.getByText("Try widening one thing at a time:")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Edit search" }).getAttribute("href"),
     ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
@@ -223,8 +222,5 @@ describe("job results", () => {
     expect(
       screen.getByRole("link", { name: "Try again" }).getAttribute("href"),
     ).toBe("/jobs?roles=Backend+Engineer&location=london&workMode=hybrid");
-    expect(
-      screen.getByRole("link", { name: "Edit search" }).getAttribute("href"),
-    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
   });
 });

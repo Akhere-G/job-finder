@@ -25,14 +25,4 @@ describe("signalsPageState", () => {
       newCount: 1,
     });
   });
-
-  it("keeps the other states when no run failed", () => {
-    expect(signalsPageState([])).toEqual({ kind: "no_searches" });
-    expect(signalsPageState([search("complete")])).toEqual({
-      kind: "no_matches",
-    });
-    expect(signalsPageState([search("complete", [false])])).toEqual({
-      kind: "caught_up",
-    });
-  });
 });

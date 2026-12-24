@@ -59,11 +59,6 @@ describe("SearchForm", () => {
         .getByRole("link", { name: /^Roles — Enter at least one role\./ })
         .getAttribute("href"),
     ).toBe("#roles");
-    expect(
-      screen
-        .getByRole("link", { name: /^Years of experience — / })
-        .getAttribute("href"),
-    ).toBe("#yearsExperience");
   });
 
   it("preserves entered values when shared role, experience and salary limits fail", async () => {

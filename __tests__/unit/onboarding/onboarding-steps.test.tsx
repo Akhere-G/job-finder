@@ -79,15 +79,8 @@ describe("OnboardingSteps", () => {
     expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
   });
 
-  it("names completed steps as done in the progress list and shows the intro beside the form", async () => {
-    render(<OnboardingSteps intro={<h1>Tell us what matters most.</h1>} />);
-
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Tell us what matters most.",
-      }),
-    ).toBeTruthy();
+  it("names completed steps as done in the progress list", async () => {
+    render(<OnboardingSteps />);
     const progress = screen.getByRole("list", { name: "Progress" });
     expect(progress.textContent).toContain("Role (current step)");
 

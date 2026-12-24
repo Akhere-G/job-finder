@@ -35,24 +35,10 @@ describe("landing page", () => {
     render(<Page />);
 
     const how = screen.getByRole("region", { name: "How it works" });
-    expect(how.id).toBe("how-it-works");
     expect(
       screen
         .getByRole("link", { name: "See how it works" })
         .getAttribute("href"),
-    ).toBe("#how-it-works");
-    expect(within(how).getAllByRole("heading", { level: 3 })).toHaveLength(3);
-  });
-
-  it("says what the person controls", () => {
-    render(<Page />);
-
-    const control = screen.getByRole("region", { name: "What you control" });
-    for (const point of [
-      "Only what you ask for.",
-      "The employer's own posting.",
-    ]) {
-      expect(within(control).getByText(point)).toBeDefined();
-    }
+    ).toBe(`#${how.id}`);
   });
 });

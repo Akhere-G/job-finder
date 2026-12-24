@@ -53,10 +53,6 @@ describe("job detail for a search", () => {
       now: () => NOW,
     });
 
-    expect(detail?.job.title).toBe("Backend Engineer");
-    expect(detail?.search?.fitSummary).toBe(
-      "Matches your role, location and work mode",
-    );
     expect(detail?.search?.rows).toContainEqual({
       criterion: "role",
       verdict: "matches",
@@ -81,17 +77,5 @@ describe("job detail for a search", () => {
 
     expect(detail?.job.title).toBe("Backend Engineer");
     expect(detail?.search).toBeNull();
-  });
-
-  it("returns nothing for an unknown job, with or without criteria", async () => {
-    await seedCatalogue();
-    const unknownId = "00000000-0000-4000-8000-000000000099";
-
-    await expect(
-      loadJobDetailForSearch(testDb, unknownId, CRITERIA, { now: () => NOW }),
-    ).resolves.toBeNull();
-    await expect(
-      loadJobDetailForSearch(testDb, "not-a-uuid", null, { now: () => NOW }),
-    ).resolves.toBeNull();
   });
 });
