@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 
 const exampleResults = [
   {
@@ -44,6 +46,9 @@ export default function Home() {
             Sign in
           </Link>
         </div>
+        <Suspense fallback={null}>
+          <CatalogueCoverage className="mt-4 max-w-[42ch] text-muted" />
+        </Suspense>
       </div>
 
       <section
