@@ -857,5 +857,184 @@
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "cube" }
     ]
+  },
+  {
+    "name": "Capco",
+    "websiteUrl": "https://www.capco.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "capco" }
+    ]
+  },
+  {
+    "name": "Humanoid",
+    "websiteUrl": "https://www.thehumanoid.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "humanoid" }
+    ]
+  },
+  {
+    "name": "Axelera",
+    "websiteUrl": "https://www.axelera.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "axelera" }
+    ]
+  },
+  {
+    "name": "Fractile",
+    "websiteUrl": "https://www.fractile.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "fractile" }
+    ]
+  },
+  {
+    "name": "Dexory",
+    "websiteUrl": "https://www.dexory.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "dexory" }
+    ]
+  },
+  {
+    "name": "loveholidays",
+    "websiteUrl": "https://www.loveholidays.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "loveholidays" }
+    ]
+  },
+  {
+    "name": "Duffel",
+    "websiteUrl": "https://www.duffel.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "duffel" }
+    ]
+  },
+  {
+    "name": "Relation Therapeutics",
+    "websiteUrl": "https://www.relationrx.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "relationrx" }
+    ]
+  },
+  {
+    "name": "Watershed",
+    "websiteUrl": "https://www.watershed.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "watershed" }
+    ]
+  },
+  {
+    "name": "Hudl",
+    "websiteUrl": "https://www.hudl.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "hudl" }
+    ]
+  },
+  {
+    "name": "Carta",
+    "websiteUrl": "https://www.carta.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "carta" }
+    ]
+  },
+  {
+    "name": "Smarkets",
+    "websiteUrl": "https://www.smarkets.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "smarkets" }
+    ]
+  },
+  {
+    "name": "Mind Foundry",
+    "websiteUrl": "https://www.mindfoundry.ai",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "mindfoundry"
+      }
+    ]
+  },
+  {
+    "name": "Lumai",
+    "websiteUrl": "https://www.lumai.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "lumai" }
+    ]
+  },
+  {
+    "name": "Xero",
+    "websiteUrl": "https://www.xero.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "xero" }
+    ]
+  },
+  {
+    "name": "Sylvera",
+    "websiteUrl": "https://www.sylvera.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "sylvera" }
+    ]
+  },
+  {
+    "name": "YLD",
+    "websiteUrl": "https://www.yld.io",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "yld" }
+    ]
+  },
+  {
+    "name": "Hopper",
+    "websiteUrl": "https://www.hopper.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "hopper" }
+    ]
+  },
+  {
+    "name": "Ledgy",
+    "websiteUrl": "https://www.ledgy.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "ledgy" }
+    ]
+  },
+  {
+    "name": "Strava",
+    "websiteUrl": "https://www.strava.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "strava" }
+    ]
+  },
+  {
+    "name": "Freetrade",
+    "websiteUrl": "https://freetrade.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "freetrade" }
+    ]
+  },
+  {
+    "name": "Immersive Labs",
+    "websiteUrl": "https://www.immersivelabs.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "immersivelabs" }
+    ]
+  },
+  {
+    "name": "Juro",
+    "websiteUrl": "https://juro.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "juro" }
+    ]
+  },
+  {
+    "name": "Speechmatics",
+    "websiteUrl": "https://www.speechmatics.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "speechmatics" }
+    ]
+  },
+  {
+    "name": "Pleo",
+    "websiteUrl": "https://www.pleo.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "pleo" }
+    ]
   }
 ]
