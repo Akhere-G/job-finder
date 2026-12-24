@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  findInvalidStep,
   ONBOARDING_STEPS,
   validateOnboardingStep,
 } from "@/lib/accounts/onboarding-steps";
 import { defaultSearchValues } from "@/lib/search/search-query";
 
-const valid = { ...defaultSearchValues, roles: ["Data Engineer"] };
+const valid = {
+  ...defaultSearchValues,
+  roles: [{ title: "Data Engineer", years: "" }],
+};
 
 describe("onboarding steps", () => {
   it("lists the four steps in order", () => {
@@ -15,6 +19,10 @@ describe("onboarding steps", () => {
       "Salary",
       "Must-haves",
     ]);
+  });
+
+  it("asks for roles, with their years, on the first step", () => {
+    expect(ONBOARDING_STEPS[0].fields).toEqual(["roles"]);
   });
 });
 
@@ -32,17 +40,26 @@ describe("validateOnboardingStep", () => {
     expect(
       validateOnboardingStep(1, {
         ...valid,
-        roles: ["a", "b", "c", "d", "e", "f"],
+        roles: ["a", "b", "c", "d", "e", "f"].map((title) => ({
+          title,
+          years: "",
+        })),
       }),
     ).toEqual({ roles: "Enter up to 5 roles." });
   });
 
-  it("checks years of experience on the role step", () => {
-    expect(
-      validateOnboardingStep(1, { ...valid, yearsExperience: "51" }),
-    ).toEqual({
-      yearsExperience: "Enter a whole number from 0 to 50.",
+  it("checks each role's years of experience on the role step", () => {
+    const errors = validateOnboardingStep(1, {
+      ...valid,
+      roles: [
+        { title: "Data Engineer", years: "" },
+        { title: "Analyst", years: "51" },
+      ],
     });
+
+    expect(Object.values(errors)).toEqual([
+      "Enter a whole number from 0 to 50.",
+    ]);
   });
 
   it("checks location and work mode on the location step", () => {
@@ -99,7 +116,10 @@ describe("validateOnboardingStep", () => {
     };
 
     expect(
-      validateOnboardingStep(1, { ...invalidElsewhere, roles: ["QA"] }),
+      validateOnboardingStep(1, {
+        ...invalidElsewhere,
+        roles: [{ title: "QA", years: "" }],
+      }),
     ).toEqual({});
     expect(validateOnboardingStep(2, invalidElsewhere)).toEqual({
       location: "Choose a UK location.",
@@ -108,5 +128,20 @@ describe("validateOnboardingStep", () => {
       minSalary: "Enter a whole number greater than 0.",
     });
     expect(validateOnboardingStep(4, invalidElsewhere)).toEqual({});
+  });
+});
+
+describe("findInvalidStep", () => {
+  it("sends a draft with invalid role years back to the role step", () => {
+    const found = findInvalidStep(4, {
+      ...valid,
+      location: "mars",
+      roles: [{ title: "Data Engineer", years: "1.5" }],
+    });
+
+    expect(found?.step).toBe(1);
+    expect(Object.values(found?.errors ?? {})).toEqual([
+      "Enter a whole number from 0 to 50.",
+    ]);
   });
 });

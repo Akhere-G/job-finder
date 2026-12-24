@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearOnboardingDraft,
+  hasOnboardingDraft,
   ONBOARDING_DRAFT_KEY,
   readOnboardingDraft,
   saveOnboardingDraft,
@@ -9,8 +10,24 @@ import { defaultSearchValues } from "@/lib/search/search-query";
 
 const values = {
   ...defaultSearchValues,
-  roles: ["Data Engineer"],
+  roles: [
+    { title: "Data Engineer", years: "3" },
+    { title: "Analyst", years: "" },
+  ],
   location: "bristol",
+  skills: ["sql"],
+};
+
+const LEGACY_DRAFT_KEY = "buzzscout:onboarding:v1";
+
+const legacyValues = {
+  roles: ["Data Engineer", "Analyst"],
+  location: "bristol",
+  workMode: "unspecified",
+  yearsExperience: "4",
+  minSalary: "",
+  salaryPeriod: "year",
+  salaryCurrency: "GBP",
   skills: ["sql"],
 };
 
@@ -19,7 +36,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("onboarding draft store", () => {
   it("uses the versioned storage key", () => {
-    expect(ONBOARDING_DRAFT_KEY).toBe("buzzscout:onboarding:v1");
+    expect(ONBOARDING_DRAFT_KEY).toBe("buzzscout:onboarding:v2");
   });
 
   it("reads no draft when nothing was saved", () => {
@@ -32,7 +49,7 @@ describe("onboarding draft store", () => {
     expect(
       JSON.parse(localStorage.getItem(ONBOARDING_DRAFT_KEY) ?? "null"),
     ).toEqual({
-      version: 1,
+      version: 2,
       step: 3,
       values,
     });
@@ -59,17 +76,17 @@ describe("onboarding draft store", () => {
 
   it.each([
     ["corrupt JSON", "{"],
-    ["an unsupported version", JSON.stringify({ version: 2, step: 2, values })],
+    ["an unsupported version", JSON.stringify({ version: 3, step: 2, values })],
     ["a missing version", JSON.stringify({ step: 2, values })],
-    ["a step outside 1 to 4", JSON.stringify({ version: 1, step: 5, values })],
+    ["a step outside 1 to 4", JSON.stringify({ version: 2, step: 5, values })],
     [
       "an unknown top-level key",
-      JSON.stringify({ version: 1, step: 2, values, email: "a@example.com" }),
+      JSON.stringify({ version: 2, step: 2, values, email: "a@example.com" }),
     ],
     [
       "personal fields among the values",
       JSON.stringify({
-        version: 1,
+        version: 2,
         step: 2,
         values: { ...values, name: "Ada", email: "ada@example.com" },
       }),
@@ -77,17 +94,90 @@ describe("onboarding draft store", () => {
     [
       "values of the wrong type",
       JSON.stringify({
-        version: 1,
+        version: 2,
         step: 2,
-        values: { ...values, roles: "Data" },
+        values: { ...values, roles: ["Data Engineer"] },
       }),
     ],
+
     ["a non-object", JSON.stringify(["draft"])],
   ])("discards %s and removes it from storage", (_description, raw) => {
     localStorage.setItem(ONBOARDING_DRAFT_KEY, raw);
 
     expect(readOnboardingDraft()).toEqual({ status: "ready", draft: null });
     expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
+  });
+
+  it("moves a version 1 draft to version 2, copying its years to every role", () => {
+    localStorage.setItem(
+      LEGACY_DRAFT_KEY,
+      JSON.stringify({ version: 1, step: 3, values: legacyValues }),
+    );
+    const upcast = {
+      ...defaultSearchValues,
+      location: "bristol",
+      skills: ["sql"],
+      roles: [
+        { title: "Data Engineer", years: "4" },
+        { title: "Analyst", years: "4" },
+      ],
+    };
+
+    expect(readOnboardingDraft()).toEqual({
+      status: "ready",
+      draft: { step: 3, values: upcast },
+    });
+    expect(
+      JSON.parse(localStorage.getItem(ONBOARDING_DRAFT_KEY) ?? "null"),
+    ).toEqual({ version: 2, step: 3, values: upcast });
+    expect(localStorage.getItem(LEGACY_DRAFT_KEY)).toBeNull();
+  });
+
+  it("moves a version 1 draft without roles to one empty role row", () => {
+    localStorage.setItem(
+      LEGACY_DRAFT_KEY,
+      JSON.stringify({
+        version: 1,
+        step: 1,
+        values: { ...legacyValues, roles: [], yearsExperience: "" },
+      }),
+    );
+
+    expect(readOnboardingDraft().draft?.values.roles).toEqual([
+      { title: "", years: "" },
+    ]);
+  });
+
+  it("prefers the version 2 draft when both keys hold one", () => {
+    saveOnboardingDraft({ step: 4, values });
+    localStorage.setItem(
+      LEGACY_DRAFT_KEY,
+      JSON.stringify({ version: 1, step: 2, values: legacyValues }),
+    );
+
+    expect(readOnboardingDraft()).toEqual({
+      status: "ready",
+      draft: { step: 4, values },
+    });
+  });
+
+  it("discards a corrupt version 1 draft and removes it from storage", () => {
+    localStorage.setItem(LEGACY_DRAFT_KEY, "{");
+
+    expect(readOnboardingDraft()).toEqual({ status: "ready", draft: null });
+    expect(localStorage.getItem(LEGACY_DRAFT_KEY)).toBeNull();
+    expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
+  });
+
+  it.each([
+    ["the version 2 key", ONBOARDING_DRAFT_KEY],
+    ["the version 1 key", LEGACY_DRAFT_KEY],
+  ])("reports a draft when %s holds a value", (_name, key) => {
+    expect(hasOnboardingDraft()).toBe(false);
+
+    localStorage.setItem(key, "{}");
+
+    expect(hasOnboardingDraft()).toBe(true);
   });
 
   it("reports unavailable storage without throwing when storage access is blocked", () => {
