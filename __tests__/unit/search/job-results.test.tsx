@@ -4,6 +4,11 @@ import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import JobResults, { ResultsLoading } from "@/app/jobs/job-results";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
+import {
+  DEFAULT_RESULT_VIEW,
+  type ResultView,
+  resultsHref,
+} from "@/lib/search/result-view";
 import type { SearchJob, SearchResponse } from "@/lib/search/response";
 
 vi.mock("@/app/actions/search", () => ({ searchJobsAction: vi.fn() }));
@@ -11,6 +16,9 @@ vi.mock("@/app/actions/application-states", () => ({
   loadApplicationStatesAction: vi.fn(),
 }));
 vi.mock("next/server", () => ({ connection: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const criteria = searchCriteriaSchema.parse({
   roles: ["Backend Engineer"],
@@ -91,10 +99,15 @@ describe("job results", () => {
       },
     ]);
 
-    const { container } = render(await JobResults({ criteria }));
+    const { container } = render(
+      await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }),
+    );
 
-    expect(searchJobsAction).toHaveBeenCalledWith(criteria);
-    expect(screen.getByText("2 results")).toBeTruthy();
+    expect(searchJobsAction).toHaveBeenCalledWith(
+      criteria,
+      DEFAULT_RESULT_VIEW,
+    );
+    expect(screen.getByText("2 matches")).toBeTruthy();
     expect(screen.getByText(/Jobs checked between/).textContent).toContain(
       "6 Dec 2026",
     );
@@ -147,7 +160,7 @@ describe("job results", () => {
       },
     ]);
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     const cards = screen
       .getAllByRole("listitem")
@@ -164,10 +177,12 @@ describe("job results", () => {
   it("shows no application controls to a guest", async () => {
     respond([job]);
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     expect(loadApplicationStatesAction).toHaveBeenCalledWith([job.jobId]);
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: /Application status/ }),
+    ).toBeNull();
   });
 
   it("shows a signed-in user their saved state and application status for each result", async () => {
@@ -176,7 +191,7 @@ describe("job results", () => {
       [job.jobId]: { status: "applied", reviewState: "saved" },
     });
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     const status = screen.getByRole("combobox", {
       name: `Application status for ${job.title} at ${job.company.name}`,
@@ -194,7 +209,7 @@ describe("job results", () => {
   it("announces partial coverage and shows the stored job's actual check time", async () => {
     respond([job], { partialCoverage: true, oldestCheckAt: null });
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     const status = screen.getByText(
       /Some employers couldn't be checked just now/,
@@ -207,7 +222,9 @@ describe("job results", () => {
   it("does not invent a time for boards that have never been checked", async () => {
     respond([], { partialCoverage: true, oldestCheckAt: null });
 
-    const { container } = render(await JobResults({ criteria }));
+    const { container } = render(
+      await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }),
+    );
 
     expect(
       screen.getByText(/Some employers couldn't be checked just now/),
@@ -215,10 +232,74 @@ describe("job results", () => {
     expect(container.querySelector("time")).toBeNull();
   });
 
+  it("shows the top matches out of the total and links to the next page", async () => {
+    const view: ResultView = { sort: "newest", page: 1 };
+    respond([job, { ...job, jobId: "10000000-0000-4000-8000-000000000003" }], {
+      totalCount: 45,
+      page: 1,
+      sort: "newest",
+      hasMore: true,
+    });
+
+    render(await JobResults({ criteria, view }));
+
+    expect(searchJobsAction).toHaveBeenCalledWith(criteria, view);
+    expect(screen.getByText("Top 2 of 45 matches")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Show more results" }),
+    ).toHaveProperty(
+      "href",
+      expect.stringContaining(resultsHref(criteria, { ...view, page: 2 })),
+    );
+    const headings = screen.getAllByRole("heading", { level: 2 });
+    expect(headings.map((heading) => heading.id)).toEqual([
+      "result-0",
+      "result-1",
+    ]);
+    expect(headings[0].tabIndex).toBe(-1);
+  });
+
+  it("asks the searcher to refine once the last page still leaves matches out", async () => {
+    respond([job], { totalCount: 130, page: 5, hasMore: false });
+
+    render(await JobResults({ criteria, view: { sort: "best", page: 5 } }));
+
+    expect(
+      screen.getByText(
+        "Showing the first 1 matches. Refine your search to see others.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("link", { name: "Show more results" }),
+    ).toBeNull();
+  });
+
+  it("offers a sort that keeps the criteria and starts again from the first page", async () => {
+    respond([job], { page: 3 });
+
+    render(await JobResults({ criteria, view: { sort: "salary", page: 3 } }));
+
+    const sort = screen.getByRole("combobox", { name: "Sort by" });
+    expect(sort).toHaveProperty("value", "salary");
+    const form = sort.closest("form");
+    expect(form?.getAttribute("action")).toBe("/jobs");
+    expect(form?.getAttribute("method")).toBe("get");
+    const fields = Object.fromEntries(
+      new FormData(form ?? undefined).entries(),
+    );
+    expect(fields).toMatchObject({
+      roles: "Backend Engineer",
+      location: "london",
+      workMode: "hybrid",
+      sort: "salary",
+    });
+    expect(fields).not.toHaveProperty("page");
+  });
+
   it("announces a completed search with no results", async () => {
     respond([]);
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     expect(
       screen.getByText(
@@ -234,7 +315,7 @@ describe("job results", () => {
       error: { code: "DATABASE_UNAVAILABLE", message: "private diagnostic" },
     });
 
-    render(await JobResults({ criteria }));
+    render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
     expect(
       screen.getByText("We couldn't load results. Try again."),
