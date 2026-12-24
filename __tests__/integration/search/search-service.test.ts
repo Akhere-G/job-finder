@@ -323,4 +323,30 @@ describe("search with seeded data", () => {
       closed: false,
     });
   });
+
+  it("keeps jobs at the chosen level or with an unknown level", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const senior = await factory.jobs.create({
+      boardId: board.id,
+      seniority: "senior",
+    });
+    const unknown = await factory.jobs.create({ boardId: board.id });
+    await factory.jobs.create({ boardId: board.id, seniority: "junior" });
+    await factory.jobs.create({ boardId: board.id, seniority: "lead" });
+    const { runSearch } = await import("@/lib/search/search-service");
+
+    const result = await runSearch(
+      testDb,
+      searchCriteriaSchema.parse({ ...CRITERIA, seniority: "senior" }),
+      DEFAULT_RESULT_VIEW,
+      { now: () => NOW },
+    );
+
+    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([
+      senior.id,
+      unknown.id,
+    ]);
+  });
 });
