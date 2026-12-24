@@ -20,10 +20,22 @@ function entriesFor(fake: ReturnType<typeof createFakeLogger>, event: string) {
 function ingestionWith(
   results: Map<string, "refreshed" | "failed" | "lease_lost">,
 ) {
+  const outcomes = new Map(
+    [...results].map(([boardId, result]) => [
+      boardId,
+      {
+        result,
+        jobsUpserted: 0,
+        jobsClosed: 0,
+        jobsFiltered: 0,
+        jobsDeleted: 0,
+      },
+    ]),
+  );
   const fake = createFakeLogger();
   const handler = createIngestionHandler({
     loadRuntime: async () => createFakeRuntime(),
-    refreshStaleBoards: vi.fn<typeof refreshStaleBoards>(async () => results),
+    refreshStaleBoards: vi.fn<typeof refreshStaleBoards>(async () => outcomes),
     logger: fake.logger,
   });
   return { fake, handler };
