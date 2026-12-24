@@ -3,7 +3,7 @@ import { ScoutIllustration } from "./scout-illustration";
 
 type EmptyStateProps = {
   title: ReactNode;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
   mood?: "rest" | "happy";
   children?: ReactNode;
   actions?: ReactNode;
