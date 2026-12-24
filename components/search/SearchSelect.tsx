@@ -10,16 +10,18 @@ export default function SearchSelect({
   label,
   options,
   error,
+  required = true,
 }: {
   registration: UseFormRegisterReturn;
   label: string;
   options: Record<string, string>;
   error?: string;
+  required?: boolean;
 }) {
   return (
     <FormField id={registration.name} label={label} error={error}>
       {(props) => (
-        <NativeSelect {...registration} {...props} required>
+        <NativeSelect {...registration} {...props} required={required}>
           {Object.entries(options).map(([value, text]) => (
             <NativeSelectOption key={value} value={value}>
               {text}

@@ -79,6 +79,17 @@ describe("OnboardingSteps", () => {
     expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
   });
 
+  it("names completed steps as done in the progress list", async () => {
+    render(<OnboardingSteps />);
+    const progress = screen.getByRole("list", { name: "Progress" });
+    expect(progress.textContent).toContain("Role (current step)");
+
+    await completeRoleStep();
+
+    expect(progress.textContent).toContain("Role (done)");
+    expect(progress.textContent).toContain("Location (current step)");
+  });
+
   it("announces a missing role, links the error to the field and stays on the step without saving", async () => {
     render(<OnboardingSteps />);
     press("Continue");
@@ -187,6 +198,7 @@ describe("OnboardingSteps", () => {
   it("builds the jobs link from every answer given", async () => {
     render(<OnboardingSteps />);
     addToken("Roles", "Data Engineer");
+    change("Level (optional)", "mid");
     press("Continue");
     await expectStep("Step 2 of 4: Location");
     change("Location", "london");
@@ -203,7 +215,7 @@ describe("OnboardingSteps", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=Data+Engineer&location=london&workMode=remote&minSalary=65000&salaryPeriod=year&salaryCurrency=GBP&skills=typescript",
+        "/jobs?roles=Data+Engineer&location=london&workMode=remote&seniority=mid&minSalary=65000&salaryPeriod=year&salaryCurrency=GBP&skills=typescript",
       ),
     );
   });

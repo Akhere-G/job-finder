@@ -4,7 +4,7 @@ import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { EMBEDDING_MODEL_ID } from "@/lib/embeddings/embedding-model";
 import { hasValidEmbedding } from "@/lib/embeddings/valid-embedding";
 import type { SearchCriteria } from "@/lib/search/criteria";
-import { normaliseText } from "@/lib/search/job-ranker";
+import { normaliseText } from "@/lib/domain/normalise-text";
 import {
   hardJobFilter,
   JOB_RESULT_SHAPE,

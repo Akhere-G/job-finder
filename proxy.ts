@@ -52,9 +52,9 @@ function blockedSearchResponse(
   <title>Search results | BuzzScout</title>
   <style>
     body { margin: 0; background: #faf6eb; color: #211b12; font: 1rem/1.5 system-ui, sans-serif; }
-    main { max-inline-size: 45rem; margin-inline: auto; padding: 2rem 1rem; }
-    h1 { margin: 0; font-size: 2rem; }
-    p { padding: 1rem; border: 1px solid #d9cfbb; border-radius: 0.5rem; background: #fffcf5; }
+    main { max-inline-size: 76rem; margin-inline: auto; padding: 1.5rem 1rem; }
+    h1 { margin: 0 0 1.5rem; padding-block-end: 1rem; border-block-end: 1px solid #d9cfbb; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; }
+    p { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid #d9cfbb; border-inline-start: 5px solid #922821; border-radius: 0.5rem; background: #f8e3e0; }
     nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
     a { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: inherit; text-underline-offset: 0.2em; }
     a:focus-visible { outline: 3px solid #28583d; outline-offset: 2px; }
@@ -92,4 +92,4 @@ export async function proxy(request: NextRequest) {
   );
 }
 
-export const config = { matcher: "/jobs" };
+export const config = { matcher: ["/jobs", "/jobs/:jobId"] };

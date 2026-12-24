@@ -710,8 +710,6 @@ describe("AuthForm", () => {
 
     const lede = screen.getByText("Welcome back.");
     expect(lede.tagName).toBe("P");
-    expect(lede.className).toContain("mb-7");
-    expect(lede.className).toContain("text-muted");
     const form = container.querySelector("form");
     if (!form) throw new Error("The form is not rendered.");
     expect(

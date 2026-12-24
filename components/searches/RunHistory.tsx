@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { JobTime } from "@/app/jobs/job-presentation";
+import { Badge } from "@/components/ui/badge";
+import { matchCount } from "./match-count";
 
 type HistoryEntry = {
   id: string;
@@ -9,17 +11,21 @@ type HistoryEntry = {
   isLatest: boolean;
 };
 
-const STATUS_LABELS = {
-  pending: "In progress",
-  running: "In progress",
-  failed: "Failed",
-  superseded: "Superseded",
+const OUTCOMES = {
+  pending: { label: "In progress", tone: "outline" },
+  running: { label: "In progress", tone: "outline" },
+  complete: { label: "Complete", tone: "sage" },
+  failed: { label: "Failed", tone: "red" },
+  superseded: { label: "Superseded", tone: "grey" },
 } as const;
 
-function outcomeLabel({ status, resultCount }: HistoryEntry): string {
-  if (status !== "complete") return STATUS_LABELS[status];
-  const count = resultCount ?? 0;
-  return `${count} ${count === 1 ? "result" : "results"}`;
+function Outcome({ status, resultCount }: HistoryEntry) {
+  const { label, tone } = OUTCOMES[status];
+  const text =
+    status === "complete"
+      ? `${label} · ${matchCount(resultCount ?? 0)}`
+      : label;
+  return <Badge tone={tone}>{text}</Badge>;
 }
 
 export function RunHistory({
@@ -32,26 +38,26 @@ export function RunHistory({
   if (runs.length === 0) return <p className="text-muted">No runs yet.</p>;
 
   return (
-    <ol className="divide-y divide-divider" role="list" aria-label="Past runs">
+    <ol role="list" aria-label="Past runs">
       {runs.map((run) => (
         <li
           key={run.id}
-          className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
+          className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 border-t border-divider py-1.5"
         >
-          <JobTime value={run.requestedAt} />
-          <span>{outcomeLabel(run)}</span>
-          {run.isLatest && <strong>Latest</strong>}
-          <Link
-            className="inline-flex min-h-11 items-center underline underline-offset-4 sm:ms-auto"
-            href={`/searches/${searchId}/runs/${run.id}`}
-            prefetch={false}
-          >
-            View run
-            <span className="sr-only">
-              {" "}
-              from <JobTime value={run.requestedAt} />
-            </span>
-          </Link>
+          <span className="flex flex-wrap items-center gap-x-2">
+            <Link
+              className="inline-flex min-h-11 items-center font-bold"
+              href={`/searches/${searchId}/runs/${run.id}`}
+              prefetch={false}
+            >
+              <span className="sr-only">View run from </span>
+              <JobTime value={run.requestedAt} />
+            </Link>
+            {run.isLatest && (
+              <span className="text-sm font-semibold text-muted">Latest</span>
+            )}
+          </span>
+          <Outcome {...run} />
         </li>
       ))}
     </ol>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AuthPage from "@/components/auth/AuthPage";
 import { Suspense } from "react";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 
@@ -21,10 +22,10 @@ async function ResetPasswordFromUrl({
 
 export default function ResetPasswordPage(props: PageProps<"/reset-password">) {
   return (
-    <div className="site-content max-w-120 py-8 sm:py-16">
+    <AuthPage>
       <Suspense fallback={<p role="status">Loading password form…</p>}>
         <ResetPasswordFromUrl {...props} />
       </Suspense>
-    </div>
+    </AuthPage>
   );
 }

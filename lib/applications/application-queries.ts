@@ -1,4 +1,6 @@
-import { and, desc, eq, lt, ne, or } from "drizzle-orm";
+import { publishedSalaryRange } from "@/lib/ats/salary";
+import { approvedApplyUrl } from "@/lib/jobs/apply-url";
+import { and, count, desc, eq, lt, ne, or } from "drizzle-orm";
 import { applications, employerBoards, employers, jobs } from "@/db/schema";
 import type { Application } from "@/db/application-schema";
 import type { Database, Transaction } from "@/db/types";
@@ -7,6 +9,7 @@ import {
   type ApplicationChange,
   type ApplicationState,
 } from "@/lib/domain/application-transitions";
+import type { TrackedApplicationCounts } from "@/lib/domain/tracked-application-counts";
 import { isUuid } from "@/lib/searches/saved-search-queries";
 import {
   encodeApplicationCursor,
@@ -22,6 +25,10 @@ export type ApplicationWithJob = {
 export type ListedApplication = ApplicationWithJob & {
   title: string;
   company: { id: string; name: string };
+  location: string | null;
+  salary: ReturnType<typeof publishedSalaryRange>;
+  applyUrl: string | null;
+  lastCheckedAt: Date;
 };
 
 export type ApplicationsPage = {
@@ -157,8 +164,17 @@ export async function listOwnedApplications(
       application: applications,
       closedAt: jobs.closedAt,
       title: jobs.title,
+      locationText: jobs.locationText,
+      salaryMin: jobs.salaryMin,
+      salaryMax: jobs.salaryMax,
+      salaryCurrency: jobs.salaryCurrency,
+      salaryPeriod: jobs.salaryPeriod,
+      applyUrl: jobs.applyUrl,
+      externalSource: jobs.externalSource,
+      lastSeenAt: jobs.lastSeenAt,
       companyId: employers.id,
       companyName: employers.name,
+      companyWebsiteUrl: employers.websiteUrl,
     })
     .from(applications)
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
@@ -185,8 +201,46 @@ export async function listOwnedApplications(
       closedAt: row.closedAt,
       title: row.title,
       company: { id: row.companyId, name: row.companyName },
+      location: row.locationText,
+      salary: publishedSalaryRange(row),
+      applyUrl:
+        row.closedAt === null
+          ? (approvedApplyUrl(
+              row.applyUrl,
+              row.externalSource,
+              row.companyWebsiteUrl,
+            ) ?? null)
+          : null,
+      lastCheckedAt: row.lastSeenAt,
     })),
     nextCursor:
       hasMore && last ? encodeApplicationCursor(last.application) : null,
   };
+}
+
+export async function countTrackedApplications(
+  db: Database,
+  userId: string,
+): Promise<TrackedApplicationCounts> {
+  const rows = await db
+    .select({ status: applications.status, total: count() })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
+    .innerJoin(employers, eq(employers.id, employerBoards.employerId))
+    .where(and(eq(applications.userId, userId), isTracked()))
+    .groupBy(applications.status);
+
+  const counts: TrackedApplicationCounts = {
+    all: 0,
+    not_applied: 0,
+    applied: 0,
+    user_withdrew: 0,
+    company_rejected: 0,
+  };
+  for (const { status, total } of rows) {
+    counts[status] = total;
+    counts.all += total;
+  }
+  return counts;
 }
