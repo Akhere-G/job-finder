@@ -137,7 +137,7 @@ export function readOnboardingDraft(): OnboardingDraftSnapshot {
   if (value === null) return readLegacyDraft(legacyValue);
 
   const draft = parseDraft(value);
-  if (!draft) removeKey(ONBOARDING_DRAFT_KEY);
+  if (!draft) clearOnboardingDraft();
   return { status: "ready", draft };
 }
 

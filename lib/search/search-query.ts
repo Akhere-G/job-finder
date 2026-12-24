@@ -87,6 +87,29 @@ function readRoleValues(roles: SearchRoleValues[]) {
     });
 }
 
+export type SearchRoleErrorKey = `roles.${number}.${keyof SearchRoleValues}`;
+
+function roleField(field: PropertyKey): keyof SearchRoleValues | undefined {
+  if (field === "title") return "title";
+  if (field === "yearsExperience") return "years";
+  return undefined;
+}
+
+export function roleErrorKey(
+  roles: readonly SearchRoleValues[],
+  path: readonly PropertyKey[],
+): SearchRoleErrorKey | undefined {
+  const [, filteredIndex, field] = path;
+  if (typeof filteredIndex !== "number" || field === undefined) return;
+  const rows = roles.flatMap((role, index) =>
+    isBlankRole(role) ? [] : [index],
+  );
+  const row = rows[filteredIndex];
+  const name = roleField(field);
+  if (row === undefined || !name) return;
+  return `roles.${row}.${name}`;
+}
+
 export function parseSearchValues(
   values: SearchValues,
 ): ZodSafeParseResult<SearchCriteria> {
