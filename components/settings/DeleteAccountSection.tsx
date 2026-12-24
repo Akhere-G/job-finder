@@ -91,7 +91,7 @@ export default function DeleteAccountSection({
     <section aria-labelledby="delete-account-heading" className="grid gap-4">
       <h2
         id="delete-account-heading"
-        className="text-2xl leading-tight font-bold tracking-tight"
+        className="text-section leading-tight font-extrabold tracking-[-0.02em]"
       >
         Delete account
       </h2>
@@ -137,7 +137,7 @@ export default function DeleteAccountSection({
               </FormField>
             )}
             {failure !== "none" && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-error">
                 {FAILURE_MESSAGES[failure]}{" "}
                 {failure === "session-expired" && (
                   <Link
