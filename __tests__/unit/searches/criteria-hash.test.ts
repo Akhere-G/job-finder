@@ -98,4 +98,13 @@ describe("criteriaHash", () => {
       expect(hashOf({ ...CRITERIA, ...change })).not.toBe(hashOf(CRITERIA));
     },
   );
+
+  it("keeps the hash of criteria saved before levels existed and changes it when a level is set", () => {
+    expect(hashOf(CRITERIA)).toBe(
+      "540a46edc65f5f38dcd8c8fe576e65e415dbedbcff405ef737fd59fa118ef192",
+    );
+    expect(hashOf({ ...CRITERIA, seniority: "senior" })).not.toBe(
+      hashOf(CRITERIA),
+    );
+  });
 });
