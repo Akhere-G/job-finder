@@ -187,6 +187,18 @@ describe("findHybridCandidates", () => {
     }
   });
 
+  it("adds jobs without a valid embedding whose title is in a role's family", async () => {
+    const board = await createFreshBoard();
+    const related = await createJob(board.id, {
+      title: "Senior API Developer",
+    });
+    await createJob(board.id, { title: "Data Scientist" });
+
+    const candidates = await candidatesFor();
+
+    expect(idsOf(candidates)).toEqual([related.id]);
+  });
+
   it("keeps the newest title matches when more jobs than the title limit match", async () => {
     const board = await createFreshBoard();
     const oldest = await createJob(board.id, {

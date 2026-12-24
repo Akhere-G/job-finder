@@ -4,6 +4,8 @@ import { searchCriteriaSchema } from "@/lib/search/criteria";
 import { rankJob } from "@/lib/search/job-ranker";
 import { jobFixture } from "./search-test-fixtures";
 
+const EXACT_OVER_FAMILY_POINTS = 12;
+
 function criteria(overrides: Partial<SearchCriteria> = {}): SearchCriteria {
   return searchCriteriaSchema.parse({
     roles: ["Backend Engineer"],
@@ -24,6 +26,31 @@ describe("rankJob", () => {
 
     expect(backend.score).toBeGreaterThan(designer.score);
     expect(backend.reasons.join(" ")).toMatch(/backend engineer/i);
+  });
+
+  it("ranks a related title from the role's family below an exact title and says which", () => {
+    const search = criteria({ roles: ["Software Engineer"] });
+    const exact = rankJob(search, jobFixture({ title: "Software Engineer" }));
+    const related = rankJob(search, jobFixture({ title: "Backend Developer" }));
+    const unrelated = rankJob(search, jobFixture({ title: "Data Scientist" }));
+
+    expect(exact.score - related.score).toBe(EXACT_OVER_FAMILY_POINTS);
+    expect(related.score).toBeGreaterThan(unrelated.score);
+    expect(exact.reasons).toContain("Title matches Software Engineer");
+    expect(related.reasons).toContain(
+      "Related Backend role to Software Engineer",
+    );
+    expect(related.fitSummary).toMatch(/role/);
+  });
+
+  it("prefers an exact match for any role to a family match for another", () => {
+    const search = criteria({
+      roles: ["Software Engineer", "Backend Engineer"],
+    });
+    const rank = rankJob(search, jobFixture({ title: "Backend Engineer" }));
+
+    expect(rank.reasons).toContain("Title matches Backend Engineer");
+    expect(rank.reasons.join(" ")).not.toMatch(/Related/);
   });
 
   it.each([

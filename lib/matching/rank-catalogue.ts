@@ -30,7 +30,7 @@ export type RankedCatalogue = {
 };
 
 export const MAX_MATCHES = MAX_LIMIT;
-export const RULES_SCORING_VERSION = "rules-v1";
+export const RULES_SCORING_VERSION = "rules-v1.1";
 
 export async function rankByRules(
   db: Database,

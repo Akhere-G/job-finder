@@ -1,12 +1,17 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
-import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { normaliseText } from "@/lib/domain/normalise-text";
+import {
+  matchRoleTitle,
+  type RoleTitleMatch,
+} from "@/lib/domain/role-families";
 import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
+import { containsPhrase } from "@/lib/domain/text-match";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria } from "./criteria";
 
 const ROLE_WEIGHT = 30;
+const FAMILY_ROLE_WEIGHT = 18;
 const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
@@ -35,14 +40,6 @@ export type Rank = {
   reasons: string[];
   missingInformation: string[];
 };
-
-function containsPhrase(text: string, phrase: string): boolean {
-  const escaped = escapeRegExp(phrase);
-  return new RegExp(
-    `(?<![\\p{L}\\p{N}+#])${escaped}(?![\\p{L}\\p{N}+#])`,
-    "u",
-  ).test(text);
-}
 
 function matchingSkills(
   description: string,
@@ -119,6 +116,21 @@ function missingSalary(
   if (job.salaryMin === null) return "Salary minimum not listed";
 }
 
+type RoleMatch = { role: string; match: RoleTitleMatch };
+
+function bestRoleMatch(
+  roles: readonly string[],
+  jobTitle: string,
+): RoleMatch | undefined {
+  let familyMatch: RoleMatch | undefined;
+  for (const role of roles) {
+    const match = matchRoleTitle(role, jobTitle);
+    if (match.kind === "exact") return { role, match };
+    if (match.kind === "family" && !familyMatch) familyMatch = { role, match };
+  }
+  return familyMatch;
+}
+
 export function rankJob(
   criteria: SearchCriteria,
   job: JobWithoutEmbedding,
@@ -134,11 +146,16 @@ export function rankJob(
     if (criterion) confirmedMatches.push(criterion);
   }
 
-  const title = normaliseText(job.title);
-  const role = criteria.roles.find((role) =>
-    containsPhrase(title, normaliseText(role)),
-  );
-  if (role) addMatch(ROLE_WEIGHT, `Title matches ${role}`, "role");
+  const roleMatch = bestRoleMatch(criteria.roles, job.title);
+  if (roleMatch?.match.kind === "exact") {
+    addMatch(ROLE_WEIGHT, `Title matches ${roleMatch.role}`, "role");
+  } else if (roleMatch?.match.kind === "family") {
+    addMatch(
+      FAMILY_ROLE_WEIGHT,
+      `Related ${roleMatch.match.family.label} role to ${roleMatch.role}`,
+      "role",
+    );
+  }
 
   const location = locationMatch(criteria, job);
   if (job.locationScope === "unknown") {

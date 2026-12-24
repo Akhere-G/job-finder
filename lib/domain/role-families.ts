@@ -1,4 +1,5 @@
-import { containsPhrase, normaliseText, phrasePattern } from "./text-match";
+import { normaliseText } from "./normalise-text";
+import { containsPhrase, phrasePattern } from "./text-match";
 
 export type RoleFamilyId =
   | "backend"

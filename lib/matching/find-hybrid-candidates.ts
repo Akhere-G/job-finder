@@ -1,6 +1,7 @@
 import { asc, cosineDistance, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { escapeRegExp } from "@/lib/domain/escape-regexp";
+import { titleSearchTerms } from "@/lib/domain/role-families";
 import { EMBEDDING_MODEL_ID } from "@/lib/embeddings/embedding-model";
 import { hasValidEmbedding } from "@/lib/embeddings/valid-embedding";
 import type { SearchCriteria } from "@/lib/search/criteria";
@@ -36,12 +37,12 @@ function similarityTo(
   return sql<number>`1 - (${cosineDistance(jobEmbedding, embedding)})`;
 }
 
-function titleMatchesAnyRole(
+function titleMatchesAnyTerm(
   title: AnyPgColumn,
-  roles: readonly string[],
+  terms: readonly string[],
 ): SQL | undefined {
-  const matches = roles.map((role) => {
-    const phrase = escapeRegExp(normaliseText(role)).replace(
+  const matches = terms.map((term) => {
+    const phrase = escapeRegExp(normaliseText(term)).replace(
       WHITESPACE,
       "\\s+",
     );
@@ -91,7 +92,7 @@ async function findTitleMatches(
         hardJobFilter(criteria),
         {
           RAW: (table, { sql: raw }) =>
-            raw`NOT ${hasValidEmbedding(table, EMBEDDING_MODEL_ID)} AND ${titleMatchesAnyRole(table.title, criteria.roles)}`,
+            raw`NOT ${hasValidEmbedding(table, EMBEDDING_MODEL_ID)} AND ${titleMatchesAnyTerm(table.title, titleSearchTerms(criteria.roles))}`,
         },
       ],
     },
