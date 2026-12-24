@@ -55,3 +55,41 @@ describe("privacy notice V3 items (spec 09 §2 data inventory)", () => {
     expect(noticeText()).toMatch(pattern);
   });
 });
+
+describe("privacy notice CV import items (D62)", () => {
+  it("has a CV import entry that the upload notice can link to", () => {
+    render(<PrivacyPage />);
+
+    const entry = document.getElementById("cv-import");
+    expect(entry?.textContent).toMatch(/CV import/);
+  });
+
+  it.each([
+    [
+      "the file and its text are read in memory for that one request",
+      /in memory, only for that request/,
+    ],
+    [
+      "Amazon Bedrock in London reads it and keeps nothing",
+      /Amazon Bedrock in the London region reads the text/,
+    ],
+    [
+      "nothing from the CV is stored or logged",
+      /We do not store or log your CV or its text/,
+    ],
+    [
+      "only criteria the person confirms are saved",
+      /Only the criteria you confirm are saved, and only when you search or save/,
+    ],
+    [
+      "contact details are removed before the model sees the text",
+      /email addresses, links and phone numbers are removed/,
+    ],
+    [
+      "the lawful basis is the request plus explicit consent",
+      /explicit consent, which you give with the tick box/,
+    ],
+  ])("says that %s", (_row, pattern) => {
+    expect(noticeText()).toMatch(pattern);
+  });
+});

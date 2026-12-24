@@ -77,6 +77,30 @@ export default function PrivacyPage() {
                 changes or you delete your account.
               </dd>
             </div>
+            <div id="cv-import" className="scroll-mt-24">
+              <dt className="font-semibold">CV import</dt>
+              <dd>
+                <p>
+                  If you choose to upload a CV to fill in your search, we read
+                  the file and its text in memory, only for that request, to
+                  suggest roles, years of experience, skills, a location and a
+                  work mode. Before the text is read, email addresses, links and
+                  phone numbers are removed, and so is your name if you are
+                  signed in. Amazon Bedrock in the London region reads the text
+                  and returns the suggestions; neither Amazon nor the model
+                  provider keeps it or uses it to train models.
+                </p>
+                <p className="mt-2">
+                  We do not store or log your CV or its text. Only the criteria
+                  you confirm are saved, and only when you search or save. A CV
+                  can include sensitive details such as health or religion, so
+                  we read it only with your explicit consent, which you give
+                  with the tick box next to the upload control. To limit
+                  repeated uploads we count them per IP address hash and per
+                  account, as for searches.
+                </p>
+              </dd>
+            </div>
             <div>
               <dt className="font-semibold">Email digests</dt>
               <dd>
@@ -110,7 +134,9 @@ export default function PrivacyPage() {
           </dl>
           <p className="mt-4">
             Our lawful basis for running and securing the service is legitimate
-            interests. Our lawful basis for account features is contract.
+            interests. Our lawful basis for account features is contract. For CV
+            import it is your request, together with your explicit consent for
+            any sensitive details your CV contains.
           </p>
         </SectionRow>
 
@@ -127,7 +153,8 @@ export default function PrivacyPage() {
             London region. Its workflow history and queue messages only record
             IDs, never your profile, criteria or email address. Amazon Bedrock
             in the London region creates embeddings from job text and the
-            limited career text described above; it does not store that text or
+            limited career text described above, and reads the text of a CV you
+            upload to suggest search criteria; it does not store that text or
             use it to train models.
           </p>
           <p className="mt-3">
