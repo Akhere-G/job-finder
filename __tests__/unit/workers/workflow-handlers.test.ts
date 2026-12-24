@@ -92,9 +92,17 @@ const CASES: WorkflowHandlerCase[] = [
     event: { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE },
     invalidEvent: { savedSearchId: SAVED_SEARCH_ID, runDate: "tomorrow" },
     withRealTask: (deps) =>
-      createRunScheduledSearchHandler({ ...deps, runScheduledSearch }),
+      createRunScheduledSearchHandler({
+        ...deps,
+        runScheduledSearch,
+        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
+      }),
     withTask: (deps, task) =>
-      createRunScheduledSearchHandler({ ...deps, runScheduledSearch: task }),
+      createRunScheduledSearchHandler({
+        ...deps,
+        runScheduledSearch: task,
+        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
+      }),
   },
   {
     name: "summarise-daily-run",
@@ -234,21 +242,34 @@ describe("embed-jobs worker", () => {
 });
 
 describe("run-scheduled-search worker", () => {
-  it("passes the payload to runScheduledSearch with the runtime's database, adapters, embedder and clock", async () => {
+  const SEARCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
+
+  function setup(
+    outcome: Awaited<ReturnType<typeof runScheduledSearch>>,
+    publish: (searchRunId: string) => Promise<void> = async () => undefined,
+  ) {
     const runtime = createFakeRuntime();
-    const outcome = {
-      searchRunId: "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51",
-      status: "complete" as const,
-      notificationEligible: true,
-    };
     const task = vi.fn<typeof runScheduledSearch>(async () => outcome);
-    const { logger } = createFakeLogger();
+    const publishDigestRequest = vi.fn(publish);
+    const fake = createFakeLogger();
     const handler = createRunScheduledSearchHandler({
       loadRuntime: async () => runtime,
       runScheduledSearch: task,
-      logger,
+      loadQueue: () => ({ publishDigestRequest }),
+      logger: fake.logger,
     });
-    const event = { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE };
+    return { runtime, task, publishDigestRequest, handler, ...fake };
+  }
+
+  const event = { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE };
+
+  it("passes the payload to runScheduledSearch with the runtime's database, embedder and clock", async () => {
+    const outcome = {
+      searchRunId: SEARCH_RUN_ID,
+      status: "complete" as const,
+      notificationEligible: false,
+    };
+    const { runtime, task, handler } = setup(outcome);
 
     const result = await handler(event);
 
@@ -261,6 +282,47 @@ describe("run-scheduled-search worker", () => {
     expect(input).toBe(event);
   });
 
+  it("publishes a digest request only for a run eligible for a notification", async () => {
+    const eligible = setup({
+      searchRunId: SEARCH_RUN_ID,
+      status: "complete",
+      notificationEligible: true,
+    });
+    const ineligible = setup({
+      searchRunId: SEARCH_RUN_ID,
+      status: "complete",
+      notificationEligible: false,
+    });
+
+    await eligible.handler(event);
+    await ineligible.handler(event);
+
+    expect(eligible.publishDigestRequest.mock.calls).toEqual([[SEARCH_RUN_ID]]);
+    expect(ineligible.publishDigestRequest).not.toHaveBeenCalled();
+  });
+
+  it("still succeeds and logs the failure when the digest request cannot be published, leaving it to reconciliation", async () => {
+    const outcome = {
+      searchRunId: SEARCH_RUN_ID,
+      status: "complete" as const,
+      notificationEligible: true,
+    };
+    const { handler, entries, logged } = setup(outcome, async () => {
+      throw new TypeError("queue down marker-41ac-distinctive");
+    });
+
+    await expect(handler(event)).resolves.toBe(outcome);
+
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        level: "error",
+        event: "digest_request_publish_failed",
+      }),
+    );
+    expect(logged()).toContain("TypeError");
+    expect(logged()).not.toContain("41ac-distinctive");
+  });
+
   it("rethrows a run still in progress so Step Functions retries it", async () => {
     const runtime = createFakeRuntime();
     const inProgress = new Error("Search run is still in progress");
@@ -270,12 +332,11 @@ describe("run-scheduled-search worker", () => {
       runScheduledSearch: async () => {
         throw inProgress;
       },
+      loadQueue: () => ({ publishDigestRequest: async () => undefined }),
       logger,
     });
 
-    await expect(
-      handler({ savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE }),
-    ).rejects.toBe(inProgress);
+    await expect(handler(event)).rejects.toBe(inProgress);
   });
 });
 

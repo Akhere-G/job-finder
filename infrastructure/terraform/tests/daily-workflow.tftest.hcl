@@ -25,6 +25,23 @@ mock_provider "aws" {
 }
 
 override_resource {
+  target          = aws_sqs_queue.notifications
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications"
+    url = "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-notifications"
+  }
+}
+
+override_resource {
+  target          = aws_sqs_queue.notifications_dead_letter
+  override_during = plan
+  values = {
+    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications-dlq"
+  }
+}
+
+override_resource {
   target          = aws_lambda_function.workflow["prepare-daily-run"]
   override_during = plan
   values = {
@@ -256,14 +273,25 @@ run "environment_holds_only_non_secret_settings" {
   assert {
     condition = alltrue([
       for task, fn in aws_lambda_function.workflow :
-      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS"], key)])
+      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "NOTIFICATIONS_QUEUE_URL"], key)])
     ])
-    error_message = "Task functions may only set SSM_PARAMETER_PREFIX and NODE_OPTIONS."
+    error_message = "Task functions may only set SSM_PARAMETER_PREFIX, NODE_OPTIONS and NOTIFICATIONS_QUEUE_URL."
+  }
+
+  assert {
+    condition = toset([
+      for task, fn in aws_lambda_function.workflow : task
+      if contains(keys(try(fn.environment[0].variables, {})), "NOTIFICATIONS_QUEUE_URL")
+      ]) == toset(["run-scheduled-search", "reconcile-notifications"]) && alltrue([
+      for task in ["run-scheduled-search", "reconcile-notifications"] :
+      aws_lambda_function.workflow[task].environment[0].variables["NOTIFICATIONS_QUEUE_URL"] == "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-notifications"
+    ])
+    error_message = "Only run-scheduled-search and reconcile-notifications publish digest requests, to the notifications queue."
   }
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "summarise-daily-run"] :
+      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] :
       aws_lambda_function.workflow[task].environment[0].variables["SSM_PARAMETER_PREFIX"] == "/buzzscout/production/workflow"
     ])
     error_message = "Database tasks must read /buzzscout/production/workflow."
@@ -271,10 +299,10 @@ run "environment_holds_only_non_secret_settings" {
 
   assert {
     condition = alltrue([
-      for task in ["evaluate-ingestion", "reconcile-notifications"] :
+      for task in ["evaluate-ingestion"] :
       !contains(keys(try(aws_lambda_function.workflow[task].environment[0].variables, {})), "SSM_PARAMETER_PREFIX")
     ])
-    error_message = "The pure evaluate-ingestion and reconcile-notifications tasks must not be given a parameter prefix."
+    error_message = "The pure evaluate-ingestion task must not be given a parameter prefix."
   }
 
   assert {
@@ -402,7 +430,7 @@ run "database_tasks_read_only_the_workflow_parameters_and_the_pure_tasks_read_no
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "summarise-daily-run"] : (
+      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] : (
         toset(flatten([
           for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
           flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "ssm:")])
@@ -418,12 +446,43 @@ run "database_tasks_read_only_the_workflow_parameters_and_the_pure_tasks_read_no
 
   assert {
     condition = !anytrue(flatten([
-      for task in ["evaluate-ingestion", "reconcile-notifications"] : [
+      for task in ["evaluate-ingestion"] : [
         for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
         [for action in flatten([statement.Action]) : !startswith(action, "logs:")]
       ]
     ]))
     error_message = "The pure tasks must have log permissions only."
+  }
+}
+
+run "only_the_digest_publishers_may_send_to_the_notifications_queue" {
+  command = plan
+
+  assert {
+    condition = toset([
+      for task, policy in aws_iam_role_policy.workflow : task
+      if anytrue(flatten([
+        for statement in jsondecode(policy.policy).Statement :
+        [for action in flatten([statement.Action]) : startswith(action, "sqs:")]
+      ]))
+    ]) == toset(["run-scheduled-search", "reconcile-notifications"])
+    error_message = "Only run-scheduled-search and reconcile-notifications may use SQS."
+  }
+
+  assert {
+    condition = alltrue([
+      for task in ["run-scheduled-search", "reconcile-notifications"] : (
+        toset(flatten([
+          for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
+          flatten([statement.Action]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "sqs:")])
+        ])) == toset(["sqs:SendMessage"]) &&
+        toset(flatten([
+          for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
+          flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "sqs:")])
+        ])) == toset(["arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-notifications"])
+      )
+    ])
+    error_message = "The digest publishers may only send messages to the notifications queue."
   }
 }
 
