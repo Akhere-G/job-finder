@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
@@ -216,8 +216,22 @@ describe("job results", () => {
     expect(container.querySelector("time")).toBeNull();
   });
 
-  it("announces a completed search with no results", async () => {
-    respond([]);
+  it("announces a completed search with no results and names the coverage", async () => {
+    respond([], { employerCount: 36 });
+
+    render(await JobResults({ criteria }));
+
+    const empty = screen.getByText(/No roles meet all your criteria yet/);
+    expect(empty.textContent).toBe(
+      "No roles meet all your criteria yet. BuzzScout searches 36 UK tech employers. Try broadening a filter.",
+    );
+    expect(
+      within(empty).getByRole("link", { name: "36 UK tech employers" }),
+    ).toHaveProperty("pathname", "/employers");
+  });
+
+  it("does not name the coverage when no employers are covered", async () => {
+    respond([], { employerCount: 0 });
 
     render(await JobResults({ criteria }));
 
@@ -226,6 +240,18 @@ describe("job results", () => {
         "No roles meet all your criteria yet. Try broadening a filter.",
       ),
     ).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /UK tech employer/ })).toBeNull();
+  });
+
+  it("shows the catalogue coverage beside the result count", async () => {
+    respond([job], { employerCount: 36, oldestCheckAt: lastCheckedAt });
+
+    render(await JobResults({ criteria }));
+
+    const status = screen.getByText("1 result").closest("[role=status]");
+    expect(status?.textContent).toContain(
+      "Searching 36 UK tech employers, checked 6 Dec 2026, 11:00 GMT.",
+    );
   });
 
   it("offers a retry for an error without exposing backend details", async () => {
