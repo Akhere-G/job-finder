@@ -78,7 +78,9 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     skills: "typescript",
   });
 
-  const editSearch = page.getByRole("link", { name: "Edit search" });
+  const editSearch = page
+    .getByRole("complementary")
+    .getByRole("link", { name: "Edit search" });
   await expect(editSearch).toBeVisible();
   await expect(page.getByText("Loading results…", { exact: true })).toHaveCount(
     0,

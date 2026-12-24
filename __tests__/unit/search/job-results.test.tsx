@@ -118,7 +118,11 @@ describe("job results", () => {
         (h) => h.textContent,
       ),
     ).toEqual(["Backend Engineer", "Platform Engineer"]);
-    expect(screen.getAllByText("Best match")).toHaveLength(1);
+    expect(
+      within(screen.getByRole("list", { name: "Ranked jobs" })).getAllByText(
+        "Best match",
+      ),
+    ).toHaveLength(1);
     const chips = screen.getAllByRole("list", { name: "Why it fits" })[0];
     expect(
       Array.from(chips.querySelectorAll("li"), (li) => li.textContent),

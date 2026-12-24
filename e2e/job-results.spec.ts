@@ -49,6 +49,7 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(
     results.getByText("Title matches Backend Engineer"),
   ).toBeVisible();
+  await page.getByText("Your search", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Edit search" })).toHaveAttribute(
     "href",
     /\/search\?roles=Backend\+Engineer/,
