@@ -27,6 +27,7 @@ import {
   salaryCurrencyLabels,
   salaryPeriodLabels,
   tokensWithDraft,
+  seniorityOptions,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 import {
@@ -243,6 +244,13 @@ function OnboardingForm({
               />
             )}
           </FormField>
+          <SearchSelect
+            registration={register("seniority")}
+            label="Level (optional)"
+            options={seniorityOptions}
+            error={errors.seniority?.message}
+            required={false}
+          />
         </>
       )}
 

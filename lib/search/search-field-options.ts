@@ -26,6 +26,11 @@ export const seniorityLabels = {
   lead: "Lead or above",
 } satisfies Record<NonNullable<SearchCriteria["seniority"]>, string>;
 
+export const seniorityOptions: Record<string, string> = {
+  "": "Any level",
+  ...seniorityLabels,
+};
+
 export const salaryPeriodLabels = {
   year: "Per year",
   day: "Per day",
