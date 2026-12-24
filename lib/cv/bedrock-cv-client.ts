@@ -47,7 +47,7 @@ export type CvModelClient = {
 export type BedrockCvClientOptions = Pick<
   BedrockRuntimeClientConfig,
   "requestHandler" | "credentials"
->;
+> & { modelId?: string };
 
 function codeForStatus(
   status: number,
@@ -93,9 +93,10 @@ function toolInputOf(output: ConverseCommandOutput): unknown {
   throw new CvExtractionError("invalid_output");
 }
 
-export function createBedrockCvClient(
-  options: BedrockCvClientOptions = {},
-): CvModelClient {
+export function createBedrockCvClient({
+  modelId = CV_MODEL_ID,
+  ...options
+}: BedrockCvClientOptions = {}): CvModelClient {
   const client = new BedrockRuntimeClient({
     ...options,
     region: CV_MODEL_REGION,
@@ -112,7 +113,7 @@ export function createBedrockCvClient(
     try {
       return await client.send(
         new ConverseCommand({
-          modelId: CV_MODEL_ID,
+          modelId,
           system: [{ text: prompt.system }],
           messages: [{ role: "user", content: [{ text: prompt.user }] }],
           inferenceConfig: {

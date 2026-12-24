@@ -16,8 +16,21 @@ const LABELS_FILE = "labels.json";
 const TOKENS_PER_MILLION = 1_000_000;
 const COST_DECIMALS = 5;
 const PERCENT = 100;
+const MODEL_FLAG = "--model";
 const USAGE_MESSAGE =
-  "Usage: npm run evaluate:cv -- <folder holding labels.json and the CV files>";
+  "Usage: npm run evaluate:cv -- <folder holding labels.json and the CV files> [--model <in-region model ID>]";
+
+function parseArgs(args: string[]): { folder: string; modelId?: string } {
+  const modelIndex = args.indexOf(MODEL_FLAG);
+  const modelId = modelIndex === -1 ? undefined : args[modelIndex + 1];
+  if (modelIndex !== -1 && !modelId) throw new Error(USAGE_MESSAGE);
+  const folder = args.find(
+    (arg, index) =>
+      index !== modelIndex && index !== modelIndex + 1 && !arg.startsWith("--"),
+  );
+  if (!folder) throw new Error(USAGE_MESSAGE);
+  return { folder, modelId };
+}
 
 function pricePerMillion(name: string): number | null {
   const value = process.env[name];
@@ -42,15 +55,14 @@ function costOf(
 }
 
 async function main(): Promise<void> {
-  const folder = process.argv[2];
-  if (!folder) throw new Error(USAGE_MESSAGE);
+  const { folder, modelId } = parseArgs(process.argv.slice(2));
 
   const labels = cvLabelSetSchema.parse(
     JSON.parse(await readFile(join(folder, LABELS_FILE), "utf8")),
   );
   const inputPrice = pricePerMillion("CV_EVAL_INPUT_USD_PER_MTOK");
   const outputPrice = pricePerMillion("CV_EVAL_OUTPUT_USD_PER_MTOK");
-  const client = createBedrockCvClient();
+  const client = createBedrockCvClient({ modelId });
   const scores: CvScore[] = [];
 
   for (const label of labels) {
@@ -91,7 +103,7 @@ async function main(): Promise<void> {
 
   const { usefulShare, meetsBar } = summariseCvScores(scores);
   console.log(
-    `Useful for ${Math.round(usefulShare * PERCENT)}% of ${scores.length} CVs (bar 80%): ${meetsBar ? "met" : "not met"}`,
+    `${modelId ?? "default model"}: useful for ${Math.round(usefulShare * PERCENT)}% of ${scores.length} CVs (bar 80%): ${meetsBar ? "met" : "not met"}`,
   );
   if (!meetsBar) process.exitCode = 1;
 }

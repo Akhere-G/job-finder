@@ -76,6 +76,21 @@ describe("createBedrockCvClient", () => {
     vi.useRealTimers();
   });
 
+  it("sends to another in-region model when the evaluation names one", async () => {
+    const http = createFakeBedrockHttp(() => toolReply());
+    const client = createBedrockCvClient({
+      requestHandler: http.requestHandler,
+      credentials: FAKE_CREDENTIALS,
+      modelId: "amazon.nova-micro-v1:0",
+    });
+
+    await client.submit(PROMPT);
+
+    expect(decodeURIComponent(http.requests[0].path)).toBe(
+      "/model/amazon.nova-micro-v1:0/converse",
+    );
+  });
+
   it("sends one Converse request to the in-region model with the forced tool and temperature 0", async () => {
     const { http, client } = clientWith(() => toolReply());
 
