@@ -29,6 +29,7 @@ const searchJobSchema = z.strictObject({
   postedAt: timestamp.nullable(),
   firstSeenAt: timestamp,
   lastCheckedAt: timestamp,
+  collapsedCount: z.number().int().nonnegative(),
 });
 
 const count = z.number().int().nonnegative();

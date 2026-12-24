@@ -12,6 +12,7 @@ import {
   type BoardCheck,
 } from "@/lib/search/catalogue";
 import { MAX_LIMIT, type SearchCriteria } from "@/lib/search/criteria";
+import { collapseCatalogueDuplicates } from "@/lib/search/search-jobs";
 import {
   findHybridCandidates,
   type HybridCandidate,
@@ -60,7 +61,11 @@ export async function rankByHybrid(
       },
     }),
   );
-  const ranked = rankHybridCandidates(criteria, candidates, weights);
+  const distinct = collapseCatalogueDuplicates(
+    candidates,
+    (candidate) => candidate.job,
+  ).map(({ item }) => item);
+  const ranked = rankHybridCandidates(criteria, distinct, weights);
   return {
     boards,
     scoringMethod: "hybrid",

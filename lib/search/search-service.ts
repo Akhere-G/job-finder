@@ -22,7 +22,11 @@ type SearchOptions = {
   freshnessHours?: number;
 };
 
-function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
+function toSearchJob({
+  job,
+  rank,
+  collapsedCount,
+}: RankedJob): SearchJob | undefined {
   const employer = job.board?.employer;
   if (!employer) return;
   const applyUrl = approvedApplyUrl(
@@ -47,6 +51,7 @@ function toSearchJob({ job, rank }: RankedJob): SearchJob | undefined {
     postedAt: job.postedAt?.toISOString() ?? null,
     firstSeenAt: job.firstSeenAt.toISOString(),
     lastCheckedAt: job.lastSeenAt.toISOString(),
+    collapsedCount,
   };
 }
 
