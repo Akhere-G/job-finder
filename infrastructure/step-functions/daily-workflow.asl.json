@@ -98,7 +98,9 @@
                       "boardId.$": "$.boardId",
                       "outcome": "failed",
                       "jobsUpserted": 0,
-                      "jobsClosed": 0
+                      "jobsClosed": 0,
+                      "jobsFiltered": 0,
+                      "jobsDeleted": 0
                     },
                     "End": true
                   }
@@ -171,7 +173,9 @@
                       "boardId.$": "$.boardId",
                       "outcome": "failed",
                       "jobsUpserted": 0,
-                      "jobsClosed": 0
+                      "jobsClosed": 0,
+                      "jobsFiltered": 0,
+                      "jobsDeleted": 0
                     },
                     "End": true
                   }
@@ -244,7 +248,9 @@
                       "boardId.$": "$.boardId",
                       "outcome": "failed",
                       "jobsUpserted": 0,
-                      "jobsClosed": 0
+                      "jobsClosed": 0,
+                      "jobsFiltered": 0,
+                      "jobsDeleted": 0
                     },
                     "End": true
                   }

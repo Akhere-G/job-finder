@@ -35,6 +35,7 @@ const expectedFirstJob: NormalisedJob = {
   locationText: "Anywhere in the United States",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["United States of America"],
   workMode: "unspecified",
   salaryMin: null,
   salaryMax: null,
@@ -55,6 +56,7 @@ const expectedSecondJob: NormalisedJob = {
   locationText: "Anywhere in the United States",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["United States of America"],
   workMode: "unspecified",
   salaryMin: null,
   salaryMax: null,
@@ -113,12 +115,14 @@ describe("GreenhouseAdapter.fetchBoard", () => {
       {
         ...expectedFirstJob,
         locationText: null,
+        locationHints: [],
         postedAt: null,
         description: null,
       },
       {
         ...expectedSecondJob,
         locationText: null,
+        locationHints: [],
         postedAt: null,
         description: null,
       },
@@ -153,6 +157,52 @@ describe("GreenhouseAdapter.fetchBoard", () => {
 
       expect(snapshot.complete).toBe(true);
       expect(snapshot.jobs[0][field]).toBeNull();
+    },
+  );
+
+  it("takes location hints from office names and locations, trimmed, without blanks or duplicates", async () => {
+    const snapshot = await fetchBoardWith({
+      jobs: [
+        {
+          ...firstNormalJob,
+          offices: [
+            { id: 1, name: " London ", location: "London, United Kingdom" },
+            { id: 2, name: "London", location: "  " },
+            { id: 3, name: "", location: null },
+          ],
+        },
+      ],
+      meta: { total: 1 },
+    });
+
+    expect(snapshot.jobs[0].locationHints).toEqual([
+      "London",
+      "London, United Kingdom",
+    ]);
+  });
+
+  it.each([
+    ["offices that is not an array", { offices: "London" }, []],
+    [
+      "an office with a numeric name beside a valid office",
+      {
+        offices: [
+          { id: 1, name: 42 },
+          { id: 2, name: "Manchester", location: null },
+        ],
+      },
+      ["Manchester"],
+    ],
+  ])(
+    "maps %s to only the valid hints and keeps the snapshot complete",
+    async (_case, override, expectedHints) => {
+      const snapshot = await fetchBoardWith({
+        jobs: [{ ...firstNormalJob, ...override }],
+        meta: { total: 1 },
+      });
+
+      expect(snapshot.complete).toBe(true);
+      expect(snapshot.jobs[0].locationHints).toEqual(expectedHints);
     },
   );
 

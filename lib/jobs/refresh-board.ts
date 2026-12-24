@@ -6,11 +6,13 @@ import type { BoardAdapters } from "@/lib/ats/job-api";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
 import { classifyLocation } from "@/lib/domain/classify-location";
 import { classifySeniority } from "@/lib/domain/classify-seniority";
+import { isTechJobTitle } from "@/lib/domain/tech-job-title";
 import {
   buildJobEmbeddingText,
   hashEmbeddingText,
 } from "@/lib/embeddings/embedding-text";
 import { computeContentHash } from "./content-hash";
+import { deleteUnreferencedJobs } from "./delete-unreferenced-jobs";
 
 type Database = NodePgDatabase<typeof relations>;
 
@@ -28,6 +30,8 @@ export type RefreshOutcome = {
   result: RefreshResult;
   jobsUpserted: number;
   jobsClosed: number;
+  jobsFiltered: number;
+  jobsDeleted: number;
 };
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -118,7 +122,13 @@ function holdsLease(board: EmployerBoard) {
 }
 
 function withoutJobChanges(result: RefreshResult): RefreshOutcome {
-  return { result, jobsUpserted: 0, jobsClosed: 0 };
+  return {
+    result,
+    jobsUpserted: 0,
+    jobsClosed: 0,
+    jobsFiltered: 0,
+    jobsDeleted: 0,
+  };
 }
 
 async function recordFailure(
@@ -149,9 +159,10 @@ function toJobRow(
   boardId: string,
   now: Date,
 ): typeof jobs.$inferInsert {
-  const location = classifyLocation(job.locationText ?? "");
+  const { locationHints, ...storedJob } = job;
+  const location = classifyLocation(job.locationText ?? "", locationHints);
   return {
-    ...job,
+    ...storedJob,
     boardId,
     seniority: classifySeniority(job.title),
     locationScope: location.scope,
@@ -228,6 +239,44 @@ async function upsertJobs(
   }
 }
 
+type ClosedJob = { id: string; title: string };
+
+function splitByTechTitle(snapshotJobs: NormalisedJob[]) {
+  const techJobs: NormalisedJob[] = [];
+  let filtered = 0;
+  for (const job of dedupeByExternalId(snapshotJobs)) {
+    if (isTechJobTitle(job.title)) techJobs.push(job);
+    else filtered += 1;
+  }
+  return { techJobs, filtered };
+}
+
+async function closeUnseenJobs(
+  tx: Database,
+  boardId: string,
+  now: Date,
+): Promise<ClosedJob[]> {
+  return tx
+    .update(jobs)
+    .set({ closedAt: now })
+    .where(
+      and(
+        eq(jobs.boardId, boardId),
+        isNull(jobs.closedAt),
+        lt(jobs.lastSeenAt, now),
+      ),
+    )
+    .returning({ id: jobs.id, title: jobs.title });
+}
+
+function nonTechIds(closed: ClosedJob[]): string[] {
+  const ids: string[] = [];
+  for (const job of closed) {
+    if (!isTechJobTitle(job.title)) ids.push(job.id);
+  }
+  return ids;
+}
+
 async function commitSnapshot(
   db: Database,
   board: EmployerBoard,
@@ -249,25 +298,17 @@ async function commitSnapshot(
       .returning({ id: employerBoards.id });
     if (released.length === 0) return withoutJobChanges("lease_lost");
 
-    const rows = dedupeByExternalId(snapshotJobs).map((job) =>
-      toJobRow(job, board.id, now),
-    );
+    const { techJobs, filtered } = splitByTechTitle(snapshotJobs);
+    const rows = techJobs.map((job) => toJobRow(job, board.id, now));
     await upsertJobs(tx, board, rows, now);
-    const closed = await tx
-      .update(jobs)
-      .set({ closedAt: now })
-      .where(
-        and(
-          eq(jobs.boardId, board.id),
-          isNull(jobs.closedAt),
-          lt(jobs.lastSeenAt, now),
-        ),
-      )
-      .returning({ id: jobs.id });
+    const closed = await closeUnseenJobs(tx, board.id, now);
+    const deleted = await deleteUnreferencedJobs(tx, nonTechIds(closed));
     return {
       result: "refreshed",
       jobsUpserted: rows.length,
-      jobsClosed: closed.length,
+      jobsClosed: closed.length - deleted.length,
+      jobsFiltered: filtered,
+      jobsDeleted: deleted.length,
     };
   });
 }
@@ -303,13 +344,16 @@ export async function refreshStaleBoards(
   db: Database,
   adapters: BoardAdapters,
   options: RefreshOptions,
-): Promise<Map<string, RefreshResult>> {
+): Promise<Map<string, RefreshOutcome>> {
   const { shouldStop = () => false } = options;
-  const results = new Map<string, RefreshResult>();
+  const outcomes = new Map<string, RefreshOutcome>();
   const claimed = await claimStaleBoards(db, options);
   for (const board of claimed) {
     if (shouldStop()) break;
-    results.set(board.id, await refreshBoard(db, adapters, board, options.now));
+    outcomes.set(
+      board.id,
+      await refreshBoardWithCounts(db, adapters, board, options.now),
+    );
   }
-  return results;
+  return outcomes;
 }

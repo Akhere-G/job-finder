@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
 import { getUser } from "@/lib/auth/session";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
 import { readResultView } from "@/lib/search/result-view";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 import JobResults, { ResultsLoading } from "./job-results";
@@ -46,7 +47,7 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
   );
 
   return (
-    <>
+    <ResultsStatusProvider>
       <PageHero title={resultsTitle(criteria.data)} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <section aria-labelledby="matches-heading" className="min-w-0">
@@ -69,8 +70,10 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
             <div className="border-t border-divider p-4">
               <YourSearch
                 criteria={criteria.data}
+                view={view}
                 saveAction={saveAction}
                 headingId="your-search-heading-narrow"
+                refineId="refine-narrow"
               />
             </div>
           </details>
@@ -79,10 +82,14 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
           </Suspense>
         </section>
         <aside className="hidden content-start border-l border-divider pl-8 lg:grid">
-          <YourSearch criteria={criteria.data} saveAction={saveAction} />
+          <YourSearch
+            criteria={criteria.data}
+            view={view}
+            saveAction={saveAction}
+          />
         </aside>
       </div>
-    </>
+    </ResultsStatusProvider>
   );
 }
 

@@ -18,15 +18,6 @@
           "child_ids": [],
           "parent_id": 228804
         }
-      ],
-      "offices": [
-        {
-          "id": 61603,
-          "name": "United States of America",
-          "location": null,
-          "child_ids": [],
-          "parent_id": null
-        }
       ]
     },
     {
@@ -51,15 +42,7 @@
           "parent_id": 228804
         }
       ],
-      "offices": [
-        {
-          "id": 61603,
-          "name": "United States of America",
-          "location": null,
-          "child_ids": [],
-          "parent_id": null
-        }
-      ]
+      "offices": null
     }
   ],
   "meta": {

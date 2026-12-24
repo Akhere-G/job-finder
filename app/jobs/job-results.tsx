@@ -11,6 +11,7 @@ import {
 import { JobRow } from "@/components/jobs/JobRow";
 import { OfflineNotice } from "@/components/OfflineNotice";
 import { ResultsFocus } from "@/components/search/ResultsFocus";
+import { ResultsCount } from "@/components/search/ResultsStatus";
 import { SortResultsForm } from "@/components/search/SortResultsForm";
 import { Banner } from "@/components/ui/banner";
 import { BulletList } from "@/components/ui/bullet-list";
@@ -161,6 +162,7 @@ export default async function JobResults({
     return (
       <div className="grid gap-4">
         {offline}
+        <ResultsCount value="We couldn't load results." />
         <Banner
           tone="error"
           actions={
@@ -215,10 +217,8 @@ export default async function JobResults({
       )}
       {results.length > 0 ? (
         <>
-          <div
-            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
-            role="status"
-          >
+          <ResultsCount value={countLine(resultCount, totalCount)} />
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="font-bold">{countLine(resultCount, totalCount)}</p>
             <p className="flex flex-wrap gap-x-3 text-sm text-muted">
               {oldest && newest && (
@@ -269,18 +269,22 @@ export default async function JobResults({
           )}
         </>
       ) : (
-        <EmptyState
-          title="No roles meet all your criteria yet."
-          actions={<EditSearchLink criteria={criteria} primary />}
-        >
-          {employerCount > 0 && (
-            <p className="text-muted">
-              BuzzScout searches <CoverageLink employerCount={employerCount} />.
-            </p>
-          )}
-          <p className="text-muted">Try widening one thing at a time:</p>
-          <BulletList items={WIDENING_TIPS} className="my-1.5 text-left" />
-        </EmptyState>
+        <>
+          <ResultsCount value="No roles meet all your criteria yet." />
+          <EmptyState
+            title="No roles meet all your criteria yet."
+            actions={<EditSearchLink criteria={criteria} primary />}
+          >
+            {employerCount > 0 && (
+              <p className="text-muted">
+                BuzzScout searches{" "}
+                <CoverageLink employerCount={employerCount} />.
+              </p>
+            )}
+            <p className="text-muted">Try widening one thing at a time:</p>
+            <BulletList items={WIDENING_TIPS} className="my-1.5 text-left" />
+          </EmptyState>
+        </>
       )}
     </div>
   );

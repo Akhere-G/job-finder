@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { BOARD_FRESHNESS_HOURS } from "@/lib/config/parse-config";
-import type { refreshStaleBoards } from "@/lib/jobs/refresh-board";
+import type {
+  refreshStaleBoards,
+  RefreshResult,
+} from "@/lib/jobs/refresh-board";
 import { createIngestionHandler } from "@/workers/ingestion";
 import {
   createFakeLogger,
@@ -11,6 +14,22 @@ import {
 } from "./fake-worker-runtime";
 
 type RefreshResults = Awaited<ReturnType<typeof refreshStaleBoards>>;
+type Outcomes = [string, RefreshResult][];
+
+function outcomesOf(entries: Outcomes): RefreshResults {
+  return new Map(
+    entries.map(([boardId, result]) => [
+      boardId,
+      {
+        result,
+        jobsUpserted: 0,
+        jobsClosed: 0,
+        jobsFiltered: 0,
+        jobsDeleted: 0,
+      },
+    ]),
+  );
+}
 
 const CONNECTION_FAILURE_MESSAGE =
   "connect ECONNREFUSED db.internal:5432 marker-3c9d-distinctive";
@@ -48,7 +67,7 @@ describe("ingestion worker", () => {
 
   it("returns how many boards were claimed and how each one ended", async () => {
     const { handler } = setup(
-      new Map([
+      outcomesOf([
         ["board-1", "refreshed"],
         ["board-2", "refreshed"],
         ["board-3", "failed"],
@@ -77,7 +96,7 @@ describe("ingestion worker", () => {
 
   it("completes normally when every board fails because failures are outcomes", async () => {
     const { handler } = setup(
-      new Map([
+      outcomesOf([
         ["board-1", "failed"],
         ["board-2", "failed"],
       ]),

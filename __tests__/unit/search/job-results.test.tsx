@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import JobResults, { ResultsLoading } from "@/app/jobs/job-results";
+import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {
   DEFAULT_RESULT_VIEW,
@@ -293,6 +294,29 @@ describe("job results", () => {
     ).toBeNull();
   });
 
+  it("puts the count, or the empty result, in the lasting status region", async () => {
+    respond([job], { totalCount: 45, hasMore: true });
+    const { unmount } = render(
+      <ResultsStatusProvider>
+        {await JobResults({ criteria, view: DEFAULT_RESULT_VIEW })}
+      </ResultsStatusProvider>,
+    );
+    expect(document.querySelector("[data-results-status]")?.textContent).toBe(
+      "Top 1 of 45 matches",
+    );
+    unmount();
+
+    respond([], { employerCount: 0 });
+    render(
+      <ResultsStatusProvider>
+        {await JobResults({ criteria, view: DEFAULT_RESULT_VIEW })}
+      </ResultsStatusProvider>,
+    );
+    expect(document.querySelector("[data-results-status]")?.textContent).toBe(
+      "No roles meet all your criteria yet.",
+    );
+  });
+
   it("offers a sort that keeps the criteria and starts again from the first page", async () => {
     respond([job], { page: 3 });
 
@@ -353,8 +377,8 @@ describe("job results", () => {
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
-    const status = screen.getByText("1 match").closest("[role=status]");
-    expect(status?.textContent).toContain(
+    const summary = screen.getByText("1 match").parentElement;
+    expect(summary?.textContent).toContain(
       "Searching 36 UK tech employers, checked 6 Dec 2026, 11:00 GMT.",
     );
   });

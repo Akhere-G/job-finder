@@ -98,28 +98,29 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   );
   await editSearch.press("Enter");
   await expect(page).toHaveURL(/\/search\?/);
-  await expect(page.getByLabel("Role 1", { exact: true })).toHaveValue(
+  const searchForm = page.getByRole("form", { name: "Search criteria" });
+  await expect(searchForm.getByLabel("Role 1", { exact: true })).toHaveValue(
     "Backend Engineer",
   );
-  await expect(page.getByLabel("Years of experience for role 1")).toHaveValue(
-    "5",
-  );
-  await expect(page.getByLabel("Role 2", { exact: true })).toHaveValue(
+  await expect(
+    searchForm.getByLabel("Years of experience for role 1"),
+  ).toHaveValue("5");
+  await expect(searchForm.getByLabel("Role 2", { exact: true })).toHaveValue(
     "Platform Engineer",
   );
-  await expect(page.getByLabel("Years of experience for role 2")).toHaveValue(
-    "",
-  );
   await expect(
-    page.getByRole("button", { name: "Remove typescript" }),
+    searchForm.getByLabel("Years of experience for role 2"),
+  ).toHaveValue("");
+  await expect(
+    searchForm.getByRole("button", { name: "Remove typescript" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Location")).toHaveValue("london");
-  await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
-  await expect(page.getByLabel("Minimum salary (optional)")).toHaveValue(
+  await expect(searchForm.getByLabel("Location")).toHaveValue("london");
+  await expect(searchForm.getByLabel("Work mode")).toHaveValue("hybrid");
+  await expect(searchForm.getByLabel("Minimum salary (optional)")).toHaveValue(
     "65000",
   );
-  await expect(page.getByLabel("Salary period")).toHaveValue("year");
-  await expect(page.getByLabel("Currency")).toHaveValue("GBP");
+  await expect(searchForm.getByLabel("Salary period")).toHaveValue("year");
+  await expect(searchForm.getByLabel("Currency")).toHaveValue("GBP");
 });
 
 test("copies the years from an old search link to every role", async ({

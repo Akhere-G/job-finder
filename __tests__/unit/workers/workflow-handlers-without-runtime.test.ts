@@ -17,7 +17,14 @@ const SCHEDULED_EVENT = { scheduledTime: "2026-12-23T05:00:00Z" };
 const FAILURE_MESSAGE = "Rate exceeded marker-6d1b-distinctive";
 
 function boardResult(outcome: "refreshed" | "failed") {
-  return { boardId: BOARD_ID, outcome, jobsUpserted: 0, jobsClosed: 0 };
+  return {
+    boardId: BOARD_ID,
+    outcome,
+    jobsUpserted: 0,
+    jobsClosed: 0,
+    jobsFiltered: 0,
+    jobsDeleted: 0,
+  };
 }
 
 describe("evaluate-ingestion worker", () => {
@@ -27,6 +34,8 @@ describe("evaluate-ingestion worker", () => {
       totalBoards: 1,
       failedBoards: 0,
       failedProviders: [],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     };
     const task = vi.fn<typeof evaluateIngestion>(() => evaluation);
     const { logger } = createFakeLogger();

@@ -35,7 +35,7 @@ export function parseSeedData(data: unknown): EmployerSeed[] {
   return seedDataSchema.parse(data);
 }
 
-function normaliseName(name: string): string {
+export function normaliseName(name: string): string {
   return name.trim().toLowerCase();
 }
 

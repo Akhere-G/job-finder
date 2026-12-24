@@ -9,6 +9,7 @@ const validJob = {
   locationText: "London, UK",
   locationScope: "uk",
   locationPlaces: ["London"],
+  locationHints: ["United Kingdom"],
   workMode: "hybrid",
   salaryMin: null,
   salaryMax: null,
@@ -27,6 +28,23 @@ const fullSalary = {
 };
 
 describe("normalisedJobSchema", () => {
+  it.each([
+    { name: "hints that are strings", locationHints: ["GB"], accepted: true },
+    { name: "missing hints", locationHints: undefined, accepted: false },
+    {
+      name: "a hint that is not a string",
+      locationHints: [826],
+      accepted: false,
+    },
+  ])("location hints: $name -> $accepted", ({ locationHints, accepted }) => {
+    const result = normalisedJobSchema.safeParse({
+      ...validJob,
+      locationHints,
+    });
+
+    expect(result.success).toBe(accepted);
+  });
+
   it.each([
     {
       applyUrl: "https://boards.greenhouse.io/acme/jobs/1",
