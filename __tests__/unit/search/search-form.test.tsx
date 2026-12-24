@@ -45,9 +45,11 @@ describe("SearchForm", () => {
     expect(document.getElementById("roles-error")?.textContent).toBe(
       "Enter at least one role.",
     );
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Enter at least one role.",
-    );
+    expect(
+      screen
+        .getByRole("link", { name: /^Roles — Enter at least one role\./ })
+        .getAttribute("href"),
+    ).toBe("#roles-0-title");
     expect(screen.getByDisplayValue("Bristol")).toBeTruthy();
     expect(screen.getByDisplayValue("Hybrid")).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
@@ -222,7 +224,20 @@ describe("SearchForm", () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByLabelText("Role 2")),
     );
-    expect(announcements()).toContain("Role 3 removed.");
+    expect(announcements()).toContain("Role 3 removed. 2 roles left.");
+  });
+
+  it("announces each removal even when the same row is removed twice", () => {
+    render(<SearchForm />);
+    press("Add another role");
+    press("Add another role");
+
+    press("Remove role 2");
+    const first = announcements();
+    press("Remove role 2");
+
+    expect(announcements()).not.toEqual(first);
+    expect(announcements().join(" ")).toContain("Role 2 removed.");
   });
 
   it("searches each role with its own years", async () => {

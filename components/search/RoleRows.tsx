@@ -39,6 +39,10 @@ function yearsLabel(index: number) {
   return `Years of experience for role ${index + 1}`;
 }
 
+function rolesLeft(count: number) {
+  return count === 1 ? "1 role left." : `${count} roles left.`;
+}
+
 function rolesMessage(errors: FieldErrors<RoleRowsValues>["roles"]) {
   return errors?.message ?? errors?.root?.message;
 }
@@ -48,7 +52,9 @@ export function roleProblems(
 ): FieldProblem[] {
   const problems: FieldProblem[] = [];
   const message = rolesMessage(errors);
-  if (message) problems.push({ id: ROLES_ID, label: "Roles", message });
+  if (message) {
+    problems.push({ id: roleFieldId(0, "title"), label: "Roles", message });
+  }
   if (!Array.isArray(errors)) return problems;
   errors.forEach((row, index) => {
     const title = row?.title?.message;
@@ -95,7 +101,9 @@ export default function RoleRows() {
   function removeRole(index: number) {
     remove(index);
     setFocus(`roles.${Math.max(index - 1, 0)}.title`);
-    setAnnouncement(`${roleLabel(index)} removed.`);
+    setAnnouncement(
+      `${roleLabel(index)} removed. ${rolesLeft(fields.length - 1)}`,
+    );
   }
 
   return (
