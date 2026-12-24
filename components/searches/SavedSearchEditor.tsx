@@ -235,7 +235,7 @@ export function SavedSearchEditor(props: SavedSearchEditorProps) {
             <p>{CONFLICT_MESSAGE}</p>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               className="justify-self-start"
               onClick={() => router.refresh()}
             >

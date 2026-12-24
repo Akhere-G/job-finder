@@ -158,7 +158,7 @@ export function AccountSavedJobs({
               <Button
                 ref={item.jobId === restoredId ? focusButton : undefined}
                 type="button"
-                variant="outline"
+                variant="secondary"
                 className="mt-3 sm:mt-0"
                 aria-label={`Remove ${item.title} at ${item.company.name}`}
                 onClick={() => remove(item)}
@@ -173,7 +173,7 @@ export function AccountSavedJobs({
       {nextCursor && (
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           className="mt-4"
           disabled={isLoadingMore}
           onClick={showMore}

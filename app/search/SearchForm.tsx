@@ -62,7 +62,7 @@ export default function SearchForm({
           >
             Show jobs
           </Button>
-          <Button type="reset" variant="outline" className="font-semibold">
+          <Button type="reset" variant="secondary" className="font-semibold">
             Reset
           </Button>
           <Link
