@@ -270,5 +270,208 @@
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "scottlogic" }
     ]
+  },
+  {
+    "name": "Cloudflare",
+    "websiteUrl": "https://www.cloudflare.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "cloudflare"
+      }
+    ]
+  },
+  {
+    "name": "Graphcore",
+    "websiteUrl": "https://www.graphcore.ai",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "graphcore"
+      }
+    ]
+  },
+  {
+    "name": "Squarepoint Capital",
+    "websiteUrl": "https://www.squarepoint-capital.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "squarepointcapital"
+      }
+    ]
+  },
+  {
+    "name": "Hudson River Trading",
+    "websiteUrl": "https://www.hudsonrivertrading.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "wehrtyou" }
+    ]
+  },
+  {
+    "name": "Isomorphic Labs",
+    "websiteUrl": "https://www.isomorphiclabs.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "isomorphiclabs"
+      }
+    ]
+  },
+  {
+    "name": "Trainline",
+    "websiteUrl": "https://www.thetrainline.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "trainline" }
+    ]
+  },
+  {
+    "name": "Perplexity",
+    "websiteUrl": "https://www.perplexity.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "perplexity" }
+    ]
+  },
+  {
+    "name": "Flo Health",
+    "websiteUrl": "https://flo.health",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "flohealth"
+      }
+    ]
+  },
+  {
+    "name": "Man Group",
+    "websiteUrl": "https://www.man.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "mangroup" }
+    ]
+  },
+  {
+    "name": "Scale AI",
+    "websiteUrl": "https://scale.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "scaleai" }
+    ]
+  },
+  {
+    "name": "Auto Trader",
+    "websiteUrl": "https://www.autotrader.co.uk",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "autotrader"
+      }
+    ]
+  },
+  {
+    "name": "Ebury",
+    "websiteUrl": "https://ebury.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "ebury" }
+    ]
+  },
+  {
+    "name": "PhysicsX",
+    "websiteUrl": "https://www.physicsx.ai",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "physicsx" }
+    ]
+  },
+  {
+    "name": "Cohere",
+    "websiteUrl": "https://cohere.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "cohere" }
+    ]
+  },
+  {
+    "name": "Writer",
+    "websiteUrl": "https://writer.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "writer" }
+    ]
+  },
+  {
+    "name": "Paddle",
+    "websiteUrl": "https://www.paddle.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "paddle" }
+    ]
+  },
+  {
+    "name": "Motorway",
+    "websiteUrl": "https://motorway.co.uk",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "motorway" }
+    ]
+  },
+  {
+    "name": "Zilch",
+    "websiteUrl": "https://www.zilch.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "zilch" }
+    ]
+  },
+  {
+    "name": "Blockchain.com",
+    "websiteUrl": "https://www.blockchain.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "blockchain"
+      }
+    ]
+  },
+  {
+    "name": "Sophos",
+    "websiteUrl": "https://www.sophos.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "sophos" }
+    ]
+  },
+  {
+    "name": "Vercel",
+    "websiteUrl": "https://vercel.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "vercel" }
+    ]
+  },
+  {
+    "name": "Funding Circle",
+    "websiteUrl": "https://www.fundingcircle.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "fundingcircle" }
+    ]
+  },
+  {
+    "name": "Carwow",
+    "websiteUrl": "https://www.carwow.co.uk",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "carwow" }
+    ]
+  },
+  {
+    "name": "Wayflyer",
+    "websiteUrl": "https://wayflyer.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "wayflyer" }
+    ]
+  },
+  {
+    "name": "Supabase",
+    "websiteUrl": "https://supabase.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "supabase" }
+    ]
   }
 ]
