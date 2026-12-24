@@ -4,9 +4,12 @@ import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import { SaveToggle } from "@/app/saved/save-toggle";
 import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
+import { ResultsFocus } from "@/components/search/ResultsFocus";
+import { SortResultsForm } from "@/components/search/SortResultsForm";
 import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
+import { type ResultView, resultsHref } from "@/lib/search/result-view";
 import { searchHref } from "@/lib/search/search-query";
 import {
   ApplyLink,
@@ -30,11 +33,20 @@ function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
 
 type ApplicationStates = Record<string, ApplicationSummary> | null;
 
+function countLine(resultCount: number, totalCount: number) {
+  if (resultCount < totalCount) {
+    return `Top ${resultCount} of ${totalCount} matches`;
+  }
+  return `${totalCount} ${totalCount === 1 ? "match" : "matches"}`;
+}
+
 function JobCard({
   job,
+  index,
   applicationStates,
 }: {
   job: SearchJob;
+  index: number;
   applicationStates: ApplicationStates;
 }) {
   const application = applicationStates?.[job.jobId] ?? null;
@@ -53,7 +65,11 @@ function JobCard({
 
   return (
     <li className="grid gap-2 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-      <h2 className="text-xl leading-tight font-bold sm:text-2xl">
+      <h2
+        id={`result-${index}`}
+        tabIndex={-1}
+        className="text-xl leading-tight font-bold sm:text-2xl"
+      >
         {job.title}
       </h2>
       <p className="font-semibold">{job.company.name}</p>
@@ -145,11 +161,13 @@ export function ResultsLoading() {
 
 export default async function JobResults({
   criteria,
+  view,
 }: {
   criteria: SearchCriteria;
+  view: ResultView;
 }) {
   await connection();
-  const result = await searchJobsAction(criteria);
+  const result = await searchJobsAction(criteria, view);
   if (!result.ok) {
     return (
       <div className={noticeClass}>
@@ -165,7 +183,9 @@ export default async function JobResults({
   }
 
   const { results } = result.data;
-  const { resultCount, oldestCheckAt, partialCoverage } = result.meta;
+  const { resultCount, totalCount, hasMore, oldestCheckAt, partialCoverage } =
+    result.meta;
+  const capped = !hasMore && resultCount < totalCount;
   const applicationStates = await loadApplicationStatesAction(
     results.map((job) => job.jobId),
   );
@@ -180,7 +200,7 @@ export default async function JobResults({
         role="status"
       >
         <strong className="text-foreground">
-          {resultCount} {resultCount === 1 ? "result" : "results"}
+          {countLine(resultCount, totalCount)}
         </strong>
         {oldest && newest ? (
           <span>
@@ -206,15 +226,36 @@ export default async function JobResults({
         </p>
       )}
       {results.length > 0 ? (
-        <ol className="grid gap-4" aria-label="Ranked jobs" role="list">
-          {results.map((job) => (
-            <JobCard
-              key={job.jobId}
-              job={job}
-              applicationStates={applicationStates}
-            />
-          ))}
-        </ol>
+        <>
+          <SortResultsForm criteria={criteria} view={view} />
+          <ol className="grid gap-4" aria-label="Ranked jobs" role="list">
+            {results.map((job, index) => (
+              <JobCard
+                key={job.jobId}
+                job={job}
+                index={index}
+                applicationStates={applicationStates}
+              />
+            ))}
+          </ol>
+          <ResultsFocus page={view.page} />
+          {hasMore && (
+            <Link
+              className="inline-flex min-h-11 items-center justify-self-start font-semibold underline underline-offset-4"
+              href={resultsHref(criteria, { ...view, page: view.page + 1 })}
+              prefetch={false}
+              scroll={false}
+            >
+              Show more results
+            </Link>
+          )}
+          {capped && (
+            <p className="text-muted">
+              Showing the first {resultCount} matches. Refine your search to see
+              others.
+            </p>
+          )}
+        </>
       ) : (
         <p className={noticeClass} role="status">
           No roles meet all your criteria yet. Try broadening a filter.
