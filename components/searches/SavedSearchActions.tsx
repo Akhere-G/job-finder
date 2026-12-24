@@ -138,8 +138,7 @@ export function SavedSearchActions({
         disabled={isBusy}
         onClick={() => changeStatus(change)}
       >
-        {label}
-        <span className="sr-only"> {name}</span>
+        {label} <span className="sr-only">{name}</span>
       </Button>
     );
   }
@@ -157,8 +156,8 @@ export function SavedSearchActions({
             disabled={isBusy}
             onClick={() => runNow(crypto.randomUUID())}
           >
-            {isRunning ? "Running…" : "Run now"}
-            <span className="sr-only"> {name}</span>
+            {isRunning ? "Running…" : "Run now"}{" "}
+            <span className="sr-only">{name}</span>
           </Button>
         )}
         {status === "active" && retryKey && (
@@ -169,7 +168,7 @@ export function SavedSearchActions({
             disabled={isBusy}
             onClick={() => runNow(retryKey)}
           >
-            Try again<span className="sr-only"> running {name}</span>
+            Try again <span className="sr-only">running {name}</span>
           </Button>
         )}
         {status === "active" &&
@@ -185,7 +184,7 @@ export function SavedSearchActions({
             disabled={isBusy}
             onClick={() => setIsConfirmingDelete(true)}
           >
-            Delete<span className="sr-only"> {name}</span>
+            Delete <span className="sr-only">{name}</span>
           </Button>
         )}
         {isList && (
@@ -193,7 +192,7 @@ export function SavedSearchActions({
             href={`/searches/${searchId}`}
             className="inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-primary-border decoration-2 underline-offset-4"
           >
-            Open<span className="sr-only"> {name}</span>
+            Open <span className="sr-only">{name}</span>
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         )}

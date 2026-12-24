@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -93,9 +94,17 @@ export default function SearchForm({
             Show jobs
             <ArrowRight aria-hidden="true" />
           </Button>
-          <Button type="reset" variant="quiet">
-            Reset
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="reset" variant="quiet">
+              Reset
+            </Button>
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-foreground"
+            >
+              Privacy notice
+            </Link>
+          </div>
         </div>
       </form>
     </FormProvider>

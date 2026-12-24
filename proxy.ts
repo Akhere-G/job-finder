@@ -63,7 +63,7 @@ function blockedSearchResponse(
 <body>
   <main>
     <h1>Search results</h1>
-    <p role="alert">${message}</p>
+    <p role="status">${message}</p>
     <nav aria-label="Search results">
       <a href="${editHref}">Edit search</a>
       <a href="/saved">Saved jobs</a>
