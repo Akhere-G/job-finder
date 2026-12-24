@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`digest email > lists the search name, new job titles and employers with links to BuzzScout 1`] = `
+{
+  "html": "<!doctype html><html lang="en"><body><h1>2 new roles for your search “Backend roles”</h1><ul><li><a href="https://buzzscout.example/jobs/job-1">Backend Engineer</a> at Acme</li><li><a href="https://buzzscout.example/jobs/job-2">Platform Engineer</a> at Globex</li></ul><p><a href="https://buzzscout.example/searches/search-1">See this search on BuzzScout</a></p><p>You get this email because you turned on email alerts for this search.</p><p><a href="https://buzzscout.example/api/unsubscribe?token=tok-1">Stop emails for this search</a> · <a href="https://buzzscout.example/settings">Manage email settings</a></p></body></html>",
+  "subject": "2 new roles for Backend roles",
+  "text": "2 new roles for your search “Backend roles”
+
+Backend Engineer at Acme
+https://buzzscout.example/jobs/job-1
+
+Platform Engineer at Globex
+https://buzzscout.example/jobs/job-2
+
+See this search on BuzzScout: https://buzzscout.example/searches/search-1
+
+You get this email because you turned on email alerts for this search.
+Stop emails for this search: https://buzzscout.example/api/unsubscribe?token=tok-1
+Manage email settings: https://buzzscout.example/settings",
+}
+`;

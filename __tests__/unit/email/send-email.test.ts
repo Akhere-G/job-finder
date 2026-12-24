@@ -207,3 +207,89 @@ describe("email sender", () => {
     for (const spy of consoleSpies) expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe("keyed email delivery", () => {
+  const IDEMPOTENCY_KEY = "digest/7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
+  const PROVIDER_ID = "49a3999c-0ce1-4ea6-ab68-afcd6dc2e794";
+  const KEYED_MESSAGE = {
+    ...MESSAGE,
+    html: "<p>New roles</p>",
+    headers: { "List-Unsubscribe": "<https://buzzscout.example/u>" },
+    idempotencyKey: IDEMPOTENCY_KEY,
+  };
+
+  function deliverMessage() {
+    return createEmailSender({ apiKey: API_KEY, from: FROM }).deliver(
+      KEYED_MESSAGE,
+    );
+  }
+
+  it("sends the idempotency key, html and headers and returns the provider id", async () => {
+    fetchMock.mockResolvedValueOnce(
+      resendResponse(200, JSON.stringify({ id: PROVIDER_ID })),
+    );
+
+    await expect(deliverMessage()).resolves.toEqual({
+      providerMessageId: PROVIDER_ID,
+    });
+
+    const init = requestInitOfCall(0);
+    expect(new Headers(init.headers).get("idempotency-key")).toBe(
+      IDEMPOTENCY_KEY,
+    );
+    expect(JSON.parse(String(init.body))).toEqual({
+      from: FROM,
+      to: [RECIPIENT],
+      subject: MESSAGE.subject,
+      text: MESSAGE.text,
+      html: KEYED_MESSAGE.html,
+      headers: KEYED_MESSAGE.headers,
+    });
+  });
+
+  it("reuses the same key when retrying after a timeout", async () => {
+    fetchMock
+      .mockImplementationOnce(abortableNeverResolvingFetch)
+      .mockResolvedValueOnce(
+        resendResponse(200, JSON.stringify({ id: PROVIDER_ID })),
+      );
+
+    const delivering = deliverMessage();
+    await vi.advanceTimersByTimeAsync(ATTEMPT_TIMEOUT_MS);
+
+    await expect(delivering).resolves.toEqual({
+      providerMessageId: PROVIDER_ID,
+    });
+    expect(
+      new Headers(requestInitOfCall(0).headers).get("idempotency-key"),
+    ).toBe(IDEMPOTENCY_KEY);
+    expect(
+      new Headers(requestInitOfCall(1).headers).get("idempotency-key"),
+    ).toBe(IDEMPOTENCY_KEY);
+  });
+
+  it.each([
+    [
+      "http_409",
+      () => fetchMock.mockImplementation(async () => resendResponse(409)),
+    ],
+    [
+      "timeout",
+      () => fetchMock.mockImplementation(abortableNeverResolvingFetch),
+    ],
+    [
+      "network",
+      () => fetchMock.mockRejectedValue(new TypeError("fetch failed")),
+    ],
+  ])("fails with the sanitised code %s", async (code, arrange) => {
+    arrange();
+
+    const failing = deliverMessage().then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    await vi.advanceTimersByTimeAsync(ATTEMPT_TIMEOUT_MS * 2);
+
+    expect(await failing).toMatchObject({ name: "EmailSendError", code });
+  });
+});

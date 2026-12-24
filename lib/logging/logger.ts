@@ -31,6 +31,12 @@ const ALLOWED_FIELDS = new Set([
   "totalBoards",
   "failedBoards",
   "historyEventsEstimate",
+  "republished",
+  "jobsCleared",
+  "searchRunsDeleted",
+  "notificationsDeleted",
+  "reason",
+  "errorCode",
 ]);
 
 const MAX_VALUE_LENGTH = 200;

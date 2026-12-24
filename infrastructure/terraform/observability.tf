@@ -11,7 +11,10 @@ locals {
   runbook_recovery = "operations-and-recovery"
 
   dead_letter_queue_names = concat(
-    [aws_sqs_queue.search_run_requests_dead_letter.name],
+    [
+      aws_sqs_queue.search_run_requests_dead_letter.name,
+      aws_sqs_queue.notifications_dead_letter.name,
+    ],
     var.dead_letter_queue_names,
   )
   runbook_budget = "monitoring-and-budget"
@@ -149,6 +152,16 @@ locals {
         dimensions  = { FunctionName = aws_lambda_function.daily_workflow_starter.function_name }
         anchor      = local.runbook_recovery
         summary     = "The daily workflow starter failed, so today's workflow may not have started."
+      }
+      "retention-errors" = {
+        namespace   = "AWS/Lambda"
+        metric_name = "Errors"
+        statistic   = "Sum"
+        comparison  = "GreaterThanOrEqualToThreshold"
+        threshold   = 1
+        dimensions  = { FunctionName = aws_lambda_function.worker["retention"].function_name }
+        anchor      = local.runbook_recovery
+        summary     = "The daily retention clean-up failed, so old data was not removed today."
       }
       "history-budget" = {
         namespace   = local.pipeline_namespace

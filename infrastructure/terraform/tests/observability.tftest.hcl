@@ -151,11 +151,13 @@ run "every_alarm_has_a_runbook_link_and_notifies_the_topic" {
       "dlq-buzzscout-production-matching-dlq",
       "dlq-buzzscout-production-digest-dlq",
       "dlq-buzzscout-production-search-run-requests-dlq",
+      "dlq-buzzscout-production-notifications-dlq",
       "major-provider-outage",
       "history-budget",
       "workflow-starter-errors",
+      "retention-errors",
     ])
-    error_message = "The alarms must be failed or timed-out workflow, one per DLQ, major outage, history budget and starter errors."
+    error_message = "The alarms must be failed or timed-out workflow, one per DLQ, major outage, history budget, starter errors and retention errors."
   }
 
   assert {
@@ -287,7 +289,9 @@ run "without_any_variables_the_alarms_watch_the_daily_workflow_that_this_configu
       "major-provider-outage",
       "history-budget",
       "workflow-starter-errors",
+      "retention-errors",
       "dlq-buzzscout-production-search-run-requests-dlq",
+      "dlq-buzzscout-production-notifications-dlq",
     ])
     error_message = "With no variables set the alarms must cover the workflow, outage, history budget, starter errors and the search run requests dead-letter queue."
   }

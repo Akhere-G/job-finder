@@ -6,6 +6,7 @@ const WORKER_NAMES = [
   "embedding",
   "ingestion",
   "matching",
+  "notification",
   "prepare-daily-run",
   "ingest-board",
   "evaluate-ingestion",
@@ -13,6 +14,7 @@ const WORKER_NAMES = [
   "embed-jobs",
   "run-scheduled-search",
   "reconcile-notifications",
+  "retention",
   "summarise-daily-run",
   "start-daily-workflow",
 ];
