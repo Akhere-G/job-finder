@@ -72,6 +72,7 @@ export async function runSearch(
     meta: {
       resultCount: results.length,
       boardsChecked: coverage.boardsChecked,
+      employerCount: coverage.employerCount,
       partialCoverage: coverage.partialCoverage,
       oldestCheckAt: coverage.oldestCheckAt?.toISOString() ?? null,
     },
