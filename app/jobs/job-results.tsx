@@ -32,9 +32,11 @@ type ApplicationStates = Record<string, ApplicationSummary> | null;
 
 function JobCard({
   job,
+  criteria,
   applicationStates,
 }: {
   job: SearchJob;
+  criteria: SearchCriteria;
   applicationStates: ApplicationStates;
 }) {
   const application = applicationStates?.[job.jobId] ?? null;
@@ -95,7 +97,7 @@ function JobCard({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-            href={`/jobs/${job.jobId}`}
+            href={searchHref(`/jobs/${job.jobId}`, criteria)}
             prefetch={false}
           >
             View job
@@ -205,6 +207,7 @@ export default async function JobResults({
             <JobCard
               key={job.jobId}
               job={job}
+              criteria={criteria}
               applicationStates={applicationStates}
             />
           ))}

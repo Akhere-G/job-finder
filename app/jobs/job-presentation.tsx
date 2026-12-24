@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Job } from "@/db/job-schema";
 import type { publishedSalaryRange } from "@/lib/ats/salary";
 import type { ApiWorkMode } from "@/lib/domain/work-mode";
+import type { SearchCriteria } from "@/lib/search/criteria";
+import { searchHref } from "@/lib/search/search-query";
 
 export const providerNames = {
   ashby: "Ashby",
@@ -86,11 +88,15 @@ export function ApplyLink({
   );
 }
 
-export function BackToResults() {
+export function BackToResults({
+  criteria,
+}: {
+  criteria: SearchCriteria | null;
+}) {
   return (
     <Link
       className="inline-flex min-h-11 items-center underline underline-offset-4"
-      href="/jobs"
+      href={criteria ? searchHref("/jobs", criteria) : "/jobs"}
     >
       Back to results
     </Link>

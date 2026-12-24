@@ -13,6 +13,7 @@ import {
   salaryLabel,
   workModeLabels,
 } from "../job-presentation";
+import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 
 export const metadata: Metadata = {
   title: "Job details",
@@ -137,11 +138,23 @@ async function JobDetail({
   );
 }
 
-export default function JobDetailPage({ params }: PageProps<"/jobs/[jobId]">) {
+async function BackToSearchResults({
+  searchParams,
+}: Pick<PageProps<"/jobs/[jobId]">, "searchParams">) {
+  const criteria = parseSearchValues(readSearchValues(await searchParams));
+  return <BackToResults criteria={criteria.success ? criteria.data : null} />;
+}
+
+export default function JobDetailPage({
+  params,
+  searchParams,
+}: PageProps<"/jobs/[jobId]">) {
   return (
     <div className="site-content py-8 sm:py-12">
       <nav className="mb-3" aria-label="Job details">
-        <BackToResults />
+        <Suspense fallback={<BackToResults criteria={null} />}>
+          <BackToSearchResults searchParams={searchParams} />
+        </Suspense>
       </nav>
       <Suspense
         fallback={

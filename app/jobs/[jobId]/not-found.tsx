@@ -7,7 +7,7 @@ export default function JobNotFound() {
         Job not found
       </h1>
       <p>We couldn&apos;t find this role in BuzzScout.</p>
-      <BackToResults />
+      <BackToResults criteria={null} />
     </div>
   );
 }
