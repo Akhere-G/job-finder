@@ -148,6 +148,31 @@ describe("onboarding draft store", () => {
     ]);
   });
 
+  it("moves a version 2 draft without roles to one empty role row", () => {
+    localStorage.setItem(
+      ONBOARDING_DRAFT_KEY,
+      JSON.stringify({ version: 2, step: 1, values: { ...values, roles: [] } }),
+    );
+
+    expect(readOnboardingDraft().draft?.values.roles).toEqual([
+      { title: "", years: "" },
+    ]);
+  });
+
+  it("drops a draft with more than five roles", () => {
+    const role = { title: "Data Engineer", years: "" };
+    localStorage.setItem(
+      ONBOARDING_DRAFT_KEY,
+      JSON.stringify({
+        version: 2,
+        step: 1,
+        values: { ...values, roles: Array(6).fill(role) },
+      }),
+    );
+
+    expect(readOnboardingDraft().draft).toBeNull();
+  });
+
   it("prefers the version 2 draft when both keys hold one", () => {
     saveOnboardingDraft({ step: 4, values });
     localStorage.setItem(

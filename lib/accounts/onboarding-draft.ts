@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { MAX_ROLES } from "@/lib/search/criteria";
 import type { SearchRoleValues } from "@/lib/search/search-query";
 import {
   ONBOARDING_STEPS,
@@ -13,6 +14,7 @@ export const ONBOARDING_DRAFT_KEY = draftKey(version);
 const LEGACY_DRAFT_KEY = draftKey(legacyVersion);
 
 const stepNumbers = ONBOARDING_STEPS.map((step) => step.number);
+const emptyRoleRows = (): SearchRoleValues[] => [{ title: "", years: "" }];
 
 const sharedValues = {
   location: z.string(),
@@ -29,7 +31,10 @@ const draftSchema = z.strictObject({
   step: z.literal(stepNumbers),
   values: z.strictObject({
     ...sharedValues,
-    roles: z.array(z.strictObject({ title: z.string(), years: z.string() })),
+    roles: z
+      .array(z.strictObject({ title: z.string(), years: z.string() }))
+      .max(MAX_ROLES)
+      .transform((roles) => (roles.length ? roles : emptyRoleRows())),
   }),
 });
 
@@ -77,7 +82,7 @@ function upcastLegacyRoles(
   titles: readonly string[],
   years: string,
 ): SearchRoleValues[] {
-  if (!titles.length) return [{ title: "", years: "" }];
+  if (!titles.length) return emptyRoleRows();
   return titles.map((title) => ({ title, years }));
 }
 
