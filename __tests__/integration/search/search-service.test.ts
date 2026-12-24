@@ -35,6 +35,10 @@ describe("search with seeded data", () => {
       employerId: employer.id,
       lastSuccessfulFetchAt: FRESH,
     });
+    await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
     const disabled = await factory.employerBoards.create({
       active: false,
       lastSuccessfulFetchAt: STALE,
@@ -74,7 +78,8 @@ describe("search with seeded data", () => {
 
     expect(result.meta).toEqual({
       resultCount: 3,
-      boardsChecked: 1,
+      boardsChecked: 2,
+      employerCount: 1,
       partialCoverage: false,
       oldestCheckAt: FRESH.toISOString(),
     });
@@ -153,6 +158,7 @@ describe("search with seeded data", () => {
     expect(result.meta).toEqual({
       resultCount: 1,
       boardsChecked: 2,
+      employerCount: 2,
       partialCoverage: true,
       oldestCheckAt: STALE.toISOString(),
     });
@@ -176,6 +182,7 @@ describe("search with seeded data", () => {
       meta: {
         resultCount: 0,
         boardsChecked: 1,
+        employerCount: 1,
         partialCoverage: true,
         oldestCheckAt: STALE.toISOString(),
       },
@@ -188,6 +195,7 @@ describe("search with seeded data", () => {
       meta: {
         resultCount: 0,
         boardsChecked: 0,
+        employerCount: 0,
         partialCoverage: false,
         oldestCheckAt: null,
       },
