@@ -23,6 +23,7 @@
   --error-wash: #f8e3e0;
   --hill: #f3e5c3;
   --hill2: #ecd9ad;
+  --skeleton: #efe7d4;
 }
 
 @theme inline {
@@ -46,6 +47,7 @@
   --color-error-wash: var(--error-wash);
   --color-hill: var(--hill);
   --color-hill2: var(--hill2);
+  --color-skeleton: var(--skeleton);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--foreground);
   --color-muted-foreground: var(--muted);
