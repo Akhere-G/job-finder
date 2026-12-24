@@ -128,6 +128,17 @@ describe("job results", () => {
     expect(container.textContent).not.toContain("%");
   });
 
+  it("links each job to its detail with the search that found it", async () => {
+    respond([job]);
+
+    render(await JobResults({ criteria }));
+
+    const link = screen.getByRole("link", { name: /View job/ });
+    expect(link.getAttribute("href")).toBe(
+      `/jobs/${job.jobId}?roles=Backend+Engineer&location=london&workMode=hybrid`,
+    );
+  });
+
   it("shows no application controls to a guest", async () => {
     respond([job]);
 
