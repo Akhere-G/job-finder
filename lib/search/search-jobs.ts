@@ -1,4 +1,5 @@
 import type { relations } from "@/db/schema";
+import { collapseDuplicatePostings } from "@/lib/domain/duplicate-postings";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
@@ -49,12 +50,52 @@ export async function searchJobs(
   });
 }
 
+const UNKNOWN_EMPLOYER = "unknown-employer:";
+
+type CatalogueJob = {
+  id: string;
+  title: string;
+  locationText: string | null;
+  firstSeenAt: Date;
+  board: { employer: { id: string } | null } | null;
+};
+
+export function collapseCatalogueDuplicates<Item>(
+  items: readonly Item[],
+  jobOf: (item: Item) => CatalogueJob,
+) {
+  const postings = [];
+  for (const item of items) {
+    const job = jobOf(item);
+    postings.push({
+      id: job.id,
+      employerId: job.board?.employer?.id ?? `${UNKNOWN_EMPLOYER}${job.id}`,
+      title: job.title,
+      locationText: job.locationText,
+      firstSeenAt: job.firstSeenAt,
+      item,
+    });
+  }
+
+  const collapsed = [];
+  for (const { job, collapsedCount } of collapseDuplicatePostings(postings)) {
+    collapsed.push({ item: job.item, collapsedCount });
+  }
+  return collapsed;
+}
+
 export async function searchAndRankJobs(
   criteria: SearchCriteria,
   database?: SearchDatabase,
 ) {
   const jobs = await searchJobs(criteria, database);
-  const rankedJobs = jobs.map((job) => ({ job, rank: rankJob(criteria, job) }));
+  const rankedJobs = collapseCatalogueDuplicates(jobs, (job) => job).map(
+    ({ item: job, collapsedCount }) => ({
+      job,
+      rank: rankJob(criteria, job),
+      collapsedCount,
+    }),
+  );
   rankedJobs.sort((a, b) => {
     const scoreDiff = b.rank.score - a.rank.score;
     if (scoreDiff !== 0) return scoreDiff;
