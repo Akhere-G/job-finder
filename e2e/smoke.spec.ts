@@ -37,7 +37,7 @@ test.describe("home page smoke", () => {
     await expect(
       main.getByRole("heading", {
         level: 1,
-        name: "Stop job hunting. Start matching.",
+        name: "Spend less time searching. Find more worth pursuing.",
       }),
     ).toBeVisible();
     await expect(
