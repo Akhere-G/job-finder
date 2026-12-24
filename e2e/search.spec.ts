@@ -14,7 +14,7 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     );
   await page.goto("/search");
   await expect(
-    page.getByRole("heading", { name: "Find UK jobs" }),
+    page.getByRole("heading", { name: "Find your next role" }),
   ).toBeVisible();
 
   const roles = page.getByRole("textbox", { name: "Roles" });

@@ -17,7 +17,7 @@ const bannerVariants = cva(
 );
 
 type BannerProps = VariantProps<typeof bannerVariants> & {
-  role?: "status" | "alert";
+  role?: "status" | "alert" | null;
   actions?: ReactNode;
   className?: string;
   children: ReactNode;
@@ -27,7 +27,11 @@ function Banner({ tone, role, actions, className, children }: BannerProps) {
   return (
     <div
       data-slot="banner"
-      role={role ?? (tone === "error" ? "alert" : "status")}
+      role={
+        role === null
+          ? undefined
+          : (role ?? (tone === "error" ? "alert" : "status"))
+      }
       className={cn(bannerVariants({ tone }), className)}
     >
       <div className="min-w-0">

@@ -7,6 +7,7 @@ import { ApplicationStatusBadge } from "@/components/applications/ApplicationSta
 import { JobRow } from "@/components/jobs/JobRow";
 import { OfflineNotice } from "@/components/OfflineNotice";
 import { Banner } from "@/components/ui/banner";
+import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -219,16 +220,7 @@ export default async function JobResults({
           actions={<EditSearchLink criteria={criteria} primary />}
         >
           <p className="text-muted">Try widening one thing at a time:</p>
-          <ul role="list" className="my-1.5 grid gap-1.5 text-left">
-            {WIDENING_TIPS.map((tip) => (
-              <li
-                key={tip}
-                className="relative pl-5.5 before:absolute before:top-[0.55em] before:left-0.5 before:size-2.25 before:rotate-45 before:rounded-[2px] before:bg-primary-border"
-              >
-                {tip}
-              </li>
-            ))}
-          </ul>
+          <BulletList items={WIDENING_TIPS} className="my-1.5 text-left" />
         </EmptyState>
       )}
     </div>

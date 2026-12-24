@@ -1,12 +1,18 @@
 "use client";
 
-import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import {
+  ErrorSummary,
+  type FieldProblem,
+} from "@/components/search/ErrorSummary";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
   resolveSearchForm,
   toFormDefaults,
+  type SearchFormValues,
 } from "@/components/search/search-form-values";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,62 +21,79 @@ import {
   type SearchValues,
 } from "@/lib/search/search-query";
 
+const FIELD_LABELS = {
+  roles: "Roles",
+  location: "Location",
+  workMode: "Work mode",
+  yearsExperience: "Years of experience",
+  minSalary: "Minimum salary",
+  salaryPeriod: "Salary period",
+  salaryCurrency: "Currency",
+  skills: "Skills",
+} satisfies Record<keyof SearchFormValues, string>;
+
+const FIELD_ORDER: (keyof SearchFormValues)[] = [
+  "roles",
+  "location",
+  "workMode",
+  "yearsExperience",
+  "minSalary",
+  "salaryPeriod",
+  "salaryCurrency",
+  "skills",
+];
+
 export default function SearchForm({
   initialValues = defaultSearchValues,
 }: {
   initialValues?: SearchValues;
 }) {
   const router = useRouter();
+  const [attempt, setAttempt] = useState(0);
   const defaultValues = toFormDefaults(initialValues);
   const form = useForm({
     defaultValues,
     resolver: resolveSearchForm,
+    shouldFocusError: false,
   });
   const {
     handleSubmit,
     reset,
     formState: { errors },
   } = form;
-  const messages = [
-    ...new Set(Object.values(errors).map((error) => error.message)),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const problems: FieldProblem[] = [];
+  for (const field of FIELD_ORDER) {
+    const message = errors[field]?.message;
+    if (message) {
+      problems.push({ id: field, label: FIELD_LABELS[field], message });
+    }
+  }
 
   return (
     <FormProvider {...form}>
       <form
-        className="grid gap-5 rounded-2xl border border-divider bg-surface p-4 sm:p-8"
+        aria-label="Search criteria"
+        className="grid content-start gap-5"
         noValidate
-        onSubmit={handleSubmit((criteria) =>
-          router.push(searchHref("/jobs", criteria)),
+        onSubmit={handleSubmit(
+          (criteria) => router.push(searchHref("/jobs", criteria)),
+          () => setAttempt((count) => count + 1),
         )}
         onReset={(event) => {
           event.preventDefault();
           reset(defaultValues);
         }}
       >
-        <div role="alert" className="sr-only">
-          {messages}
-        </div>
-
+        <ErrorSummary problems={problems} attempt={attempt} />
         <SearchCriteriaFields />
-        <div className="flex flex-wrap gap-2 pt-2">
-          <Button
-            type="submit"
-            className="border-(--primary-border) px-6 font-semibold"
-          >
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <Button type="submit">
             Show jobs
+            <ArrowRight aria-hidden="true" />
           </Button>
-          <Button type="reset" variant="secondary" className="font-semibold">
+          <Button type="reset" variant="quiet">
             Reset
           </Button>
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center rounded-md px-2.5 text-sm text-muted underline underline-offset-4 hover:text-foreground sm:ms-auto"
-          >
-            Privacy notice
-          </Link>
         </div>
       </form>
     </FormProvider>
