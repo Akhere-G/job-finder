@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readSearchValues } from "@/lib/search/search-query";
+import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import SearchForm from "./SearchForm";
 
 export const metadata: Metadata = {
@@ -25,6 +26,9 @@ export default function SearchPage(props: PageProps<"/search">) {
       </p>
       <Suspense fallback={<p role="status">Loading search form…</p>}>
         <SearchFormFromUrl {...props} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CatalogueCoverage className="mt-6 text-muted" />
       </Suspense>
     </div>
   );

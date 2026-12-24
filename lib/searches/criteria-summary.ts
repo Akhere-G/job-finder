@@ -2,6 +2,7 @@ import { pluralYears } from "@/lib/domain/plural-years";
 import type { SearchCriteria, SearchRole } from "@/lib/search/criteria";
 import {
   locationLabels,
+  seniorityLabels,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 
@@ -33,6 +34,7 @@ export function summariseCriteria(criteria: SearchCriteria): string[] {
   if (criteria.workMode !== "unspecified") {
     parts.push(workModeLabels[criteria.workMode]);
   }
+  if (criteria.seniority) parts.push(seniorityLabels[criteria.seniority]);
   const salary = salaryFloor(criteria);
   if (salary) parts.push(salary);
   if (criteria.skills?.length) {

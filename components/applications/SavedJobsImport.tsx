@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import ModalDialog from "@/components/ModalDialog";
+import ModalDialog from "@/components/ui/modal-dialog";
 import { Button } from "@/components/ui/button";
 import {
   clearSavedJobs,
@@ -108,7 +108,7 @@ export function SavedJobsImport({
           </p>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={() => setOpenedByPerson(true)}
           >
             Import saved jobs
@@ -140,7 +140,7 @@ export function SavedJobsImport({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={isImporting}
               onClick={close}
             >

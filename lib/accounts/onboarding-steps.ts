@@ -10,7 +10,7 @@ export const ONBOARDING_STEPS = [
     number: 1,
     label: "Role",
     title: "What roles are you looking for?",
-    fields: ["roles"],
+    fields: ["roles", "seniority"],
   },
   {
     number: 2,

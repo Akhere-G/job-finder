@@ -1,6 +1,10 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import Page from "../../app/page";
+
+vi.mock("@/components/catalogue/CatalogueCoverage", () => ({
+  default: () => <p>Catalogue coverage</p>,
+}));
 
 afterEach(cleanup);
 
@@ -25,4 +29,9 @@ test("offers Sign in and Get started, which goes to onboarding", () => {
   expect(
     screen.getByRole("link", { name: "Get started" }).getAttribute("href"),
   ).toBe("/onboarding");
+});
+
+test("shows the catalogue coverage below the calls to action", () => {
+  render(<Page />);
+  expect(screen.getByText("Catalogue coverage")).toBeDefined();
 });

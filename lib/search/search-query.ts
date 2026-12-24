@@ -14,6 +14,7 @@ export const defaultSearchValues = {
   roles: emptyRoles(),
   location: "uk",
   workMode: "unspecified",
+  seniority: "",
   minSalary: "",
   salaryPeriod: "year",
   salaryCurrency: "GBP",
@@ -56,6 +57,7 @@ export function readSearchValues(
     ),
     location: first(value("location")) ?? defaultSearchValues.location,
     workMode: first(value("workMode")) ?? defaultSearchValues.workMode,
+    seniority: first(value("seniority")) ?? "",
     minSalary: first(value("minSalary")) ?? "",
     salaryPeriod:
       first(value("salaryPeriod")) ?? defaultSearchValues.salaryPeriod,
@@ -131,6 +133,7 @@ function validateSearchValues(values: SearchValues) {
     roles: readRoleValues(values.roles),
     location: values.location,
     workMode: values.workMode,
+    ...(values.seniority && { seniority: values.seniority }),
     ...(minSalary !== undefined && {
       minSalary,
       salaryPeriod: values.salaryPeriod || undefined,
@@ -151,6 +154,7 @@ export function searchHref(
   }
   query.set("location", criteria.location);
   query.set("workMode", criteria.workMode);
+  if (criteria.seniority) query.set("seniority", criteria.seniority);
   if (criteria.minSalary !== undefined) {
     query.set("minSalary", String(criteria.minSalary));
     if (criteria.salaryPeriod) query.set("salaryPeriod", criteria.salaryPeriod);
@@ -169,6 +173,7 @@ export function criteriaToSearchValues(criteria: SearchCriteria): SearchValues {
     })),
     location: criteria.location,
     workMode: criteria.workMode,
+    seniority: criteria.seniority ?? "",
     minSalary: String(criteria.minSalary ?? ""),
     salaryPeriod: criteria.salaryPeriod ?? defaultSearchValues.salaryPeriod,
     salaryCurrency:

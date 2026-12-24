@@ -8,6 +8,13 @@ const MAX_SKILL_LENGTH = 40;
 const MAX_YEARS_EXPERIENCE = 50;
 const MIN_LIMIT = 10;
 export const MAX_LIMIT = 20;
+export const SEARCH_SENIORITIES = [
+  "intern",
+  "junior",
+  "mid",
+  "senior",
+  "lead",
+] as const;
 
 const requiredText = (field: string, maxLength: number) =>
   z
@@ -39,6 +46,9 @@ export const searchCriteriaSchema = z
     workMode: z.enum(["remote", "hybrid", "in-office", "unspecified"], {
       error: "Choose a work mode.",
     }),
+    seniority: z
+      .enum(SEARCH_SENIORITIES, { error: "Choose a level." })
+      .optional(),
     minSalary: z
       .number({ error: salaryError })
       .int(salaryError)

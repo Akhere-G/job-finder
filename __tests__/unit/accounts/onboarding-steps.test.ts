@@ -22,7 +22,7 @@ describe("onboarding steps", () => {
   });
 
   it("asks for roles, with their years, on the first step", () => {
-    expect(ONBOARDING_STEPS[0].fields).toEqual(["roles"]);
+    expect(ONBOARDING_STEPS[0].fields).toEqual(["roles", "seniority"]);
   });
 });
 

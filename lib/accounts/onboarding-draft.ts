@@ -17,6 +17,7 @@ const stepNumbers = ONBOARDING_STEPS.map((step) => step.number);
 const sharedValues = {
   location: z.string(),
   workMode: z.string(),
+  seniority: z.string().default(""),
   minSalary: z.string(),
   salaryPeriod: z.string(),
   salaryCurrency: z.string(),

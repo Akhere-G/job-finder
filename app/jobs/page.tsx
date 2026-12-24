@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SaveSearchLink } from "@/components/searches/SaveSearchLink";
 import { getUser } from "@/lib/auth/session";
+import { readResultView } from "@/lib/search/result-view";
 import {
   parseSearchValues,
   readSearchValues,
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 };
 
 async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
-  const criteria = parseSearchValues(readSearchValues(await searchParams));
+  const query = await searchParams;
+  const criteria = parseSearchValues(readSearchValues(query));
+  const view = readResultView(query);
 
   if (!criteria.success) {
     return (
@@ -53,7 +56,7 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
         <SaveSearchLink criteria={criteria.data} signedIn={user !== null} />
       </nav>
       <Suspense fallback={<ResultsLoading />}>
-        <JobResults criteria={criteria.data} />
+        <JobResults criteria={criteria.data} view={view} />
       </Suspense>
     </div>
   );

@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
+import { DEFAULT_RESULT_VIEW, type ResultView } from "@/lib/search/result-view";
 import { emptyTables, endConnection, testDb } from "../db";
 import { testFactories } from "../db/factories";
 
@@ -15,9 +16,9 @@ const CRITERIA = {
   workMode: "in-office",
 };
 
-async function search(limit?: number) {
+async function search(view: ResultView = DEFAULT_RESULT_VIEW) {
   const { runSearch } = await import("@/lib/search/search-service");
-  return runSearch(testDb, searchCriteriaSchema.parse({ ...CRITERIA, limit }), {
+  return runSearch(testDb, searchCriteriaSchema.parse(CRITERIA), view, {
     now: () => NOW,
   });
 }
@@ -32,6 +33,10 @@ describe("search with seeded data", () => {
       websiteUrl: "https://example.com",
     });
     const board = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    await factory.employerBoards.create({
       employerId: employer.id,
       lastSuccessfulFetchAt: FRESH,
     });
@@ -74,7 +79,12 @@ describe("search with seeded data", () => {
 
     expect(result.meta).toEqual({
       resultCount: 3,
-      boardsChecked: 1,
+      totalCount: 3,
+      page: 1,
+      sort: "best",
+      hasMore: false,
+      boardsChecked: 2,
+      employerCount: 1,
       partialCoverage: false,
       oldestCheckAt: FRESH.toISOString(),
     });
@@ -110,26 +120,89 @@ describe("search with seeded data", () => {
     ).toBe(true);
   });
 
-  it("takes the requested limit after ranking all matching jobs", async () => {
+  it("counts every displayable match and returns the pages so far", async () => {
     const board = await factory.employerBoards.create({
       lastSuccessfulFetchAt: FRESH,
     });
-    for (let index = 0; index < 11; index += 1) {
-      await factory.jobs.create({ boardId: board.id });
-    }
     const best = await factory.jobs.create({
       boardId: board.id,
       title: "Backend Engineer",
       workMode: "in_office",
-      firstSeenAt: FIRST_SEEN,
-      lastSeenAt: FRESH,
+    });
+    for (let index = 0; index < 24; index += 1) {
+      await factory.jobs.create({ boardId: board.id });
+    }
+    await factory.jobs.create({
+      boardId: board.id,
+      applyUrl: "http://jobs.ashbyhq.com/example/unsafe",
     });
 
-    const result = await search(10);
+    const first = await search();
+    const second = await search({ sort: "best", page: 2 });
 
-    expect(result.data.results).toHaveLength(10);
-    expect(result.data.results[0]?.jobId).toBe(best.id);
-    expect(result.meta.resultCount).toBe(10);
+    expect(first.data.results).toHaveLength(20);
+    expect(first.data.results[0]?.jobId).toBe(best.id);
+    expect(first.meta).toMatchObject({
+      resultCount: 20,
+      totalCount: 25,
+      page: 1,
+      hasMore: true,
+    });
+    expect(second.data.results).toHaveLength(25);
+    expect(second.data.results.slice(0, 20)).toEqual(first.data.results);
+    expect(second.meta).toMatchObject({
+      resultCount: 25,
+      totalCount: 25,
+      page: 2,
+      hasMore: false,
+    });
+  });
+
+  it("stops offering more results after the last page", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    for (let index = 0; index < 101; index += 1) {
+      await factory.jobs.create({ boardId: board.id });
+    }
+
+    const result = await search({ sort: "best", page: 5 });
+
+    expect(result.data.results).toHaveLength(100);
+    expect(result.meta).toMatchObject({ totalCount: 101, hasMore: false });
+  });
+
+  it("sorts by highest comparable salary with unpaid listings last", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const pay = { salaryCurrency: "GBP", salaryPeriod: "year" } as const;
+    const unpaid = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      workMode: "in_office",
+    });
+    const lower = await factory.jobs.create({
+      ...pay,
+      boardId: board.id,
+      salaryMin: 40_000,
+      salaryMax: 50_000,
+    });
+    const higher = await factory.jobs.create({
+      ...pay,
+      boardId: board.id,
+      salaryMin: 70_000,
+      salaryMax: 90_000,
+    });
+
+    const result = await search({ sort: "salary", page: 1 });
+
+    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([
+      higher.id,
+      lower.id,
+      unpaid.id,
+    ]);
+    expect(result.meta.sort).toBe("salary");
   });
 
   it("returns stored results from stale boards without changing lease or attempt state", async () => {
@@ -152,7 +225,12 @@ describe("search with seeded data", () => {
 
     expect(result.meta).toEqual({
       resultCount: 1,
+      totalCount: 1,
+      page: 1,
+      sort: "best",
+      hasMore: false,
       boardsChecked: 2,
+      employerCount: 2,
       partialCoverage: true,
       oldestCheckAt: STALE.toISOString(),
     });
@@ -175,7 +253,12 @@ describe("search with seeded data", () => {
       data: { results: [] },
       meta: {
         resultCount: 0,
+        totalCount: 0,
+        page: 1,
+        sort: "best",
+        hasMore: false,
         boardsChecked: 1,
+        employerCount: 1,
         partialCoverage: true,
         oldestCheckAt: STALE.toISOString(),
       },
@@ -187,10 +270,91 @@ describe("search with seeded data", () => {
       data: { results: [] },
       meta: {
         resultCount: 0,
+        totalCount: 0,
+        page: 1,
+        sort: "best",
+        hasMore: false,
         boardsChecked: 0,
+        employerCount: 0,
         partialCoverage: false,
         oldestCheckAt: null,
       },
     });
+  });
+
+  it("shows one card per employer, title and location, keeping the newest and the older row", async () => {
+    const employer = await factory.employers.create();
+    const greenhouse = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const lever = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const posting = {
+      title: "Backend Engineer",
+      locationText: "London, UK",
+      workMode: "in_office" as const,
+    };
+    const older = await factory.jobs.create({
+      ...posting,
+      boardId: greenhouse.id,
+      firstSeenAt: FIRST_SEEN,
+    });
+    const newer = await factory.jobs.create({
+      ...posting,
+      boardId: lever.id,
+      title: "backend  engineer",
+      firstSeenAt: FRESH,
+    });
+    const elsewhere = await factory.jobs.create({
+      ...posting,
+      boardId: greenhouse.id,
+      locationText: "Manchester, UK",
+    });
+
+    const result = await search();
+
+    expect(
+      result.data.results.map(({ jobId, collapsedCount }) => ({
+        jobId,
+        collapsedCount,
+      })),
+    ).toEqual([
+      { jobId: newer.id, collapsedCount: 1 },
+      { jobId: elsewhere.id, collapsedCount: 0 },
+    ]);
+    const { loadJobDetail } = await import("@/lib/jobs/job-detail");
+    await expect(loadJobDetail(testDb, older.id)).resolves.toMatchObject({
+      firstSeenAt: FIRST_SEEN.toISOString(),
+      closed: false,
+    });
+  });
+
+  it("keeps jobs at the chosen level or with an unknown level", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const senior = await factory.jobs.create({
+      boardId: board.id,
+      seniority: "senior",
+    });
+    const unknown = await factory.jobs.create({ boardId: board.id });
+    await factory.jobs.create({ boardId: board.id, seniority: "junior" });
+    await factory.jobs.create({ boardId: board.id, seniority: "lead" });
+    const { runSearch } = await import("@/lib/search/search-service");
+
+    const result = await runSearch(
+      testDb,
+      searchCriteriaSchema.parse({ ...CRITERIA, seniority: "senior" }),
+      DEFAULT_RESULT_VIEW,
+      { now: () => NOW },
+    );
+
+    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([
+      senior.id,
+      unknown.id,
+    ]);
   });
 });

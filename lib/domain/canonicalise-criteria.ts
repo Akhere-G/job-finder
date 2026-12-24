@@ -13,6 +13,7 @@ export type CanonicalCriteria = {
   roles: CanonicalRole[];
   location: SearchCriteria["location"];
   workMode: SearchCriteria["workMode"];
+  seniority?: NonNullable<SearchCriteria["seniority"]>;
   minSalary: number | null;
   salaryPeriod: NonNullable<SearchCriteria["salaryPeriod"]> | null;
   salaryCurrency: NonNullable<SearchCriteria["salaryCurrency"]> | null;
@@ -22,6 +23,7 @@ export type CanonicalCriteria = {
 type CriteriaInput = Pick<SearchCriteria, "roles" | "location" | "workMode"> & {
   skills?: SearchCriteria["skills"];
   limit?: SearchCriteria["limit"];
+  seniority?: SearchCriteria["seniority"] | null;
   minSalary?: SearchCriteria["minSalary"] | null;
   salaryPeriod?: SearchCriteria["salaryPeriod"] | null;
   salaryCurrency?: SearchCriteria["salaryCurrency"] | null;
@@ -54,6 +56,7 @@ export function canonicaliseCriteria(
     roles: normaliseRoles(criteria.roles),
     location: criteria.location,
     workMode: criteria.workMode,
+    ...(criteria.seniority && { seniority: criteria.seniority }),
     minSalary: criteria.minSalary ?? null,
     salaryPeriod: criteria.salaryPeriod ?? null,
     salaryCurrency: criteria.salaryCurrency ?? null,

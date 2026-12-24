@@ -54,4 +54,10 @@ describe("summariseCriteria", () => {
       )[0],
     ).toBe("Intern (1 year)");
   });
+
+  it("names the chosen level", () => {
+    expect(summariseCriteria(criteria({ seniority: "mid" }))).toContain(
+      "Mid-level",
+    );
+  });
 });

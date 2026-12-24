@@ -7,7 +7,7 @@ import { listOwnedSavedSearches } from "@/lib/searches/saved-search-queries";
 import { criteriaOf, toRunSummary } from "@/lib/searches/saved-search-view";
 
 export const metadata: Metadata = {
-  title: "Searches",
+  title: "Saved searches",
   robots: { index: false, follow: false },
 };
 
@@ -27,7 +27,7 @@ async function SavedSearches({ userId }: { userId: string }) {
         className="inline-flex min-h-11 items-center justify-self-start rounded-md border border-(--primary-border) px-4 font-semibold"
         href="/searches/new"
       >
-        New search
+        New saved search
       </Link>
       <SavedSearchList searches={searches} />
     </div>
@@ -36,7 +36,7 @@ async function SavedSearches({ userId }: { userId: string }) {
 
 export default function SearchesPage() {
   return (
-    <SignedInPage path="/searches" title="Searches" requiresProfile>
+    <SignedInPage path="/searches" title="Saved searches" requiresProfile>
       {(user) => <SavedSearches userId={user.id} />}
     </SignedInPage>
   );
