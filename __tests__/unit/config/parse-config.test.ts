@@ -211,6 +211,38 @@ describe("parseConfig", () => {
     expect(message).toContain(key);
   });
 
+  it("keeps CV import off unless it is enabled", () => {
+    expect(parseConfig(validEnv())).toHaveProperty("CV_IMPORT_ENABLED", false);
+    expect(
+      parseConfig({ ...validEnv(), CV_IMPORT_ENABLED: "false" }),
+    ).toHaveProperty("CV_IMPORT_ENABLED", false);
+    expect(
+      parseConfig({ ...validEnv(), CV_IMPORT_ENABLED: "true" }),
+    ).toHaveProperty("CV_IMPORT_ENABLED", true);
+  });
+
+  it.each(["TRUE", "1", "yes", ""])(
+    "rejects a CV_IMPORT_ENABLED value of %j",
+    (value) => {
+      expect(
+        configErrorMessage({ ...validEnv(), CV_IMPORT_ENABLED: value }),
+      ).toContain("CV_IMPORT_ENABLED");
+    },
+  );
+
+  it("fixes the CV import rate limits so the environment cannot raise them", () => {
+    expect(
+      parseConfig({
+        ...validEnv(),
+        CV_IMPORT_RATE_LIMIT_PER_HOUR: "100000",
+        CV_IMPORT_USER_RATE_LIMIT_PER_DAY: "100000",
+      }),
+    ).toMatchObject({
+      CV_IMPORT_RATE_LIMIT_PER_HOUR: 5,
+      CV_IMPORT_USER_RATE_LIMIT_PER_DAY: 20,
+    });
+  });
+
   it("reads the search run queue settings when both are set", () => {
     const config = parseConfig({
       ...validEnv(),
