@@ -180,6 +180,19 @@ describe("searchHref", () => {
     expect(query(href).has("yearsExperience")).toBe(false);
   });
 
+  it("leaves role years out when no role has years", () => {
+    const href = searchHref(
+      "/jobs",
+      searchCriteriaSchema.parse({
+        roles: [{ title: "Backend Engineer" }, { title: "Data Engineer" }],
+        location: "london",
+        workMode: "hybrid",
+      }),
+    );
+
+    expect(query(href).has("roleYears")).toBe(false);
+  });
+
   it("round-trips through the URL", () => {
     const criteria = searchCriteriaSchema.parse({
       roles: [

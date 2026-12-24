@@ -48,7 +48,7 @@ describe("resultViewSchema", () => {
 describe("resultsHref", () => {
   it("leaves out the default sort and first page", () => {
     expect(resultsHref(criteria, { sort: "best", page: 1 })).toBe(
-      "/jobs?roles=Backend+Engineer&roleYears=&location=london&workMode=remote",
+      "/jobs?roles=Backend+Engineer&location=london&workMode=remote",
     );
   });
 

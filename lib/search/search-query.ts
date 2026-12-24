@@ -148,9 +148,14 @@ export function searchHref(
   criteria: SearchCriteria,
 ) {
   const query = new URLSearchParams();
+  const anyRoleYears = criteria.roles.some(
+    (role) => role.yearsExperience !== undefined,
+  );
   for (const role of criteria.roles) {
     query.append("roles", role.title);
-    query.append("roleYears", String(role.yearsExperience ?? ""));
+    if (anyRoleYears) {
+      query.append("roleYears", String(role.yearsExperience ?? ""));
+    }
   }
   query.set("location", criteria.location);
   query.set("workMode", criteria.workMode);
