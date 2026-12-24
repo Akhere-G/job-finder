@@ -50,6 +50,10 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
     data: { results },
     meta: {
       resultCount: results.length,
+      totalCount: results.length,
+      page: 1,
+      sort: "best",
+      hasMore: false,
       boardsChecked: 2,
       oldestCheckAt: lastCheckedAt,
       partialCoverage: false,
