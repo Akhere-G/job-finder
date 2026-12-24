@@ -1,6 +1,7 @@
 import type { SearchCriteria } from "@/lib/search/criteria";
 import {
   locationLabels,
+  seniorityLabels,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 
@@ -33,6 +34,7 @@ export function summariseCriteria(criteria: SearchCriteria): string[] {
   if (criteria.yearsExperience !== undefined) {
     parts.push(pluralYears(criteria.yearsExperience));
   }
+  if (criteria.seniority) parts.push(seniorityLabels[criteria.seniority]);
   const salary = salaryFloor(criteria);
   if (salary) parts.push(salary);
   if (criteria.skills?.length) {

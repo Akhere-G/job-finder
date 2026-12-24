@@ -11,6 +11,7 @@ const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
 const EXPERIENCE_WEIGHT = 10;
+const LEVEL_WEIGHT = 10;
 const SALARY_WEIGHT = 10;
 const SKILL_WEIGHT = 5;
 const MAX_SKILL_WEIGHT = 20;
@@ -153,6 +154,10 @@ export function rankJob(
     missingInformation.push("Work mode not listed");
   } else if (job.workMode === toDatabaseWorkMode(criteria.workMode)) {
     addMatch(WORK_MODE_WEIGHT, "Matches your preferred work mode", "work mode");
+  }
+
+  if (criteria.seniority && job.seniority === criteria.seniority) {
+    addMatch(LEVEL_WEIGHT, "Title seniority matches your level", "level");
   }
 
   if (job.seniority === "unknown") {
