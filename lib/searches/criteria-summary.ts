@@ -40,3 +40,30 @@ export function summariseCriteria(criteria: SearchCriteria): string[] {
   }
   return parts;
 }
+
+export type CriteriaRow = { term: string; detail: string };
+
+export function describeCriteria(criteria: SearchCriteria): CriteriaRow[] {
+  const rows: CriteriaRow[] = [
+    { term: "Roles", detail: criteria.roles.join(", ") },
+    {
+      term: "Location",
+      detail: locationLabels[criteria.location] ?? criteria.location,
+    },
+  ];
+  if (criteria.workMode !== "unspecified") {
+    rows.push({ term: "Work mode", detail: workModeLabels[criteria.workMode] });
+  }
+  if (criteria.yearsExperience !== undefined) {
+    rows.push({
+      term: "Experience",
+      detail: pluralYears(criteria.yearsExperience),
+    });
+  }
+  const salary = salaryFloor(criteria);
+  if (salary) rows.push({ term: "Salary", detail: salary });
+  if (criteria.skills?.length) {
+    rows.push({ term: "Skills", detail: criteria.skills.join(", ") });
+  }
+  return rows;
+}

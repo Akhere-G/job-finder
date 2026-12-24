@@ -3,20 +3,34 @@ import { connection } from "next/server";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import { SaveToggle } from "@/app/saved/save-toggle";
-import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
+import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
+import { JobRow } from "@/components/jobs/JobRow";
+import { OfflineNotice } from "@/components/OfflineNotice";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { SearchJob } from "@/lib/search/response";
 import { searchHref } from "@/lib/search/search-query";
 import {
-  ApplyLink,
   JobTime,
   providerNames,
   salaryLabel,
   workModeLabels,
 } from "./job-presentation";
 
-const noticeClass = "rounded-lg border border-divider bg-surface p-4";
+const OFFLINE_MESSAGE =
+  "You're offline. Reconnect to load results — your search is kept.";
+const LOADING_ROWS = ["first", "second", "third"];
+const WIDENING_TIPS = [
+  "Add a related role, such as Software Engineer",
+  "Add another work mode",
+  "Lower or remove the salary floor",
+];
+
+type ApplicationStates = Record<string, ApplicationSummary> | null;
 
 function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
   if (oldest === newest) return <JobTime value={oldest} />;
@@ -28,114 +42,87 @@ function CheckRange({ oldest, newest }: { oldest: string; newest: string }) {
   );
 }
 
-type ApplicationStates = Record<string, ApplicationSummary> | null;
+function Provenance({ job }: { job: SearchJob }) {
+  return (
+    <>
+      Source: {providerNames[job.source]} · First seen{" "}
+      <JobTime value={job.firstSeenAt} dateOnly /> · Last checked{" "}
+      <JobTime value={job.lastCheckedAt} />
+    </>
+  );
+}
 
-function JobCard({
+function ResultRow({
   job,
+  featured,
   criteria,
   applicationStates,
 }: {
   job: SearchJob;
+  featured: boolean;
   criteria: SearchCriteria;
   applicationStates: ApplicationStates;
 }) {
   const application = applicationStates?.[job.jobId] ?? null;
-  const { salary } = job;
-  const salaryNotComparable =
-    "Salary not comparable in your chosen currency and period";
-  const alreadyShown = ["Salary not listed", "Work mode not listed"];
-  if (!job.location) alreadyShown.push("Job location unknown");
-  const missing = job.missingInformation
-    .filter((message) => !alreadyShown.includes(message))
-    .map((message) =>
-      salary && message === salaryNotComparable
-        ? `Salary in ${salary.currency}/${salary.period} — not compared`
-        : message,
-    );
 
   return (
-    <li className="grid gap-2 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-      <h2 className="text-xl leading-tight font-bold sm:text-2xl">
-        {job.title}
-      </h2>
-      <p className="font-semibold">{job.company.name}</p>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted">
-        <span>{job.location || "Location not stated"}</span>
-        <span>{workModeLabels[job.workMode]}</span>
-        <span>{salaryLabel(salary)}</span>
-      </p>
-      <div className="rounded-lg bg-accent p-3">
-        <h3 className="font-semibold">{job.fitSummary}</h3>
-        {job.reasons.length > 0 && (
-          <ul className="list-disc ps-5 text-sm">
-            {job.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {missing.length > 0 && (
-        <div>
-          <h3 className="font-semibold">Missing information</h3>
-          <ul className="list-disc ps-5 text-sm">
-            {missing.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div className="mt-1 grid justify-items-start gap-3 border-t border-divider pt-3">
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          <span>{providerNames[job.source]}</span>
-          <span>
-            First seen <JobTime value={job.firstSeenAt} />
-          </span>
-          <span>
-            Checked <JobTime value={job.lastCheckedAt} />
-          </span>
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link
-            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-            href={searchHref(`/jobs/${job.jobId}`, criteria)}
-            prefetch={false}
-          >
-            View job
-            <span className="sr-only">
-              {" "}
-              for {job.title} at {job.company.name}
-            </span>
-          </Link>
-          <ApplyLink
-            href={job.applyUrl}
-            title={job.title}
-            employerName={job.company.name}
-          />
-          <SaveToggle
-            jobId={job.jobId}
-            title={job.title}
-            employerName={job.company.name}
-            account={applicationStates ? { application } : undefined}
-          />
-          {applicationStates && (
-            <ApplicationStatusSelect
-              jobId={job.jobId}
-              title={job.title}
-              employerName={job.company.name}
-              status={application?.status ?? "not_applied"}
-            />
-          )}
-        </div>
-      </div>
-    </li>
+    <JobRow
+      title={job.title}
+      href={searchHref(`/jobs/${job.jobId}`, criteria)}
+      employerName={job.company.name}
+      location={job.location || "Location not stated"}
+      workMode={workModeLabels[job.workMode]}
+      salary={salaryLabel(job.salary)}
+      fitSummary={job.fitSummary}
+      reasons={job.reasons}
+      provenance={<Provenance job={job} />}
+      applyUrl={job.applyUrl}
+      featured={featured}
+      badge={<ApplicationStatusBadge application={application} />}
+      saveControl={
+        <SaveToggle
+          jobId={job.jobId}
+          title={job.title}
+          employerName={job.company.name}
+          account={applicationStates ? { application } : undefined}
+        />
+      }
+    />
+  );
+}
+
+function EditSearchLink({
+  criteria,
+  primary = false,
+}: {
+  criteria: SearchCriteria;
+  primary?: boolean;
+}) {
+  return (
+    <Button
+      asChild
+      variant={primary ? "primary" : "secondary"}
+      size={primary ? "default" : "sm"}
+    >
+      <Link href={searchHref("/search", criteria)}>Edit search</Link>
+    </Button>
   );
 }
 
 export function ResultsLoading() {
   return (
-    <p className={noticeClass} role="status">
-      Loading results…
-    </p>
+    <div>
+      <p role="status" className="text-muted">
+        Loading results…
+      </p>
+      {LOADING_ROWS.map((row) => (
+        <div key={row} className="border-t border-divider py-4.5">
+          <Skeleton className="h-5 w-2/5" />
+          <Skeleton className="w-1/4" />
+          <Skeleton className="w-3/5" />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -146,22 +133,32 @@ export default async function JobResults({
 }) {
   await connection();
   const result = await searchJobsAction(criteria);
+  const offline = <OfflineNotice message={OFFLINE_MESSAGE} />;
   if (!result.ok) {
     return (
-      <div className={noticeClass}>
-        <p role="status">We couldn&apos;t load results. Try again.</p>
-        <a
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-          href={searchHref("/jobs", criteria)}
+      <div className="grid gap-4">
+        {offline}
+        <Banner
+          tone="error"
+          actions={
+            <>
+              <Button asChild size="sm">
+                <a href={searchHref("/jobs", criteria)}>Try again</a>
+              </Button>
+              <EditSearchLink criteria={criteria} />
+            </>
+          }
         >
-          Try again
-        </a>
+          <p>
+            We couldn&apos;t load results just now. Your search is still here.
+          </p>
+        </Banner>
       </div>
     );
   }
 
   const { results } = result.data;
-  const { resultCount, oldestCheckAt, partialCoverage } = result.meta;
+  const { resultCount, partialCoverage } = result.meta;
   const applicationStates = await loadApplicationStatesAction(
     results.map((job) => job.jobId),
   );
@@ -170,53 +167,70 @@ export default async function JobResults({
   const newest = checks.at(-1);
 
   return (
-    <>
-      <div
-        className="flex flex-wrap gap-x-5 gap-y-1 border-t border-divider pt-4 text-muted"
-        role="status"
-      >
-        <strong className="text-foreground">
-          {resultCount} {resultCount === 1 ? "result" : "results"}
-        </strong>
-        {oldest && newest ? (
-          <span>
-            Jobs checked <CheckRange oldest={oldest} newest={newest} />
-          </span>
-        ) : (
-          oldestCheckAt && (
-            <span>
-              Oldest catalogue check <JobTime value={oldestCheckAt} />
-            </span>
-          )
-        )}
-      </div>
+    <div className="grid gap-4">
+      {offline}
       {partialCoverage && (
-        <p className={noticeClass} role="status">
-          Some employers couldn&apos;t be checked just now.
-          {oldest && newest && (
-            <>
-              {" Showing jobs last checked "}
-              <CheckRange oldest={oldest} newest={newest} />.
-            </>
-          )}
-        </p>
+        <Banner>
+          <p>
+            Some employers couldn&apos;t be checked just now.
+            {oldest && newest && (
+              <>
+                {" Showing jobs last checked "}
+                <CheckRange oldest={oldest} newest={newest} />.
+              </>
+            )}
+          </p>
+        </Banner>
       )}
       {results.length > 0 ? (
-        <ol className="grid gap-4" aria-label="Ranked jobs" role="list">
-          {results.map((job) => (
-            <JobCard
-              key={job.jobId}
-              job={job}
-              criteria={criteria}
-              applicationStates={applicationStates}
-            />
-          ))}
-        </ol>
+        <>
+          <div
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+            role="status"
+          >
+            <p className="font-bold">
+              {resultCount} {resultCount === 1 ? "match" : "matches"}
+            </p>
+            {oldest && newest && (
+              <p className="text-sm text-muted">
+                Jobs checked <CheckRange oldest={oldest} newest={newest} />
+              </p>
+            )}
+          </div>
+          <ol
+            role="list"
+            aria-label="Ranked jobs"
+            className="grid [&>li:last-child]:border-b"
+          >
+            {results.map((job, index) => (
+              <ResultRow
+                key={job.jobId}
+                job={job}
+                featured={index === 0}
+                criteria={criteria}
+                applicationStates={applicationStates}
+              />
+            ))}
+          </ol>
+        </>
       ) : (
-        <p className={noticeClass} role="status">
-          No roles meet all your criteria yet. Try broadening a filter.
-        </p>
+        <EmptyState
+          title="No roles meet all your criteria yet."
+          actions={<EditSearchLink criteria={criteria} primary />}
+        >
+          <p className="text-muted">Try widening one thing at a time:</p>
+          <ul role="list" className="my-1.5 grid gap-1.5 text-left">
+            {WIDENING_TIPS.map((tip) => (
+              <li
+                key={tip}
+                className="relative pl-5.5 before:absolute before:top-[0.55em] before:left-0.5 before:size-2.25 before:rotate-45 before:rounded-[2px] before:bg-primary-border"
+              >
+                {tip}
+              </li>
+            ))}
+          </ul>
+        </EmptyState>
       )}
-    </>
+    </div>
   );
 }
