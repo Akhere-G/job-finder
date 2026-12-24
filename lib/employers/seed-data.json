@@ -473,5 +473,212 @@
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "supabase" }
     ]
+  },
+  {
+    "name": "Jane Street",
+    "websiteUrl": "https://www.janestreet.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "janestreet"
+      }
+    ]
+  },
+  {
+    "name": "Neo4j",
+    "websiteUrl": "https://www.neo4j.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "neo4j" }
+    ]
+  },
+  {
+    "name": "Legora",
+    "websiteUrl": "https://legora.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "legora" }
+    ]
+  },
+  {
+    "name": "Point72",
+    "websiteUrl": "https://www.point72.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "point72" }
+    ]
+  },
+  {
+    "name": "Riverlane",
+    "websiteUrl": "https://www.riverlane.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "riverlane"
+      }
+    ]
+  },
+  {
+    "name": "Trading 212",
+    "websiteUrl": "https://www.trading212.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "trading212" }
+    ]
+  },
+  {
+    "name": "Mozilla",
+    "websiteUrl": "https://www.mozilla.org",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "mozilla" }
+    ]
+  },
+  {
+    "name": "Anaplan",
+    "websiteUrl": "https://www.anaplan.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "anaplan" }
+    ]
+  },
+  {
+    "name": "ClickHouse",
+    "websiteUrl": "https://clickhouse.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "clickhouse" }
+    ]
+  },
+  {
+    "name": "PsiQuantum",
+    "websiteUrl": "https://www.psiquantum.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "psiquantum"
+      }
+    ]
+  },
+  {
+    "name": "Helsing",
+    "websiteUrl": "https://helsing.ai",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "helsing" }
+    ]
+  },
+  {
+    "name": "Quantinuum",
+    "websiteUrl": "https://www.quantinuum.com",
+    "boards": [
+      { "provider": "lever", "region": "eu", "boardToken": "quantinuum" }
+    ]
+  },
+  {
+    "name": "Tower Research Capital",
+    "websiteUrl": "https://www.tower-research.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "towerresearchcapital"
+      }
+    ]
+  },
+  {
+    "name": "Wordsmith",
+    "websiteUrl": "https://www.wordsmith.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "wordsmith" }
+    ]
+  },
+  {
+    "name": "Liberis",
+    "websiteUrl": "https://www.liberis.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "liberis" }
+    ]
+  },
+  {
+    "name": "Jump Trading",
+    "websiteUrl": "https://www.jumptrading.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "jumptrading"
+      }
+    ]
+  },
+  {
+    "name": "Proton",
+    "websiteUrl": "https://proton.me",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "proton" }
+    ]
+  },
+  {
+    "name": "Oxford Ionics",
+    "websiteUrl": "https://www.oxionics.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "oxionics" }
+    ]
+  },
+  {
+    "name": "Winton",
+    "websiteUrl": "https://www.winton.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "winton" }
+    ]
+  },
+  {
+    "name": "Schonfeld",
+    "websiteUrl": "https://www.schonfeld.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "schonfeld"
+      }
+    ]
+  },
+  {
+    "name": "incident.io",
+    "websiteUrl": "https://incident.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "incident" }
+    ]
+  },
+  {
+    "name": "Chainguard",
+    "websiteUrl": "https://www.chainguard.dev",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "chainguard"
+      }
+    ]
+  },
+  {
+    "name": "Pigment",
+    "websiteUrl": "https://www.pigment.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "pigment" }
+    ]
+  },
+  {
+    "name": "Capital on Tap",
+    "websiteUrl": "https://www.capitalontap.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "capitalontap"
+      }
+    ]
+  },
+  {
+    "name": "Plentific",
+    "websiteUrl": "https://www.plentific.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "plentific" }
+    ]
   }
 ]
