@@ -72,7 +72,7 @@ test("a verified person turns digests on and a search's alerts on and off", asyn
   await expectAccessible(page);
 
   await createSearch(page);
-  const alerts = page.getByRole("checkbox", { name: "Email alerts" });
+  const alerts = page.getByRole("checkbox", { name: "Email me new matches" });
   await expect(alerts).not.toBeChecked();
   await alerts.click();
   await expect(

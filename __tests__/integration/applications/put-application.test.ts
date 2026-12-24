@@ -1,8 +1,11 @@
+import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as z from "zod";
+import { jobs } from "../../../db/job-schema";
+import type { Database } from "../../../db/types";
 import { createApplicationHandlers } from "../../../lib/applications/applications-routes";
 import { APPLICATION_STATUSES } from "../../../lib/domain/application-transitions";
-import { endConnection } from "../db";
+import { endConnection, testDb } from "../db";
 import {
   MISSING_ID,
   NOW,
@@ -30,6 +33,62 @@ import {
 const LATER = new Date("2026-12-21T15:00:00.000Z");
 
 const putSchema = z.object({ application: applicationSchema });
+
+function runFirst<T extends object>(
+  builder: T,
+  before: () => Promise<void>,
+): T {
+  return new Proxy(builder, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target);
+      if (typeof value !== "function") return value;
+      if (property === "then") {
+        return (
+          onFulfilled?: (result: unknown) => unknown,
+          onRejected?: (error: unknown) => unknown,
+        ) =>
+          before()
+            .then(() => target)
+            .then(onFulfilled, onRejected);
+      }
+      return (...args: unknown[]) => {
+        const result: unknown = Reflect.apply(value, target, args);
+        return typeof result === "object" && result !== null
+          ? runFirst(result, before)
+          : result;
+      };
+    },
+  });
+}
+
+function deletingJobBeforeInsert(db: Database, jobId: string): Database {
+  const deleteJob = async () => {
+    await testDb.delete(jobs).where(eq(jobs.id, jobId));
+  };
+  const withDeletingInsert = (tx: Database): Database =>
+    new Proxy(tx, {
+      get(target, property) {
+        const value = Reflect.get(target, property, target);
+        if (property === "insert" && typeof value === "function") {
+          return (...args: unknown[]) => {
+            const builder: unknown = Reflect.apply(value, target, args);
+            if (typeof builder !== "object" || builder === null) {
+              throw new Error("Insert did not return a query builder");
+            }
+            return runFirst(builder, deleteJob);
+          };
+        }
+        if (property === "transaction" && typeof value === "function") {
+          return (callback: (inner: Database) => Promise<unknown>) =>
+            Reflect.apply(value, target, [
+              (inner: Database) => callback(withDeletingInsert(inner)),
+            ]);
+        }
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  return withDeletingInsert(db);
+}
 
 type PutOptions = {
   headers?: Headers;
@@ -259,6 +318,24 @@ describe("PUT /api/applications/:jobId", () => {
     it("answers 404 JOB_NOT_FOUND for a job that does not exist and stores nothing", async () => {
       const body = await failure(
         await put(MISSING_ID, { status: "applied" }),
+        404,
+      );
+
+      expect(body.error.code).toBe("JOB_NOT_FOUND");
+      expect(await findApplicationsOf(kit.users.userA.id)).toEqual([]);
+    });
+
+    it("answers 404 JOB_NOT_FOUND when the job is deleted between the existence check and the insert", async () => {
+      const { PUT } = createApplicationHandlers({
+        ...applicationDeps(kit, kit.users.userA.headers()),
+        db: deletingJobBeforeInsert(testDb, kit.jobId),
+      });
+
+      const body = await failure(
+        await PUT(
+          applicationRequest(`/${kit.jobId}`, { method: "PUT", body: {} }),
+          applicationContext(kit.jobId),
+        ),
         404,
       );
 

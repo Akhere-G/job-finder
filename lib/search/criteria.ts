@@ -8,6 +8,13 @@ export const MAX_SKILL_LENGTH = 40;
 export const MAX_YEARS_EXPERIENCE = 50;
 const MIN_LIMIT = 10;
 export const MAX_LIMIT = 20;
+export const SEARCH_SENIORITIES = [
+  "intern",
+  "junior",
+  "mid",
+  "senior",
+  "lead",
+] as const;
 
 const requiredText = (field: string, maxLength: number) =>
   z
@@ -34,6 +41,9 @@ export const searchCriteriaSchema = z
       .int(experienceError)
       .min(0, experienceError)
       .max(MAX_YEARS_EXPERIENCE, experienceError)
+      .optional(),
+    seniority: z
+      .enum(SEARCH_SENIORITIES, { error: "Choose a level." })
       .optional(),
     minSalary: z
       .number({ error: salaryError })

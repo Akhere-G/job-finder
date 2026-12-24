@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { PageHero } from "@/components/ui/page-hero";
 import { requireProfile } from "@/lib/accounts/require-profile";
 import { requireUser } from "@/lib/auth/session";
 
@@ -7,6 +8,7 @@ type SignedInUser = Awaited<ReturnType<typeof requireUser>>;
 type SignedInPageProps = {
   path: string;
   title: string;
+  lede?: string;
   requiresProfile?: boolean;
   children?: ReactNode | ((user: SignedInUser) => ReactNode);
 };
@@ -14,6 +16,7 @@ type SignedInPageProps = {
 async function SignedInContent({
   path,
   title,
+  lede,
   requiresProfile,
   children,
 }: SignedInPageProps) {
@@ -22,7 +25,7 @@ async function SignedInContent({
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+      <PageHero title={title} lede={lede} />
       {typeof children === "function" ? children(user) : children}
     </>
   );
@@ -30,7 +33,7 @@ async function SignedInContent({
 
 export default function SignedInPage(props: SignedInPageProps) {
   return (
-    <div className="site-content py-8 sm:py-12">
+    <div className="site-content pb-8">
       <Suspense fallback={<p role="status">Loading…</p>}>
         <SignedInContent {...props} />
       </Suspense>

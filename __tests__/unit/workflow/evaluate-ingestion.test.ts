@@ -13,6 +13,8 @@ function board(outcome: Outcome) {
     outcome,
     jobsUpserted: outcome === "refreshed" ? 12 : 0,
     jobsClosed: 0,
+    jobsFiltered: 0,
+    jobsDeleted: 0,
   };
 }
 
@@ -22,6 +24,15 @@ function boards(outcome: Outcome, count: number) {
     created.push(board(outcome));
   }
   return created;
+}
+
+function withoutField(
+  result: ReturnType<typeof board>,
+  field: "jobsFiltered" | "jobsDeleted",
+) {
+  const copy: Partial<ReturnType<typeof board>> = { ...result };
+  delete copy[field];
+  return copy;
 }
 
 function evaluate(
@@ -55,6 +66,8 @@ describe("evaluateIngestion", () => {
       totalBoards: 4,
       failedBoards: 2,
       failedProviders: [],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(errorLog).toHaveBeenCalledTimes(1);
     expect(JSON.parse(String(errorLog.mock.calls[0][0]))).toEqual({
@@ -77,6 +90,8 @@ describe("evaluateIngestion", () => {
       totalBoards: 4,
       failedBoards: 1,
       failedProviders: [],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(errorLog).not.toHaveBeenCalled();
   });
@@ -93,6 +108,8 @@ describe("evaluateIngestion", () => {
       totalBoards: 22,
       failedBoards: 2,
       failedProviders: ["lever"],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(errorLog).toHaveBeenCalledTimes(1);
   });
@@ -119,6 +136,8 @@ describe("evaluateIngestion", () => {
       totalBoards: 9,
       failedBoards: 1,
       failedProviders: [],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(errorLog).not.toHaveBeenCalled();
   });
@@ -138,11 +157,34 @@ describe("evaluateIngestion", () => {
       totalBoards: 0,
       failedBoards: 0,
       failedProviders: [],
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(errorLog).not.toHaveBeenCalled();
   });
 
+  it("totals the filtered and deleted jobs across every provider", () => {
+    const result = evaluate(
+      [{ ...board("refreshed"), jobsFiltered: 4, jobsDeleted: 1 }],
+      [{ ...board("refreshed"), jobsFiltered: 2, jobsDeleted: 0 }],
+      [
+        { ...board("refreshed"), jobsFiltered: 1, jobsDeleted: 3 },
+        board("failed"),
+      ],
+    );
+
+    expect(result).toMatchObject({ jobsFiltered: 7, jobsDeleted: 4 });
+  });
+
   it.each([
+    [
+      "a board result without jobsFiltered",
+      { results: [[withoutField(board("refreshed"), "jobsFiltered")], [], []] },
+    ],
+    [
+      "a board result without jobsDeleted",
+      { results: [[withoutField(board("refreshed"), "jobsDeleted")], [], []] },
+    ],
     [
       "an unknown outcome",
       { results: [[{ ...board("failed"), outcome: "boom" }], [], []] },

@@ -110,7 +110,7 @@ describe("search alerts switch", () => {
   it("turns a search's alerts off through the saved search API", async () => {
     render(<SearchAlertsSwitch searchId={SEARCH_ID} initialEnabled />);
     const toggle = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Email alerts",
+      name: "Email me new matches",
     });
     const finish = respondWith(200, {
       data: { savedSearch: { alertsEnabled: false }, searchRun: null },
@@ -136,7 +136,7 @@ describe("search alerts switch", () => {
   it("keeps the old value and says so when the change fails", async () => {
     render(<SearchAlertsSwitch searchId={SEARCH_ID} initialEnabled />);
     const toggle = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Email alerts",
+      name: "Email me new matches",
     });
     const finish = respondWith(503, {
       error: { code: "DATABASE_UNAVAILABLE", message: "Down" },

@@ -19,7 +19,7 @@ export default function PasswordInput(
       />
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         className="px-3"
         aria-pressed={isShown}
         aria-controls={props.id}

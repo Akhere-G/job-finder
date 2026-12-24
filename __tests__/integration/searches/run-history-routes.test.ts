@@ -48,6 +48,8 @@ const resultSchema = z.object({
   reasons: z.array(z.string()),
   missingInformation: z.array(z.string()),
   jobClosed: z.boolean(),
+  applyUrl: z.url().nullable(),
+  lastCheckedAt: z.iso.datetime(),
   application: z
     .object({ status: z.string(), reviewState: z.string() })
     .nullable(),
@@ -332,11 +334,13 @@ describe("run history and run detail routes", () => {
         reasons: ["Title matches backend engineer"],
         missingInformation: ["salary"],
         jobClosed: false,
+        applyUrl: expect.stringMatching(/^https:\/\//),
         application: { status: "applied", reviewState: "saved" },
       });
       expect(body.results[1]).toMatchObject({
         jobId: closedJob.id,
         jobClosed: true,
+        applyUrl: null,
         application: null,
       });
     });

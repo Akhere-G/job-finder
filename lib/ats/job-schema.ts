@@ -16,6 +16,7 @@ export const normalisedJobSchema = z
     locationText: z.string().nullable(),
     locationScope: z.enum(locationScopeEnum.enumValues),
     locationPlaces: z.array(z.string()),
+    locationHints: z.array(z.string()),
     workMode: z.enum(workModeEnum.enumValues),
     salaryMin: z.number().int().nonnegative().min(1).nullable(),
     salaryMax: z.number().int().nonnegative().nullable(),

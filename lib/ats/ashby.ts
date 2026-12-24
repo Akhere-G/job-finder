@@ -1,5 +1,10 @@
 import * as z from "zod";
-import { optionalIsoDate, parseBoardJobs } from "./adapter-utils";
+import {
+  optionalIsoDate,
+  optionalText,
+  parseBoardJobs,
+  toLocationHints,
+} from "./adapter-utils";
 import type { BoardReference, BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -62,6 +67,22 @@ const ashbySalaryComponentSchema = z
     }),
   );
 
+const ashbyAddressSchema = z
+  .object({
+    postalAddress: z
+      .object({ addressCountry: optionalText })
+      .nullable()
+      .catch(null),
+  })
+  .nullable()
+  .catch(null);
+
+const NO_SECONDARY_LOCATION = { location: null, address: null };
+
+const ashbySecondaryLocationSchema = z
+  .object({ location: optionalText, address: ashbyAddressSchema })
+  .catch(NO_SECONDARY_LOCATION);
+
 const unlistedJobSchema = z.object({ isListed: z.literal(false) });
 
 const ashbyJobSchema = z.object({
@@ -74,6 +95,8 @@ const ashbyJobSchema = z.object({
     .transform((value) => WORK_MODES[value])
     .catch(UNSPECIFIED_WORK_MODE),
   descriptionHtml: z.string().nullable().catch(null),
+  address: ashbyAddressSchema,
+  secondaryLocations: z.array(ashbySecondaryLocationSchema).catch([]),
   compensation: z
     .object({ summaryComponents: z.array(z.unknown()) })
     .nullable()
@@ -100,12 +123,29 @@ function toSalary(summaryComponents: unknown[]): Salary {
   return result.success ? result.data : NO_SALARY;
 }
 
+type AshbyAddress = z.infer<typeof ashbyAddressSchema>;
+
+function countryOf(address: AshbyAddress): string | null {
+  return address?.postalAddress?.addressCountry ?? null;
+}
+
+function ashbyLocationHints(job: AshbyJob): string[] {
+  return toLocationHints([
+    countryOf(job.address),
+    ...job.secondaryLocations.flatMap(({ location, address }) => [
+      location,
+      countryOf(address),
+    ]),
+  ]);
+}
+
 function toNormalisedJob(job: AshbyJob): NormalisedJob {
   return {
     applyUrl: job.jobUrl,
     description: htmlToPlainText(job.descriptionHtml ?? "").trim() || null,
     externalId: job.id,
     externalSource: "ashby",
+    locationHints: ashbyLocationHints(job),
     locationPlaces: [],
     locationScope: "unknown",
     locationText: job.location,

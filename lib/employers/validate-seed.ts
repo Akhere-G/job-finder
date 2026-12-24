@@ -1,6 +1,7 @@
 import { isHTTPError, isTimeoutError } from "ky";
 import type { BoardAdapters, BoardReference } from "../ats/job-api";
 import { classifyLocation } from "../domain/classify-location";
+import { isTechJobTitle } from "../domain/tech-job-title";
 import { approvedApplyUrl } from "../jobs/apply-url";
 import type { EmployerSeed } from "./seed";
 
@@ -19,7 +20,10 @@ async function validateBoard(
   try {
     const snapshot = await adapters[board.provider].fetchBoard(board);
     const ukJobs = snapshot.jobs.filter((job) => {
-      const { scope } = classifyLocation(job.locationText ?? "");
+      const { scope } = classifyLocation(
+        job.locationText ?? "",
+        job.locationHints,
+      );
       return (
         (scope === "uk" || scope === "remote_uk_eligible") &&
         approvedApplyUrl(job.applyUrl, job.externalSource, employer.websiteUrl)
@@ -31,6 +35,7 @@ async function validateBoard(
       status: snapshot.complete ? ("ok" as const) : ("incomplete" as const),
       jobCount: snapshot.jobs.length,
       ukJobCount: ukJobs.length,
+      techUkJobCount: ukJobs.filter((job) => isTechJobTitle(job.title)).length,
     };
   } catch (error) {
     const failure = isHTTPError(error)
@@ -43,6 +48,7 @@ async function validateBoard(
       status: "failed" as const,
       jobCount: null,
       ukJobCount: null,
+      techUkJobCount: null,
       error: failure,
     };
   }

@@ -37,16 +37,18 @@ test.describe("home page smoke", () => {
     await expect(
       main.getByRole("heading", {
         level: 1,
-        name: "Stop job hunting. Start matching.",
+        name: "Spend less time searching. Find more worth pursuing.",
       }),
     ).toBeVisible();
     await expect(
       main.getByText(
-        "Tell us what matters. We'll surface UK tech roles worth your time.",
+        "Tell us what matters. We check UK tech employers' own job boards and explain why each role fits.",
       ),
     ).toBeVisible();
 
-    const examples = main.getByRole("region", { name: "Example results" });
+    const examples = main.getByRole("region", {
+      name: "What a result looks like",
+    });
     await expect(examples).toBeVisible();
     const rows = await examples.getByRole("listitem").all();
     expect(rows.length).toBeGreaterThanOrEqual(2);
@@ -78,7 +80,7 @@ test.describe("home page smoke", () => {
 
       const main = page.getByRole("main");
       await expect(
-        main.getByRole("region", { name: "Example results" }),
+        main.getByRole("region", { name: "What a result looks like" }),
       ).toBeVisible();
       await main.getByRole("link", { name: "Start a search" }).tap();
 
@@ -118,22 +120,21 @@ test.describe("home page smoke", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
 
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Search" })
-      .click();
+    const menu = page.getByRole("banner").getByRole("button", { name: "Menu" });
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await menu.click();
+    await nav.getByRole("link", { name: "New search" }).click();
     await expect(page).toHaveURL(/\/search$/);
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Search" }),
-    ).toHaveAttribute("aria-current", "page");
+    await menu.click();
+    await expect(nav.getByRole("link", { name: "New search" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }),
     ).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Saved" })
-      .click();
+    await nav.getByRole("link", { name: "Saved", exact: true }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Saved jobs" }),
     ).toBeVisible();

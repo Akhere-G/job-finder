@@ -8,6 +8,7 @@ import {
   claimBoardById,
   refreshBoardWithCounts,
   type BoardAdapters,
+  type RefreshOutcome,
   type RefreshResult,
 } from "@/lib/jobs/refresh-board";
 import { idSchema, runDateSchema } from "./workflow-input";
@@ -25,6 +26,17 @@ export type IngestBoardResult = {
   outcome: RefreshResult | "skipped";
   jobsUpserted: number;
   jobsClosed: number;
+  jobsFiltered: number;
+  jobsDeleted: number;
+};
+
+type JobCounts = Omit<RefreshOutcome, "result">;
+
+const NO_JOB_CHANGES: JobCounts = {
+  jobsUpserted: 0,
+  jobsClosed: 0,
+  jobsFiltered: 0,
+  jobsDeleted: 0,
 };
 
 const inputSchema = z.object({
@@ -35,10 +47,9 @@ const inputSchema = z.object({
 function resultFor(
   boardId: string,
   outcome: IngestBoardResult["outcome"],
-  jobsUpserted = 0,
-  jobsClosed = 0,
+  counts: JobCounts = NO_JOB_CHANGES,
 ): IngestBoardResult {
-  return { boardId, outcome, jobsUpserted, jobsClosed };
+  return { boardId, outcome, ...counts };
 }
 
 async function readBoard(db: Database, boardId: string) {
@@ -87,11 +98,11 @@ export async function ingestBoard(
   const claimed = await claimBoardById(db, boardId, startedAt, runDate);
   if (!claimed) return resultForFailedClaim(db, boardId, runDate);
 
-  const { result, jobsUpserted, jobsClosed } = await refreshBoardWithCounts(
+  const { result, ...counts } = await refreshBoardWithCounts(
     db,
     adapters,
     claimed,
     startedAt,
   );
-  return resultFor(boardId, result, jobsUpserted, jobsClosed);
+  return resultFor(boardId, result, counts);
 }
