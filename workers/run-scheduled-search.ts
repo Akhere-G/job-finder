@@ -36,9 +36,9 @@ export function createRunScheduledSearchHandler(deps: RunScheduledSearchDeps) {
       event,
       "run_scheduled_search_failed",
       async (contextLogger) => {
-        const { db, embedder, now } = await deps.loadRuntime();
+        const { db, matchingEmbedder, now } = await deps.loadRuntime();
         const outcome = await deps.runScheduledSearch(
-          { db, embedder, now },
+          { db, embedder: matchingEmbedder, now },
           event,
         );
         if (outcome.notificationEligible && outcome.searchRunId) {

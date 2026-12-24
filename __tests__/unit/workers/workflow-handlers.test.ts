@@ -247,8 +247,8 @@ describe("run-scheduled-search worker", () => {
   function setup(
     outcome: Awaited<ReturnType<typeof runScheduledSearch>>,
     publish: (searchRunId: string) => Promise<void> = async () => undefined,
+    runtime = createFakeRuntime(),
   ) {
-    const runtime = createFakeRuntime();
     const task = vi.fn<typeof runScheduledSearch>(async () => outcome);
     const publishDigestRequest = vi.fn(publish);
     const fake = createFakeLogger();
@@ -277,9 +277,25 @@ describe("run-scheduled-search worker", () => {
     const [deps, input] = task.mock.calls[0];
     expect(deps.db).toBe(runtime.db);
     expect("adapters" in deps).toBe(false);
-    expect(deps.embedder).toBe(runtime.embedder);
+    expect(deps.embedder).toBe(runtime.matchingEmbedder);
     expect(deps.now()).toEqual(FIXED_NOW);
     expect(input).toBe(event);
+  });
+
+  it("runs the scheduled search without an embedder when the runtime ranks by rules only", async () => {
+    const { task, handler } = setup(
+      {
+        searchRunId: SEARCH_RUN_ID,
+        status: "complete",
+        notificationEligible: false,
+      },
+      undefined,
+      createFakeRuntime({ matchingEmbedder: undefined }),
+    );
+
+    await handler(event);
+
+    expect(task.mock.calls[0][0].embedder).toBeUndefined();
   });
 
   it("publishes a digest request only for a run eligible for a notification", async () => {

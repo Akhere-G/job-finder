@@ -1,5 +1,6 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
+import { z } from "zod";
 import type { relations } from "@/db/schema";
 import { relations as schemaRelations } from "@/db/schema";
 import { boardAdapters } from "@/lib/ats/board-adapters";
@@ -18,11 +19,17 @@ import { createPacedEmbedder } from "@/lib/embeddings/paced-embedder";
 const PARAMETER_PREFIX_VARIABLE = "SSM_PARAMETER_PREFIX";
 const MAX_POOL_CONNECTIONS = 2;
 const SECRET_NAMES = ["DATABASE_URL"];
+const SCORING_METHOD_VARIABLE = "MATCHING_SCORING_METHOD";
+const DEFAULT_SCORING_METHOD = "hybrid";
+const scoringMethodSchema = z.enum(["hybrid", "rules"]);
+
+type ScoringMethod = z.infer<typeof scoringMethodSchema>;
 
 export type WorkerRuntime = {
   db: NodePgDatabase<typeof relations> & { $client: Pool };
   adapters: BoardAdapters;
   embedder: Embedder;
+  matchingEmbedder: Embedder | undefined;
   now: () => Date;
 };
 
@@ -43,6 +50,19 @@ export function parameterPrefixOf(
     throw new Error(`${PARAMETER_PREFIX_VARIABLE} is not set.`);
   }
   return prefix;
+}
+
+function scoringMethodOf(
+  env: Record<string, string | undefined>,
+): ScoringMethod {
+  const value = env[SCORING_METHOD_VARIABLE] ?? DEFAULT_SCORING_METHOD;
+  const parsed = scoringMethodSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new Error(
+      `${SCORING_METHOD_VARIABLE} must be one of ${scoringMethodSchema.options.join(", ")}.`,
+    );
+  }
+  return parsed.data;
 }
 
 export function cachedLoader<Runtime>(
@@ -66,15 +86,18 @@ async function createRuntime({
   secretReader,
 }: WorkerRuntimeLoaderOptions): Promise<WorkerRuntime> {
   const prefix = parameterPrefixOf(env);
+  const scoringMethod = scoringMethodOf(env);
   const secrets = await loadSsmSecrets(secretReader, {
     prefix,
     names: SECRET_NAMES,
   });
   const config = parseWorkerConfig(secrets);
+  const embedder = createPacedEmbedder(createBedrockEmbedder());
   return {
     db: createWorkerDatabase(config.DATABASE_URL),
     adapters: boardAdapters,
-    embedder: createPacedEmbedder(createBedrockEmbedder()),
+    embedder,
+    matchingEmbedder: scoringMethod === "hybrid" ? embedder : undefined,
     now: () => new Date(),
   };
 }

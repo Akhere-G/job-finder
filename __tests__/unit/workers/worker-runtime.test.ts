@@ -68,6 +68,41 @@ describe("worker runtime", () => {
     await runtime.db.$client.end();
   });
 
+  it("ranks search runs with the paced embedder when no scoring method is set", async () => {
+    const { reader } = secretReader();
+
+    const runtime = await loaderWith(reader)();
+
+    expect(runtime.matchingEmbedder).toBe(runtime.embedder);
+    await runtime.db.$client.end();
+  });
+
+  it("ranks search runs by rules only when the scoring method is rules, keeping the job embedder", async () => {
+    const { reader } = secretReader();
+
+    const runtime = await loaderWith(reader, {
+      SSM_PARAMETER_PREFIX: PARAMETER_PREFIX,
+      MATCHING_SCORING_METHOD: "rules",
+    })();
+
+    expect(runtime.matchingEmbedder).toBeUndefined();
+    expect(typeof runtime.embedder.embed).toBe("function");
+    await runtime.db.$client.end();
+  });
+
+  it("refuses an unknown scoring method before reading secrets", async () => {
+    const { reader, getParameters } = secretReader();
+
+    await expect(
+      loaderWith(reader, {
+        SSM_PARAMETER_PREFIX: PARAMETER_PREFIX,
+        MATCHING_SCORING_METHOD: "Hybrid",
+      })(),
+    ).rejects.toThrow(/MATCHING_SCORING_METHOD/);
+
+    expect(getParameters).not.toHaveBeenCalled();
+  });
+
   it("loads secrets once and reuses the runtime across invocations", async () => {
     const { reader, getParameters } = secretReader();
     const load = loaderWith(reader);

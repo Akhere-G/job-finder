@@ -23,3 +23,14 @@ variable "web_service_account_unique_id" {
     error_message = "web_service_account_unique_id must be the service account's 21-digit unique ID, or empty."
   }
 }
+
+variable "matching_scoring_method" {
+  description = "How search runs rank jobs: hybrid (rules blended with embedding similarity) or rules (rules only, no Bedrock call per run). Job embeddings are made either way, so switching back to hybrid needs no backfill."
+  type        = string
+  default     = "hybrid"
+
+  validation {
+    condition     = contains(["hybrid", "rules"], var.matching_scoring_method)
+    error_message = "matching_scoring_method must be hybrid or rules."
+  }
+}
