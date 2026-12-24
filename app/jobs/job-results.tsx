@@ -62,6 +62,12 @@ function JobCard({
         <span>{workModeLabels[job.workMode]}</span>
         <span>{salaryLabel(salary)}</span>
       </p>
+      {job.collapsedCount > 0 && (
+        <p className="text-sm text-muted">
+          Also listed {job.collapsedCount} more{" "}
+          {job.collapsedCount === 1 ? "time" : "times"} by this employer
+        </p>
+      )}
       <div className="rounded-lg bg-accent p-3">
         <h3 className="font-semibold">{job.fitSummary}</h3>
         {job.reasons.length > 0 && (
