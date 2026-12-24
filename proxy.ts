@@ -92,4 +92,4 @@ export async function proxy(request: NextRequest) {
   );
 }
 
-export const config = { matcher: "/jobs" };
+export const config = { matcher: ["/jobs", "/jobs/:jobId"] };
