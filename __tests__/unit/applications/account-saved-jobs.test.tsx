@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountSavedJobs } from "@/app/saved/account-saved-jobs";
@@ -35,6 +36,10 @@ function savedItem(jobId: string, title: string, jobClosed = false) {
     jobClosed,
     title,
     company: { id: COMPANY_ID, name: EMPLOYER },
+    location: "London, UK",
+    salary: { min: 52000, max: 65000, currency: "GBP", period: "year" },
+    applyUrl: jobClosed ? null : `https://jobs.ashbyhq.com/acme/${jobId}`,
+    lastCheckedAt: "2026-12-21T09:00:00.000Z",
   } as const;
 }
 
@@ -58,26 +63,45 @@ afterEach(() => {
 });
 
 describe("saved jobs in the account", () => {
-  it("lists the saved jobs and labels a closed role", () => {
+  it("labels closed roles and groups them after the open ones, each row with a status", () => {
     render(
       <AccountSavedJobs
         initial={{
           applications: [
-            savedItem(JOB_ID, TITLE),
-            savedItem(SECOND_JOB_ID, "Platform Engineer", true),
+            savedItem(JOB_ID, TITLE, true),
+            savedItem(SECOND_JOB_ID, "Platform Engineer"),
           ],
           nextCursor: null,
         }}
       />,
     );
 
-    const list = screen.getByRole("list", { name: "Saved jobs" });
-    expect(list.textContent).toContain(TITLE);
-    expect(list.textContent).toContain("Platform Engineer");
-    expect(screen.getAllByText("Role closed").length).toBe(1);
-    expect(screen.getByRole("link", { name: TITLE }).getAttribute("href")).toBe(
-      `/jobs/${JOB_ID}`,
+    const closed = screen.getByRole("region", { name: "Closed roles (1)" });
+    expect(within(closed).getByText("Role closed")).toBeTruthy();
+    expect(
+      within(closed).getByRole("link", { name: TITLE }).getAttribute("href"),
+    ).toBe(`/jobs/${JOB_ID}`);
+    expect(
+      screen.getByRole("combobox", {
+        name: `Application status for Platform Engineer at ${EMPLOYER}`,
+      }),
+    ).toBeTruthy();
+  });
+
+  it("shows where and what an open role pays, with a link to apply on the employer's site", () => {
+    render(
+      <AccountSavedJobs
+        initial={{ applications: [savedItem(JOB_ID, TITLE)], nextCursor: null }}
+      />,
     );
+
+    expect(screen.getByText("London, UK")).toBeTruthy();
+    expect(screen.getByText("£52,000–£65,000 per year")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: /Apply on the employer's site/ })
+        .getAttribute("href"),
+    ).toBe(`https://jobs.ashbyhq.com/acme/${JOB_ID}`);
   });
 
   it("shows the empty state when nothing is saved", () => {

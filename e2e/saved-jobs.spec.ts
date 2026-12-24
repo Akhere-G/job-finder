@@ -37,6 +37,7 @@ test("saves a result, keeps it after reload and lets the user remove and restore
   await expect(save).toBeFocused();
   await save.press("Enter");
 
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("link", { name: "Saved", exact: true }).click();
   const list = page.getByRole("list", { name: "Saved jobs" });
   const detail = list.getByRole("link", { name: bestTitle });

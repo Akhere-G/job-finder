@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Banner } from "@/components/ui/banner";
 import FormField from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,7 +77,7 @@ export default function ForgotPasswordForm() {
           </div>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="w-full font-semibold"
             onClick={() => setSentTo(null)}
           >
@@ -113,12 +114,9 @@ export default function ForgotPasswordForm() {
           {errors.email?.message}
         </div>
         {banner && (
-          <div
-            role="alert"
-            className="rounded-md border border-s-4 border-divider border-s-destructive p-3 text-sm leading-6"
-          >
-            {banner}
-          </div>
+          <Banner tone="error" role="alert">
+            <p className="text-sm leading-6">{banner}</p>
+          </Banner>
         )}
         <FormField
           id={`${formId}-email`}

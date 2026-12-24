@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 import FormField from "@/components/FormField";
-import ModalDialog from "@/components/ModalDialog";
+import ModalDialog from "@/components/ui/modal-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { clearOnboardingDraft } from "@/lib/accounts/onboarding-draft";
@@ -91,7 +91,7 @@ export default function DeleteAccountSection({
     <section aria-labelledby="delete-account-heading" className="grid gap-4">
       <h2
         id="delete-account-heading"
-        className="text-2xl leading-tight font-bold tracking-tight"
+        className="text-section leading-tight font-extrabold tracking-[-0.02em]"
       >
         Delete account
       </h2>
@@ -102,7 +102,7 @@ export default function DeleteAccountSection({
         <Button
           ref={openerRef}
           type="button"
-          variant="destructive"
+          variant="danger"
           onClick={() => setIsOpen(true)}
         >
           Delete account
@@ -137,7 +137,7 @@ export default function DeleteAccountSection({
               </FormField>
             )}
             {failure !== "none" && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-error">
                 {FAILURE_MESSAGES[failure]}{" "}
                 {failure === "session-expired" && (
                   <Link
@@ -152,13 +152,13 @@ export default function DeleteAccountSection({
             <div className="flex flex-wrap justify-end gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 disabled={isDeleting}
                 onClick={close}
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="destructive" disabled={isDeleting}>
+              <Button type="submit" variant="danger" disabled={isDeleting}>
                 Delete my account
               </Button>
             </div>

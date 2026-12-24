@@ -1,10 +1,14 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { JobTime } from "@/app/jobs/job-presentation";
 import { Button } from "@/components/ui/button";
+import {
+  SavedJobRow,
+  SavedJobsEmpty,
+  SavedJobsHeading,
+  savedJobsCount,
+} from "./saved-job-row";
 import {
   getServerSavedJobs,
   readSavedJobs,
@@ -84,56 +88,32 @@ export function SavedJobsList() {
         )}
       </div>
 
+      <SavedJobsHeading
+        heading={savedJobsCount(jobs.length)}
+        description="Only you can see these. Clearing your browser data removes them."
+      />
       {jobs.length === 0 ? (
-        <div className="mt-6 grid justify-items-center gap-2 rounded-xl border border-divider bg-surface px-4 py-8 text-center sm:py-12">
-          <span className="mb-2 rounded-full bg-accent p-3" aria-hidden="true">
-            <Bookmark size={24} />
-          </span>
-          <h2 className="text-xl font-bold">No saved jobs yet.</h2>
-          <p className="max-w-sm text-muted">
-            Save a role to come back to it later.
-          </p>
-          <Button asChild className="mt-3 border-(--primary-border) px-4">
-            <Link href="/search">Search jobs</Link>
-          </Button>
-        </div>
+        <SavedJobsEmpty />
       ) : (
         <ul
-          className="divide-y divide-divider [overflow-wrap:anywhere]"
+          className="[overflow-wrap:anywhere]"
           aria-label="Saved jobs"
           role="list"
         >
           {jobs.map((job) => (
-            <li
+            <SavedJobRow
               key={job.jobId}
-              className="py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-center sm:gap-4"
-            >
-              <div>
-                <h2 className="text-lg leading-tight font-bold">
-                  <Link
-                    className="inline-flex min-h-11 items-center underline decoration-(--primary-border) underline-offset-4"
-                    href={`/jobs/${job.jobId}`}
-                    prefetch={false}
-                  >
-                    {job.title}
-                  </Link>
-                </h2>
-                <p>{job.employerName}</p>
-              </div>
-              <p className="mt-2 text-sm text-muted sm:mt-0">
-                Saved <JobTime value={job.savedAt} dateOnly />
-              </p>
-              <Button
-                ref={job.jobId === restoredId ? focusButton : undefined}
-                type="button"
-                variant="outline"
-                className="mt-3 sm:mt-0"
-                aria-label={`Remove ${job.title} at ${job.employerName}`}
-                onClick={() => remove(job)}
-              >
-                Remove
-              </Button>
-            </li>
+              jobId={job.jobId}
+              title={job.title}
+              employerName={job.employerName}
+              provenance={
+                <>
+                  Saved <JobTime value={job.savedAt} dateOnly />
+                </>
+              }
+              removeRef={job.jobId === restoredId ? focusButton : undefined}
+              onRemove={() => remove(job)}
+            />
           ))}
         </ul>
       )}

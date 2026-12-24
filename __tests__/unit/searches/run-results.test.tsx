@@ -19,7 +19,7 @@ const shown = { completedAt: COMPLETED_AT, partialCoverage: false };
 afterEach(cleanup);
 
 describe("run results", () => {
-  it("shows each result with its reasons, missing information, save toggle and application status", () => {
+  it("shows each result with its reasons, save toggle, application status and Apply link", () => {
     render(
       <RunResults
         results={[
@@ -39,14 +39,13 @@ describe("run results", () => {
       />,
     );
 
-    expect(screen.getByText("2 results")).toBeTruthy();
+    expect(screen.getByText(/Top 2 matches/)).toBeTruthy();
     expect(
       screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
     ).toEqual(["Backend Engineer", "Platform Engineer"]);
     expect(screen.getAllByText("Listed location includes London")).toHaveLength(
       2,
     );
-    expect(screen.getAllByText("Job seniority unknown")).toHaveLength(2);
     expect(screen.getByText("£52,000–£65,000 per year")).toBeTruthy();
     expect(screen.getByText("Role closed")).toBeTruthy();
     expect(
@@ -64,6 +63,11 @@ describe("run results", () => {
       screen.getAllByRole("link", { name: /View job/ })[0].getAttribute("href"),
     ).toBe(`/jobs/${JOB_ID}`);
     expect(
+      screen
+        .getAllByRole("link", { name: /Apply on the employer/ })[0]
+        .getAttribute("href"),
+    ).toBe("https://job-boards.greenhouse.io/acme/jobs/1");
+    expect(
       document.querySelector(`time[datetime="${COMPLETED_AT}"]`),
     ).toBeTruthy();
   });
@@ -72,9 +76,9 @@ describe("run results", () => {
     render(<RunResults results={[]} resultsRun={shown} newestRun={null} />);
 
     expect(
-      screen.getByText(
-        "No roles meet all your criteria yet. Try broadening a filter.",
-      ),
+      screen.getByRole("heading", {
+        name: "No roles meet all your criteria yet.",
+      }),
     ).toBeTruthy();
   });
 
@@ -88,7 +92,7 @@ describe("run results", () => {
     );
 
     expect(
-      screen.getByText(/Some employers couldn.t be checked just now/),
+      screen.getByText(/Some employers couldn.t be checked for this run/),
     ).toBeTruthy();
   });
 
@@ -146,13 +150,13 @@ describe("run results", () => {
       />,
     );
 
-    expect(screen.getByText(/latest run couldn.t finish/i)).toBeTruthy();
+    expect(screen.getByText(/latest run didn.t finish/i)).toBeTruthy();
     expect(screen.getByText("Backend Engineer")).toBeTruthy();
   });
 
   it.each([
-    ["failed", /couldn.t finish this search/i],
-    ["superseded", /replaced by a newer run/i],
+    ["failed", /didn.t finish, so it has no results/i],
+    ["superseded", /replaced by a newer one before it finished/i],
   ] as const)("never shows a %s run as results", (status, notice) => {
     render(
       <RunResults results={[]} resultsRun={null} newestRun={{ status }} />,
@@ -160,7 +164,7 @@ describe("run results", () => {
 
     expect(screen.getByText(notice)).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Ranked jobs" })).toBeNull();
-    expect(screen.queryByText(/^\d+ results?$/)).toBeNull();
+    expect(screen.queryByText(/Top \d+ match/)).toBeNull();
   });
 });
 
@@ -195,7 +199,7 @@ describe("run history", () => {
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(3);
     expect(items[0].textContent).toContain("Latest");
-    expect(items[0].textContent).toContain("1 result");
+    expect(items[0].textContent).toContain("Complete · 1 match");
     expect(items[1].textContent).toContain("Superseded");
     expect(items[2].textContent).toContain("Failed");
     expect(

@@ -113,6 +113,31 @@ describe("GET /api/applications", () => {
     expect(applications[1]).not.toHaveProperty("userId");
   });
 
+  it("gives each record the job's location, salary, last check and Apply link, and no Apply link once the role closes", async () => {
+    const { userA } = kit.users;
+    const openJob = await createJob(kit.boardId, {
+      title: "Data Engineer",
+      lastSeenAt: minutesFrom(NOW, -90),
+    });
+    const closedJob = await createJob(kit.boardId, { closedAt: NOW });
+    await insertApplication(userA.id, openJob.id, {
+      updatedAt: minutesFrom(NOW, -5),
+    });
+    await insertApplication(userA.id, closedJob.id, {
+      updatedAt: minutesFrom(NOW, -10),
+    });
+
+    const { applications } = await listPage("");
+
+    expect(applications[0]).toMatchObject({
+      location: openJob.locationText,
+      salary: { min: 50000, max: 60000, currency: "GBP", period: "year" },
+      lastCheckedAt: minutesFrom(NOW, -90).toISOString(),
+      applyUrl: openJob.applyUrl,
+    });
+    expect(applications[1]).toMatchObject({ jobClosed: true, applyUrl: null });
+  });
+
   it("returns an empty page when the caller has no records", async () => {
     await insertApplication(kit.users.userB.id, kit.jobId);
 

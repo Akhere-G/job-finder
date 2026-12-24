@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type Ref } from "react";
 import { useForm } from "react-hook-form";
+import { Banner } from "@/components/ui/banner";
 import FormField from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
@@ -28,10 +29,7 @@ function ExpiredPanel({ headingRef }: { headingRef: Ref<HTMLHeadingElement> }) {
           This reset link has expired or has already been used. Request a new
           one to carry on.
         </p>
-        <Button
-          asChild
-          className="w-full border-(--primary-border) px-6 font-semibold"
-        >
+        <Button asChild className="w-full">
           <Link href="/forgot-password">Request a new link</Link>
         </Button>
       </AuthPanel>
@@ -98,10 +96,7 @@ export default function ResetPasswordForm({
             Your password has been changed. We’ve signed you out on other
             devices.
           </p>
-          <Button
-            asChild
-            className="w-full border-(--primary-border) px-6 font-semibold"
-          >
+          <Button asChild className="w-full">
             <Link href="/sign-in">Sign in</Link>
           </Button>
         </AuthPanel>
@@ -132,12 +127,9 @@ export default function ResetPasswordForm({
           {errors.newPassword?.message}
         </div>
         {banner && (
-          <div
-            role="alert"
-            className="rounded-md border border-s-4 border-divider border-s-destructive p-3 text-sm leading-6"
-          >
-            {banner}
-          </div>
+          <Banner tone="error" role="alert">
+            <p className="text-sm leading-6">{banner}</p>
+          </Banner>
         )}
         <FormField
           id={`${formId}-password`}

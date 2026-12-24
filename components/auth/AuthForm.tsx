@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useForm } from "react-hook-form";
 import FormField from "@/components/FormField";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError, FieldSeparator } from "@/components/ui/field";
@@ -32,6 +33,7 @@ import {
   type AuthMode,
   type AuthValues,
 } from "./auth-values";
+import { AUTH_LEDE_CLASS } from "./AuthPage";
 import AuthSuccess from "./AuthSuccess";
 import GoogleButton from "./GoogleButton";
 import PasswordInput from "./PasswordInput";
@@ -266,7 +268,7 @@ export default function AuthForm({
 
   return (
     <>
-      {lede && <p className="mb-7 text-muted">{lede}</p>}
+      {lede && <p className={AUTH_LEDE_CLASS}>{lede}</p>}
       <form
         method="post"
         noValidate
@@ -279,12 +281,9 @@ export default function AuthForm({
           {messages}
         </div>
         {banner && (
-          <div
-            role="alert"
-            className="rounded-md border border-s-4 border-divider border-s-destructive p-3 text-sm leading-6"
-          >
-            {banner}
-          </div>
+          <Banner tone="error" role="alert">
+            <p className="text-sm leading-6">{banner}</p>
+          </Banner>
         )}
 
         <FormField
@@ -365,7 +364,7 @@ export default function AuthForm({
 
         <Button
           type="submit"
-          className="w-full border-(--primary-border) px-6 font-semibold aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          className="w-full aria-disabled:pointer-events-none aria-disabled:opacity-50"
           aria-disabled={isPending || undefined}
           aria-busy={isSubmitting || undefined}
         >

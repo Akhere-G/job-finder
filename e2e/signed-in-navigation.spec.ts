@@ -1,16 +1,64 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { profiles, relations } from "../db/schema";
 
 const password = "correct-horse-battery";
 
 const protectedPages = [
-  { path: "/searches", title: "Searches" },
+  { path: "/searches", title: "Saved searches" },
   { path: "/applications", title: "Applications" },
   { path: "/settings", title: "Settings" },
 ];
+
+const memberNavigation = [
+  "Signals",
+  "New search",
+  "Saved searches",
+  "Saved",
+  "Applications",
+  "Notifications",
+];
+const WIDTHS = [1280, 390, 320];
+const HEIGHT = 800;
+const MIN_TARGET = 44;
+const MAX_TABS = 20;
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+function accountMenuButton(page: Page) {
+  return page.getByRole("button", { name: "Account menu", exact: true });
+}
+
+function tabKey(browserName: string) {
+  return browserName === "webkit" && process.platform === "darwin"
+    ? "Alt+Tab"
+    : "Tab";
+}
+
+async function tabUntilFocused(
+  page: Page,
+  browserName: string,
+  target: Locator,
+) {
+  await expect(target).toBeVisible();
+  for (let press = 0; press < MAX_TABS; press += 1) {
+    await page.keyboard.press(tabKey(browserName));
+    if (
+      await target.evaluate((element) => element === document.activeElement)
+    ) {
+      return;
+    }
+  }
+  throw new Error("The target never received keyboard focus");
+}
+
+async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(WCAG_AA_TAGS)
+    .analyze();
+  expect(results.violations).toEqual([]);
+}
 
 function uniqueEmail() {
   return `nav-${randomUUID()}@example.com`;
@@ -79,28 +127,25 @@ test.describe("with the isolated database", () => {
       page.getByRole("heading", { level: 1, name: "Settings" }),
     ).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Main" });
-    for (const name of ["Search", "Searches", "Saved", "Applications"]) {
+    for (const name of memberNavigation) {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(nav.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+    await expect(accountMenuButton(page)).toHaveText(
+      email.charAt(0).toUpperCase(),
+    );
 
-    await page.getByRole("button", { name: "Account", exact: true }).click();
+    await accountMenuButton(page).click();
+    await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
     await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
-    const accessibility = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(accessibility.violations).toEqual([]);
+    await expectNoAxeViolations(page);
 
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL((url) => url.pathname === "/");
     await expect(
-      page.getByRole("navigation", { name: "Main" }).getByRole("link", {
-        name: "Sign in",
-      }),
+      page.getByRole("banner").getByRole("link", { name: "Sign in" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Account", exact: true }),
-    ).toHaveCount(0);
+    await expect(accountMenuButton(page)).toHaveCount(0);
 
     await page.goto("/settings");
     await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings$/);
@@ -114,17 +159,119 @@ test.describe("with the isolated database", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/settings");
     await signInFromPrompt(page, email);
-    await page.getByRole("button", { name: "Account", exact: true }).click();
+    await accountMenuButton(page).click();
 
     const menuLink = page.getByRole("link", { name: "Settings" });
     await expect(menuLink).toBeVisible();
     const box = await menuLink.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(MIN_TARGET);
     expect(
       await page.locator("html").evaluate((html) => html.scrollWidth),
     ).toBe(320);
+  });
+
+  test("/searches gives a member an accessible shell that fits at 1280, 390 and 320 px", async ({
+    page,
+    baseURL,
+  }) => {
+    const { email, userId } = await createAccount(page, baseURL);
+    await createProfile(userId);
+    await page.goto("/sign-in");
+    await signInFromPrompt(page, email);
+    await expect(page).toHaveURL(/\/searches$/);
+
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: HEIGHT });
+      await page.goto("/searches");
+
+      await expect(page).toHaveTitle("Saved searches | BuzzScout");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Saved searches" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("main").getByRole("link", { name: "New saved search" }),
+      ).toHaveAttribute("href", "/searches/new");
+      await expect(accountMenuButton(page)).toBeVisible();
+      expect(
+        await page.locator("html").evaluate((html) => html.scrollWidth),
+      ).toBe(width);
+      await expectNoAxeViolations(page);
+
+      const menu = page
+        .getByRole("banner")
+        .getByRole("button", { name: "Menu", exact: true });
+      if (width < 640) await menu.click();
+      else await expect(menu).toBeHidden();
+      const nav = page.getByRole("navigation", { name: "Main" });
+      for (const name of memberNavigation) {
+        const link = nav.getByRole("link", { name, exact: true });
+        await expect(link).toBeVisible();
+        const box = await link.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+        expect(box?.height).toBeGreaterThanOrEqual(MIN_TARGET);
+      }
+      await expect(
+        nav.getByRole("link", { name: "Saved searches", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        nav.getByRole("link", { name: "New search", exact: true }),
+      ).toHaveAttribute("href", "/search");
+      expect(
+        await page.locator("html").evaluate((html) => html.scrollWidth),
+      ).toBe(width);
+      await expectNoAxeViolations(page);
+    }
+
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: "New saved search" })
+      .click();
+    await expect(page).toHaveURL(/\/searches\/new$/);
+    await expect(page).toHaveTitle("New saved search | BuzzScout");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "New saved search" }),
+    ).toBeVisible();
+  });
+
+  test("a member opens, walks and closes the account menu with the keyboard", async ({
+    browserName,
+    page,
+    baseURL,
+  }) => {
+    const { email } = await createAccount(page, baseURL);
+    await page.goto("/settings");
+    await signInFromPrompt(page, email);
+    await expect(page).toHaveURL(/\/settings$/);
+
+    const trigger = accountMenuButton(page);
+    await tabUntilFocused(page, browserName, trigger);
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+
+    for (const control of [
+      page.getByRole("banner").getByRole("link", { name: "Settings" }),
+      page.getByRole("banner").getByRole("link", { name: "Privacy" }),
+      page.getByRole("banner").getByRole("button", { name: "Sign out" }),
+    ]) {
+      await page.keyboard.press(tabKey(browserName));
+      await expect(control).toBeFocused();
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    await expect(page.getByText(`Signed in as ${email}`)).toHaveCount(0);
+
+    await page.keyboard.press("Enter");
+    await page.keyboard.press(tabKey(browserName));
+    await page.keyboard.press(tabKey(browserName));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByText(`Signed in as ${email}`)).toHaveCount(0);
   });
 
   test("signing in without a profile sends a person on to onboarding", async ({
@@ -151,7 +298,7 @@ test.describe("with the isolated database", () => {
 
     await expect(page).toHaveURL(/\/searches$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Searches" }),
+      page.getByRole("heading", { level: 1, name: "Saved searches" }),
     ).toBeVisible();
   });
 

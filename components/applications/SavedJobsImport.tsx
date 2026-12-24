@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import ModalDialog from "@/components/ModalDialog";
+import ModalDialog from "@/components/ui/modal-dialog";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import {
   clearSavedJobs,
@@ -102,18 +103,22 @@ export function SavedJobsImport({
       </p>
 
       {hasJobs && !autoOpen && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-          <p className="text-muted">
-            You have {countOf(jobs.length)} in this browser.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setOpenedByPerson(true)}
-          >
-            Import saved jobs
-          </Button>
-        </div>
+        <Banner
+          tone="info"
+          role={null}
+          className="mb-4"
+          actions={
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setOpenedByPerson(true)}
+            >
+              Import saved jobs
+            </Button>
+          }
+        >
+          <p>You have {countOf(jobs.length)} in this browser.</p>
+        </Banner>
       )}
 
       {isOpen && (
@@ -140,7 +145,7 @@ export function SavedJobsImport({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={isImporting}
               onClick={close}
             >

@@ -23,15 +23,21 @@ const UNKNOWN_BOARD_ID = "11111111-1111-4111-8111-111111111111";
 const LEASE_MS = 2 * MINUTE_MS;
 const MAX_ERROR_FRAGMENT = "provider is down";
 
-function buildJob(externalId: string): NormalisedJob {
+const NON_TECH_TITLE = "Account Executive";
+
+function buildJob(
+  externalId: string,
+  title = `Backend Engineer ${externalId}`,
+): NormalisedJob {
   return {
     externalSource: "ashby",
     externalId,
-    title: `Backend Engineer ${externalId}`,
+    title,
     seniority: "unknown",
     locationText: "London, UK",
     locationScope: "unknown",
     locationPlaces: [],
+    locationHints: [],
     workMode: "unspecified",
     salaryMin: null,
     salaryMax: null,
@@ -60,7 +66,10 @@ function adaptersFor(adapter: JobApi): BoardAdapters {
 }
 
 function snapshotOf(...ids: string[]) {
-  return () => ({ complete: true, jobs: ids.map(buildJob) });
+  return () => ({
+    complete: true,
+    jobs: ids.map((id) => buildJob(id)),
+  });
 }
 
 function depsFor(adapter: JobApi, now: Date = RUN_TIME) {
@@ -88,13 +97,27 @@ describe("ingestBoard", () => {
   beforeEach(emptyTables);
   afterAll(endConnection);
 
-  it("fetches the board even though its last fetch was just under 24 hours ago, and counts upserted and closed jobs", async () => {
+  it("fetches the board even though its last fetch was just under 24 hours ago, and counts upserted, closed, filtered and deleted jobs", async () => {
     const board = await createBoard();
     const gone = await factory.jobs.create({
       boardId: board.id,
       externalId: "gone",
+      title: "Data Engineer",
     });
-    const adapter = new FakeAdapter(snapshotOf("a", "a", "b"));
+    const storedSales = await factory.jobs.create({
+      boardId: board.id,
+      externalId: "stored-sales",
+      title: NON_TECH_TITLE,
+    });
+    const adapter = new FakeAdapter(() => ({
+      complete: true,
+      jobs: [
+        buildJob("a"),
+        buildJob("a"),
+        buildJob("b"),
+        buildJob("sales", NON_TECH_TITLE),
+      ],
+    }));
 
     const result = await ingestBoard(depsFor(adapter), {
       boardId: board.id,
@@ -106,12 +129,17 @@ describe("ingestBoard", () => {
       outcome: "refreshed",
       jobsUpserted: 2,
       jobsClosed: 1,
+      jobsFiltered: 1,
+      jobsDeleted: 1,
     });
     expect(adapter.calls).toBe(1);
     const stored = await testDb.query.jobs.findFirst({
       where: { id: gone.id },
     });
     expect(stored?.closedAt).toEqual(RUN_TIME);
+    expect(
+      await testDb.query.jobs.findFirst({ where: { id: storedSales.id } }),
+    ).toBeUndefined();
     expect((await storedBoard(board.id)).lastSuccessfulFetchAt).toEqual(
       RUN_TIME,
     );
@@ -131,6 +159,8 @@ describe("ingestBoard", () => {
       outcome: "skipped",
       jobsUpserted: 0,
       jobsClosed: 0,
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(adapter.calls).toBe(1);
   });
@@ -185,6 +215,8 @@ describe("ingestBoard", () => {
       outcome: "skipped",
       jobsUpserted: 0,
       jobsClosed: 0,
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(adapter.calls).toBe(0);
   });
@@ -204,6 +236,8 @@ describe("ingestBoard", () => {
       outcome: "failed",
       jobsUpserted: 0,
       jobsClosed: 0,
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     });
     expect(await storedBoard(board.id)).toMatchObject({
       lastFetchStatus: "error",

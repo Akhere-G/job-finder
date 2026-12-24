@@ -18,6 +18,8 @@ export const bestTitle = "Backend Engineer";
 export const postingUrl = "https://jobs.ashbyhq.com/playwright/";
 export const closedJobId = "a33b4f60-0cb0-4a55-9276-c686a1bf6757";
 export const jobDescription = "Build and maintain services using TypeScript.";
+export const pagingTitle = "Paging Engineer";
+export const pagingJobCount = 25;
 
 export default async function seedDatabase() {
   const databaseUrl = process.env.E2E_DATABASE_URL;
@@ -41,6 +43,7 @@ export default async function seedDatabase() {
         locationText: "London, UK",
         locationScope: "uk",
         locationPlaces: ["London"],
+        locationHints: [],
         seniority: "unknown",
         workMode: "hybrid",
         salaryMin: 52000,
@@ -53,6 +56,26 @@ export default async function seedDatabase() {
       }),
     ),
   };
+  snapshot.jobs.push(
+    ...Array.from({ length: pagingJobCount }, (_, index) => ({
+      externalSource: "ashby" as const,
+      externalId: `${boardId}-paging-${index + 1}`,
+      title: `${pagingTitle} ${index + 1}`,
+      locationText: "London, UK",
+      locationScope: "uk" as const,
+      locationPlaces: ["London"],
+      locationHints: [],
+      seniority: "unknown" as const,
+      workMode: "remote" as const,
+      salaryMin: 40000 + index * 1000,
+      salaryMax: 40000 + index * 1000,
+      salaryCurrency: "GBP" as const,
+      salaryPeriod: "year" as const,
+      description: jobDescription,
+      applyUrl: `${postingUrl}paging-${index + 1}`,
+      postedAt: new Date("2026-12-03T12:00:00Z"),
+    })),
+  );
   const fakeAdapter = { fetchBoard: async () => snapshot };
 
   async function cleanup() {

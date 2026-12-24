@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { parseBoardJobs } from "./adapter-utils";
+import { optionalText, parseBoardJobs, toLocationHints } from "./adapter-utils";
 import type { BoardReference, BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -66,7 +66,14 @@ const leverPostingSchema = z.object({
   id: z.string(),
   text: z.string(),
   hostedUrl: z.url({ protocol: /^https$/ }),
-  categories: z.object({ location: z.string() }).nullable().catch(null),
+  categories: z
+    .object({
+      location: z.string(),
+      allLocations: z.array(optionalText).catch([]),
+    })
+    .nullable()
+    .catch(null),
+  country: optionalText,
   createdAt: z
     .number()
     .int()
@@ -119,6 +126,10 @@ function toNormalisedJob(posting: LeverPosting): NormalisedJob {
     description: toDescription(posting),
     externalId: posting.id,
     externalSource: "lever",
+    locationHints: toLocationHints([
+      posting.country,
+      ...(posting.categories?.allLocations ?? []),
+    ]),
     locationPlaces: [],
     locationScope: "unknown",
     locationText: posting.categories?.location ?? null,

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { JobTime } from "@/app/jobs/job-presentation";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { requestJson } from "@/lib/api/request-json";
 
 export type NotificationItem = {
@@ -66,64 +68,86 @@ export default function NotificationList({
 
   if (items.length === 0) {
     return (
-      <div className="mt-6 grid gap-2">
-        <p>No digests yet.</p>
-        <p className="text-muted">
+      <EmptyState title="No notifications yet.">
+        <p className="max-w-[48ch] text-muted">
           Turn on email digests in{" "}
           <Link href="/settings" className="underline underline-offset-4">
             Settings
           </Link>{" "}
-          and email alerts on a search to get one email a day with its new jobs.
+          and email alerts on a saved search to get one when there are new
+          matches.
         </p>
-      </div>
+      </EmptyState>
     );
   }
 
   return (
-    <div className="mt-6 grid gap-3">
+    <div className="mt-2 grid gap-2">
       <p role="status" className="text-sm">
         {notice}
       </p>
       {failure && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-error">
           {failure}
         </p>
       )}
-      <ul className="divide-y divide-divider" role="list">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3"
-          >
-            <JobTime value={item.digestDate} dateOnly />
-            <Link
-              href={`/searches/${item.savedSearchId}`}
-              className="font-semibold underline underline-offset-4 [overflow-wrap:anywhere]"
+      <ul role="list">
+        {items.map((item) => {
+          const isUnread = item.readAt === null;
+          return (
+            <li
+              key={item.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 border-t border-divider px-1 py-3.5 last:border-b sm:grid-cols-[auto_minmax(0,1fr)_auto]"
             >
-              {item.searchName}
-            </Link>
-            <span>{rolesLabel(item.jobCount)}</span>
-            {item.deliveryStatus && (
-              <span className="text-muted">
-                {DELIVERY_LABELS[item.deliveryStatus] ?? item.deliveryStatus}
-              </span>
-            )}
-            {item.readAt === null && (
-              <>
-                <strong>Unread</strong>
-                <Button
-                  variant="outline"
-                  className="px-3 sm:ms-auto"
-                  disabled={pendingId === item.id}
-                  aria-label={`Mark ${item.searchName} digest as read`}
-                  onClick={() => void markItemRead(item.id)}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-2 size-2.5 rounded-full",
+                  isUnread ? "bg-primary-border" : "bg-transparent",
+                )}
+              />
+              <div className="min-w-0">
+                <Link
+                  href={`/searches/${item.savedSearchId}`}
+                  className={cn(
+                    "no-underline hover:underline [overflow-wrap:anywhere]",
+                    isUnread ? "font-extrabold" : "font-semibold",
+                  )}
                 >
-                  Mark as read
-                </Button>
-              </>
-            )}
-          </li>
-        ))}
+                  {item.searchName}
+                </Link>
+                <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-muted">
+                  <span>{rolesLabel(item.jobCount)}</span>
+                  {item.deliveryStatus && (
+                    <span>
+                      {DELIVERY_LABELS[item.deliveryStatus] ??
+                        item.deliveryStatus}
+                    </span>
+                  )}
+                  {isUnread && (
+                    <span className="font-semibold text-foreground">
+                      Unread
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div className="col-start-2 flex flex-wrap items-center gap-x-3 text-sm text-muted sm:col-start-3 sm:justify-end sm:text-right">
+                <JobTime value={item.digestDate} dateOnly />
+                {isUnread && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={pendingId === item.id}
+                    aria-label={`Mark ${item.searchName} digest as read`}
+                    onClick={() => void markItemRead(item.id)}
+                  >
+                    Mark read
+                  </Button>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
