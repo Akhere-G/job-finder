@@ -74,6 +74,17 @@ function PageSummary({ searches }: { searches: SignalsSearch[] }) {
   }
   if (state.kind === "no_matches") return <p>No new matches yet.</p>;
   if (state.kind === "caught_up") return <p>{CAUGHT_UP}</p>;
+  if (state.kind === "run_failed") {
+    return (
+      <div className="grid gap-1">
+        <p className="font-semibold">Today&apos;s run didn&apos;t finish.</p>
+        <p>
+          We&apos;ll try again at the next scheduled check. Your previous
+          matches are still on each search.
+        </p>
+      </div>
+    );
+  }
   return <p className="font-semibold">{newMatchesLabel(state.newCount)}</p>;
 }
 
