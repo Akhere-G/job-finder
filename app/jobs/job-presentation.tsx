@@ -99,8 +99,8 @@ export function BackToResults({
     >
       {criteria ? (
         <>
-          <span aria-hidden="true">←&nbsp;</span>Back to {criteria.roles[0]}{" "}
-          results
+          <span aria-hidden="true">←&nbsp;</span>Back to{" "}
+          {criteria.roles[0].title} results
         </>
       ) : (
         "Back to results"

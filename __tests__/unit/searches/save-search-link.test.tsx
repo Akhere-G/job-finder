@@ -31,7 +31,7 @@ vi.mock("next/navigation", async () => {
 });
 
 const criteria = searchCriteriaSchema.parse({
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "hybrid",
 });
@@ -77,7 +77,7 @@ describe("Save this search", () => {
     expect(request).toMatchObject({
       path: "/api/saved-searches",
       method: "POST",
-      body: { criteria: { roles: ["Backend Engineer"], location: "london" } },
+      body: { criteria: { roles: [{ title: "Backend Engineer" }], location: "london" } },
     });
     expect(request.headers.get("Idempotency-Key")).toBeTruthy();
   });
