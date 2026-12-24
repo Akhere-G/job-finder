@@ -18,6 +18,7 @@ type ApplicationStatusSelectProps = {
   title: string;
   employerName: string;
   status: ApplicationStatus;
+  onStatusChange?: (status: ApplicationStatus) => void;
 };
 
 function toStatus(value: string): ApplicationStatus | undefined {
@@ -29,6 +30,7 @@ export function ApplicationStatusSelect({
   title,
   employerName,
   status: initialStatus,
+  onStatusChange,
 }: ApplicationStatusSelectProps) {
   const selectId = useId();
   const [status, setStatus] = useState(initialStatus);
@@ -46,6 +48,7 @@ export function ApplicationStatusSelect({
     setUndoStatus(null);
     const saved = await saveApplicationChange(jobId, { status: next });
     if (saved) {
+      onStatusChange?.(next);
       setUndoStatus(previous);
       setMessage(`Status updated to ${APPLICATION_STATUS_LABELS[next]}.`);
       return;
@@ -63,6 +66,7 @@ export function ApplicationStatusSelect({
       return;
     }
     setStatus(restored);
+    onStatusChange?.(restored);
     setUndoStatus(null);
     setMessage(`Status restored to ${APPLICATION_STATUS_LABELS[restored]}.`);
     selectRef.current?.focus();
@@ -70,7 +74,7 @@ export function ApplicationStatusSelect({
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <label htmlFor={selectId} className="text-sm font-semibold">
+      <label htmlFor={selectId} className="sr-only">
         Status
       </label>
       <NativeSelect

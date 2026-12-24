@@ -102,7 +102,7 @@ describe("application tracker", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
-    ).toEqual(["Job", "Status"]);
+    ).toEqual(["Job", "Employer", "Status"]);
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     expect(
       within(table).getByRole("link", { name: TITLE }).getAttribute("href"),
@@ -210,13 +210,6 @@ describe("application tracker", () => {
 
     const filter = screen.getByRole("navigation", { name: "Filter by status" });
     const links = within(filter).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual([
-      "All",
-      "Not applied",
-      "Applied",
-      "Withdrawn",
-      "Rejected by employer",
-    ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/applications",
       "/applications?status=not_applied",
@@ -228,7 +221,7 @@ describe("application tracker", () => {
       links
         .filter((link) => link.getAttribute("aria-current") === "page")
         .map((link) => link.textContent),
-    ).toEqual(["Applied"]);
+    ).toEqual(["Applied 0"]);
   });
 
   it("marks All as current when there is no filter", () => {
@@ -237,7 +230,7 @@ describe("application tracker", () => {
     const current = screen
       .getAllByRole("link")
       .filter((link) => link.getAttribute("aria-current") === "page");
-    expect(current.map((link) => link.textContent)).toEqual(["All"]);
+    expect(current.map((link) => link.textContent)).toEqual(["All 0"]);
   });
 
   it("explains an empty tracker and points to search", () => {

@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 describe("saved jobs in the account", () => {
-  it("groups closed roles after the open ones and lets each row set a status", () => {
+  it("labels closed roles and groups them after the open ones, each row with a status", () => {
     render(
       <AccountSavedJobs
         initial={{
@@ -73,34 +73,15 @@ describe("saved jobs in the account", () => {
     );
 
     const closed = screen.getByRole("region", { name: "Closed roles (1)" });
-    expect(within(closed).getByRole("link", { name: TITLE })).toBeTruthy();
+    expect(within(closed).getByText("Role closed")).toBeTruthy();
+    expect(
+      within(closed).getByRole("link", { name: TITLE }).getAttribute("href"),
+    ).toBe(`/jobs/${JOB_ID}`);
     expect(
       screen.getByRole("combobox", {
         name: `Application status for Platform Engineer at ${EMPLOYER}`,
       }),
     ).toBeTruthy();
-  });
-
-  it("lists the saved jobs and labels a closed role", () => {
-    render(
-      <AccountSavedJobs
-        initial={{
-          applications: [
-            savedItem(JOB_ID, TITLE),
-            savedItem(SECOND_JOB_ID, "Platform Engineer", true),
-          ],
-          nextCursor: null,
-        }}
-      />,
-    );
-
-    const list = screen.getByRole("list", { name: "Saved jobs" });
-    expect(list.textContent).toContain(TITLE);
-    expect(list.textContent).toContain("Platform Engineer");
-    expect(screen.getAllByText("Role closed").length).toBe(1);
-    expect(screen.getByRole("link", { name: TITLE }).getAttribute("href")).toBe(
-      `/jobs/${JOB_ID}`,
-    );
   });
 
   it("shows the empty state when nothing is saved", () => {

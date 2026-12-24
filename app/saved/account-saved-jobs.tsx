@@ -1,7 +1,5 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import {
   loadSavedApplications,
@@ -9,7 +7,16 @@ import {
   type SavedApplication,
   type SavedApplicationsPage,
 } from "@/components/applications/application-requests";
+import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
+import { ClosedRolesGroup } from "@/components/applications/ClosedRolesGroup";
 import { Button } from "@/components/ui/button";
+import {
+  CLOSED_ROLES_NOTE,
+  SavedJobRow,
+  SavedJobsEmpty,
+  SavedJobsHeading,
+  savedJobsCount,
+} from "./saved-job-row";
 
 function focusButton(button: HTMLButtonElement | null) {
   button?.focus();
@@ -97,6 +104,31 @@ export function AccountSavedJobs({
     setNextCursor(page.nextCursor);
   }
 
+  const open = items.filter(({ jobClosed }) => !jobClosed);
+  const closed = items.filter(({ jobClosed }) => jobClosed);
+
+  function row(item: SavedApplication) {
+    return (
+      <SavedJobRow
+        key={item.jobId}
+        jobId={item.jobId}
+        title={item.title}
+        employerName={item.company.name}
+        closed={item.jobClosed}
+        statusControl={
+          <ApplicationStatusSelect
+            jobId={item.jobId}
+            title={item.title}
+            employerName={item.company.name}
+            status={item.status}
+          />
+        }
+        removeRef={item.jobId === restoredId ? focusButton : undefined}
+        onRemove={() => remove(item)}
+      />
+    );
+  }
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 has-[button]:py-2">
@@ -118,68 +150,42 @@ export function AccountSavedJobs({
         )}
       </div>
 
+      <SavedJobsHeading
+        heading={nextCursor ? "Saved jobs" : savedJobsCount(items.length)}
+        description="Set a status once you’ve applied; it also shows on Applications."
+      />
       {items.length === 0 ? (
-        <div className="mt-6 grid justify-items-center gap-2 rounded-xl border border-divider bg-surface px-4 py-8 text-center sm:py-12">
-          <span className="mb-2 rounded-full bg-accent p-3" aria-hidden="true">
-            <Bookmark size={24} />
-          </span>
-          <h2 className="text-xl font-bold">No saved jobs yet.</h2>
-          <p className="max-w-sm text-muted">
-            Save a role to come back to it later.
-          </p>
-          <Button asChild className="mt-3 border-(--primary-border) px-4">
-            <Link href="/search">Search jobs</Link>
-          </Button>
-        </div>
+        <SavedJobsEmpty />
       ) : (
-        <ul
-          className="divide-y divide-divider [overflow-wrap:anywhere]"
-          aria-label="Saved jobs"
-          role="list"
-        >
-          {items.map((item) => (
-            <li
-              key={item.jobId}
-              className="py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+        <>
+          {open.length > 0 && (
+            <ul
+              className="[overflow-wrap:anywhere]"
+              aria-label="Saved jobs"
+              role="list"
             >
-              <div>
-                <h2 className="text-lg leading-tight font-bold">
-                  <Link
-                    className="inline-flex min-h-11 items-center underline decoration-(--primary-border) underline-offset-4"
-                    href={`/jobs/${item.jobId}`}
-                    prefetch={false}
-                  >
-                    {item.title}
-                  </Link>
-                </h2>
-                <p>{item.company.name}</p>
-                {item.jobClosed && <p className="font-semibold">Role closed</p>}
-              </div>
-              <Button
-                ref={item.jobId === restoredId ? focusButton : undefined}
-                type="button"
-                variant="secondary"
-                className="mt-3 sm:mt-0"
-                aria-label={`Remove ${item.title} at ${item.company.name}`}
-                onClick={() => remove(item)}
-              >
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
+              {open.map(row)}
+            </ul>
+          )}
+          <ClosedRolesGroup count={closed.length} note={CLOSED_ROLES_NOTE}>
+            <ul aria-label="Closed saved jobs" role="list">
+              {closed.map(row)}
+            </ul>
+          </ClosedRolesGroup>
+        </>
       )}
 
       {nextCursor && (
-        <Button
-          type="button"
-          variant="secondary"
-          className="mt-4"
-          disabled={isLoadingMore}
-          onClick={showMore}
-        >
-          Show more
-        </Button>
+        <div className="grid justify-items-center py-5">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={isLoadingMore}
+            onClick={showMore}
+          >
+            Show more
+          </Button>
+        </div>
       )}
     </>
   );
