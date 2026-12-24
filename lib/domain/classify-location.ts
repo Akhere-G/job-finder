@@ -1,4 +1,5 @@
 import { UK_PLACES } from "@/lib/domain/uk-locations";
+import { buildWordMatcher, matchesAnyWord } from "@/lib/domain/word-matcher";
 
 export type LocationScope = "uk" | "remote_uk_eligible" | "non_uk" | "unknown";
 
@@ -41,19 +42,6 @@ const NON_UK_TERMS = [
   "sydney",
 ];
 
-function escapeRegExp(term: string): string {
-  return term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function buildWordMatcher(terms: readonly string[]): RegExp {
-  const longestFirst = [...terms].sort((a, b) => b.length - a.length);
-  const alternation = longestFirst.map(escapeRegExp).join("|");
-  return new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${alternation})(?![\\p{L}\\p{N}])`,
-    "giu",
-  );
-}
-
 const UK_PLACE_MATCHER = buildWordMatcher(UK_PLACES);
 const UK_COUNTRY_MATCHER = buildWordMatcher(UK_COUNTRY_TERMS);
 const REMOTE_MATCHER = buildWordMatcher(REMOTE_TERMS);
@@ -77,26 +65,25 @@ function findUkPlaces(text: string): string[] {
   return places;
 }
 
-function matches(matcher: RegExp, text: string): boolean {
-  return text.search(matcher) !== -1;
-}
-
 export function classifyLocation(text: string): LocationClassification {
   const trimmed = text.trim();
   const places = findUkPlaces(trimmed);
   const withoutUkPlaces = trimmed.replace(UK_PLACE_MATCHER, " ");
 
-  if (places.length > 0 || matches(UK_COUNTRY_MATCHER, withoutUkPlaces)) {
+  if (
+    places.length > 0 ||
+    matchesAnyWord(UK_COUNTRY_MATCHER, withoutUkPlaces)
+  ) {
     return { scope: "uk", places };
   }
-  if (matches(UK_ELIGIBLE_REGION_MATCHER, trimmed)) {
-    const isRemote = matches(REMOTE_MATCHER, trimmed);
+  if (matchesAnyWord(UK_ELIGIBLE_REGION_MATCHER, trimmed)) {
+    const isRemote = matchesAnyWord(REMOTE_MATCHER, trimmed);
     const isOpenEnded = /anywhere|worldwide/i.test(trimmed);
     if (isRemote || isOpenEnded) {
       return { scope: "remote_uk_eligible", places: [] };
     }
   }
-  if (matches(NON_UK_MATCHER, trimmed)) {
+  if (matchesAnyWord(NON_UK_MATCHER, trimmed)) {
     return { scope: "non_uk", places: [] };
   }
   return { scope: "unknown", places: [] };

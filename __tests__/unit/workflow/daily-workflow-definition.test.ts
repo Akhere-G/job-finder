@@ -313,6 +313,8 @@ describe("daily workflow definition", () => {
         outcome: "failed",
         jobsUpserted: 0,
         jobsClosed: 0,
+        jobsFiltered: 0,
+        jobsDeleted: 0,
       });
     }
   });

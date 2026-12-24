@@ -25,6 +25,8 @@ const INGESTION = {
   totalBoards: 10,
   failedBoards: 6,
   failedProviders: ["lever"],
+  jobsFiltered: 0,
+  jobsDeleted: 0,
 };
 
 let keySequence = 0;

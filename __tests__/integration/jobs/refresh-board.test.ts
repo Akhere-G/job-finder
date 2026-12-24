@@ -15,8 +15,16 @@ import {
   type BoardAdapters,
   type RefreshOptions,
 } from "../../../lib/jobs/refresh-board";
+import { listJobsNeedingEmbeddings } from "../../../lib/embeddings/list-jobs-needing-embeddings";
+import { accountFactories } from "../db/account-factories";
+import {
+  createDigestSearch,
+  recordApplication,
+  recordNotification,
+} from "../db/digest-fixtures";
 import { testFactories } from "../db/factories";
-import { emptyTables, endConnection, testDb } from "../db";
+import { insertMatch, insertRun } from "../db/search-run-fixtures";
+import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 
 const factory = testFactories(testDb);
 
@@ -25,6 +33,9 @@ const NOW = new Date("2026-12-06T12:00:00.000Z");
 const FRESHNESS_HOURS = 24;
 const MAX_CONSECUTIVE_FAILURES = 5;
 const UNKNOWN_TOKEN = "11111111-1111-4111-8111-111111111111";
+const NON_TECH_TITLE = "Account Executive";
+const DIGEST_DATE = "2026-12-05";
+const EMBEDDING_LIST_LIMIT = 100;
 
 function hoursFrom(base: Date, hours: number): Date {
   return new Date(base.getTime() + hours * HOUR_MS);
@@ -399,9 +410,12 @@ describe("board refresh", () => {
     });
   });
 
-  it("closes nothing and records a failure for an incomplete snapshot", async () => {
+  it("closes nothing, including a stored non-tech job, and records a failure for an incomplete snapshot", async () => {
     const board = await staleBoard();
-    const job = await factory.jobs.create({ boardId: board.id });
+    const job = await factory.jobs.create({
+      boardId: board.id,
+      title: NON_TECH_TITLE,
+    });
     const adapter = new FakeAdapter(() => ({
       complete: false,
       jobs: [buildJob("other")],
@@ -496,5 +510,139 @@ describe("board refresh", () => {
     expect(claimed).toHaveLength(1);
     expect(claimed[0].id).toBe(board.id);
     expect(claimed[0].fetchLeaseToken).not.toBe(UNKNOWN_TOKEN);
+  });
+
+  describe("keeping only tech jobs", () => {
+    beforeEach(async () => {
+      await emptyAuthTables();
+      accountFactories.resetSequence();
+    });
+
+    async function refreshOutcomeOf(boardId: string, adapter: JobApi) {
+      const outcomes = await refreshAt(NOW, adapter);
+      return outcomes.get(boardId);
+    }
+
+    async function storedNonTechJob(boardId: string) {
+      const created = await factory.jobs.create({
+        boardId,
+        externalId: "stored-sales",
+        title: NON_TECH_TITLE,
+      });
+      if (!created.id) throw new Error("Job was not created");
+      return { ...created, id: created.id };
+    }
+
+    it("stores only the tech jobs of a complete snapshot and counts the rest as filtered", async () => {
+      const board = await staleBoard();
+      const adapter = new FakeAdapter(() => ({
+        complete: true,
+        jobs: [
+          buildJob("a", { title: "Software Engineer" }),
+          buildJob("b", { title: NON_TECH_TITLE }),
+        ],
+      }));
+
+      const outcome = await refreshOutcomeOf(board.id, adapter);
+
+      expect(outcome).toEqual({
+        result: "refreshed",
+        jobsUpserted: 1,
+        jobsClosed: 0,
+        jobsFiltered: 1,
+        jobsDeleted: 0,
+      });
+      const stored = await allJobs();
+      expect(stored.map(({ title }) => title)).toEqual(["Software Engineer"]);
+    });
+
+    it("deletes a stored non-tech job that nothing references, even while the source still lists it", async () => {
+      const board = await staleBoard();
+      const sales = await storedNonTechJob(board.id);
+      const adapter = new FakeAdapter(() => ({
+        complete: true,
+        jobs: [
+          buildJob("a"),
+          buildJob(sales.externalId, { title: NON_TECH_TITLE }),
+        ],
+      }));
+
+      const outcome = await refreshOutcomeOf(board.id, adapter);
+
+      expect(outcome).toMatchObject({
+        jobsUpserted: 1,
+        jobsClosed: 0,
+        jobsFiltered: 1,
+        jobsDeleted: 1,
+      });
+      const stored = await allJobs();
+      expect(stored.map(({ externalId }) => externalId)).toEqual(["a"]);
+    });
+
+    it.each([
+      [
+        "an application",
+        async (jobId: string) => {
+          const search = await createDigestSearch();
+          await recordApplication(search.userId, jobId);
+        },
+      ],
+      [
+        "a job match",
+        async (jobId: string) => {
+          const search = await createDigestSearch();
+          const run = await insertRun(search.id);
+          await insertMatch(run.id, jobId);
+        },
+      ],
+      [
+        "a notification",
+        async (jobId: string) => {
+          const search = await createDigestSearch();
+          await recordNotification(search, DIGEST_DATE, [jobId]);
+        },
+      ],
+    ])(
+      "closes and keeps a stored non-tech job referenced by %s",
+      async (_reference, reference) => {
+        const board = await staleBoard();
+        const sales = await storedNonTechJob(board.id);
+        await reference(sales.id);
+
+        const outcome = await refreshOutcomeOf(
+          board.id,
+          new FakeAdapter(completeSnapshot("a")),
+        );
+
+        expect(outcome).toMatchObject({ jobsClosed: 1, jobsDeleted: 0 });
+        const kept = await testDb.query.jobs.findFirst({
+          where: { id: sales.id },
+        });
+        expect(kept?.closedAt).toEqual(NOW);
+      },
+    );
+
+    it("offers only tech jobs for embedding after a refresh", async () => {
+      const board = await staleBoard();
+      await storedNonTechJob(board.id);
+      const adapter = new FakeAdapter(() => ({
+        complete: true,
+        jobs: [
+          buildJob("a", { title: "Data Engineer" }),
+          buildJob("b", { title: "Office Manager" }),
+        ],
+      }));
+
+      await refreshAt(NOW, adapter);
+
+      const pending = await listJobsNeedingEmbeddings(
+        { db: testDb, now: NOW },
+        EMBEDDING_LIST_LIMIT,
+      );
+      const [engineer] = await testDb.query.jobs.findMany({
+        where: { externalId: "a" },
+      });
+      expect(pending).toEqual([engineer.id]);
+    });
   });
 });
