@@ -7,6 +7,7 @@ export const defaultSearchValues = {
   location: "uk",
   workMode: "unspecified",
   yearsExperience: "",
+  seniority: "",
   minSalary: "",
   salaryPeriod: "year",
   salaryCurrency: "GBP",
@@ -34,6 +35,7 @@ export function readSearchValues(
     location: first(value("location")) ?? defaultSearchValues.location,
     workMode: first(value("workMode")) ?? defaultSearchValues.workMode,
     yearsExperience: first(value("yearsExperience")) ?? "",
+    seniority: first(value("seniority")) ?? "",
     minSalary: first(value("minSalary")) ?? "",
     salaryPeriod:
       first(value("salaryPeriod")) ?? defaultSearchValues.salaryPeriod,
@@ -60,6 +62,7 @@ export function parseSearchValues(values: SearchValues) {
     location: values.location,
     workMode: values.workMode,
     yearsExperience: readWholeNumber(values.yearsExperience),
+    ...(values.seniority && { seniority: values.seniority }),
     ...(minSalary !== undefined && {
       minSalary,
       salaryPeriod: values.salaryPeriod || undefined,
@@ -80,6 +83,7 @@ export function searchHref(
   if (criteria.yearsExperience !== undefined) {
     query.set("yearsExperience", String(criteria.yearsExperience));
   }
+  if (criteria.seniority) query.set("seniority", criteria.seniority);
   if (criteria.minSalary !== undefined) {
     query.set("minSalary", String(criteria.minSalary));
     if (criteria.salaryPeriod) query.set("salaryPeriod", criteria.salaryPeriod);
@@ -96,6 +100,7 @@ export function criteriaToSearchValues(criteria: SearchCriteria): SearchValues {
     location: criteria.location,
     workMode: criteria.workMode,
     yearsExperience: String(criteria.yearsExperience ?? ""),
+    seniority: criteria.seniority ?? "",
     minSalary: String(criteria.minSalary ?? ""),
     salaryPeriod: criteria.salaryPeriod ?? defaultSearchValues.salaryPeriod,
     salaryCurrency:

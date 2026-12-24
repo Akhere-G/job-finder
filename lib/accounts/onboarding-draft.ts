@@ -17,6 +17,7 @@ const draftSchema = z.strictObject({
     location: z.string(),
     workMode: z.string(),
     yearsExperience: z.string(),
+    seniority: z.string().default(""),
     minSalary: z.string(),
     salaryPeriod: z.string(),
     salaryCurrency: z.string(),

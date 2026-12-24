@@ -18,6 +18,10 @@ const SUCCESS = {
   data: { results: [] },
   meta: {
     resultCount: 0,
+    totalCount: 0,
+    page: 1,
+    sort: "best",
+    hasMore: false,
     boardsChecked: 2,
     employerCount: 2,
     partialCoverage: true,
@@ -25,13 +29,15 @@ const SUCCESS = {
   },
 };
 
-async function search(input: unknown) {
+async function search(input: unknown, view?: unknown) {
   const { searchJobsAction } = await import("@/app/actions/search");
-  return searchJobsAction(input);
+  return view === undefined
+    ? searchJobsAction(input)
+    : searchJobsAction(input, view);
 }
 
-async function expectActionError(input: unknown, code: string) {
-  const result = await search(input);
+async function expectActionError(input: unknown, code: string, view?: unknown) {
+  const result = await search(input, view);
   expect(result).toMatchObject({
     ok: false,
     requestId: expect.stringMatching(/\S/),
@@ -58,18 +64,32 @@ describe("searchJobsAction", () => {
     expect(runSearch).toHaveBeenCalledWith(
       expect.anything(),
       { ...VALID_CRITERIA, limit: 20 },
+      { sort: "best", page: 1 },
       expect.anything(),
     );
   });
 
-  it("applies the explicit limit from validated criteria", async () => {
-    await search({ ...VALID_CRITERIA, limit: 10 });
+  it("passes a valid sort and page to the search", async () => {
+    await search(VALID_CRITERIA, { sort: "newest", page: 3 });
 
     expect(runSearch).toHaveBeenCalledWith(
       expect.anything(),
-      { ...VALID_CRITERIA, limit: 10 },
+      expect.anything(),
+      { sort: "newest", page: 3 },
       expect.anything(),
     );
+  });
+
+  it("returns a field error for a page beyond the last one", async () => {
+    const error = await expectActionError(VALID_CRITERIA, "INVALID_FIELD", {
+      sort: "best",
+      page: 6,
+    });
+
+    expect(error.details).toEqual([
+      { field: "view.page", message: expect.stringMatching(/\S/) },
+    ]);
+    expect(runSearch).not.toHaveBeenCalled();
   });
 
   it("returns field errors for invalid salary criteria", async () => {

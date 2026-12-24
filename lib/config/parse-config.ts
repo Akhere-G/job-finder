@@ -2,6 +2,7 @@ import * as z from "zod";
 
 export const BOARD_FRESHNESS_HOURS = 24;
 export const SEARCH_DEADLINE_SECONDS = 12;
+export const SEARCH_MAX_PAGES = 5;
 export const EMBEDDING_DAILY_JOB_LIMIT = 2000;
 export const EMBEDDING_BATCH_SIZE = 50;
 export const HYBRID_VECTOR_CANDIDATE_LIMIT = 80;

@@ -76,7 +76,7 @@ export default function ForgotPasswordForm() {
           </div>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="w-full font-semibold"
             onClick={() => setSentTo(null)}
           >

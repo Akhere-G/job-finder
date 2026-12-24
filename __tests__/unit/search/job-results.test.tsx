@@ -41,6 +41,7 @@ const job: SearchJob = {
   firstSeenAt,
   lastCheckedAt,
   postedAt: null,
+  collapsedCount: 0,
 };
 
 function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
@@ -49,6 +50,10 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
     data: { results },
     meta: {
       resultCount: results.length,
+      totalCount: results.length,
+      page: 1,
+      sort: "best",
+      hasMore: false,
       boardsChecked: 2,
       employerCount: 2,
       oldestCheckAt: lastCheckedAt,

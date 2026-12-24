@@ -30,7 +30,7 @@ export function SaveControl({
       <Button
         ref={toggleRef}
         type="button"
-        variant="outline"
+        variant="secondary"
         className="aria-pressed:bg-accent"
         aria-label={`Save ${title} at ${employerName}`}
         aria-pressed={saved}

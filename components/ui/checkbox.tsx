@@ -10,7 +10,7 @@ function Checkbox({
       type="checkbox"
       data-slot="checkbox"
       className={cn(
-        "size-6 shrink-0 accent-(--focus) aria-invalid:outline-3 aria-invalid:outline-destructive/40",
+        "size-5 shrink-0 cursor-pointer accent-(--focus) disabled:cursor-not-allowed disabled:opacity-55 aria-invalid:outline-3 aria-invalid:outline-offset-2 aria-invalid:outline-error/40",
         className,
       )}
       {...props}
