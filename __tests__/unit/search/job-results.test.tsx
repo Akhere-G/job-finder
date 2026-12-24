@@ -55,6 +55,7 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
       sort: "best",
       hasMore: false,
       boardsChecked: 2,
+      employerCount: 2,
       oldestCheckAt: lastCheckedAt,
       partialCoverage: false,
       requestId: "search-request",

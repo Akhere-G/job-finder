@@ -89,6 +89,7 @@ export async function runSearch(
       sort: view.sort,
       hasMore: results.length < sorted.length && view.page < SEARCH_MAX_PAGES,
       boardsChecked: coverage.boardsChecked,
+      employerCount: coverage.employerCount,
       partialCoverage: coverage.partialCoverage,
       oldestCheckAt: coverage.oldestCheckAt?.toISOString() ?? null,
     },

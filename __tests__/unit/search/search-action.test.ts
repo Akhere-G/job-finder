@@ -23,6 +23,7 @@ const SUCCESS = {
     sort: "best",
     hasMore: false,
     boardsChecked: 2,
+    employerCount: 2,
     partialCoverage: true,
     oldestCheckAt: "2026-12-05T11:00:00.000Z",
   },
