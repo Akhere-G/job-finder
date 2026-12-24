@@ -1,5 +1,5 @@
 locals {
-  cv_model_id                        = "anthropic.claude-haiku-5-5"
+  cv_model_id                        = "amazon.nova-micro-v1:0"
   cv_model_region                    = "eu-west-2"
   cv_extraction_session_seconds      = 3600
   cv_extraction_alarm_period_seconds = 300
