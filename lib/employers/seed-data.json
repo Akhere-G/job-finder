@@ -1036,5 +1036,111 @@
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "pleo" }
     ]
+  },
+  {
+    "name": "Flock",
+    "websiteUrl": "https://www.flockcover.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "flock" }
+    ]
+  },
+  {
+    "name": "Seldon",
+    "websiteUrl": "https://www.seldon.io",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "seldon" }
+    ]
+  },
+  {
+    "name": "Gorgias",
+    "websiteUrl": "https://www.gorgias.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "gorgias" }
+    ]
+  },
+  {
+    "name": "Quantum Metric",
+    "websiteUrl": "https://www.quantummetric.com",
+    "boards": [
+      { "provider": "lever", "region": "global", "boardToken": "quantummetric" }
+    ]
+  },
+  {
+    "name": "Wiz",
+    "websiteUrl": "https://www.wiz.io",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "wizinc" }
+    ]
+  },
+  {
+    "name": "Together AI",
+    "websiteUrl": "https://www.together.ai",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "togetherai"
+      }
+    ]
+  },
+  {
+    "name": "Notion",
+    "websiteUrl": "https://www.notion.so",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "notion" }
+    ]
+  },
+  {
+    "name": "Adyen",
+    "websiteUrl": "https://www.adyen.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "adyen" }
+    ]
+  },
+  {
+    "name": "Plaid",
+    "websiteUrl": "https://plaid.com",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "plaid" }
+    ]
+  },
+  {
+    "name": "Robinhood",
+    "websiteUrl": "https://robinhood.com",
+    "boards": [
+      {
+        "provider": "greenhouse",
+        "region": "global",
+        "boardToken": "robinhood"
+      }
+    ]
+  },
+  {
+    "name": "Reddit",
+    "websiteUrl": "https://www.redditinc.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "reddit" }
+    ]
+  },
+  {
+    "name": "Coinbase",
+    "websiteUrl": "https://www.coinbase.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "coinbase" }
+    ]
+  },
+  {
+    "name": "Celonis",
+    "websiteUrl": "https://www.celonis.com",
+    "boards": [
+      { "provider": "greenhouse", "region": "global", "boardToken": "celonis" }
+    ]
+  },
+  {
+    "name": "Harvey",
+    "websiteUrl": "https://www.harvey.ai",
+    "boards": [
+      { "provider": "ashby", "region": "global", "boardToken": "harvey" }
+    ]
   }
 ]
