@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { salaryLabel } from "@/app/jobs/job-presentation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -125,6 +126,18 @@ function TrackedRow({
       <td role="cell" className={`${CELL} sm:py-3.5`}>
         {item.company.name}
       </td>
+      <td
+        role="cell"
+        className={`${CELL} text-muted sm:py-3.5 sm:text-foreground`}
+      >
+        {item.location ?? "Location not stated"}
+      </td>
+      <td
+        role="cell"
+        className={`${CELL} text-sm text-muted sm:py-3.5 sm:text-foreground`}
+      >
+        {salaryLabel(item.salary)}
+      </td>
       <td role="cell" className={`${CELL} pt-2 sm:py-3.5`}>
         <ApplicationStatusSelect
           jobId={item.jobId}
@@ -158,16 +171,18 @@ function TrackedTable({
         className="sr-only sm:not-sr-only sm:table-header-group"
       >
         <tr role="row" className="text-left text-sm text-muted">
-          {["Job", "Employer", "Status"].map((heading) => (
-            <th
-              key={heading}
-              role="columnheader"
-              scope="col"
-              className="border-b border-divider px-2 py-2.5 font-semibold"
-            >
-              {heading}
-            </th>
-          ))}
+          {["Job", "Employer", "Location", "Salary", "Status"].map(
+            (heading) => (
+              <th
+                key={heading}
+                role="columnheader"
+                scope="col"
+                className="border-b border-divider px-2 py-2.5 font-semibold"
+              >
+                {heading}
+              </th>
+            ),
+          )}
         </tr>
       </thead>
       <tbody role="rowgroup" className="block sm:table-row-group">

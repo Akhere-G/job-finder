@@ -1,3 +1,5 @@
+import { publishedSalaryRange } from "@/lib/ats/salary";
+import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import { and, count, desc, eq, lt, ne, or } from "drizzle-orm";
 import { applications, employerBoards, employers, jobs } from "@/db/schema";
 import type { Application } from "@/db/application-schema";
@@ -23,6 +25,10 @@ export type ApplicationWithJob = {
 export type ListedApplication = ApplicationWithJob & {
   title: string;
   company: { id: string; name: string };
+  location: string | null;
+  salary: ReturnType<typeof publishedSalaryRange>;
+  applyUrl: string | null;
+  lastCheckedAt: Date;
 };
 
 export type ApplicationsPage = {
@@ -158,8 +164,17 @@ export async function listOwnedApplications(
       application: applications,
       closedAt: jobs.closedAt,
       title: jobs.title,
+      locationText: jobs.locationText,
+      salaryMin: jobs.salaryMin,
+      salaryMax: jobs.salaryMax,
+      salaryCurrency: jobs.salaryCurrency,
+      salaryPeriod: jobs.salaryPeriod,
+      applyUrl: jobs.applyUrl,
+      externalSource: jobs.externalSource,
+      lastSeenAt: jobs.lastSeenAt,
       companyId: employers.id,
       companyName: employers.name,
+      companyWebsiteUrl: employers.websiteUrl,
     })
     .from(applications)
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
@@ -186,6 +201,17 @@ export async function listOwnedApplications(
       closedAt: row.closedAt,
       title: row.title,
       company: { id: row.companyId, name: row.companyName },
+      location: row.locationText,
+      salary: publishedSalaryRange(row),
+      applyUrl:
+        row.closedAt === null
+          ? (approvedApplyUrl(
+              row.applyUrl,
+              row.externalSource,
+              row.companyWebsiteUrl,
+            ) ?? null)
+          : null,
+      lastCheckedAt: row.lastSeenAt,
     })),
     nextCursor:
       hasMore && last ? encodeApplicationCursor(last.application) : null,

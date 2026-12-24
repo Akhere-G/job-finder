@@ -7,6 +7,7 @@ import {
   type SavedApplication,
   type SavedApplicationsPage,
 } from "@/components/applications/application-requests";
+import { JobTime, salaryLabel } from "@/app/jobs/job-presentation";
 import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 import { ClosedRolesGroup } from "@/components/applications/ClosedRolesGroup";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,16 @@ export function AccountSavedJobs({
         title={item.title}
         employerName={item.company.name}
         closed={item.jobClosed}
+        facts={{
+          location: item.location ?? "Location not stated",
+          salary: salaryLabel(item.salary),
+        }}
+        applyUrl={item.applyUrl}
+        provenance={
+          <>
+            Last checked <JobTime value={item.lastCheckedAt} />
+          </>
+        }
         statusControl={
           <ApplicationStatusSelect
             jobId={item.jobId}

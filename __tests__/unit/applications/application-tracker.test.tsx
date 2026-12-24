@@ -106,7 +106,7 @@ describe("application tracker", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
-    ).toEqual(["Job", "Employer", "Status"]);
+    ).toEqual(["Job", "Employer", "Location", "Salary", "Status"]);
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     expect(
       within(table).getByRole("link", { name: TITLE }).getAttribute("href"),

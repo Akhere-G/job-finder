@@ -1,5 +1,6 @@
-import { ArrowRight, ExternalLink, Laptop, MapPin, Wallet } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { JobFacts } from "./JobFacts";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { ReasonChips } from "@/components/ui/reason-chips";
@@ -60,20 +61,7 @@ export function JobRow({
           {badge}
         </div>
         <p className="mt-0.5 font-semibold">{employerName}</p>
-        <p className="mt-1 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[0.9375rem]">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin aria-hidden="true" className="size-4 flex-none" />
-            {location}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Laptop aria-hidden="true" className="size-4 flex-none" />
-            {workMode}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Wallet aria-hidden="true" className="size-4 flex-none" />
-            {salary}
-          </span>
-        </p>
+        <JobFacts location={location} workMode={workMode} salary={salary} />
         {fitSummary ? (
           <p className="mt-1.5 text-[0.9375rem]">{fitSummary}</p>
         ) : null}

@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode, Ref } from "react";
+import { ApplyLink } from "@/app/jobs/job-presentation";
+import { JobFacts } from "@/components/jobs/JobFacts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,6 +12,8 @@ type SavedJobRowProps = {
   title: string;
   employerName: string;
   closed?: boolean;
+  facts?: { location: string; salary: string };
+  applyUrl?: string | null;
   provenance?: ReactNode;
   statusControl?: ReactNode;
   removeRef?: Ref<HTMLButtonElement>;
@@ -21,6 +25,8 @@ export function SavedJobRow({
   title,
   employerName,
   closed = false,
+  facts,
+  applyUrl,
   provenance,
   statusControl,
   removeRef,
@@ -43,7 +49,8 @@ export function SavedJobRow({
           </h3>
           {closed && <Badge tone="red">Role closed</Badge>}
         </div>
-        <p>{employerName}</p>
+        <p className="font-semibold">{employerName}</p>
+        {facts && <JobFacts {...facts} />}
         {provenance && <p className="text-sm text-muted">{provenance}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -67,6 +74,13 @@ export function SavedJobRow({
         >
           Remove
         </Button>
+        {applyUrl && (
+          <ApplyLink
+            href={applyUrl}
+            title={title}
+            employerName={employerName}
+          />
+        )}
       </div>
     </li>
   );
