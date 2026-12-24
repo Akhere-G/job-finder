@@ -16,6 +16,7 @@ import {
   validateCriteriaValues,
   type SearchFormValues,
 } from "@/components/search/search-form-values";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { FieldDetail } from "@/lib/api/respond";
@@ -210,8 +211,7 @@ export function SavedSearchEditor(props: SavedSearchEditorProps) {
   return (
     <FormProvider {...form}>
       <form
-        id="edit"
-        className="grid gap-5 rounded-2xl border border-divider bg-surface p-4 sm:p-8"
+        className="grid gap-5"
         noValidate
         aria-busy={isSaving}
         onSubmit={handleSubmit(submit)}
@@ -228,30 +228,23 @@ export function SavedSearchEditor(props: SavedSearchEditorProps) {
         </FormField>
         <SearchCriteriaFields />
         {hasConflict && (
-          <div
+          <Banner
+            tone="error"
             role="alert"
-            className="grid gap-2 rounded-lg border border-divider p-3"
+            actions={
+              <Button type="button" size="sm" onClick={() => router.refresh()}>
+                Reload
+              </Button>
+            }
           >
             <p>{CONFLICT_MESSAGE}</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="justify-self-start"
-              onClick={() => router.refresh()}
-            >
-              Reload
-            </Button>
-          </div>
+          </Banner>
         )}
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Button
-            type="submit"
-            className="border-(--primary-border) px-6 font-semibold"
-            disabled={isSaving || (isEdit && !isDirty)}
-          >
+          <Button type="submit" disabled={isSaving || (isEdit && !isDirty)}>
             {isEdit ? "Save changes" : "Create search"}
           </Button>
-          <p role="status" className="text-sm text-muted">
+          <p role="status" className="text-sm font-semibold">
             {status}
           </p>
         </div>

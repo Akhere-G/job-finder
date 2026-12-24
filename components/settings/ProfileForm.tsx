@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import FormField from "@/components/FormField";
 import SubmitButton from "@/components/auth/SubmitButton";
 import TokenInput, { type TokenValue } from "@/components/search/TokenInput";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,12 +151,19 @@ function ProfileFields({
       onChange={() => clearErrors()}
     >
       {alertMessage && (
-        <p
+        <Banner
+          tone="error"
           role="alert"
-          className="rounded-lg border border-divider bg-accent p-3"
+          actions={
+            hasConflict ? (
+              <Button type="button" size="sm" onClick={onReload}>
+                Reload
+              </Button>
+            ) : null
+          }
         >
-          {alertMessage}
-        </p>
+          <p>{alertMessage}</p>
+        </Banner>
       )}
       <FormField
         id="summary"
@@ -192,11 +200,6 @@ function ProfileFields({
           />
         )}
       </FormField>
-      {hasConflict && (
-        <Button type="button" variant="outline" onClick={onReload}>
-          Reload
-        </Button>
-      )}
       <SubmitButton label={SAVE_LABEL} busyLabel={SAVE_LABEL} isBusy={isBusy} />
       <p role="status">{savedMessage}</p>
     </form>
@@ -235,17 +238,17 @@ export default function ProfileForm() {
 
   if (state.kind === "unavailable") {
     return (
-      <div className="grid justify-items-start gap-3">
-        <p
-          role="alert"
-          className="rounded-lg border border-divider bg-accent p-3"
-        >
-          {LOAD_FAILED_MESSAGE}
-        </p>
-        <Button type="button" variant="outline" onClick={() => void reload()}>
-          Try again
-        </Button>
-      </div>
+      <Banner
+        tone="error"
+        role="alert"
+        actions={
+          <Button type="button" size="sm" onClick={() => void reload()}>
+            Try again
+          </Button>
+        }
+      >
+        <p>{LOAD_FAILED_MESSAGE}</p>
+      </Banner>
     );
   }
 

@@ -119,4 +119,18 @@ describe("onboarding draft store", () => {
 
     expect(() => clearOnboardingDraft()).not.toThrow();
   });
+
+  it("reads a draft saved before levels existed with no level chosen", () => {
+    const { seniority, ...olderValues } = values;
+    localStorage.setItem(
+      ONBOARDING_DRAFT_KEY,
+      JSON.stringify({ version: 1, step: 2, values: olderValues }),
+    );
+
+    expect(seniority).toBe("");
+    expect(readOnboardingDraft()).toEqual({
+      status: "ready",
+      draft: { step: 2, values },
+    });
+  });
 });

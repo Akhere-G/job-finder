@@ -14,7 +14,7 @@ export default function JobDetailError({ retry }: { retry: () => void }) {
         <Button type="button" onClick={retry}>
           Try again
         </Button>
-        <BackToResults />
+        <BackToResults criteria={null} />
       </div>
     </div>
   );

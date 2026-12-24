@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = {
   title: "Email alerts",
@@ -15,44 +16,44 @@ async function UnsubscribedMessage({
   const { error } = await searchParams;
   if (error !== undefined) {
     return (
-      <>
-        <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight">
-          This link did not work.
-        </h1>
+      <EmptyState
+        headingLevel={1}
+        title="This unsubscribe link isn’t valid."
+        actions={
+          <Button asChild>
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
+        }
+      >
         <p className="text-muted">
-          Nothing was changed. You can turn off email alerts for any search on
-          its page, or turn off all email digests in Settings.
+          Nothing was changed. Sign in to change your email settings.
         </p>
-      </>
+      </EmptyState>
     );
   }
   return (
-    <>
-      <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight">
-        Email alerts are off for this search.
-      </h1>
+    <EmptyState
+      headingLevel={1}
+      title="You’ve turned off emails for this search."
+      actions={
+        <Button asChild>
+          <Link href="/searches">Manage saved searches</Link>
+        </Button>
+      }
+    >
       <p className="text-muted">
-        You will get no more digest emails for it. Your other searches are not
-        changed, and you can turn alerts back on from the search&apos;s page.
+        Other searches are unchanged. New matches still appear in Signals.
       </p>
-    </>
+    </EmptyState>
   );
 }
 
 export default function UnsubscribedPage(props: PageProps<"/unsubscribed">) {
   return (
-    <div className="site-content max-w-120 py-8 sm:py-16">
+    <div className="site-content py-10 sm:py-14">
       <Suspense fallback={<p role="status">Loading…</p>}>
         <UnsubscribedMessage {...props} />
       </Suspense>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button asChild className="border-(--primary-border) px-4">
-          <Link href="/searches">Your searches</Link>
-        </Button>
-        <Button asChild variant="outline" className="px-4">
-          <Link href="/settings">Settings</Link>
-        </Button>
-      </div>
     </div>
   );
 }

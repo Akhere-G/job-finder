@@ -1,11 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { markMatchSeenAction } from "@/app/actions/signals";
-import { JobTime } from "@/app/jobs/job-presentation";
+import {
+  JobTime,
+  salaryLabel,
+  workModeLabels,
+} from "@/app/jobs/job-presentation";
+import { JobRow } from "@/components/jobs/JobRow";
+import { Badge } from "@/components/ui/badge";
+import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
-import { signalsPageState } from "@/lib/domain/signals-state";
+import { DescriptionList } from "@/components/ui/description-list";
+import { EmptyState } from "@/components/ui/empty-state";
+import type { publishedSalaryRange } from "@/lib/ats/salary";
+import {
+  signalsPageState,
+  type SignalsPageState,
+} from "@/lib/domain/signals-state";
 
 type RunStatus = "pending" | "running" | "complete" | "failed" | "superseded";
 
@@ -14,6 +27,10 @@ export type SignalsMatch = {
   jobId: string;
   title: string;
   employerName: string;
+  location: string | null;
+  workMode: keyof typeof workModeLabels;
+  salary: ReturnType<typeof publishedSalaryRange>;
+  applyUrl: string | null;
   fitSummary: string;
   isNew: boolean;
 };
@@ -26,15 +43,40 @@ export type SignalsSearch = {
   matches: SignalsMatch[];
 };
 
-const CAUGHT_UP =
-  "You're all caught up. Your next scheduled check starts tomorrow.";
+const WHAT_HAPPENS_NEXT = [
+  "Each active search runs once a day, early morning UK time.",
+  "New matches appear here, grouped by search.",
+  "Jobs you dismiss or that close won’t come back.",
+];
+const WAYS_TO_WIDEN = [
+  "Add a related role, such as Platform Engineer alongside Backend Engineer.",
+  "Broaden location. Try Anywhere in the UK.",
+  "Lower or remove the salary floor.",
+];
+const EMPTY_STATES = {
+  no_searches: {
+    title: "You have no active searches.",
+    body: "Save a search and its new matches appear here after each daily check.",
+  },
+  no_matches: {
+    title: "No new matches yet.",
+    body: "Nothing in the hive yet. We’ll show new matches here after the next check.",
+  },
+  caught_up: {
+    title: "You're all caught up.",
+    body: "Your next scheduled check starts tomorrow.",
+  },
+  run_failed: {
+    title: "Today's run didn't finish.",
+    body: "We’ll try again at the next scheduled check. Your previous matches are still on each search.",
+  },
+} as const;
+
+const sectionHeading =
+  "text-section leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]";
 
 function matchKey({ searchRunId, jobId }: SignalsMatch): string {
   return `${searchRunId}:${jobId}`;
-}
-
-function newMatchesLabel(count: number): string {
-  return `${count} new ${count === 1 ? "match" : "matches"}`;
 }
 
 function RunNotice({ search }: { search: SignalsSearch }) {
@@ -44,7 +86,7 @@ function RunNotice({ search }: { search: SignalsSearch }) {
   return (
     <>
       <p className="text-muted">
-        Last run <JobTime value={search.completedAt} />
+        Run completed <JobTime value={search.completedAt} />
       </p>
       {search.newestRunStatus === "failed" && (
         <p>
@@ -60,29 +102,145 @@ function RunNotice({ search }: { search: SignalsSearch }) {
   );
 }
 
-function PageSummary({ searches }: { searches: SignalsSearch[] }) {
-  const state = signalsPageState(searches);
-  if (state.kind === "no_searches") {
-    return (
-      <div className="grid gap-3">
-        <p>You have no active searches.</p>
-        <Button asChild className="w-fit border-(--primary-border) px-4">
-          <Link href="/searches/new">Create a search</Link>
-        </Button>
+function SearchGroup({
+  search,
+  onOpen,
+}: {
+  search: SignalsSearch;
+  onOpen: (match: SignalsMatch) => void;
+}) {
+  const headingId = `signals-${search.savedSearchId}`;
+  let newCount = 0;
+  for (const match of search.matches) if (match.isNew) newCount += 1;
+  return (
+    <section aria-labelledby={headingId} className="grid gap-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2.5">
+        <h2 id={headingId} className={sectionHeading}>
+          <Link
+            href={`/searches/${search.savedSearchId}`}
+            className="no-underline hover:underline"
+          >
+            {search.name}
+          </Link>
+        </h2>
+        <Badge tone="outline">{newCount} new</Badge>
       </div>
-    );
-  }
-  if (state.kind === "no_matches") return <p>No new matches yet.</p>;
-  if (state.kind === "caught_up") return <p>{CAUGHT_UP}</p>;
-  return <p className="font-semibold">{newMatchesLabel(state.newCount)}</p>;
+      <RunNotice search={search} />
+      {search.matches.length > 0 && (
+        <ul role="list" className="mt-2">
+          {search.matches.map((match) => (
+            <JobRow
+              key={matchKey(match)}
+              title={match.title}
+              href={`/jobs/${match.jobId}`}
+              employerName={match.employerName}
+              location={match.location || "Location not stated"}
+              workMode={workModeLabels[match.workMode]}
+              salary={salaryLabel(match.salary)}
+              fitSummary={match.fitSummary}
+              provenance={`From ${search.name}`}
+              applyUrl={match.applyUrl}
+              badge={match.isNew ? <Badge tone="gold">New</Badge> : null}
+              onOpen={() => onOpen(match)}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function SearchesRail({ searches }: { searches: SignalsSearch[] }) {
+  const items = searches.map((search) => ({
+    term: search.name,
+    detail: search.completedAt ? (
+      <>
+        Last run <JobTime value={search.completedAt} />
+      </>
+    ) : (
+      "Not run yet"
+    ),
+  }));
+  return (
+    <aside
+      aria-labelledby="signals-searches-heading"
+      className="grid content-start gap-3 lg:border-l lg:border-divider lg:pl-8"
+    >
+      <h2 id="signals-searches-heading" className={sectionHeading}>
+        Your searches
+      </h2>
+      <DescriptionList items={items} />
+      <Button asChild variant="secondary" className="justify-self-start">
+        <Link href="/searches">Manage saved searches</Link>
+      </Button>
+    </aside>
+  );
+}
+
+function EmptySignals({
+  state,
+  searches,
+  onOpen,
+  digestSetting,
+}: {
+  state: Exclude<SignalsPageState, { kind: "new_matches" }>;
+  searches: SignalsSearch[];
+  onOpen: (match: SignalsMatch) => void;
+  digestSetting?: ReactNode;
+}) {
+  const { title, body } = EMPTY_STATES[state.kind];
+  return (
+    <div className="grid gap-8">
+      <EmptyState
+        title={title}
+        actions={
+          state.kind === "no_searches" ? (
+            <Button asChild>
+              <Link href="/searches/new">Create a search</Link>
+            </Button>
+          ) : null
+        }
+      >
+        <p className="text-muted">{body}</p>
+      </EmptyState>
+      {searches.map((search) => (
+        <SearchGroup
+          key={search.savedSearchId}
+          search={search}
+          onOpen={onOpen}
+        />
+      ))}
+      <div className="grid gap-8 sm:grid-cols-2">
+        <section aria-labelledby="next-heading" className="grid gap-3">
+          <h2 id="next-heading" className={sectionHeading}>
+            What happens next
+          </h2>
+          <BulletList items={WHAT_HAPPENS_NEXT} />
+        </section>
+        <section aria-labelledby="widen-heading" className="grid gap-3">
+          <h2 id="widen-heading" className={sectionHeading}>
+            Ways to widen your search
+          </h2>
+          <BulletList items={WAYS_TO_WIDEN} />
+          <Button asChild variant="secondary" className="justify-self-start">
+            <Link href="/searches">Edit saved searches</Link>
+          </Button>
+        </section>
+      </div>
+      {digestSetting}
+    </div>
+  );
 }
 
 export default function SignalsView({
   searches: initialSearches,
+  digestSetting,
 }: {
   searches: SignalsSearch[];
+  digestSetting?: ReactNode;
 }) {
   const [searches, setSearches] = useState(initialSearches);
+  const state = signalsPageState(searches);
 
   function open(opened: SignalsMatch) {
     if (!opened.isNew) return;
@@ -102,54 +260,34 @@ export default function SignalsView({
     );
   }
 
+  if (state.kind !== "new_matches" && state.kind !== "caught_up") {
+    return (
+      <EmptySignals
+        state={state}
+        searches={searches}
+        onOpen={open}
+        digestSetting={digestSetting}
+      />
+    );
+  }
+
   return (
-    <div className="mt-6 grid gap-8">
-      <PageSummary searches={searches} />
-      {searches.map((search) => (
-        <section
-          key={search.savedSearchId}
-          aria-labelledby={`signals-${search.savedSearchId}`}
-          className="grid gap-3 border-t border-divider pt-6"
-        >
-          <h2
-            id={`signals-${search.savedSearchId}`}
-            className="text-2xl leading-tight font-bold [overflow-wrap:anywhere]"
-          >
-            <Link
-              href={`/searches/${search.savedSearchId}`}
-              className="underline-offset-4 hover:underline"
-            >
-              {search.name}
-            </Link>
-          </h2>
-          <RunNotice search={search} />
-          {search.matches.length > 0 && (
-            <ul className="divide-y divide-divider" role="list">
-              {search.matches.map((match) => (
-                <li key={matchKey(match)} className="grid gap-1 py-3">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <Link
-                      href={`/jobs/${match.jobId}`}
-                      prefetch={false}
-                      onClick={() => open(match)}
-                      className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 [overflow-wrap:anywhere]"
-                    >
-                      {match.title}
-                    </Link>
-                    {match.isNew && (
-                      <strong className="rounded-sm border border-(--primary-border) px-1.5 text-sm">
-                        New
-                      </strong>
-                    )}
-                  </div>
-                  <p className="text-muted">{match.employerName}</p>
-                  <p>{match.fitSummary}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+      <div className="grid min-w-0 gap-8">
+        {state.kind === "caught_up" && (
+          <EmptyState title={EMPTY_STATES.caught_up.title}>
+            <p className="text-muted">{EMPTY_STATES.caught_up.body}</p>
+          </EmptyState>
+        )}
+        {searches.map((search) => (
+          <SearchGroup
+            key={search.savedSearchId}
+            search={search}
+            onOpen={open}
+          />
+        ))}
+      </div>
+      <SearchesRail searches={searches} />
     </div>
   );
 }

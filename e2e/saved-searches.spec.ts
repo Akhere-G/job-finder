@@ -64,7 +64,9 @@ test("a signed-in person creates, runs, edits, pauses and archives a search", as
   await expect(page).toHaveURL(searchPath);
   const title = page.getByRole("heading", { level: 1 });
   const name = await title.innerText();
-  await expect(page.getByRole("heading", { name: /results/i })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Latest matches" }),
+  ).toBeVisible();
   await expect(page.getByText(employerName).first()).toBeVisible();
   await expect(
     page.getByRole("combobox", {
@@ -72,10 +74,11 @@ test("a signed-in person creates, runs, edits, pauses and archives a search", as
     }),
   ).toBeVisible();
 
+  await page.getByText("Edit criteria").click();
   await page.getByLabel("Years of experience (optional)").fill("3");
   await expect(page.getByText("You have unsaved changes.")).toBeVisible();
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText(/^Saved/)).toBeVisible();
+  await expect(page.getByRole("main").getByText(/^Saved/)).toBeVisible();
 
   const runs = page.getByRole("list", { name: "Past runs" });
   await expect(runs.getByRole("listitem")).toHaveCount(2);
@@ -86,9 +89,11 @@ test("a signed-in person creates, runs, edits, pauses and archives a search", as
     .last()
     .click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Past run" }),
+    page.getByRole("heading", { level: 1, name: /^Run from/ }),
   ).toBeVisible();
-  await expect(page.getByText(/Criteria used:/)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Criteria used" }),
+  ).toBeVisible();
   await expect(page.getByText(employerName).first()).toBeVisible();
   await page.goBack();
 
@@ -101,7 +106,7 @@ test("a signed-in person creates, runs, edits, pauses and archives a search", as
 
   await page.goto("/searches");
   const archived = page.locator("details", {
-    hasText: "Archived searches (1)",
+    hasText: "Archived (1)",
   });
   await expect(archived).toBeVisible();
   await expect(archived).not.toHaveAttribute("open", "");
@@ -151,7 +156,7 @@ test("a past run page has no WCAG AA violations or overflow at 320 px", async ({
   await createSearchForNewAccount(page, baseURL);
   await page.getByRole("link", { name: /View run/ }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Past run" }),
+    page.getByRole("heading", { level: 1, name: /^Run from/ }),
   ).toBeVisible();
 
   await expectAccessible(page);

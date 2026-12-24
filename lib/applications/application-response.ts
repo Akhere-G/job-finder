@@ -22,6 +22,18 @@ export function toListedApplicationResponse({
   closedAt,
   title,
   company,
+  location,
+  salary,
+  applyUrl,
+  lastCheckedAt,
 }: ListedApplication) {
-  return { ...toApplicationResponse(application, closedAt), title, company };
+  return {
+    ...toApplicationResponse(application, closedAt),
+    title,
+    company,
+    location,
+    salary,
+    applyUrl,
+    lastCheckedAt: lastCheckedAt.toISOString(),
+  };
 }

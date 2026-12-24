@@ -7,14 +7,23 @@
   --surface: #fffcf5;
   --muted: #5f5546;
   --border: #8c8069;
-  --divider: #d9cfbb;
+  --divider: #e3d9c4;
+  --divider-strong: #d9cfbb;
   --primary: #f6c34c;
   --primary-hover: #eab136;
+  --primary-soft: #fbe7b0;
+  --primary-wash: #fdf3d8;
   --primary-border: #917023;
   --accent: #e5ead9;
   --secondary: var(--accent);
+  --sage: #cfe0cc;
+  --sage-ink: #25492f;
   --focus: #28583d;
   --error: #922821;
+  --error-wash: #f8e3e0;
+  --hill: #f3e5c3;
+  --hill2: #ecd9ad;
+  --skeleton: #efe7d4;
 }
 
 @theme inline {
@@ -22,11 +31,23 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-muted: var(--muted);
-  --color-divider: var(--divider);
+  --color-divider: var(--divider-strong);
+  --color-divider-soft: var(--divider);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-wash: var(--primary-wash);
+  --color-primary-border: var(--primary-border);
   --color-accent: var(--accent);
+  --color-sage: var(--sage);
+  --color-sage-ink: var(--sage-ink);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-error-wash: var(--error-wash);
+  --color-hill: var(--hill);
+  --color-hill2: var(--hill2);
+  --color-skeleton: var(--skeleton);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--foreground);
   --color-muted-foreground: var(--muted);
@@ -34,6 +55,14 @@
   --color-input: var(--border);
   --color-ring: var(--focus);
   --color-destructive: var(--error);
+  --text-display: 3.75rem;
+  --text-display--line-height: 1;
+  --text-title: 2.25rem;
+  --text-title--line-height: 1.15;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.25;
+  --text-row-title: 1.25rem;
+  --text-row-title--line-height: 1.25;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -42,21 +71,25 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 @layer components {
   .site-content {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-8;
   }
 }
 
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
 
-#main-content:focus-visible {
-  outline-offset: -3px;
+  #main-content:focus-visible {
+    outline-offset: -3px;
+  }
 }
 
 .skip-link {

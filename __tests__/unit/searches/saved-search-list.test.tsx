@@ -26,6 +26,7 @@ function listed(overrides: Partial<ListedSearch> = {}): ListedSearch {
     id: SEARCH_ID,
     name: SEARCH_NAME,
     status: "active",
+    alertsEnabled: false,
     criteria,
     latestRun: {
       status: "complete",
@@ -40,8 +41,8 @@ function listed(overrides: Partial<ListedSearch> = {}): ListedSearch {
 afterEach(cleanup);
 
 describe("saved search list", () => {
-  it("shows each search's name, criteria, status, last run and result count", () => {
-    render(<SavedSearchList searches={[listed()]} />);
+  it("shows each search's name, criteria, status, digest, last run and match count", () => {
+    render(<SavedSearchList searches={[listed({ alertsEnabled: true })]} />);
 
     const card = screen.getByRole("listitem");
     expect(
@@ -52,9 +53,15 @@ describe("saved search list", () => {
     expect(card.textContent).toContain("Backend Engineer");
     expect(card.textContent).toContain("Hybrid");
     expect(card.textContent).toContain("Active");
-    expect(card.textContent).toContain("12 results");
+    expect(card.textContent).toContain("Email digest on");
+    expect(card.textContent).toContain("Top 12 matches");
     expect(card.querySelector(`time[datetime="${COMPLETED_AT}"]`)).toBeTruthy();
     expect(within(card).getByRole("button", { name: /Run now/ })).toBeTruthy();
+    expect(
+      within(card)
+        .getByRole("link", { name: `Open ${SEARCH_NAME}` })
+        .getAttribute("href"),
+    ).toBe(`/searches/${SEARCH_ID}`);
   });
 
   it("says when a search has not run yet and labels paused searches", () => {
@@ -102,9 +109,7 @@ describe("saved search list", () => {
       />,
     );
 
-    const section = screen
-      .getByText("Archived searches (1)")
-      .closest("details");
+    const section = screen.getByText("Archived (1)").closest("details");
     expect(section?.hasAttribute("open")).toBe(false);
     expect(
       within(section as HTMLElement).getByRole("link", { name: "Old search" }),

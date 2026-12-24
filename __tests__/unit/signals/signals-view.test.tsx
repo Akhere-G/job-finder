@@ -25,6 +25,10 @@ function search(overrides: Partial<SignalsSearch> = {}): SignalsSearch {
         jobId: JOB_ID,
         title: "Platform Engineer",
         employerName: "Acme",
+        location: "London, UK",
+        workMode: "hybrid",
+        salary: null,
+        applyUrl: "https://job-boards.greenhouse.io/acme/jobs/1",
         fitSummary: "Title matches backend engineer",
         isNew: true,
       },
@@ -40,9 +44,14 @@ describe("signals view", () => {
   it("labels an unopened match New and drops the label once it is opened", () => {
     render(<SignalsView searches={[search()]} />);
 
-    expect(screen.getByText("1 new match")).toBeTruthy();
+    expect(screen.getByText("1 new")).toBeTruthy();
     expect(screen.getByText("New")).toBeTruthy();
-    const link = screen.getByRole("link", { name: /Platform Engineer/ });
+    expect(
+      screen
+        .getByRole("link", { name: /Apply on the employer/ })
+        .getAttribute("href"),
+    ).toBe("https://job-boards.greenhouse.io/acme/jobs/1");
+    const link = screen.getByRole("link", { name: /View job/ });
     expect(link.getAttribute("href")).toBe(`/jobs/${JOB_ID}`);
 
     fireEvent.click(link);
@@ -52,6 +61,7 @@ describe("signals view", () => {
       jobId: JOB_ID,
     });
     expect(screen.queryByText("New")).toBeNull();
+    expect(screen.getByText("0 new")).toBeTruthy();
   });
 
   it("says all caught up only when there were matches and every one was opened", () => {
@@ -61,16 +71,16 @@ describe("signals view", () => {
     render(<SignalsView searches={[seen]} />);
 
     expect(
-      screen.getByText(
-        "You're all caught up. Your next scheduled check starts tomorrow.",
-      ),
+      screen.getByRole("heading", { name: "You're all caught up." }),
     ).toBeTruthy();
   });
 
   it("shows no new matches yet, never caught up, when no search has matches", () => {
     render(<SignalsView searches={[search({ matches: [] })]} />);
 
-    expect(screen.getByText("No new matches yet.")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "No new matches yet." }),
+    ).toBeTruthy();
     expect(screen.queryByText(/all caught up/)).toBeNull();
   });
 
@@ -94,6 +104,18 @@ describe("signals view", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("Platform Engineer")).toBeTruthy();
+  });
+
+  it("says today's run didn't finish when nothing is new and the newest run failed", () => {
+    render(
+      <SignalsView
+        searches={[search({ newestRunStatus: "failed", matches: [] })]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Today's run didn't finish." }),
+    ).toBeTruthy();
   });
 
   it("says when a search has not finished its first run", () => {
