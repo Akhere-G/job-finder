@@ -10,6 +10,9 @@ import {
 } from "@/db/schema";
 import type { SearchRun } from "@/db/search-run-schema";
 import type { Database } from "@/db/types";
+import { publishedSalaryRange } from "@/lib/ats/salary";
+import { toApiWorkMode } from "@/lib/domain/work-mode";
+import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import { isUuid } from "@/lib/searches/saved-search-queries";
 import { fitSummaryFor } from "@/lib/searches/run-results";
 
@@ -18,6 +21,10 @@ export type MatchKey = { searchRunId: string; jobId: string };
 export type SignalMatch = MatchKey & {
   title: string;
   employerName: string;
+  location: string | null;
+  workMode: ReturnType<typeof toApiWorkMode>;
+  salary: ReturnType<typeof publishedSalaryRange>;
+  applyUrl: string | null;
   fitSummary: string;
   isNew: boolean;
 };
@@ -71,6 +78,15 @@ async function listCurrentMatches(
       jobId: jobs.id,
       title: jobs.title,
       employerName: employers.name,
+      employerWebsiteUrl: employers.websiteUrl,
+      location: jobs.locationText,
+      workMode: jobs.workMode,
+      salaryMin: jobs.salaryMin,
+      salaryMax: jobs.salaryMax,
+      salaryCurrency: jobs.salaryCurrency,
+      salaryPeriod: jobs.salaryPeriod,
+      applyUrl: jobs.applyUrl,
+      externalSource: jobs.externalSource,
       reasons: jobMatches.reasons,
       seenAt: jobMatches.seenAt,
     })
@@ -116,6 +132,15 @@ export async function loadSignals(
         jobId: match.jobId,
         title: match.title,
         employerName: match.employerName,
+        location: match.location,
+        workMode: toApiWorkMode(match.workMode),
+        salary: publishedSalaryRange(match),
+        applyUrl:
+          approvedApplyUrl(
+            match.applyUrl,
+            match.externalSource,
+            match.employerWebsiteUrl,
+          ) ?? null,
         fitSummary: fitSummaryFor(match.reasons),
         isNew: match.seenAt === null,
       });

@@ -19,6 +19,7 @@ export type JobRowProps = {
   featured?: boolean;
   badge?: ReactNode;
   saveControl?: ReactNode;
+  onOpen?: () => void;
 };
 
 const ROW_CLASS = "grid gap-2.5 border-t border-divider px-4 py-4.5";
@@ -39,6 +40,7 @@ export function JobRow({
   featured = false,
   badge,
   saveControl,
+  onOpen,
 }: JobRowProps) {
   return (
     <li className={cn(ROW_CLASS, featured && FEATURED_CLASS)}>
@@ -53,6 +55,7 @@ export function JobRow({
             <Link
               href={href}
               prefetch={false}
+              onClick={onOpen}
               className="no-underline hover:underline"
             >
               {title}
@@ -78,6 +81,7 @@ export function JobRow({
         <Link
           href={href}
           prefetch={false}
+          onClick={onOpen}
           className="inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-primary-border decoration-2 underline-offset-4"
         >
           View job
