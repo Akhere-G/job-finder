@@ -128,6 +128,30 @@ describe("/api/saved-searches/:searchId", () => {
       expect(await findRunsOf(search.id)).toEqual([]);
     });
 
+    it("turns a search's email alerts off and on without changing its criteria version or creating a run", async () => {
+      const search = await createOwnedSearch(kit.users.userA.id);
+
+      const off = await success(
+        await patch(search.id, { alertsEnabled: false }),
+        200,
+        patchedSchema,
+      );
+      expect(off.savedSearch).toMatchObject({
+        alertsEnabled: false,
+        criteriaVersion: 1,
+      });
+      expect(off.searchRun).toBeNull();
+      expect((await findSavedSearch(search.id))?.alertsEnabled).toBe(false);
+
+      const on = await success(
+        await patch(search.id, { alertsEnabled: true }),
+        200,
+        patchedSchema,
+      );
+      expect(on.savedSearch.alertsEnabled).toBe(true);
+      expect(await findRunsOf(search.id)).toEqual([]);
+    });
+
     it("pauses a search without changing its criteria version or creating a run", async () => {
       const search = await createOwnedSearch(kit.users.userA.id);
 

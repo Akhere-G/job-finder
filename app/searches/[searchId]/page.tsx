@@ -6,6 +6,7 @@ import { RunProgress } from "@/components/searches/RunProgress";
 import { RunResults } from "@/components/searches/RunResults";
 import { SavedSearchActions } from "@/components/searches/SavedSearchActions";
 import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
+import SearchAlertsSwitch from "@/components/searches/SearchAlertsSwitch";
 import { db } from "@/db/client";
 import { requireUser } from "@/lib/auth/session";
 import { criteriaToSearchValues } from "@/lib/search/search-query";
@@ -53,6 +54,14 @@ async function SavedSearchPage({ params }: PageProps<"/searches/[searchId]">) {
         name={savedSearch.name}
         status={savedSearch.status}
       />
+      {!isArchived && (
+        <div className="mt-4">
+          <SearchAlertsSwitch
+            searchId={savedSearch.id}
+            initialEnabled={savedSearch.alertsEnabled}
+          />
+        </div>
+      )}
       <div className="mt-8 grid gap-4">
         <h2 className="text-2xl leading-tight font-bold">Latest results</h2>
         <RunResults

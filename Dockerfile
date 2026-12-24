@@ -18,6 +18,7 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build \
     UPSTASH_REDIS_REST_URL=https://example.invalid \
     UPSTASH_REDIS_REST_TOKEN=build-placeholder \
     BETTER_AUTH_SECRET=build-placeholder-better-auth-secret \
+    UNSUBSCRIBE_SECRET=build-placeholder-unsubscribe-secret-key \
     BETTER_AUTH_URL=https://example.invalid \
     GOOGLE_CLIENT_ID=build-placeholder \
     GOOGLE_CLIENT_SECRET=build-placeholder \

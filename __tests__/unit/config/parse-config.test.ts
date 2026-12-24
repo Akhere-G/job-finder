@@ -12,6 +12,7 @@ const VALID_GOOGLE_CLIENT_ID = "google-client-id.apps.example";
 const VALID_GOOGLE_CLIENT_SECRET = "google-client-secret-value";
 const VALID_RESEND_API_KEY = "re_valid_resend_api_key";
 const VALID_EMAIL_FROM = "BuzzScout <hello@buzzscout.example>";
+const VALID_UNSUBSCRIBE_SECRET = "u".repeat(40);
 const VALID_QUEUE_URL =
   "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-search-run-requests";
 const VALID_DISPATCH_ROLE_ARN =
@@ -34,6 +35,7 @@ const REQUIRED_KEYS = [
   "GOOGLE_CLIENT_SECRET",
   "RESEND_API_KEY",
   "EMAIL_FROM",
+  "UNSUBSCRIBE_SECRET",
 ] as const;
 
 function validEnv(): Record<string, string> {
@@ -48,6 +50,7 @@ function validEnv(): Record<string, string> {
     GOOGLE_CLIENT_SECRET: VALID_GOOGLE_CLIENT_SECRET,
     RESEND_API_KEY: VALID_RESEND_API_KEY,
     EMAIL_FROM: VALID_EMAIL_FROM,
+    UNSUBSCRIBE_SECRET: VALID_UNSUBSCRIBE_SECRET,
   };
 }
 
@@ -78,6 +81,7 @@ describe("parseConfig", () => {
       GOOGLE_CLIENT_SECRET: VALID_GOOGLE_CLIENT_SECRET,
       RESEND_API_KEY: VALID_RESEND_API_KEY,
       EMAIL_FROM: VALID_EMAIL_FROM,
+      UNSUBSCRIBE_SECRET: VALID_UNSUBSCRIBE_SECRET,
     });
   });
 
@@ -187,6 +191,7 @@ describe("parseConfig", () => {
     ["RATE_LIMIT_SECRET", "it is only whitespace", " ".repeat(32)],
     ["BETTER_AUTH_SECRET", "it is shorter than 32 characters", "a".repeat(31)],
     ["BETTER_AUTH_SECRET", "it is only whitespace", " ".repeat(32)],
+    ["UNSUBSCRIBE_SECRET", "it is shorter than 32 characters", "a".repeat(31)],
     ["BETTER_AUTH_URL", "it is not a URL", "not-a-url"],
     ["BETTER_AUTH_URL", "it is empty", ""],
     ["BETTER_AUTH_URL", "it uses the ftp scheme", "ftp://buzzscout.example"],

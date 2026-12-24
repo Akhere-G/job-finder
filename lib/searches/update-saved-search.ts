@@ -96,6 +96,7 @@ export async function updateSavedSearch(
     .set({
       name: change.name,
       status: change.status,
+      alertsEnabled: change.alertsEnabled,
       ...criteriaChange,
       updatedAt: now,
     })
