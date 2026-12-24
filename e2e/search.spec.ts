@@ -87,6 +87,9 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   );
   await editSearch.press("Enter");
   await expect(page).toHaveURL(/\/search\?/);
+  await expect(page.getByRole("form", { name: "Refine results" })).toHaveCount(
+    0,
+  );
   for (const token of ["Backend Engineer", "Platform Engineer", "typescript"]) {
     await expect(
       page.getByRole("button", { name: `Remove ${token}` }),
