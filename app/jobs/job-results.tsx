@@ -3,6 +3,10 @@ import { connection } from "next/server";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
 import { SaveToggle } from "@/app/saved/save-toggle";
+import {
+  CoverageLine,
+  CoverageLink,
+} from "@/components/catalogue/CoverageLine";
 import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 import { ResultsFocus } from "@/components/search/ResultsFocus";
 import { SortResultsForm } from "@/components/search/SortResultsForm";
@@ -183,8 +187,14 @@ export default async function JobResults({
   }
 
   const { results } = result.data;
-  const { resultCount, totalCount, hasMore, oldestCheckAt, partialCoverage } =
-    result.meta;
+  const {
+    resultCount,
+    totalCount,
+    hasMore,
+    employerCount,
+    oldestCheckAt,
+    partialCoverage,
+  } = result.meta;
   const capped = !hasMore && resultCount < totalCount;
   const applicationStates = await loadApplicationStatesAction(
     results.map((job) => job.jobId),
@@ -202,17 +212,16 @@ export default async function JobResults({
         <strong className="text-foreground">
           {countLine(resultCount, totalCount)}
         </strong>
-        {oldest && newest ? (
+        {oldest && newest && (
           <span>
             Jobs checked <CheckRange oldest={oldest} newest={newest} />
           </span>
-        ) : (
-          oldestCheckAt && (
-            <span>
-              Oldest catalogue check <JobTime value={oldestCheckAt} />
-            </span>
-          )
         )}
+        <CoverageLine
+          as="span"
+          employerCount={employerCount}
+          checkedAt={oldestCheckAt}
+        />
       </div>
       {partialCoverage && (
         <p className={noticeClass} role="status">
@@ -258,7 +267,14 @@ export default async function JobResults({
         </>
       ) : (
         <p className={noticeClass} role="status">
-          No roles meet all your criteria yet. Try broadening a filter.
+          No roles meet all your criteria yet.
+          {employerCount > 0 && (
+            <>
+              {" BuzzScout searches "}
+              <CoverageLink employerCount={employerCount} />.
+            </>
+          )}{" "}
+          Try broadening a filter.
         </p>
       )}
     </>

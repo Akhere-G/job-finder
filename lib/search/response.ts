@@ -48,6 +48,7 @@ export const searchResponseSchema = z.strictObject({
     sort: z.enum(SEARCH_SORTS),
     hasMore: z.boolean(),
     boardsChecked: count,
+    employerCount: count,
     partialCoverage: z.boolean(),
     oldestCheckAt: timestamp.nullable(),
     requestId,
