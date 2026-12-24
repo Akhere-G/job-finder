@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "How BuzzScout handles guest searches and browser-local saved jobs.",
+    "How BuzzScout handles searches, accounts, matching and email digests.",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           Privacy
         </h1>
         <p className="mt-3 text-muted">
-          Effective <time dateTime="2026-12-13">13 December 2026</time>
+          Effective <time dateTime="2026-12-24">24 December 2026</time>
         </p>
       </header>
 
@@ -53,6 +53,50 @@ export default function PrivacyPage() {
               </dd>
             </div>
             <div>
+              <dt className="font-semibold">Account and profile</dt>
+              <dd>
+                If you create an account we use your email address and sign-in
+                details to sign you in, verify your email and recover your
+                account, and your profile and saved searches to match vacancies
+                to your experience and preferences. We keep them until you
+                delete your account. Search results are kept for 90 days, with
+                the latest result of each search kept while that search exists.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Embeddings</dt>
+              <dd>
+                To compare jobs with your profile and searches we create an
+                embedding: a list of numbers that represents the meaning of some
+                text. For you, that text is your profile summary, skills and
+                years of experience, and your search criteria. Before it is sent
+                we remove your name as it appears on your account, email
+                addresses, links and phone numbers, and we never send account
+                credentials or CV files. Please keep other personal details out
+                of your profile summary. We keep embeddings until the text
+                changes or you delete your account.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Email digests</dt>
+              <dd>
+                Email digests are optional. Resend sends digests only to a
+                verified email address that has opted in, at most one a day for
+                each active search with email alerts on, listing only jobs you
+                have not been sent before. Digest history is kept for 90 days:
+                it records which jobs were included and whether the email was
+                sent, not the email itself.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Jobs</dt>
+              <dd>
+                Job details come from public employer job boards. A job&rsquo;s
+                description and embedding are cleared 90 days after the job
+                closes.
+              </dd>
+            </div>
+            <div>
               <dt className="font-semibold">Technical information</dt>
               <dd>
                 Google Cloud request logs help us diagnose faults and keep the
@@ -66,7 +110,7 @@ export default function PrivacyPage() {
           </dl>
           <p className="mt-4">
             Our lawful basis for running and securing the service is legitimate
-            interests.
+            interests. Our lawful basis for account features is contract.
           </p>
         </section>
 
@@ -76,8 +120,18 @@ export default function PrivacyPage() {
           </h2>
           <p>
             For the beta, Google Cloud hosts BuzzScout in Belgium and provides
-            request logging. Neon stores the public jobs catalogue in the UK.
-            Upstash holds the search rate-limit counters.
+            request logging. Neon stores the jobs catalogue and account data in
+            the UK. Upstash holds the rate-limit counters. Resend sends account
+            emails and digests. Where you use Google sign-in, Google processes
+            that sign-in under its privacy terms.
+          </p>
+          <p className="mt-3">
+            Amazon Web Services runs the daily matching and digest emails in the
+            London region. Its workflow history and queue messages only record
+            IDs, never your profile, criteria or email address. Amazon Bedrock
+            in the London region creates embeddings from job text and the
+            limited career text described above; it does not store that text or
+            use it to train models.
           </p>
           <p className="mt-3">
             If you follow a job’s apply link, the employer or job board handles
@@ -114,6 +168,13 @@ export default function PrivacyPage() {
               Information Commissioner’s Office
             </a>
             .
+          </p>
+          <p className="mt-3">
+            You can edit your profile, manage your searches and delete your
+            account in Settings. You can turn email digests off in Settings,
+            turn off email alerts for one search on its page, or use the
+            unsubscribe link in each email. Pausing or archiving a search stops
+            its digests.
           </p>
           <p className="mt-3">
             We update this notice when our use of your information changes.
