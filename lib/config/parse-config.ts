@@ -17,6 +17,8 @@ const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
 const SEARCH_RATE_LIMIT_PER_DAY = 200;
 const AUTH_RATE_LIMIT_PER_MINUTE = 60;
 const RUN_NOW_RATE_LIMIT_PER_HOUR = 10;
+const CV_IMPORT_RATE_LIMIT_PER_HOUR = 5;
+const CV_IMPORT_USER_RATE_LIMIT_PER_DAY = 20;
 const SECRET_MIN_LENGTH = 32;
 const DEFAULT_RATE_LIMIT_TRUSTED_HOPS = 1;
 const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
@@ -36,6 +38,8 @@ const FIXED_SETTINGS = {
   SEARCH_RATE_LIMIT_PER_DAY,
   AUTH_RATE_LIMIT_PER_MINUTE,
   RUN_NOW_RATE_LIMIT_PER_HOUR,
+  CV_IMPORT_RATE_LIMIT_PER_HOUR,
+  CV_IMPORT_USER_RATE_LIMIT_PER_DAY,
   EMBEDDING_DAILY_JOB_LIMIT,
   EMBEDDING_BATCH_SIZE,
   HYBRID_VECTOR_CANDIDATE_LIMIT,
@@ -70,6 +74,10 @@ const configSchema = z
       .trim()
       .regex(IAM_ROLE_ARN)
       .optional(),
+    CV_IMPORT_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
   })
   .superRefine((config, context) => {
     const hasQueue = config.SEARCH_RUN_QUEUE_URL !== undefined;
