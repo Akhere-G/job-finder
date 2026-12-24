@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountSavedJobs } from "@/app/saved/account-saved-jobs";
@@ -58,6 +59,28 @@ afterEach(() => {
 });
 
 describe("saved jobs in the account", () => {
+  it("groups closed roles after the open ones and lets each row set a status", () => {
+    render(
+      <AccountSavedJobs
+        initial={{
+          applications: [
+            savedItem(JOB_ID, TITLE, true),
+            savedItem(SECOND_JOB_ID, "Platform Engineer"),
+          ],
+          nextCursor: null,
+        }}
+      />,
+    );
+
+    const closed = screen.getByRole("region", { name: "Closed roles (1)" });
+    expect(within(closed).getByRole("link", { name: TITLE })).toBeTruthy();
+    expect(
+      screen.getByRole("combobox", {
+        name: `Application status for Platform Engineer at ${EMPLOYER}`,
+      }),
+    ).toBeTruthy();
+  });
+
   it("lists the saved jobs and labels a closed role", () => {
     render(
       <AccountSavedJobs

@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationTracker } from "@/components/applications/ApplicationTracker";
 import type { SavedApplication } from "@/components/applications/application-requests";
 import type { ApplicationStatus } from "@/lib/domain/application-transitions";
+import type { TrackedApplicationCounts } from "@/lib/domain/tracked-application-counts";
 import {
   COMPANY_ID,
   EMPLOYER,
@@ -26,6 +27,13 @@ import {
 const SECOND_JOB_ID = "10000000-0000-4000-8000-000000000003";
 const THIRD_JOB_ID = "10000000-0000-4000-8000-000000000004";
 const SECOND_TITLE = "Platform Engineer";
+const NO_COUNTS: TrackedApplicationCounts = {
+  all: 0,
+  not_applied: 0,
+  applied: 0,
+  user_withdrew: 0,
+  company_rejected: 0,
+};
 
 function item(
   jobId: string,
@@ -52,11 +60,19 @@ function page(items: SavedApplication[], nextCursor: string | null) {
 
 function renderTracker(
   items: SavedApplication[],
-  options: { status?: ApplicationStatus; nextCursor?: string | null } = {},
+  options: {
+    status?: ApplicationStatus;
+    nextCursor?: string | null;
+    counts?: TrackedApplicationCounts;
+  } = {},
 ) {
   return render(
     <ApplicationTracker
-      initial={{ applications: items, nextCursor: options.nextCursor ?? null }}
+      initial={{
+        applications: items,
+        nextCursor: options.nextCursor ?? null,
+        counts: options.counts ?? NO_COUNTS,
+      }}
       status={options.status}
     />,
   );
@@ -98,6 +114,40 @@ describe("application tracker", () => {
     expect((statusSelect(SECOND_TITLE) as HTMLSelectElement).value).toBe(
       "applied",
     );
+  });
+
+  it("shows a plain count on each filter and updates it when a status changes", async () => {
+    fetchMock.mockImplementation(async () => applicationSaved());
+    renderTracker([item(JOB_ID, TITLE)], {
+      counts: { ...NO_COUNTS, all: 1, not_applied: 1 },
+    });
+    const filters = screen.getByRole("navigation", {
+      name: "Filter by status",
+    });
+    const filterCount = (label: string) =>
+      within(filters).getByRole("link", { name: new RegExp(`^${label}`) })
+        .textContent;
+
+    expect(filterCount("All")).toBe("All 1");
+    expect(filterCount("Applied")).toBe("Applied 0");
+
+    fireEvent.change(statusSelect(TITLE), { target: { value: "applied" } });
+
+    await waitFor(() => expect(filterCount("Applied")).toBe("Applied 1"));
+    expect(filterCount("All")).toBe("All 1");
+  });
+
+  it("groups closed roles after the open ones", () => {
+    renderTracker([
+      item(JOB_ID, TITLE, { jobClosed: true }),
+      item(SECOND_JOB_ID, SECOND_TITLE),
+    ]);
+
+    const closed = screen.getByRole("region", { name: "Closed roles (1)" });
+    expect(within(closed).getByRole("link", { name: TITLE })).toBeTruthy();
+    expect(
+      within(closed).queryByRole("link", { name: SECOND_TITLE }),
+    ).toBeNull();
   });
 
   it("marks the jobs that are saved", () => {
