@@ -300,7 +300,7 @@ describe("search runs", () => {
           title: "Backend Engineer",
           description: "Build services in TypeScript.",
         },
-        { title: "Backend Engineer" },
+        { title: "Backend Engineer, Payments" },
         { title: "Pastry Chef" },
       ]);
       const { savedSearch, run } = await pendingRunOf();
@@ -334,8 +334,8 @@ describe("search runs", () => {
     it("keeps only the top 20 of the candidates", async () => {
       const candidates = Array.from(
         { length: MAX_LIMIT + EXCESS_JOBS },
-        () => ({
-          title: "Backend Engineer",
+        (_, index) => ({
+          title: `Backend Engineer ${index + 1}`,
         }),
       );
       await createReadyJobs(candidates);

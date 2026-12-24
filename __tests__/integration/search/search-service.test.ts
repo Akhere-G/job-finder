@@ -193,4 +193,54 @@ describe("search with seeded data", () => {
       },
     });
   });
+
+  it("shows one card per employer, title and location, keeping the newest and the older row", async () => {
+    const employer = await factory.employers.create();
+    const greenhouse = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const lever = await factory.employerBoards.create({
+      employerId: employer.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const posting = {
+      title: "Backend Engineer",
+      locationText: "London, UK",
+      workMode: "in_office" as const,
+    };
+    const older = await factory.jobs.create({
+      ...posting,
+      boardId: greenhouse.id,
+      firstSeenAt: FIRST_SEEN,
+    });
+    const newer = await factory.jobs.create({
+      ...posting,
+      boardId: lever.id,
+      title: "backend  engineer",
+      firstSeenAt: FRESH,
+    });
+    const elsewhere = await factory.jobs.create({
+      ...posting,
+      boardId: greenhouse.id,
+      locationText: "Manchester, UK",
+    });
+
+    const result = await search();
+
+    expect(
+      result.data.results.map(({ jobId, collapsedCount }) => ({
+        jobId,
+        collapsedCount,
+      })),
+    ).toEqual([
+      { jobId: newer.id, collapsedCount: 1 },
+      { jobId: elsewhere.id, collapsedCount: 0 },
+    ]);
+    const { loadJobDetail } = await import("@/lib/jobs/job-detail");
+    await expect(loadJobDetail(testDb, older.id)).resolves.toMatchObject({
+      firstSeenAt: FIRST_SEEN.toISOString(),
+      closed: false,
+    });
+  });
 });
