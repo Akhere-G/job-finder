@@ -40,7 +40,7 @@ function summarise(
     failed: 0,
     lease_lost: 0,
   };
-  for (const result of results.values()) {
+  for (const { result } of results.values()) {
     if (result === "refreshed") summary.refreshed += 1;
     else if (result === "failed") summary.failed += 1;
     else summary.lease_lost += 1;
@@ -59,8 +59,8 @@ export function createIngestionHandler(deps: IngestionDeps) {
         runtime.adapters,
         { now: runtime.now(), freshnessHours: BOARD_FRESHNESS_HOURS },
       );
-      for (const [boardId, outcome] of results) {
-        logger.info("board_refresh_result", { boardId, outcome });
+      for (const [boardId, { result }] of results) {
+        logger.info("board_refresh_result", { boardId, outcome: result });
       }
       const summary = summarise(results);
       logger.info("ingestion_completed", summary);

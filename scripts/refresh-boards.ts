@@ -24,10 +24,22 @@ async function refreshEveryStaleBoard(database: Database) {
     freshnessHours: BOARD_FRESHNESS_HOURS,
   });
   const counts: Record<string, number> = {};
-  for (const result of results.values()) {
-    counts[result] = (counts[result] ?? 0) + 1;
+  const totals = {
+    jobsUpserted: 0,
+    jobsClosed: 0,
+    jobsFiltered: 0,
+    jobsDeleted: 0,
+  };
+  for (const outcome of results.values()) {
+    counts[outcome.result] = (counts[outcome.result] ?? 0) + 1;
+    totals.jobsUpserted += outcome.jobsUpserted;
+    totals.jobsClosed += outcome.jobsClosed;
+    totals.jobsFiltered += outcome.jobsFiltered;
+    totals.jobsDeleted += outcome.jobsDeleted;
   }
-  console.log(JSON.stringify({ boardsClaimed: results.size, ...counts }));
+  console.log(
+    JSON.stringify({ boardsClaimed: results.size, ...counts, ...totals }),
+  );
 }
 
 async function main() {

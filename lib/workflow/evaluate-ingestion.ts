@@ -5,11 +5,15 @@ import { idSchema } from "./workflow-input";
 const PROVIDERS = providerEnum.enumValues;
 const HALF_OF_BOARDS_DIVISOR = 2;
 
+const jobCountSchema = z.number().int().nonnegative();
+
 const boardResultSchema = z.object({
   boardId: idSchema,
   outcome: z.enum(["refreshed", "skipped", "failed", "lease_lost"]),
-  jobsUpserted: z.number().int().nonnegative(),
-  jobsClosed: z.number().int().nonnegative(),
+  jobsUpserted: jobCountSchema,
+  jobsClosed: jobCountSchema,
+  jobsFiltered: jobCountSchema,
+  jobsDeleted: jobCountSchema,
 });
 
 const inputSchema = z.object({
@@ -21,6 +25,8 @@ export const ingestionEvaluationSchema = z.object({
   totalBoards: z.number().int().nonnegative(),
   failedBoards: z.number().int().nonnegative(),
   failedProviders: z.array(z.enum(PROVIDERS)),
+  jobsFiltered: jobCountSchema,
+  jobsDeleted: jobCountSchema,
 });
 
 export type IngestionEvaluation = z.infer<typeof ingestionEvaluationSchema>;
@@ -36,12 +42,18 @@ export function evaluateIngestion(input: unknown): IngestionEvaluation {
 
   let totalBoards = 0;
   let failedBoards = 0;
+  let jobsFiltered = 0;
+  let jobsDeleted = 0;
   const failedProviders: IngestionEvaluation["failedProviders"] = [];
   PROVIDERS.forEach((provider, index) => {
     const providerResults = results[index];
     const providerFailures = countFailed(providerResults);
     totalBoards += providerResults.length;
     failedBoards += providerFailures;
+    for (const result of providerResults) {
+      jobsFiltered += result.jobsFiltered;
+      jobsDeleted += result.jobsDeleted;
+    }
     if (
       providerResults.length > 0 &&
       providerFailures === providerResults.length
@@ -58,6 +70,8 @@ export function evaluateIngestion(input: unknown): IngestionEvaluation {
     totalBoards,
     failedBoards,
     failedProviders,
+    jobsFiltered,
+    jobsDeleted,
   };
   if (majorOutage) {
     console.error(

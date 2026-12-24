@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { DrizzleQueryError } from "drizzle-orm";
+import { DatabaseError } from "pg";
 import type { Database } from "@/db/types";
 import { databaseUnavailableResponse } from "@/lib/api/database-unavailable";
 import { toFieldDetails } from "@/lib/api/field-details";
@@ -27,6 +29,8 @@ import {
 
 const OK = 200;
 const CREATED = 201;
+const FOREIGN_KEY_VIOLATION = "23503";
+const APPLICATION_JOB_FOREIGN_KEY = "applications_job_id_jobs_id_fkey";
 
 export type ApplicationRouteDeps = {
   db: Database;
@@ -38,6 +42,16 @@ export type ApplicationRouteDeps = {
 type ApplicationRouteContext = { params: Promise<{ jobId: string }> };
 
 class JobNotFoundError extends Error {}
+
+function isJobGone(error: unknown): boolean {
+  if (error instanceof JobNotFoundError) return true;
+  return (
+    error instanceof DrizzleQueryError &&
+    error.cause instanceof DatabaseError &&
+    error.cause.code === FOREIGN_KEY_VIOLATION &&
+    error.cause.constraint === APPLICATION_JOB_FOREIGN_KEY
+  );
+}
 
 export function createApplicationsListHandler({
   db,
@@ -115,7 +129,7 @@ export function createApplicationHandlers(deps: ApplicationRouteDeps) {
         requestId,
       );
     } catch (error) {
-      if (error instanceof JobNotFoundError) {
+      if (isJobGone(error)) {
         return errorResponse("JOB_NOT_FOUND", requestId);
       }
       return databaseUnavailableResponse(error, requestId);
