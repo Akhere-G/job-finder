@@ -98,6 +98,7 @@ describe("signals", () => {
         searchRunId: openMatch.searchRunId,
         jobId: open.id,
         title: "Platform Engineer",
+        applyUrl: expect.stringMatching(/^https:\/\//),
         isNew: true,
       }),
       expect.objectContaining({

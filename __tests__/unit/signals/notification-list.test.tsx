@@ -84,7 +84,9 @@ describe("notification list", () => {
   it("explains how to get digests when there are none", () => {
     render(<NotificationList notifications={[]} />);
 
-    expect(screen.getByText("No digests yet.")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "No notifications yet." }),
+    ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Settings" }).getAttribute("href"),
     ).toBe("/settings");
