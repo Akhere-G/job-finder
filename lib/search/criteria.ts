@@ -2,10 +2,10 @@ import * as z from "zod";
 import { UK_LOCATION_KEYS } from "@/lib/domain/uk-locations";
 
 export const MAX_ROLES = 5;
-const MAX_ROLE_LENGTH = 60;
-const MAX_SKILLS = 15;
-const MAX_SKILL_LENGTH = 40;
-const MAX_YEARS_EXPERIENCE = 50;
+export const MAX_ROLE_LENGTH = 60;
+export const MAX_SKILLS = 15;
+export const MAX_SKILL_LENGTH = 40;
+export const MAX_YEARS_EXPERIENCE = 50;
 const MIN_LIMIT = 10;
 export const MAX_LIMIT = 20;
 export const SEARCH_SENIORITIES = [

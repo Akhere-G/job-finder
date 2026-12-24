@@ -230,6 +230,18 @@ describe("parseConfig", () => {
     },
   );
 
+  it("reads an optional CV Bedrock role and rejects one that is not a role ARN", () => {
+    const roleArn =
+      "arn:aws:iam::123456789012:role/buzzscout-production-web-cv-extraction";
+    expect(
+      parseConfig({ ...validEnv(), CV_BEDROCK_ROLE_ARN: roleArn }),
+    ).toHaveProperty("CV_BEDROCK_ROLE_ARN", roleArn);
+    expect(parseConfig(validEnv()).CV_BEDROCK_ROLE_ARN).toBeUndefined();
+    expect(
+      configErrorMessage({ ...validEnv(), CV_BEDROCK_ROLE_ARN: "not-an-arn" }),
+    ).toContain("CV_BEDROCK_ROLE_ARN");
+  });
+
   it("fixes the CV import rate limits so the environment cannot raise them", () => {
     expect(
       parseConfig({

@@ -11,6 +11,7 @@ import {
   buildSearchEmbeddingText,
   hashEmbeddingText,
 } from "./embedding-text";
+import { knownNamesFor } from "./redact-contact-details";
 
 type Database = NodePgDatabase<typeof relations>;
 
@@ -40,11 +41,6 @@ type EmbeddingTarget = {
   store(vector: number[]): Promise<void>;
 };
 
-type Account = { name: string; email: string };
-
-const EMAIL_SEPARATOR = "@";
-const WHITESPACE = /\s+/;
-
 function isEmbeddedFor(target: EmbeddingTarget): boolean {
   const { stored, hash } = target;
   return (
@@ -53,14 +49,6 @@ function isEmbeddedFor(target: EmbeddingTarget): boolean {
     stored.embeddedInputHash === hash &&
     stored.embeddingModel === EMBEDDING_MODEL_ID
   );
-}
-
-function knownNamesOf({ name, email }: Account): string[] {
-  const fullName = name.trim();
-  const nameParts =
-    fullName === "" ? [] : [fullName, ...fullName.split(WHITESPACE)];
-  const localPart = email.split(EMAIL_SEPARATOR)[0];
-  return [...nameParts, email, localPart];
 }
 
 function embeddingWrite(
@@ -206,7 +194,7 @@ export async function ensureQueryEmbeddings(
 ): Promise<void> {
   const owner = await readSearchOwner(deps.db, run.savedSearchId);
   if (!owner) return;
-  const knownNames = knownNamesOf(owner);
+  const knownNames = knownNamesFor(owner);
 
   const candidates: (EmbeddingTarget | undefined)[] = [
     await profileTarget(deps, owner.userId, knownNames),

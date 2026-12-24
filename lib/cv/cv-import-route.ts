@@ -8,7 +8,12 @@ import {
   rateLimitedResponse,
   type ApiErrorCode,
 } from "@/lib/api/respond";
+import type { CvSuggestion } from "@/lib/domain/normalise-cv-suggestion";
 import type { CvImportAllowance } from "@/lib/rate-limit";
+import {
+  CvExtractionError,
+  type CvExtractionErrorCode,
+} from "./cv-extraction-error";
 import { MAX_CV_BYTES } from "./cv-limits";
 import { readCvText, type CvReadFailure } from "./read-cv-file";
 
@@ -26,10 +31,24 @@ const CV_FAILURE_CODES: Record<CvReadFailure, ApiErrorCode> = {
   unreadable: "CV_UNREADABLE",
 };
 
+const EXTRACTION_FAILURE_CODES: Record<CvExtractionErrorCode, ApiErrorCode> = {
+  throttled: "CV_EXTRACTION_UNAVAILABLE",
+  timeout: "CV_EXTRACTION_UNAVAILABLE",
+  unavailable: "CV_EXTRACTION_UNAVAILABLE",
+  rejected: "CV_EXTRACTION_FAILED",
+  invalid_output: "CV_EXTRACTION_FAILED",
+};
+
+export type CvImportUser = { id: string; knownNames: readonly string[] };
+
 export type CvImportRouteDeps = {
   enabled: boolean;
   trustedOrigin: string;
-  getUserId: () => Promise<string | null>;
+  getUser: () => Promise<CvImportUser | null>;
+  extractSuggestion: (
+    text: string,
+    knownNames: readonly string[],
+  ) => Promise<CvSuggestion>;
   checkLimit: (
     forwardedFor: string | null,
     userId: string | null,
@@ -102,6 +121,32 @@ async function readUpload(
   return { ok: true, file };
 }
 
+function logImportFailed(code: ApiErrorCode, requestId: string): void {
+  console.warn(JSON.stringify({ event: "cv_import_failed", requestId, code }));
+}
+
+function importFailed(code: ApiErrorCode, requestId: string): Response {
+  logImportFailed(code, requestId);
+  return errorResponse(code, requestId);
+}
+
+async function suggestFromText(
+  deps: CvImportRouteDeps,
+  text: string,
+  user: CvImportUser | null,
+  requestId: string,
+): Promise<CvSuggestion | ApiErrorCode> {
+  try {
+    return await deps.extractSuggestion(text, user?.knownNames ?? []);
+  } catch (error) {
+    if (error instanceof CvExtractionError) {
+      return EXTRACTION_FAILURE_CODES[error.code];
+    }
+    logApiFailure("CV_EXTRACTION_FAILED", requestId, error);
+    return "CV_EXTRACTION_FAILED";
+  }
+}
+
 async function importCv(
   deps: CvImportRouteDeps,
   request: Request,
@@ -112,9 +157,9 @@ async function importCv(
     return errorResponse("INVALID_ORIGIN", requestId);
   }
 
-  let userId: string | null;
+  let user: CvImportUser | null;
   try {
-    userId = await deps.getUserId();
+    user = await deps.getUser();
   } catch (error) {
     logApiFailure("DATABASE_UNAVAILABLE", requestId, error);
     return errorResponse("DATABASE_UNAVAILABLE", requestId);
@@ -122,7 +167,7 @@ async function importCv(
 
   const allowance = await deps.checkLimit(
     request.headers.get("x-forwarded-for"),
-    userId,
+    user?.id ?? null,
     requestId,
   );
   if (allowance.status === "invalid-client") {
@@ -138,14 +183,30 @@ async function importCv(
   const upload = await readUpload(request, requestId);
   if (!upload.ok) return upload.response;
 
+  const startedAt = performance.now();
   const result = await readCvText(
     new Uint8Array(await upload.file.arrayBuffer()),
   );
-  if (!result.ok)
-    return errorResponse(CV_FAILURE_CODES[result.code], requestId);
+  if (!result.ok) return importFailed(CV_FAILURE_CODES[result.code], requestId);
+
+  const suggestion = await suggestFromText(deps, result.text, user, requestId);
+  if (typeof suggestion === "string")
+    return importFailed(suggestion, requestId);
+
+  console.info(
+    JSON.stringify({
+      event: "cv_import_completed",
+      requestId,
+      fileType: result.fileType,
+      truncated: result.truncated,
+      roleCount: suggestion.roles.length,
+      skillCount: suggestion.skills.length,
+      durationMs: Math.round(performance.now() - startedAt),
+    }),
+  );
   return dataResponse(
     200,
-    { characterCount: result.text.length, truncated: result.truncated },
+    { suggestion: { ...suggestion, truncated: result.truncated } },
     requestId,
   );
 }
