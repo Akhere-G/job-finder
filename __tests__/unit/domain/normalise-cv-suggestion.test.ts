@@ -95,6 +95,24 @@ describe("normaliseCvSuggestion", () => {
     expect(suggestion.skills).toEqual(["Go"]);
   });
 
+  it("drops placeholder values a model writes instead of leaving a field empty", () => {
+    const suggestion = normaliseCvSuggestion(
+      extraction({
+        roles: [
+          { title: "Data Engineer", yearsExperience: 3 },
+          { title: "null", yearsExperience: null },
+          { title: "N/A", yearsExperience: null },
+        ],
+        skills: ["None", "SQL", "undefined"],
+      }),
+    );
+
+    expect(suggestion.roles).toEqual([
+      { title: "Data Engineer", yearsExperience: 3 },
+    ]);
+    expect(suggestion.skills).toEqual(["SQL"]);
+  });
+
   it("keeps dotted technology names that look like links", () => {
     const suggestion = normaliseCvSuggestion(
       extraction({ skills: ["Node.js/Express", "ASP.NET", "Next.js"] }),

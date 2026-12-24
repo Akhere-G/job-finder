@@ -30,6 +30,7 @@ export type CvSuggestion = {
 const NUL_CHARACTERS = /\u0000/g;
 const WHITESPACE_RUN = /\s+/g;
 const MIN_YEARS_EXPERIENCE = 0;
+const PLACEHOLDER_VALUES = new Set(["null", "none", "n/a", "undefined"]);
 
 function cleanValue(value: string, maxLength: number): string | null {
   const cleaned = value
@@ -37,6 +38,7 @@ function cleanValue(value: string, maxLength: number): string | null {
     .replace(WHITESPACE_RUN, " ")
     .trim();
   if (cleaned === "" || cleaned.length > maxLength) return null;
+  if (PLACEHOLDER_VALUES.has(cleaned.toLowerCase())) return null;
   if (redactContactDetails(cleaned, { knownNames: [] }) !== cleaned) {
     return null;
   }
