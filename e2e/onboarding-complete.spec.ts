@@ -6,20 +6,20 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { relations, savedSearches } from "../db/schema";
 import { employerName } from "./seed-database";
 
-const draftKey = "buzzscout:onboarding:v1";
+const draftKey = "buzzscout:onboarding:v2";
 const password = "correct-horse-battery";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MOBILE_WIDTH = 320;
 const searchPath = /\/searches\/[0-9a-f-]{36}$/;
 
 const repeatDraft = {
-  version: 1,
+  version: 2,
   step: 4,
   values: {
-    roles: ["Data Engineer"],
+    roles: [{ title: "Data Engineer", years: "3" }],
     location: "london",
     workMode: "hybrid",
-    yearsExperience: "3",
+    seniority: "",
     minSalary: "",
     salaryPeriod: "year",
     salaryCurrency: "GBP",
@@ -29,7 +29,7 @@ const repeatDraft = {
 
 const onboardingBody = {
   criteria: {
-    roles: ["Backend Engineer"],
+    roles: [{ title: "Backend Engineer" }],
     location: "london",
     workMode: "hybrid",
   },
@@ -50,8 +50,8 @@ async function addToken(page: Page, label: string, value: string) {
 
 async function answerOnboardingSteps(page: Page) {
   await page.goto("/onboarding");
-  await addToken(page, "Roles", "Backend Engineer");
-  await page.getByLabel("Years of experience (optional)").fill("4");
+  await page.getByLabel("Role 1", { exact: true }).fill("Backend Engineer");
+  await page.getByLabel("Years of experience for role 1").fill("4");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Location").selectOption("london");
   await page.getByLabel("Work mode").selectOption("hybrid");

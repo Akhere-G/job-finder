@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const draftKey = "buzzscout:onboarding:v1";
+const draftKey = "buzzscout:onboarding:v2";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MOBILE_WIDTH = 320;
 
@@ -11,8 +11,8 @@ async function addToken(page: Page, label: string, value: string) {
 }
 
 async function completeRoleStep(page: Page) {
-  await addToken(page, "Roles", "Backend Engineer");
-  await page.getByLabel("Years of experience (optional)").fill("4");
+  await page.getByLabel("Role 1", { exact: true }).fill("Backend Engineer");
+  await page.getByLabel("Years of experience for role 1").fill("4");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Step 2 of 4: Location")).toBeVisible();
 }
@@ -62,10 +62,10 @@ test("a guest answers the steps, reloads halfway and resumes where they left off
   await expect(page.getByLabel("Location")).toHaveValue("london");
   await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(
-    page.getByRole("button", { name: "Remove Backend Engineer" }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Years of experience (optional)")).toHaveValue(
+  await expect(page.getByLabel("Role 1", { exact: true })).toHaveValue(
+    "Backend Engineer",
+  );
+  await expect(page.getByLabel("Years of experience for role 1")).toHaveValue(
     "4",
   );
   await page.getByRole("button", { name: "Continue" }).click();
@@ -87,10 +87,10 @@ test("see jobs opens the results for the answers given", async ({ page }) => {
   await expect(page).toHaveURL(/\/jobs\?/);
   const query = new URL(page.url()).searchParams;
   expect(query.getAll("roles")).toEqual(["Backend Engineer"]);
+  expect(query.getAll("roleYears")).toEqual(["4"]);
   expect(Object.fromEntries(query)).toMatchObject({
     location: "london",
     workMode: "hybrid",
-    yearsExperience: "4",
     minSalary: "65000",
     salaryPeriod: "year",
     salaryCurrency: "GBP",
@@ -116,13 +116,12 @@ test("creating an account keeps the draft and carries the way back to the answer
     draftKey,
   );
   expect(JSON.parse(draft ?? "null")).toMatchObject({
-    version: 1,
+    version: 2,
     step: 4,
     values: {
-      roles: ["Backend Engineer"],
+      roles: [{ title: "Backend Engineer", years: "4" }],
       location: "london",
       workMode: "hybrid",
-      yearsExperience: "4",
       minSalary: "65000",
       skills: ["typescript"],
     },
@@ -137,9 +136,12 @@ test("discards a draft holding anything but criteria and starts at the first ste
     [
       draftKey,
       JSON.stringify({
-        version: 1,
+        version: 2,
         step: 3,
-        values: { roles: ["QA"], email: "ada@example.com" },
+        values: {
+          roles: [{ title: "QA", years: "" }],
+          email: "ada@example.com",
+        },
       }),
     ],
   );
