@@ -193,7 +193,7 @@ function ProfileFields({
         )}
       </FormField>
       {hasConflict && (
-        <Button type="button" variant="outline" onClick={onReload}>
+        <Button type="button" variant="secondary" onClick={onReload}>
           Reload
         </Button>
       )}
@@ -242,7 +242,7 @@ export default function ProfileForm() {
         >
           {LOAD_FAILED_MESSAGE}
         </p>
-        <Button type="button" variant="outline" onClick={() => void reload()}>
+        <Button type="button" variant="secondary" onClick={() => void reload()}>
           Try again
         </Button>
       </div>

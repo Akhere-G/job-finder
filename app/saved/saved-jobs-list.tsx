@@ -126,7 +126,7 @@ export function SavedJobsList() {
               <Button
                 ref={job.jobId === restoredId ? focusButton : undefined}
                 type="button"
-                variant="outline"
+                variant="secondary"
                 className="mt-3 sm:mt-0"
                 aria-label={`Remove ${job.title} at ${job.employerName}`}
                 onClick={() => remove(job)}
