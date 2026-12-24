@@ -62,6 +62,31 @@ describe("validateOnboardingStep", () => {
     ]);
   });
 
+  it("keys a role title error by the row the user sees, counting blank rows", () => {
+    expect(
+      validateOnboardingStep(1, {
+        ...valid,
+        roles: [
+          { title: "", years: "" },
+          { title: "", years: "5" },
+        ],
+      }),
+    ).toEqual({ "roles.1.title": "Enter a role." });
+  });
+
+  it("keys a role years error by the form's years field on the row the user sees", () => {
+    expect(
+      validateOnboardingStep(1, {
+        ...valid,
+        roles: [
+          { title: "A", years: "" },
+          { title: "", years: "" },
+          { title: "B", years: "x" },
+        ],
+      }),
+    ).toEqual({ "roles.2.years": "Enter a whole number from 0 to 50." });
+  });
+
   it("checks location and work mode on the location step", () => {
     expect(
       validateOnboardingStep(2, {

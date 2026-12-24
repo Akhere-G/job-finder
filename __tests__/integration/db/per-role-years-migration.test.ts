@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { savedSearches } from "../../../db/saved-search-schema";
@@ -10,17 +8,10 @@ import {
 } from "../../../lib/domain/canonicalise-criteria";
 import { criteriaHash } from "../../../lib/searches/criteria-hash";
 import { accountFactories } from "./account-factories";
-import {
-  emptyAuthTables,
-  emptyTables,
-  endConnection,
-  MIGRATIONS_FOLDER,
-  testDb,
-} from "./index";
+import { emptyAuthTables, emptyTables, endConnection, testDb } from "./index";
+import { runPerRoleYearsMigration } from "./per-role-years-migration-sql";
 import { insertRun } from "./search-run-fixtures";
 
-const MIGRATION_SUFFIX = "_per_role_years";
-const STATEMENT_BREAKPOINT = "--> statement-breakpoint";
 const UNRELATED_HASH = "f".repeat(64);
 
 type V1Criteria = {
@@ -89,31 +80,6 @@ function expectedCanonical(v1: V1Criteria) {
     salaryCurrency: v1.salaryCurrency ?? undefined,
     skills: v1.skills,
   });
-}
-
-function perRoleYearsMigrationSql(): string {
-  const folder = readdirSync(MIGRATIONS_FOLDER, { withFileTypes: true }).find(
-    (entry) => entry.isDirectory() && entry.name.endsWith(MIGRATION_SUFFIX),
-  );
-  if (!folder) {
-    throw new Error(
-      `No migration folder ending in ${MIGRATION_SUFFIX} under ${MIGRATIONS_FOLDER}`,
-    );
-  }
-  return readFileSync(
-    path.join(MIGRATIONS_FOLDER, folder.name, "migration.sql"),
-    "utf8",
-  );
-}
-
-async function runPerRoleYearsMigration(): Promise<void> {
-  const statements = perRoleYearsMigrationSql()
-    .split(STATEMENT_BREAKPOINT)
-    .map((statement) => statement.trim())
-    .filter((statement) => statement.length > 0);
-  for (const statement of statements) {
-    await testDb.$client.query(statement);
-  }
 }
 
 async function createV1Search(v1: V1Criteria, criteriaVersion = 1) {

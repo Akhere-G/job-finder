@@ -161,6 +161,38 @@ describe("onboarding draft store", () => {
     });
   });
 
+  it("discards both drafts when the version 2 draft is corrupt, so a later read finds none", () => {
+    localStorage.setItem(ONBOARDING_DRAFT_KEY, "{");
+    localStorage.setItem(
+      LEGACY_DRAFT_KEY,
+      JSON.stringify({ version: 1, step: 2, values: legacyValues }),
+    );
+
+    expect(readOnboardingDraft()).toEqual({ status: "ready", draft: null });
+    expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
+    expect(localStorage.getItem(LEGACY_DRAFT_KEY)).toBeNull();
+    expect(readOnboardingDraft()).toEqual({ status: "ready", draft: null });
+  });
+
+  it("returns the moved version 1 draft and keeps the version 1 key when saving version 2 fails", () => {
+    const legacy = JSON.stringify({
+      version: 1,
+      step: 3,
+      values: legacyValues,
+    });
+    localStorage.setItem(LEGACY_DRAFT_KEY, legacy);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    });
+
+    expect(readOnboardingDraft().draft?.values.roles).toEqual([
+      { title: "Data Engineer", years: "4" },
+      { title: "Analyst", years: "4" },
+    ]);
+    expect(localStorage.getItem(LEGACY_DRAFT_KEY)).toBe(legacy);
+    expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
+  });
+
   it("discards a corrupt version 1 draft and removes it from storage", () => {
     localStorage.setItem(LEGACY_DRAFT_KEY, "{");
 
