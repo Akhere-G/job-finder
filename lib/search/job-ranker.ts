@@ -1,5 +1,6 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
 import { escapeRegExp } from "@/lib/domain/escape-regexp";
+import { normaliseText } from "@/lib/domain/normalise-text";
 import { MAX_SCORE, MIN_SCORE } from "@/lib/domain/score-range";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
@@ -10,6 +11,7 @@ const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
 const EXPERIENCE_WEIGHT = 10;
+const LEVEL_WEIGHT = 10;
 const SALARY_WEIGHT = 10;
 const SKILL_WEIGHT = 5;
 const MAX_SKILL_WEIGHT = 20;
@@ -33,10 +35,6 @@ export type Rank = {
   reasons: string[];
   missingInformation: string[];
 };
-
-export function normaliseText(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase();
-}
 
 function containsPhrase(text: string, phrase: string): boolean {
   const escaped = escapeRegExp(phrase);
@@ -156,6 +154,10 @@ export function rankJob(
     missingInformation.push("Work mode not listed");
   } else if (job.workMode === toDatabaseWorkMode(criteria.workMode)) {
     addMatch(WORK_MODE_WEIGHT, "Matches your preferred work mode", "work mode");
+  }
+
+  if (criteria.seniority && job.seniority === criteria.seniority) {
+    addMatch(LEVEL_WEIGHT, "Title seniority matches your level", "level");
   }
 
   if (job.seniority === "unknown") {

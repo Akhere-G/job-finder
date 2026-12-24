@@ -46,4 +46,10 @@ describe("summariseCriteria", () => {
       "1 year of experience",
     );
   });
+
+  it("names the chosen level", () => {
+    expect(summariseCriteria(criteria({ seniority: "mid" }))).toContain(
+      "Mid-level",
+    );
+  });
 });

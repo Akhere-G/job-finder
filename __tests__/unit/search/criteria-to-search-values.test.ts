@@ -3,6 +3,8 @@ import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {
   criteriaToSearchValues,
   parseSearchValues,
+  readSearchValues,
+  searchHref,
 } from "@/lib/search/search-query";
 
 describe("criteriaToSearchValues", () => {
@@ -45,5 +47,25 @@ describe("criteriaToSearchValues", () => {
       minSalary: "",
       skills: [],
     });
+  });
+
+  it("carries a chosen level through form values and the results URL", () => {
+    const criteria = searchCriteriaSchema.parse({
+      roles: ["Backend Engineer"],
+      location: "london",
+      workMode: "hybrid",
+      seniority: "senior",
+    });
+
+    const values = criteriaToSearchValues(criteria);
+    const href = searchHref("/jobs", criteria);
+    const query = new URLSearchParams(href.split("?")[1]);
+
+    expect(values.seniority).toBe("senior");
+    expect(query.get("seniority")).toBe("senior");
+    expect(parseSearchValues(readSearchValues(query)).data).toEqual(criteria);
+    expect(
+      parseSearchValues({ ...values, seniority: "" }).data,
+    ).not.toHaveProperty("seniority");
   });
 });
