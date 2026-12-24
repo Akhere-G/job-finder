@@ -6,8 +6,8 @@ import {
   applyApplicationChange,
   type ApplicationChange,
   type ApplicationState,
-  type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
+import type { TrackedApplicationCounts } from "@/lib/domain/tracked-application-counts";
 import { isUuid } from "@/lib/searches/saved-search-queries";
 import {
   encodeApplicationCursor,
@@ -23,10 +23,6 @@ export type ApplicationWithJob = {
 export type ListedApplication = ApplicationWithJob & {
   title: string;
   company: { id: string; name: string };
-};
-
-export type TrackedApplicationCounts = Record<ApplicationStatus, number> & {
-  all: number;
 };
 
 export type ApplicationsPage = {
