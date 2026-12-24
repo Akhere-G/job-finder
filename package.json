@@ -26,6 +26,7 @@
     "db:reclassify-locations": "tsx --env-file=.env scripts/reclassify-locations.ts",
     "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
     "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts",
+    "evaluate:cv": "tsx --conditions=react-server scripts/evaluate-cv-extraction.ts",
     "build:workers": "tsx scripts/build-workers.ts"
   },
   "dependencies": {

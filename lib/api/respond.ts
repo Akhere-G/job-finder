@@ -81,6 +81,15 @@ export const API_ERRORS = {
     status: 429,
     message: "You have made too many requests. Try again later.",
   },
+  CV_EXTRACTION_FAILED: {
+    status: 502,
+    message:
+      "We couldn't turn your CV into search criteria. Enter them yourself instead.",
+  },
+  CV_EXTRACTION_UNAVAILABLE: {
+    status: 503,
+    message: "We couldn't read your CV right now. Try again in a few minutes.",
+  },
   RATE_LIMIT_UNAVAILABLE: {
     status: 503,
     message: "BuzzScout is temporarily unavailable. Try again.",

@@ -78,12 +78,16 @@ function capturedOutput(): string {
     .join("\n");
 }
 
+const SUGGESTION = { roles: [], skills: ["Go"] };
+
 function buildHandler(userId: string | null = null): Handler {
   return createCvImportHandler({
     enabled: true,
     trustedOrigin: TRUSTED_ORIGIN,
-    getUserId: async () => userId,
+    getUser: async () =>
+      userId ? { id: userId, knownNames: ["Alex Example"] } : null,
     checkLimit: async () => ({ status: "allowed" }),
+    extractSuggestion: async () => SUGGESTION,
   });
 }
 
@@ -171,14 +175,34 @@ describe("CV import privacy", () => {
     await expectNoLeak(responses);
   });
 
+  it("never logs CV text when extraction fails with the text in the error", async () => {
+    const handle = createCvImportHandler({
+      enabled: true,
+      trustedOrigin: TRUSTED_ORIGIN,
+      getUser: async () => null,
+      checkLimit: async () => ({ status: "allowed" }),
+      extractSuggestion: async (text) => {
+        throw new Error(`Model choked on ${text}`);
+      },
+    });
+
+    const response = await handle(
+      cvUploadRequest({ files: [fileEntry(readCvFixture("text-cv.pdf"))] }),
+    );
+
+    expect(response.status).toBe(502);
+    await expectNoLeak([response]);
+  });
+
   it("logs an unexpected failure without its message", async () => {
     const handle = createCvImportHandler({
       enabled: true,
       trustedOrigin: TRUSTED_ORIGIN,
-      getUserId: async () => {
+      getUser: async () => {
         throw new Error(`Session lookup failed for ${CANARY}`);
       },
       checkLimit: async () => ({ status: "allowed" }),
+      extractSuggestion: async () => SUGGESTION,
     });
 
     const response = await handle(cvUploadRequest());
