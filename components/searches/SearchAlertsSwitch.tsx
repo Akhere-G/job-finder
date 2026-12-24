@@ -23,7 +23,7 @@ export default function SearchAlertsSwitch({
 }: SearchAlertsSwitchProps) {
   return (
     <ConfirmedSwitch
-      label="Email alerts"
+      label="Email me new matches"
       hint={ALERTS_HINT}
       initialChecked={initialEnabled}
       confirmation={alertsConfirmation}

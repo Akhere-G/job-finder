@@ -42,3 +42,27 @@ export function summariseCriteria(criteria: SearchCriteria): string[] {
   }
   return parts;
 }
+
+export type CriteriaRow = { term: string; detail: string };
+
+export function describeCriteria(criteria: SearchCriteria): CriteriaRow[] {
+  const rows: CriteriaRow[] = [
+    { term: "Roles", detail: criteria.roles.map(roleLabel).join(", ") },
+    {
+      term: "Location",
+      detail: locationLabels[criteria.location] ?? criteria.location,
+    },
+  ];
+  if (criteria.workMode !== "unspecified") {
+    rows.push({ term: "Work mode", detail: workModeLabels[criteria.workMode] });
+  }
+  if (criteria.seniority) {
+    rows.push({ term: "Level", detail: seniorityLabels[criteria.seniority] });
+  }
+  const salary = salaryFloor(criteria);
+  if (salary) rows.push({ term: "Salary", detail: salary });
+  if (criteria.skills?.length) {
+    rows.push({ term: "Skills", detail: criteria.skills.join(", ") });
+  }
+  return rows;
+}

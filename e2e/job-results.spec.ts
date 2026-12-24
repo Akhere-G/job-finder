@@ -49,6 +49,7 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(
     results.getByText("Title matches Backend Engineer"),
   ).toBeVisible();
+  await page.getByText("Your search", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Edit search" })).toHaveAttribute(
     "href",
     /\/search\?roles=Backend\+Engineer/,
@@ -64,7 +65,7 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   expect(accessibility.violations).toEqual([]);
 
   const viewJob = results.getByRole("link", {
-    name: /View job for QA Engineer/,
+    name: /View job: QA Engineer/,
   });
   await viewJob.scrollIntoViewIfNeeded();
   const scrollPosition = await page.evaluate(() => window.scrollY);
@@ -73,7 +74,7 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await viewJob.focus();
   await viewJob.press("Enter");
 
-  await expect(page).toHaveURL(/\/jobs\/[\da-f-]{36}$/);
+  await expect(page).toHaveURL(/\/jobs\/[\da-f-]{36}\?/);
   await expect(
     page.getByRole("heading", { level: 1, name: "QA Engineer" }),
   ).toBeVisible();
@@ -109,7 +110,7 @@ test("job details have no WCAG AA violations or horizontal overflow at 320 px", 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(resultsPath);
   const detailPath = await page
-    .getByRole("link", { name: /View job for QA Engineer/ })
+    .getByRole("link", { name: /View job: QA Engineer/ })
     .getAttribute("href");
   if (!detailPath) throw new Error("The QA Engineer result has no detail URL.");
   await page.goto(detailPath);
@@ -147,7 +148,10 @@ for (const jobId of ["not-a-uuid", "00000000-0000-4000-8000-000000000099"]) {
     await page.goto(`/jobs/${jobId}`);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Job not found" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "We can't find that job.",
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Back to results" }),
@@ -160,7 +164,7 @@ test("shows more results, sorts from the first page and keeps both through reloa
 }) => {
   await page.goto(pagingPath);
   const results = page.getByRole("list", { name: "Ranked jobs" });
-  const cards = results.getByRole("heading", { level: 2 });
+  const cards = results.getByRole("heading", { level: 3 });
   const searchWait = { timeout: 15_000 };
   test.setTimeout(60_000);
 

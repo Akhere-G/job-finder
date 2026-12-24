@@ -1,7 +1,11 @@
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { Job } from "@/db/job-schema";
 import type { publishedSalaryRange } from "@/lib/ats/salary";
 import type { ApiWorkMode } from "@/lib/domain/work-mode";
+import type { SearchCriteria } from "@/lib/search/criteria";
+import { searchHref } from "@/lib/search/search-query";
 
 export const providerNames = {
   ashby: "Ashby",
@@ -70,29 +74,37 @@ export function ApplyLink({
   employerName: string;
 }) {
   return (
-    <a
-      className="inline-block min-h-11 rounded-lg border border-(--primary-border) bg-primary px-3 py-2 font-semibold hover:bg-primary-hover"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Apply on the employer&apos;s site
-      <span className="sr-only">
-        {" "}
-        for {title} at {employerName}
-      </span>
-      <span className="text-sm font-normal"> (opens in a new tab)</span>
-    </a>
+    <Button asChild variant="secondary">
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        Apply on the employer&apos;s site
+        <ExternalLink aria-hidden="true" />
+        <span className="sr-only">
+          {" "}
+          for {title} at {employerName} (opens in a new tab)
+        </span>
+      </a>
+    </Button>
   );
 }
 
-export function BackToResults() {
+export function BackToResults({
+  criteria,
+}: {
+  criteria: SearchCriteria | null;
+}) {
   return (
     <Link
-      className="inline-flex min-h-11 items-center underline underline-offset-4"
-      href="/jobs"
+      className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+      href={criteria ? searchHref("/jobs", criteria) : "/jobs"}
     >
-      Back to results
+      {criteria ? (
+        <>
+          <span aria-hidden="true">←&nbsp;</span>Back to {criteria.roles[0]}{" "}
+          results
+        </>
+      ) : (
+        "Back to results"
+      )}
     </Link>
   );
 }

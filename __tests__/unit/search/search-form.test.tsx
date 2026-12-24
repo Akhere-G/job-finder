@@ -46,6 +46,21 @@ describe("SearchForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("summarises the fields to fix, links to each and moves focus to the summary", async () => {
+    render(<SearchForm />);
+    change("Years of experience (optional)", "eighty");
+    submit();
+
+    const summary = await screen.findByRole("alert");
+    await waitFor(() => expect(document.activeElement).toBe(summary));
+    expect(summary.textContent).toContain("Fix 2 fields to see jobs:");
+    expect(
+      screen
+        .getByRole("link", { name: /^Roles — Enter at least one role\./ })
+        .getAttribute("href"),
+    ).toBe("#roles");
+  });
+
   it("preserves entered values when shared role, experience and salary limits fail", async () => {
     render(<SearchForm />);
     const longRole = "a".repeat(61);

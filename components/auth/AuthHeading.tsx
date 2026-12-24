@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { AUTH_LEDE_CLASS, AUTH_TITLE_CLASS } from "./AuthPage";
 
 export default function AuthHeading({
   title,
@@ -11,14 +12,10 @@ export default function AuthHeading({
 }) {
   return (
     <>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className={`${lede ? "mb-3" : "mb-7"} text-4xl leading-tight font-bold tracking-tight`}
-      >
+      <h1 ref={headingRef} tabIndex={-1} className={AUTH_TITLE_CLASS}>
         {title}
       </h1>
-      {lede && <p className="mb-7 text-muted">{lede}</p>}
+      {lede && <p className={AUTH_LEDE_CLASS}>{lede}</p>}
     </>
   );
 }
