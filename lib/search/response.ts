@@ -1,6 +1,8 @@
 import { providerEnum, salaryPeriodEnum } from "@/db/enums";
 import * as z from "zod";
+import { SEARCH_MAX_PAGES } from "@/lib/config/parse-config";
 import { MAX_LIMIT } from "./criteria";
+import { SEARCH_SORTS } from "./result-view";
 import { MAX_REASONS } from "./job-ranker";
 
 const salarySchema = z
@@ -36,9 +38,15 @@ const count = z.number().int().nonnegative();
 const requestId = z.string().min(1);
 
 export const searchResponseSchema = z.strictObject({
-  data: z.strictObject({ results: z.array(searchJobSchema).max(MAX_LIMIT) }),
+  data: z.strictObject({
+    results: z.array(searchJobSchema).max(MAX_LIMIT * SEARCH_MAX_PAGES),
+  }),
   meta: z.strictObject({
     resultCount: count,
+    totalCount: count,
+    page: z.number().int().min(1).max(SEARCH_MAX_PAGES),
+    sort: z.enum(SEARCH_SORTS),
+    hasMore: z.boolean(),
     boardsChecked: count,
     partialCoverage: z.boolean(),
     oldestCheckAt: timestamp.nullable(),

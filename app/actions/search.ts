@@ -1,5 +1,10 @@
 import { db } from "@/db/client";
+import type * as z from "zod";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
+import {
+  DEFAULT_RESULT_VIEW,
+  resultViewSchema,
+} from "@/lib/search/result-view";
 import {
   searchActionResultSchema,
   type SearchActionResult,
@@ -28,24 +33,43 @@ function searchFailure(
   };
 }
 
-export async function searchJobsAction(
-  input: unknown,
-): Promise<SearchActionResult> {
-  const requestId = crypto.randomUUID();
-  const criteria = searchCriteriaSchema.safeParse(input);
-  if (!criteria.success) {
-    const details = criteria.error.issues.map((issue) => ({
-      field: issue.path.join(".") || "body",
+function fieldDetails(issues: readonly z.core.$ZodIssue[], prefix?: string) {
+  return issues.map((issue) => {
+    const path = prefix ? [prefix, ...issue.path] : issue.path;
+    return {
+      field: path.join(".") || "body",
       message:
         issue.code === "unrecognized_keys"
           ? "Remove unrecognised fields."
           : issue.message,
-    }));
-    return searchFailure(requestId, "INVALID_FIELD", details);
+    };
+  });
+}
+
+export async function searchJobsAction(
+  input: unknown,
+  viewInput: unknown = DEFAULT_RESULT_VIEW,
+): Promise<SearchActionResult> {
+  const requestId = crypto.randomUUID();
+  const criteria = searchCriteriaSchema.safeParse(input);
+  if (!criteria.success) {
+    return searchFailure(
+      requestId,
+      "INVALID_FIELD",
+      fieldDetails(criteria.error.issues),
+    );
+  }
+  const view = resultViewSchema.safeParse(viewInput);
+  if (!view.success) {
+    return searchFailure(
+      requestId,
+      "INVALID_FIELD",
+      fieldDetails(view.error.issues, "view"),
+    );
   }
 
   try {
-    const { data, meta } = await runSearch(db, criteria.data, {
+    const { data, meta } = await runSearch(db, criteria.data, view.data, {
       now: () => new Date(),
     });
     return searchActionResultSchema.parse({
