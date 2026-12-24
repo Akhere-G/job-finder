@@ -89,31 +89,31 @@ describe("job results", () => {
     const { container } = render(await JobResults({ criteria }));
 
     expect(searchJobsAction).toHaveBeenCalledWith(criteria);
-    expect(screen.getByText("2 results")).toBeTruthy();
-    expect(screen.getByText(/Jobs checked between/).textContent).toContain(
-      "6 Dec 2026",
-    );
+    expect(screen.getByText("2 matches")).toBeTruthy();
     expect(
       Array.from(
-        screen.getAllByRole("heading", { level: 2 }),
+        screen.getAllByRole("heading", { level: 3 }),
         (h) => h.textContent,
       ),
     ).toEqual(["Backend Engineer", "Platform Engineer"]);
+    expect(screen.getAllByText("Best match")).toHaveLength(1);
+    const chips = screen.getAllByRole("list", { name: "Why it fits" })[0];
+    expect(
+      Array.from(chips.querySelectorAll("li"), (li) => li.textContent),
+    ).toEqual(job.reasons);
     for (const copy of [
       "Acme Engineering",
       "London, UK",
       "Hybrid",
       "£52,000–£65,000 per year",
       job.fitSummary,
-      job.reasons[0],
-      job.missingInformation[0],
-      "Ashby",
       "Location not stated",
       "Work mode not listed",
       "Salary not listed",
     ]) {
       expect(screen.getAllByText(copy).length).toBeGreaterThan(0);
     }
+    expect(screen.getAllByText(/Source: Ashby/).length).toBe(2);
     for (const timestamp of [firstSeenAt, lastCheckedAt, laterCheckAt]) {
       expect(
         container.querySelector(`time[datetime="${timestamp}"]`),
@@ -156,10 +156,8 @@ describe("job results", () => {
 
     render(await JobResults({ criteria }));
 
-    const status = screen.getByRole("combobox", {
-      name: `Application status for ${job.title} at ${job.company.name}`,
-    });
-    expect(status instanceof HTMLSelectElement && status.value).toBe("applied");
+    expect(screen.getByText("Applied")).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
     expect(
       screen
         .getByRole("button", {
@@ -193,16 +191,20 @@ describe("job results", () => {
     expect(container.querySelector("time")).toBeNull();
   });
 
-  it("announces a completed search with no results", async () => {
+  it("suggests how to widen a search with no results", async () => {
     respond([]);
 
     render(await JobResults({ criteria }));
 
     expect(
-      screen.getByText(
-        "No roles meet all your criteria yet. Try broadening a filter.",
-      ),
+      screen.getByRole("heading", {
+        name: "No roles meet all your criteria yet.",
+      }),
     ).toBeTruthy();
+    expect(screen.getByText("Try widening one thing at a time:")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Edit search" }).getAttribute("href"),
+    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
   });
 
   it("offers a retry for an error without exposing backend details", async () => {
@@ -214,12 +216,15 @@ describe("job results", () => {
 
     render(await JobResults({ criteria }));
 
-    expect(
-      screen.getByText("We couldn't load results. Try again."),
-    ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "We couldn't load results just now. Your search is still here.",
+    );
     expect(screen.queryByText(/private diagnostic/)).toBeNull();
     expect(
       screen.getByRole("link", { name: "Try again" }).getAttribute("href"),
     ).toBe("/jobs?roles=Backend+Engineer&location=london&workMode=hybrid");
+    expect(
+      screen.getByRole("link", { name: "Edit search" }).getAttribute("href"),
+    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
   });
 });
