@@ -5,6 +5,8 @@ import {
   closedJobId,
   employerName,
   jobDescription,
+  pagingJobCount,
+  pagingTitle,
   postingUrl,
 } from "./seed-database";
 
@@ -14,6 +16,11 @@ const resultsQuery = new URLSearchParams({
   workMode: "hybrid",
 });
 const resultsPath = `/jobs?${resultsQuery}`;
+const pagingPath = `/jobs?${new URLSearchParams({
+  roles: pagingTitle,
+  location: "london",
+  workMode: "remote",
+})}`;
 
 test.beforeEach(() => {
   test.skip(
@@ -147,3 +154,58 @@ for (const jobId of ["not-a-uuid", "00000000-0000-4000-8000-000000000099"]) {
     ).toHaveAttribute("href", "/jobs");
   });
 }
+
+test("shows more results, sorts from the first page and keeps both through reload and back", async ({
+  page,
+}) => {
+  await page.goto(pagingPath);
+  const results = page.getByRole("list", { name: "Ranked jobs" });
+  const cards = results.getByRole("heading", { level: 2 });
+  const searchWait = { timeout: 15_000 };
+  test.setTimeout(60_000);
+
+  await expect(cards).toHaveCount(20, searchWait);
+  await expect(
+    page.getByText(`Top 20 of ${pagingJobCount} matches`),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Show more results" }).click();
+
+  await expect(page).toHaveURL(/[?&]page=2/, searchWait);
+  await expect(cards).toHaveCount(pagingJobCount, searchWait);
+  await expect(page.locator("#result-20")).toBeFocused();
+  await expect(page.getByText(`${pagingJobCount} matches`)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Show more results" }),
+  ).toHaveCount(0);
+
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("salary");
+  await expect(page).toHaveURL(/[?&]sort=salary/, searchWait);
+  await expect(page).not.toHaveURL(/[?&]page=/);
+  await expect(cards).toHaveCount(20, searchWait);
+  await expect(cards.first()).toHaveText(`${pagingTitle} ${pagingJobCount}`);
+
+  await page.getByRole("link", { name: "Show more results" }).click();
+  await expect(cards).toHaveCount(pagingJobCount, searchWait);
+  await page.reload();
+  await expect(page).toHaveURL(/sort=salary.*page=2|page=2.*sort=salary/);
+  await expect(cards).toHaveCount(pagingJobCount, searchWait);
+  await expect(cards.first()).toHaveText(`${pagingTitle} ${pagingJobCount}`);
+
+  await page.goBack();
+  await expect(page).not.toHaveURL(/[?&]page=/);
+  await expect(cards).toHaveCount(20, searchWait);
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue(
+    "salary",
+  );
+
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.locator("html").evaluate((html) => html.scrollWidth),
+    ).toBe(width);
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(accessibility.violations).toEqual([]);
+  }
+});
