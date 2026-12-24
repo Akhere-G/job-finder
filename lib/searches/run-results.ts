@@ -9,6 +9,7 @@ import {
 import type { SearchRun } from "@/db/search-run-schema";
 import type { Database } from "@/db/types";
 import { publishedSalaryRange } from "@/lib/ats/salary";
+import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import { toApiWorkMode } from "@/lib/domain/work-mode";
 
 const NO_CONFIRMED_MATCHES = "No confirmed matches for your search criteria";
@@ -29,6 +30,7 @@ async function readResultRows(
       title: jobs.title,
       companyId: employers.id,
       companyName: employers.name,
+      companyWebsiteUrl: employers.websiteUrl,
       location: jobs.locationText,
       workMode: jobs.workMode,
       salaryMin: jobs.salaryMin,
@@ -38,6 +40,9 @@ async function readResultRows(
       reasons: jobMatches.reasons,
       missingInformation: jobMatches.missingInformation,
       closedAt: jobs.closedAt,
+      applyUrl: jobs.applyUrl,
+      externalSource: jobs.externalSource,
+      lastSeenAt: jobs.lastSeenAt,
       application: {
         status: applications.status,
         reviewState: applications.reviewState,
@@ -77,6 +82,15 @@ export async function listRunResults(
     reasons: row.reasons,
     missingInformation: row.missingInformation,
     jobClosed: row.closedAt !== null,
+    applyUrl:
+      row.closedAt === null
+        ? (approvedApplyUrl(
+            row.applyUrl,
+            row.externalSource,
+            row.companyWebsiteUrl,
+          ) ?? null)
+        : null,
+    lastCheckedAt: row.lastSeenAt,
     application: row.application,
   }));
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHero } from "@/components/ui/page-hero";
 import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
 import { requireUser } from "@/lib/auth/session";
 import {
@@ -28,13 +29,16 @@ async function NewSearch({ searchParams }: PageProps<"/searches/new">) {
 
 export default function NewSearchPage(props: PageProps<"/searches/new">) {
   return (
-    <div className="site-content max-w-168 py-8 sm:py-12">
-      <h1 className="mb-6 text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-        New saved search
-      </h1>
-      <Suspense fallback={<p role="status">Loading…</p>}>
-        <NewSearch {...props} />
-      </Suspense>
+    <div className="site-content pb-8">
+      <PageHero
+        title="New saved search"
+        lede="Name it, set the criteria, and we’ll run it straight away."
+      />
+      <div className="max-w-3xl">
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <NewSearch {...props} />
+        </Suspense>
+      </div>
     </div>
   );
 }
