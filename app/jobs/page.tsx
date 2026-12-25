@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 type JobsQuery = Awaited<PageProps<"/jobs">["searchParams"]>;
 
@@ -13,6 +14,15 @@ function toQueryString(query: JobsQuery) {
   return text ? `?${text}` : "";
 }
 
-export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
+async function RedirectToSearch({ searchParams }: PageProps<"/jobs">) {
   redirect(`/search${toQueryString(await searchParams)}`);
+  return null;
+}
+
+export default function JobsPage(props: PageProps<"/jobs">) {
+  return (
+    <Suspense fallback={null}>
+      <RedirectToSearch {...props} />
+    </Suspense>
+  );
 }
