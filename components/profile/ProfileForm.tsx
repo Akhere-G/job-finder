@@ -29,6 +29,7 @@ import { loadHomeTownOptions, type HomeTownOption } from "./home-town-options";
 import ProjectList from "./ProjectList";
 import { toFormFieldErrors, type FormFieldError } from "./profile-field-errors";
 import {
+  homeTownLabel,
   NO_DISTANCE,
   toFormValues,
   toProfileRequest,
@@ -68,6 +69,13 @@ function useHomeTownOptions() {
 
 function useProfileFormContext() {
   return useFormContext<ProfileValues>();
+}
+
+function savedHomeTownOption(profile: StoredProfile | null) {
+  if (!profile?.homeTown) return [];
+  return [
+    { key: profile.homeTown.key, label: homeTownLabel(profile.homeTown) },
+  ];
 }
 
 function lookupIn(options: readonly HomeTownOption[]) {
@@ -236,6 +244,9 @@ export default function ProfileForm({
     initial?.version ?? NO_PROFILE_VERSION,
   );
   const [summary] = useState(initial?.summary ?? null);
+  const [savedHomeTown, setSavedHomeTown] = useState(
+    savedHomeTownOption(initial),
+  );
   const [isBusy, setIsBusy] = useState(false);
   const [problems, setProblems] = useState<FormFieldError[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -282,11 +293,12 @@ export default function ProfileForm({
       toProfileRequest(form.getValues(), {
         summary,
         expectedVersion: version,
-        lookupHomeTown: lookupIn(homeTowns),
+        lookupHomeTown: lookupIn([...savedHomeTown, ...homeTowns]),
       }),
     );
     if (outcome.kind === "saved") {
       setVersion(outcome.profile.version);
+      setSavedHomeTown(savedHomeTownOption(outcome.profile));
       form.reset(toFormValues(outcome.profile));
       setSavedMessage(SAVED_MESSAGE);
     } else if (outcome.kind === "conflict") {
