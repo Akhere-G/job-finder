@@ -24,9 +24,9 @@ function parseArgs(args: string[]): { folder: string; modelId?: string } {
   const modelIndex = args.indexOf(MODEL_FLAG);
   const modelId = modelIndex === -1 ? undefined : args[modelIndex + 1];
   if (modelIndex !== -1 && !modelId) throw new Error(USAGE_MESSAGE);
+  const flagged = modelIndex === -1 ? [] : [modelIndex, modelIndex + 1];
   const folder = args.find(
-    (arg, index) =>
-      index !== modelIndex && index !== modelIndex + 1 && !arg.startsWith("--"),
+    (arg, index) => !flagged.includes(index) && !arg.startsWith("--"),
   );
   if (!folder) throw new Error(USAGE_MESSAGE);
   return { folder, modelId };

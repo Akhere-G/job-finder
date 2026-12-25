@@ -62,7 +62,7 @@ run "the_cv_extraction_role_can_only_invoke_the_one_in_region_model" {
     condition = (
       length(jsondecode(aws_iam_role_policy.cv_extraction[0].policy).Statement) == 1 &&
       jsondecode(aws_iam_role_policy.cv_extraction[0].policy).Statement[0].Action == ["bedrock:InvokeModel"] &&
-      jsondecode(aws_iam_role_policy.cv_extraction[0].policy).Statement[0].Resource == ["arn:aws:bedrock:eu-west-2::foundation-model/anthropic.claude-haiku-5-5"]
+      jsondecode(aws_iam_role_policy.cv_extraction[0].policy).Statement[0].Resource == ["arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-micro-v1:0"]
     )
     error_message = "The role may only invoke the CV model in eu-west-2."
   }
@@ -75,7 +75,7 @@ run "cv_extraction_errors_and_token_use_raise_alarms" {
     condition = (
       aws_cloudwatch_metric_alarm.cv_extraction_client_errors.namespace == "AWS/Bedrock" &&
       aws_cloudwatch_metric_alarm.cv_extraction_client_errors.metric_name == "InvocationClientErrors" &&
-      aws_cloudwatch_metric_alarm.cv_extraction_client_errors.dimensions.ModelId == "anthropic.claude-haiku-5-5"
+      aws_cloudwatch_metric_alarm.cv_extraction_client_errors.dimensions.ModelId == "amazon.nova-micro-v1:0"
     )
     error_message = "Client errors on the CV model must raise an alarm."
   }
