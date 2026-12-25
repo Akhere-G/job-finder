@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Card } from "@/components/ui/card";
-import { Hills } from "@/components/ui/hills";
 import { SectionRow } from "@/components/ui/section-row";
 
 afterEach(() => {
@@ -45,15 +44,5 @@ describe("Card", () => {
     );
 
     expect(screen.getByText("Backend Engineer")).toBeTruthy();
-  });
-});
-
-describe("Hills", () => {
-  it("is hidden from assistive technology and holds no content", () => {
-    const { container } = render(<Hills />);
-
-    const hills = container.firstElementChild;
-    expect(hills?.getAttribute("aria-hidden")).toBe("true");
-    expect(hills?.textContent).toBe("");
   });
 });
