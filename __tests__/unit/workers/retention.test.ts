@@ -16,6 +16,9 @@ describe("retention worker", () => {
       jobsCleared: 2,
       searchRunsDeleted: 5,
       notificationsDeleted: 1,
+      jobInsightsDeleted: 3,
+      dailyMatchesDeleted: 4,
+      matchRunsDeleted: 2,
     };
     const task = vi.fn<typeof applyRetention>(async () => counts);
     const fake = createFakeLogger();

@@ -1,8 +1,12 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  applications,
+  dailyMatches,
+  jobInsights,
   jobMatches,
   jobs,
+  matchRuns,
   notificationDeliveries,
   notifications,
   searchRuns,
@@ -25,6 +29,45 @@ const OLD = new Date(NOW.getTime() - 91 * DAY_MS);
 const RECENT = new Date(NOW.getTime() - 89 * DAY_MS);
 const EMBEDDING = Array.from({ length: 1024 }, () => 0.01);
 const HASH = "a".repeat(64);
+const accounts = accountFactories(testDb);
+
+async function createMatchRun(userId: string, runDate: string, at: Date) {
+  const [run] = await testDb
+    .insert(matchRuns)
+    .values({ userId, runDate, profileVersion: 1, requestedAt: at })
+    .returning();
+  if (!run) throw new Error("Expected a match run.");
+  return run;
+}
+
+async function insertDailyMatch(
+  run: { id: string; userId: string; runDate: string },
+  jobId: string,
+  at: Date,
+) {
+  await testDb.insert(dailyMatches).values({
+    userId: run.userId,
+    jobId,
+    matchRunId: run.id,
+    matchedOn: run.runDate,
+    score: 72,
+    verdict: "strong_match",
+    scoringVersion: "rules-v3",
+    createdAt: at,
+  });
+}
+
+async function remainingMatchJobIds() {
+  const rows = await testDb
+    .select({ jobId: dailyMatches.jobId })
+    .from(dailyMatches);
+  return rows.map(({ jobId }) => jobId).toSorted();
+}
+
+async function remainingMatchRunIds() {
+  const rows = await testDb.select({ id: matchRuns.id }).from(matchRuns);
+  return rows.map(({ id }) => id).toSorted();
+}
 
 function embedded(at: Date) {
   return {
@@ -158,5 +201,81 @@ describe("applyRetention", () => {
     expect(deliveries).toEqual([{ id: recent.id }]);
     expect(result.notificationsDeleted).toBe(1);
     expect((await jobRow(job.id))?.title).toBe("Backend Engineer");
+  });
+
+  it("deletes daily matches older than 90 days unless the person tracks the job, then match runs left with none", async () => {
+    const board = await createFreshBoard();
+    const user = await accounts.users.create();
+    const [untracked, saved, dismissed, alone, recentJob] = await Promise.all([
+      createJob(board.id),
+      createJob(board.id),
+      createJob(board.id),
+      createJob(board.id),
+      createJob(board.id),
+    ]);
+    const oldRun = await createMatchRun(user.id, "2026-09-20", OLD);
+    const emptiedRun = await createMatchRun(
+      user.id,
+      "2026-09-19",
+      new Date(OLD.getTime() - DAY_MS),
+    );
+    const recentRun = await createMatchRun(user.id, "2026-09-26", RECENT);
+    await insertDailyMatch(oldRun, untracked.id, OLD);
+    await insertDailyMatch(oldRun, saved.id, OLD);
+    await insertDailyMatch(oldRun, dismissed.id, OLD);
+    await insertDailyMatch(emptiedRun, alone.id, OLD);
+    await insertDailyMatch(recentRun, recentJob.id, RECENT);
+    await testDb.insert(applications).values([
+      {
+        userId: user.id,
+        jobId: saved.id,
+        status: "saved",
+        statusChangedAt: OLD,
+      },
+      {
+        userId: user.id,
+        jobId: dismissed.id,
+        reviewState: "dismissed",
+        statusChangedAt: OLD,
+      },
+    ]);
+
+    const result = await applyRetention({ db: testDb, now: () => NOW });
+
+    expect(await remainingMatchJobIds()).toEqual(
+      [saved.id, recentJob.id].toSorted(),
+    );
+    expect(await remainingMatchRunIds()).toEqual(
+      [oldRun.id, recentRun.id].toSorted(),
+    );
+    expect(result.dailyMatchesDeleted).toBe(3);
+    expect(result.matchRunsDeleted).toBe(1);
+    const tracked = await testDb
+      .select({ jobId: applications.jobId })
+      .from(applications);
+    expect(tracked).toHaveLength(2);
+  });
+
+  it("deletes the insights of jobs closed more than 90 days ago", async () => {
+    const board = await createFreshBoard();
+    const longClosed = await createJob(board.id, { closedAt: OLD });
+    const recentlyClosed = await createJob(board.id, { closedAt: RECENT });
+    await testDb.insert(jobInsights).values(
+      [longClosed, recentlyClosed].map((job) => ({
+        jobId: job.id,
+        inputHash: HASH,
+        extractor: "rules" as const,
+        extractedAt: OLD,
+        requirements: ["Five years of Go"],
+      })),
+    );
+
+    const result = await applyRetention({ db: testDb, now: () => NOW });
+
+    const remaining = await testDb
+      .select({ jobId: jobInsights.jobId })
+      .from(jobInsights);
+    expect(remaining).toEqual([{ jobId: recentlyClosed.id }]);
+    expect(result.jobInsightsDeleted).toBe(1);
   });
 });
