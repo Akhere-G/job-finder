@@ -19,11 +19,11 @@ const BANDS: readonly {
   { seniority: "lead", min: 8, max: NO_MAX_YEARS },
 ];
 
-function bandIndexOf(seniority: KnownSeniority): number {
+export function bandIndexOf(seniority: KnownSeniority): number {
   return BANDS.findIndex((band) => band.seniority === seniority);
 }
 
-function userBandIndex(years: number): number {
+export function userBandIndex(years: number): number {
   return BANDS.findLastIndex((band) => years >= band.min);
 }
 

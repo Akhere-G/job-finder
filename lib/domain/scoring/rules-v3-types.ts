@@ -1,0 +1,58 @@
+import type { Seniority } from "../classify-seniority";
+import type { MATCH_VERDICTS } from "../daily-match-limits";
+import type { DatedExperience } from "../profile-years";
+import type { DatabaseWorkMode } from "../work-mode";
+import type { ScorableJob } from "./scoring-types";
+
+export type ScoringProfile = {
+  targetRoles: readonly string[];
+  minimumPay: number | null;
+  payCurrency: string | null;
+  payPeriod: "year" | "day" | null;
+  homeTownKey: string | null;
+  maxDistanceMiles: number | null;
+  workModes: readonly Exclude<DatabaseWorkMode, "unspecified">[];
+  experiences: readonly (DatedExperience & { skills: readonly string[] })[];
+  projects: readonly { skills: readonly string[] }[];
+  extraSkills: readonly string[];
+};
+
+export type JobInsightsForScoring = {
+  requiredSkills: readonly string[];
+  niceToHaveSkills: readonly string[];
+  minYearsRequired: number | null;
+  seniorityHint: Seniority | null;
+};
+
+export type ScorableJobV3 = ScorableJob & {
+  jobLocationKeys: readonly string[];
+};
+
+export type MatchVerdict = (typeof MATCH_VERDICTS)[number];
+
+export type BadgeTone = "sage" | "red" | "grey";
+
+export type MatchBadge = { label: string; tone: BadgeTone };
+
+export type RankedBadge = MatchBadge & { rank: number };
+
+export type MatchGate =
+  "seniority" | "years_asked" | "pay" | "distance" | "location_scope";
+
+export type FeatureResult = {
+  points: number;
+  badges?: RankedBadge[];
+  reason?: string;
+  watchOut?: string;
+  gate?: MatchGate;
+};
+
+export type JobAssessment = {
+  score: number;
+  verdict: MatchVerdict;
+  badges: MatchBadge[];
+  reasons: string[];
+  watchOut: string[];
+  gates: MatchGate[];
+  dailyMatchEligible: boolean;
+};
