@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { salaryLabel } from "@/app/jobs/job-presentation";
+import { useEffect, useState } from "react";
+import { JobTime, salaryLabel } from "@/app/jobs/job-presentation";
+import { JobRow } from "@/components/jobs/JobRow";
+import type { ActionsMenuItem } from "@/components/ui/actions-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { PageCard } from "@/components/ui/page-card";
+import { RowList } from "@/components/ui/row-list";
+import { StateBlock } from "@/components/ui/state-block";
+import { UndoToast } from "@/components/ui/toast";
 import {
   NOT_FOR_ME_FILTER,
   trackerHref,
@@ -13,6 +18,7 @@ import {
 } from "@/lib/applications/tracker-filter";
 import {
   APPLICATION_STATUSES,
+  type ApplicationChange,
   type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
 import {
@@ -20,26 +26,38 @@ import {
   updateTrackedCounts,
 } from "@/lib/domain/tracked-application-counts";
 import { ApplicationStatusSelect } from "./ApplicationStatusSelect";
-import { ClosedRolesGroup } from "./ClosedRolesGroup";
 import {
   APPLICATION_STATUS_LABELS,
   NOT_FOR_ME_LABEL,
 } from "./application-labels";
 import {
   loadTrackedApplications,
+  saveApplicationChange,
   type SavedApplication,
   type SavedApplicationsPage,
 } from "./application-requests";
+
+const TOAST_MS = 6000;
 
 type ApplicationTrackerProps = {
   initial: SavedApplicationsPage & { counts: TrackedApplicationCounts };
   filter?: TrackerFilter;
 };
 
-type StatusChange = (
-  item: SavedApplication,
-  next: ApplicationStatus | null,
-) => void;
+type Removal = {
+  item: SavedApplication;
+  after: SavedApplication;
+  index: number;
+  restore: ApplicationChange;
+  message: string;
+};
+
+type RemoveAction = {
+  label: string;
+  change: ApplicationChange;
+  restore: ApplicationChange;
+  done: string;
+};
 
 function filterLabel(filter: TrackerFilter): string {
   return filter === NOT_FOR_ME_FILTER
@@ -47,9 +65,51 @@ function filterLabel(filter: TrackerFilter): string {
     : APPLICATION_STATUS_LABELS[filter];
 }
 
-const CELL = "block sm:table-cell sm:border-b sm:border-divider sm:px-2";
+function removeAction(
+  item: SavedApplication,
+  filter: TrackerFilter | undefined,
+): RemoveAction {
+  if (filter === NOT_FOR_ME_FILTER) {
+    return {
+      label: "Show in my jobs again",
+      change: { reviewState: "opened" },
+      restore: { reviewState: "dismissed" },
+      done: `${item.title} moved out of Not for me.`,
+    };
+  }
+  const saved = item.status === "saved";
+  return {
+    label: saved ? "Unsave" : "Remove from Applications",
+    change: { status: null },
+    restore: { status: item.status },
+    done: saved
+      ? `${item.title} unsaved.`
+      : `${item.title} removed from Applications.`,
+  };
+}
 
-function StatusFilter({
+function applyChange(
+  item: SavedApplication,
+  change: ApplicationChange,
+): SavedApplication {
+  return {
+    ...item,
+    status: change.status === undefined ? item.status : change.status,
+    reviewState: change.reviewState ?? item.reviewState,
+  };
+}
+
+function insertAt(
+  items: SavedApplication[],
+  item: SavedApplication,
+  index: number,
+): SavedApplication[] {
+  const restored = [...items];
+  restored.splice(Math.min(index, restored.length), 0, item);
+  return restored;
+}
+
+function StatusChips({
   filter,
   counts,
 }: {
@@ -58,27 +118,31 @@ function StatusFilter({
 }) {
   const options: { label: string; value?: TrackerFilter; count: number }[] = [
     { label: "All", count: counts.all },
-    ...APPLICATION_STATUSES.map((value) => ({
+  ];
+  for (const value of APPLICATION_STATUSES) {
+    options.push({
       label: APPLICATION_STATUS_LABELS[value],
       value,
       count: counts[value],
-    })),
-    {
+    });
+  }
+  if (counts.dismissed > 0 || filter === NOT_FOR_ME_FILTER) {
+    options.push({
       label: NOT_FOR_ME_LABEL,
       value: NOT_FOR_ME_FILTER,
       count: counts.dismissed,
-    },
-  ];
+    });
+  }
 
   return (
-    <nav aria-label="Filter by status" className="mb-4.5">
-      <ul className="flex flex-wrap gap-2">
+    <nav aria-label="Filter by status" className="-mx-1 mb-4 overflow-x-auto">
+      <ul className="flex w-max gap-2 px-1 pb-1">
         {options.map(({ label, value, count }) => (
           <li key={label}>
             <Link
               href={trackerHref(value)}
               aria-current={value === filter ? "page" : undefined}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold aria-[current=page]:border-primary-soft aria-[current=page]:bg-primary-soft aria-[current=page]:font-extrabold"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-divider bg-surface px-3.5 text-sm font-semibold whitespace-nowrap no-underline hover:border-primary-border aria-[current=page]:border-primary-border aria-[current=page]:bg-primary-soft aria-[current=page]:font-extrabold"
             >
               {label} <span className="text-muted">{count}</span>
             </Link>
@@ -90,133 +154,88 @@ function StatusFilter({
 }
 
 function EmptyTracker({ filter }: { filter?: TrackerFilter }) {
-  return (
-    <EmptyState
-      title={
-        filter
-          ? `No jobs marked ${filterLabel(filter)}.`
-          : "No tracked jobs yet."
-      }
-      actions={
-        filter ? (
+  if (filter) {
+    return (
+      <StateBlock
+        title={`No jobs marked ${filterLabel(filter)}.`}
+        actions={
           <Button asChild variant="secondary">
             <Link href={trackerHref()}>Show all tracked jobs</Link>
           </Button>
-        ) : (
-          <Button asChild>
-            <Link href="/search">Search jobs</Link>
-          </Button>
-        )
+        }
+      />
+    );
+  }
+  return (
+    <StateBlock
+      title="Nothing tracked yet"
+      actions={
+        <Button asChild>
+          <Link href="/search">Search jobs</Link>
+        </Button>
       }
     >
-      {!filter && (
-        <p className="text-muted">
-          Save a role or set its status to keep track of it here.
-        </p>
-      )}
-    </EmptyState>
+      Save a job or mark it as applied and it lands here, so you can keep track
+      of where each one is.
+    </StateBlock>
   );
 }
 
 function TrackedRow({
   item,
+  filter,
   onStatusChange,
+  onRemove,
 }: {
   item: SavedApplication;
-  onStatusChange: StatusChange;
+  filter?: TrackerFilter;
+  onStatusChange: (next: ApplicationStatus | null) => void;
+  onRemove: (action: RemoveAction) => void;
 }) {
-  return (
-    <tr
-      role="row"
-      className="block border-b border-divider py-3.5 sm:table-row sm:border-0 sm:py-0"
-    >
-      <td role="cell" className={`${CELL} sm:py-3.5 [overflow-wrap:anywhere]`}>
-        <span className="flex flex-wrap items-center gap-2">
-          <Link
-            className="inline-flex min-h-11 items-center font-extrabold no-underline hover:underline"
-            href={`/jobs/${item.jobId}`}
-            prefetch={false}
-          >
-            {item.title}
-          </Link>
-          {item.reviewState === NOT_FOR_ME_FILTER && (
-            <Badge tone="grey">{NOT_FOR_ME_LABEL}</Badge>
-          )}
-          {item.jobClosed && <Badge tone="red">Role closed</Badge>}
-        </span>
-      </td>
-      <td role="cell" className={`${CELL} sm:py-3.5`}>
-        {item.company.name}
-      </td>
-      <td
-        role="cell"
-        className={`${CELL} text-muted sm:py-3.5 sm:text-foreground`}
-      >
-        {item.location ?? "Location not stated"}
-      </td>
-      <td
-        role="cell"
-        className={`${CELL} text-sm text-muted sm:py-3.5 sm:text-foreground`}
-      >
-        {salaryLabel(item.salary)}
-      </td>
-      <td role="cell" className={`${CELL} pt-2 sm:py-3.5`}>
-        <ApplicationStatusSelect
-          jobId={item.jobId}
-          title={item.title}
-          employerName={item.company.name}
-          status={item.status}
-          onStatusChange={(next) => onStatusChange(item, next)}
-        />
-      </td>
-    </tr>
-  );
-}
+  const action = removeAction(item, filter);
+  const menuItems: ActionsMenuItem[] = [
+    {
+      kind: "button",
+      label: action.label,
+      tone: "danger",
+      onSelect: () => onRemove(action),
+    },
+  ];
 
-function TrackedTable({
-  items,
-  label,
-  onStatusChange,
-}: {
-  items: SavedApplication[];
-  label: string;
-  onStatusChange: StatusChange;
-}) {
   return (
-    <table
-      role="table"
-      aria-label={label}
-      className="block w-full border-collapse sm:table"
-    >
-      <thead
-        role="rowgroup"
-        className="sr-only sm:not-sr-only sm:table-header-group"
-      >
-        <tr role="row" className="text-left text-sm text-muted">
-          {["Job", "Employer", "Location", "Salary", "Status"].map(
-            (heading) => (
-              <th
-                key={heading}
-                role="columnheader"
-                scope="col"
-                className="border-b border-divider px-2 py-2.5 font-semibold"
-              >
-                {heading}
-              </th>
-            ),
-          )}
-        </tr>
-      </thead>
-      <tbody role="rowgroup" className="block sm:table-row-group">
-        {items.map((item) => (
-          <TrackedRow
-            key={item.jobId}
-            item={item}
+    <JobRow
+      title={item.title}
+      href={`/jobs/${item.jobId}`}
+      employerName={item.company.name}
+      facts={[item.location ?? "Location not stated", salaryLabel(item.salary)]}
+      applyUrl={item.jobClosed ? null : item.applyUrl}
+      applyLabel={`Open on ${item.company.name}`}
+      badges={
+        item.jobClosed || item.reviewState === NOT_FOR_ME_FILTER ? (
+          <>
+            {item.jobClosed && <Badge tone="red">Role closed</Badge>}
+            {item.reviewState === NOT_FOR_ME_FILTER && (
+              <Badge tone="grey">{NOT_FOR_ME_LABEL}</Badge>
+            )}
+          </>
+        ) : null
+      }
+      menuItems={menuItems}
+      trailing={
+        <>
+          <span className="text-sm text-muted">
+            Updated <JobTime value={item.updatedAt} dateOnly />
+          </span>
+          <ApplicationStatusSelect
+            jobId={item.jobId}
+            title={item.title}
+            employerName={item.company.name}
+            status={item.status}
             onStatusChange={onStatusChange}
           />
-        ))}
-      </tbody>
-    </table>
+        </>
+      }
+    />
   );
 }
 
@@ -229,20 +248,62 @@ export function ApplicationTracker({
   const [nextCursor, setNextCursor] = useState(initial.nextCursor);
   const [message, setMessage] = useState("");
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const open = items.filter(({ jobClosed }) => !jobClosed);
-  const closed = items.filter(({ jobClosed }) => jobClosed);
+  const [removal, setRemoval] = useState<Removal | null>(null);
 
-  const changeStatus: StatusChange = (item, next) => {
+  useEffect(() => {
+    if (!removal) return;
+    const timer = window.setTimeout(() => setRemoval(null), TOAST_MS);
+    return () => window.clearTimeout(timer);
+  }, [removal]);
+
+  function changeStatus(
+    item: SavedApplication,
+    next: ApplicationStatus | null,
+  ) {
     const current = items.find(({ jobId }) => jobId === item.jobId) ?? item;
-    setCounts((previous) =>
-      updateTrackedCounts(previous, current, { ...current, status: next }),
-    );
+    const updated = { ...current, status: next };
+    setCounts((previous) => updateTrackedCounts(previous, current, updated));
     setItems((previous) =>
-      previous.map((entry) =>
-        entry.jobId === item.jobId ? { ...entry, status: next } : entry,
-      ),
+      previous.map((entry) => (entry.jobId === item.jobId ? updated : entry)),
     );
-  };
+  }
+
+  async function remove(item: SavedApplication, action: RemoveAction) {
+    const index = items.findIndex(({ jobId }) => jobId === item.jobId);
+    const after = applyChange(item, action.change);
+    setRemoval(null);
+    setItems((current) => current.filter(({ jobId }) => jobId !== item.jobId));
+    setCounts((previous) => updateTrackedCounts(previous, item, after));
+    const saved = await saveApplicationChange(item.jobId, action.change);
+    if (!saved) {
+      setItems((current) => insertAt(current, item, index));
+      setCounts((previous) => updateTrackedCounts(previous, after, item));
+      setMessage(`Couldn’t update ${item.title}. Try again.`);
+      return;
+    }
+    setMessage("");
+    setRemoval({
+      item,
+      after,
+      index,
+      restore: action.restore,
+      message: action.done,
+    });
+  }
+
+  async function undoRemoval() {
+    if (!removal) return;
+    const { item, after, index, restore } = removal;
+    setRemoval(null);
+    const saved = await saveApplicationChange(item.jobId, restore);
+    if (!saved) {
+      setMessage(`Couldn’t restore ${item.title}. Try again.`);
+      return;
+    }
+    setItems((current) => insertAt(current, item, index));
+    setCounts((previous) => updateTrackedCounts(previous, after, item));
+    setMessage(`${item.title} restored.`);
+  }
 
   async function showMore() {
     if (!nextCursor) return;
@@ -266,31 +327,28 @@ export function ApplicationTracker({
 
   return (
     <>
-      <StatusFilter filter={filter} counts={counts} />
-      <p role="status" className="text-sm text-muted not-empty:py-2">
+      <StatusChips filter={filter} counts={counts} />
+      <p role="status" className="text-sm text-muted not-empty:pb-2">
         {message}
       </p>
 
-      {items.length === 0 ? (
-        <EmptyTracker filter={filter} />
-      ) : (
-        <>
-          {open.length > 0 && (
-            <TrackedTable
-              items={open}
-              label="Tracked jobs"
-              onStatusChange={changeStatus}
-            />
-          )}
-          <ClosedRolesGroup count={closed.length}>
-            <TrackedTable
-              items={closed}
-              label="Closed tracked jobs"
-              onStatusChange={changeStatus}
-            />
-          </ClosedRolesGroup>
-        </>
-      )}
+      <PageCard padded={false}>
+        {items.length === 0 ? (
+          <EmptyTracker filter={filter} />
+        ) : (
+          <RowList label="Tracked jobs">
+            {items.map((item) => (
+              <TrackedRow
+                key={item.jobId}
+                item={item}
+                filter={filter}
+                onStatusChange={(next) => changeStatus(item, next)}
+                onRemove={(action) => remove(item, action)}
+              />
+            ))}
+          </RowList>
+        )}
+      </PageCard>
 
       {nextCursor && (
         <div className="grid justify-items-center py-5">
@@ -304,6 +362,8 @@ export function ApplicationTracker({
           </Button>
         </div>
       )}
+
+      {removal && <UndoToast message={removal.message} onUndo={undoRemoval} />}
     </>
   );
 }

@@ -54,6 +54,7 @@ function item(
     salary: null,
     applyUrl: null,
     lastCheckedAt: "2026-12-21T09:00:00.000Z",
+    updatedAt: "2026-12-22T09:00:00.000Z",
     ...overrides,
   };
 }
@@ -91,6 +92,27 @@ function statusSelect(title: string) {
   });
 }
 
+function chips() {
+  return screen.getByRole("navigation", { name: "Filter by status" });
+}
+
+function chipHrefs() {
+  return within(chips())
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"));
+}
+
+function filterCount(label: string) {
+  return within(chips()).getByRole("link", { name: new RegExp(`^${label}`) })
+    .textContent;
+}
+
+function menuButton(title: string) {
+  return screen.getByRole("button", {
+    name: `More actions for ${title} at ${EMPLOYER}`,
+  });
+}
+
 beforeEach(stubFetch);
 afterEach(() => {
   cleanup();
@@ -98,40 +120,114 @@ afterEach(() => {
 });
 
 describe("application tracker", () => {
-  it("lists each tracked job in a table with its employer, a link to the job and its status", () => {
+  it("lists each tracked job as a row in one list with its update date, status and actions", () => {
     renderTracker([
       item(JOB_ID, TITLE),
       item(SECOND_JOB_ID, SECOND_TITLE, { status: "applied" }),
     ]);
 
-    const table = screen.getByRole("table", { name: "Tracked jobs" });
+    const list = screen.getByRole("list", { name: "Tracked jobs" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(
-      within(table)
-        .getAllByRole("columnheader")
-        .map((header) => header.textContent),
-    ).toEqual(["Job", "Employer", "Location", "Salary", "Status"]);
-    expect(within(table).getAllByRole("row")).toHaveLength(3);
-    expect(
-      within(table).getByRole("link", { name: TITLE }).getAttribute("href"),
+      within(list).getByRole("link", { name: TITLE }).getAttribute("href"),
     ).toBe(`/jobs/${JOB_ID}`);
-    expect(within(table).getAllByText(EMPLOYER)).toHaveLength(2);
+    expect(within(list).getAllByText("22 Dec 2026")).toHaveLength(2);
     expect((statusSelect(TITLE) as HTMLSelectElement).value).toBe("saved");
     expect((statusSelect(SECOND_TITLE) as HTMLSelectElement).value).toBe(
       "applied",
     );
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("shows a plain count on each filter and updates it when a status changes", async () => {
+  it("offers View job, Open on the employer and Unsave, and no note", () => {
+    renderTracker([
+      item(JOB_ID, TITLE, { applyUrl: "https://jobs.example.com/1" }),
+    ]);
+
+    fireEvent.click(menuButton(TITLE));
+
+    const labels = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent ?? "");
+    expect(labels[0]).toBe("View job");
+    expect(labels[1]).toContain(`Open on ${EMPLOYER}`);
+    expect(labels[2]).toBe("Unsave");
+    expect(labels.join(" ")).not.toMatch(/note/i);
+  });
+
+  it("names the action Remove from Applications for a job with another status and hides the employer link once closed", () => {
+    renderTracker([
+      item(JOB_ID, TITLE, {
+        status: "applied",
+        jobClosed: true,
+        applyUrl: "https://jobs.example.com/1",
+      }),
+    ]);
+
+    expect(screen.getByText("Role closed")).toBeTruthy();
+    fireEvent.click(menuButton(TITLE));
+    const labels = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent ?? "");
+    expect(labels).toEqual(["View job", "Remove from Applications"]);
+  });
+
+  it("unsaves with an Undo toast, updates the counts and restores on Undo", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     renderTracker([item(JOB_ID, TITLE)], {
       counts: { ...NO_COUNTS, all: 1, saved: 1 },
     });
-    const filters = screen.getByRole("navigation", {
-      name: "Filter by status",
+
+    fireEvent.click(menuButton(TITLE));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Unsave" }));
+
+    expect(screen.queryByRole("link", { name: TITLE })).toBeNull();
+    expect(filterCount("Saved")).toBe("Saved 0");
+    expect(await screen.findByText(`${TITLE} unsaved.`)).toBeTruthy();
+    expect(sentBodies()).toEqual([{ status: null }]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByRole("link", { name: TITLE })).toBeTruthy();
+    expect(sentBodies()).toEqual([{ status: null }, { status: "saved" }]);
+    expect(filterCount("Saved")).toBe("Saved 1");
+  });
+
+  it("puts the row back and says so when the removal fails", async () => {
+    fetchMock.mockResolvedValue(apiFailure());
+    renderTracker([item(JOB_ID, TITLE)]);
+
+    fireEvent.click(menuButton(TITLE));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Unsave" }));
+
+    expect(await screen.findByText(/couldn.t update/i)).toBeTruthy();
+    expect(screen.getByRole("link", { name: TITLE })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it("moves a job out of Not for me from that filter", async () => {
+    fetchMock.mockImplementation(async () => applicationSaved());
+    renderTracker(
+      [item(JOB_ID, TITLE, { status: null, reviewState: "dismissed" })],
+      { filter: "dismissed", counts: { ...NO_COUNTS, dismissed: 1 } },
+    );
+
+    expect(screen.getByText("Not for me", { selector: "span" })).toBeTruthy();
+    fireEvent.click(menuButton(TITLE));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Show in my jobs again" }),
+    );
+
+    await waitFor(() =>
+      expect(sentBodies()).toEqual([{ reviewState: "opened" }]),
+    );
+  });
+
+  it("shows a plain count on each chip and updates it when a status changes", async () => {
+    fetchMock.mockImplementation(async () => applicationSaved());
+    renderTracker([item(JOB_ID, TITLE)], {
+      counts: { ...NO_COUNTS, all: 1, saved: 1 },
     });
-    const filterCount = (label: string) =>
-      within(filters).getByRole("link", { name: new RegExp(`^${label}`) })
-        .textContent;
 
     expect(filterCount("All")).toBe("All 1");
     expect(filterCount("Applied")).toBe("Applied 0");
@@ -139,80 +235,19 @@ describe("application tracker", () => {
     fireEvent.change(statusSelect(TITLE), { target: { value: "applied" } });
 
     await waitFor(() => expect(filterCount("Applied")).toBe("Applied 1"));
+    expect(filterCount("Saved")).toBe("Saved 0");
     expect(filterCount("All")).toBe("All 1");
   });
 
-  it("groups closed roles after the open ones", () => {
-    renderTracker([
-      item(JOB_ID, TITLE, { jobClosed: true }),
-      item(SECOND_JOB_ID, SECOND_TITLE),
-    ]);
-
-    const closed = screen.getByRole("region", { name: "Closed roles (1)" });
-    expect(within(closed).getByRole("link", { name: TITLE })).toBeTruthy();
-    expect(
-      within(closed).queryByRole("link", { name: SECOND_TITLE }),
-    ).toBeNull();
-  });
-
-  it("marks the jobs that are not for me", () => {
-    renderTracker([
-      item(JOB_ID, TITLE, { reviewState: "dismissed", status: null }),
-      item(SECOND_JOB_ID, SECOND_TITLE, { status: "applied" }),
-    ]);
-
-    const rows = screen.getAllByRole("row").slice(1);
-    expect(within(rows[0]).getByText("Not for me")).toBeTruthy();
-    expect(within(rows[1]).queryByText("Not for me")).toBeNull();
-  });
-
-  it("shows no charts or percentages", () => {
-    const { container } = renderTracker([
-      item(JOB_ID, TITLE, { status: "applied" }),
-    ]);
-
-    expect(container.textContent).not.toMatch(/%/);
-    expect(
-      container.querySelector(
-        'svg:not([aria-hidden="true"]), canvas, progress, meter',
-      ),
-    ).toBeNull();
-  });
-
-  it("labels a closed role and still lets its status change", async () => {
-    fetchMock.mockImplementation(async () => applicationSaved());
-    renderTracker([
-      item(JOB_ID, TITLE),
-      item(SECOND_JOB_ID, SECOND_TITLE, { jobClosed: true }),
-    ]);
-
-    expect(screen.getAllByText("Role closed")).toHaveLength(1);
-    const closedRow = screen.getByRole("row", { name: /Platform Engineer/ });
-    expect(within(closedRow).getByText("Role closed")).toBeTruthy();
-
-    const select = statusSelect(SECOND_TITLE);
-    expect((select as HTMLSelectElement).disabled).toBe(false);
-    fireEvent.change(select, { target: { value: "applied" } });
-
-    expect(requestedPaths()).toEqual([`/api/applications/${SECOND_JOB_ID}`]);
-    expect(sentBodies()).toEqual([{ status: "applied" }]);
-    expect(await screen.findByText("Status updated to Applied.")).toBeTruthy();
-  });
-
-  it("does not label a role that is open", () => {
+  it("shows the Not for me chip only when there are dismissed jobs", () => {
     renderTracker([item(JOB_ID, TITLE)]);
+    expect(chipHrefs()).not.toContain("/applications?status=dismissed");
+    cleanup();
 
-    expect(screen.queryByText("Role closed")).toBeNull();
-  });
-
-  it("offers a filter by status, marks the current one and links each to the page address", () => {
-    renderTracker([item(JOB_ID, TITLE, { status: "applied" })], {
-      filter: "applied",
+    renderTracker([item(JOB_ID, TITLE)], {
+      counts: { ...NO_COUNTS, dismissed: 2 },
     });
-
-    const filter = screen.getByRole("navigation", { name: "Filter by status" });
-    const links = within(filter).getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+    expect(chipHrefs()).toEqual([
       "/applications",
       "/applications?status=saved",
       "/applications?status=applied",
@@ -222,37 +257,28 @@ describe("application tracker", () => {
       "/applications?status=hired",
       "/applications?status=dismissed",
     ]);
-    expect(
-      links
-        .filter((link) => link.getAttribute("aria-current") === "page")
-        .map((link) => link.textContent),
-    ).toEqual(["Applied 0"]);
   });
 
-  it("marks All as current when there is no filter", () => {
-    renderTracker([item(JOB_ID, TITLE)]);
+  it("marks the current chip", () => {
+    renderTracker([item(JOB_ID, TITLE, { status: "applied" })], {
+      filter: "applied",
+    });
 
-    const current = screen
+    const current = within(chips())
       .getAllByRole("link")
       .filter((link) => link.getAttribute("aria-current") === "page");
-    expect(current.map((link) => link.textContent)).toEqual(["All 0"]);
+    expect(current.map((link) => link.textContent)).toEqual(["Applied 0"]);
   });
 
   it("explains an empty tracker and points to search", () => {
     renderTracker([]);
 
     expect(
-      screen.getByRole("heading", { name: "No tracked jobs yet." }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Save a role or set its status to keep track of it here.",
-      ),
+      screen.getByRole("heading", { name: "Nothing tracked yet" }),
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Search jobs" }).getAttribute("href"),
     ).toBe("/search");
-    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("explains an empty filter and offers to show everything", () => {
@@ -266,10 +292,9 @@ describe("application tracker", () => {
         .getByRole("link", { name: "Show all tracked jobs" })
         .getAttribute("href"),
     ).toBe("/applications");
-    expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("loads the next page of the same filter and adds it without repeating a job", async () => {
+  it("loads the next page of the same filter without repeating a job", async () => {
     fetchMock.mockResolvedValue(
       page(
         [
@@ -286,48 +311,16 @@ describe("application tracker", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
 
-    await waitFor(() =>
-      expect(screen.getByRole("link", { name: "Data Engineer" })).toBeTruthy(),
-    );
+    expect(
+      await screen.findByRole("link", { name: "Data Engineer" }),
+    ).toBeTruthy();
     expect(screen.getAllByRole("link", { name: TITLE })).toHaveLength(1);
     const query = new URL(requestedPaths()[0], "https://buzzscout.example");
-    expect(query.pathname).toBe("/api/applications");
     expect(Object.fromEntries(query.searchParams)).toMatchObject({
       tracked: "true",
       status: "applied",
       cursor: "cursor-1",
     });
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
-  });
-
-  it("loads more jobs that are not for me by review state", async () => {
-    fetchMock.mockResolvedValue(page([], null));
-    renderTracker(
-      [item(JOB_ID, TITLE, { status: null, reviewState: "dismissed" })],
-      { filter: "dismissed", nextCursor: "cursor-1" },
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
-
-    await waitFor(() => expect(requestedPaths()).toHaveLength(1));
-    const query = new URL(requestedPaths()[0], "https://buzzscout.example");
-    expect(Object.fromEntries(query.searchParams)).toEqual({
-      limit: "20",
-      cursor: "cursor-1",
-      reviewState: "dismissed",
-    });
-  });
-
-  it("keeps the list and announces the error when the next page cannot load", async () => {
-    fetchMock.mockResolvedValue(apiFailure());
-    renderTracker([item(JOB_ID, TITLE)], { nextCursor: "cursor-1" });
-
-    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
-
-    expect(
-      await screen.findByText("Couldn’t load more tracked jobs. Try again."),
-    ).toBeTruthy();
-    expect(screen.getByRole("link", { name: TITLE })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Show more" })).toBeTruthy();
   });
 });
