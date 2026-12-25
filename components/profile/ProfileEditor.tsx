@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageCard } from "@/components/ui/page-card";
@@ -13,12 +14,13 @@ import {
 } from "./profile-requests";
 
 const SKELETON_ROWS = 6;
+const SETUP_PATH = "/profile/setup";
 
 type EditorState =
   | { kind: "loading" }
   | { kind: "unavailable" }
   | { kind: "empty" }
-  | { kind: "ready"; profile: StoredProfile | null; key: number };
+  | { kind: "ready"; profile: StoredProfile; key: number };
 
 function toEditorState(outcome: LoadOutcome, key: number): EditorState {
   if (outcome.kind === "loaded") {
@@ -83,13 +85,8 @@ export default function ProfileEditor({
           mood="happy"
           title="Let's set up your profile"
           actions={
-            <Button
-              type="button"
-              onClick={() =>
-                setState({ kind: "ready", profile: null, key: Date.now() })
-              }
-            >
-              Set up my profile
+            <Button asChild>
+              <Link href={SETUP_PATH}>Set up my profile</Link>
             </Button>
           }
         >
