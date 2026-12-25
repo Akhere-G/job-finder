@@ -55,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
+      TF_VAR_web_service_account_unique_id: ${{ vars.WEB_SERVICE_ACCOUNT_UNIQUE_ID }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
     permissions:
       contents: read
@@ -110,6 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
+      TF_VAR_web_service_account_unique_id: ${{ vars.WEB_SERVICE_ACCOUNT_UNIQUE_ID }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
     permissions:
       contents: read
