@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
 import * as z from "zod";
-import { profiles } from "@/db/profile-schema";
 import type { Database } from "@/db/types";
 import { databaseUnavailableResponse } from "@/lib/api/database-unavailable";
 import {
@@ -14,14 +12,17 @@ import {
   dispatchPendingRun,
   type DispatchSearchRun,
 } from "@/lib/searches/creation-route";
-import { profileInputSchema } from "./profile-input";
-import { toProfileResponse } from "./profile-response";
+import { toProfileDetailsResponse } from "./profile-details";
+import { profileDetailsSchema } from "./profile-details-input";
+import { readProfileDetails } from "./read-profile-details";
 import { ProfileVersionConflictError, saveProfile } from "./save-profile";
 
 const SAVED = 200;
 const CREATED = 201;
 
-const saveProfileSchema = profileInputSchema.extend({
+const PROFILE_MAX_BODY_BYTES = 128 * 1024;
+
+const saveProfileSchema = profileDetailsSchema.extend({
   expectedVersion: z.number().int().min(0),
 });
 
@@ -48,14 +49,11 @@ export function createProfileHandlers({
     if (user instanceof Response) return user;
 
     try {
-      const [profile] = await db
-        .select()
-        .from(profiles)
-        .where(eq(profiles.userId, user.id));
-      if (!profile) return errorResponse("PROFILE_NOT_FOUND", requestId);
+      const stored = await readProfileDetails(db, user.id);
+      if (!stored) return errorResponse("PROFILE_NOT_FOUND", requestId);
       return dataResponse(
         SAVED,
-        { profile: toProfileResponse(profile) },
+        { profile: toProfileDetailsResponse(stored, now()) },
         requestId,
       );
     } catch (error) {
@@ -66,6 +64,7 @@ export function createProfileHandlers({
   const PUT: RouteHandler = async (request) => {
     const read = await readMutation(request, {
       schema: saveProfileSchema,
+      maxBodyBytes: PROFILE_MAX_BODY_BYTES,
       trustedOrigin,
       authenticate,
     });
@@ -73,16 +72,17 @@ export function createProfileHandlers({
     const {
       requestId,
       userId,
-      body: { expectedVersion, ...input },
+      body: { expectedVersion, ...details },
     } = read.mutation;
 
     try {
+      const savedAt = now();
       const { profile, created, searchRuns } = await saveProfile(
         db,
         userId,
-        input,
+        details,
         expectedVersion,
-        now(),
+        savedAt,
       );
       for (const searchRun of searchRuns) {
         await dispatchPendingRun(dispatchSearchRun, searchRun, requestId);
@@ -90,7 +90,7 @@ export function createProfileHandlers({
       return dataResponse(
         created ? CREATED : SAVED,
         {
-          profile: toProfileResponse(profile),
+          profile: toProfileDetailsResponse(profile, savedAt),
           searchRunIds: searchRuns.map((searchRun) => searchRun.id),
         },
         requestId,

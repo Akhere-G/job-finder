@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import SignedInPage from "@/components/SignedInPage";
 import DeleteAccountSection from "@/components/settings/DeleteAccountSection";
 import EmailDigestsSetting from "@/components/settings/EmailDigestsSetting";
-import ProfileForm from "@/components/settings/ProfileForm";
 import { BulletList } from "@/components/ui/bullet-list";
 import { db } from "@/db/client";
 import { readDigestSettings } from "@/lib/accounts/digest-settings";
@@ -49,11 +48,7 @@ function SettingsSection({
 
 export default function SettingsPage() {
   return (
-    <SignedInPage
-      path="/settings"
-      title="Settings"
-      lede="Your profile, email and data."
-    >
+    <SignedInPage path="/settings" title="Settings" lede="Your email and data.">
       {async (user) => {
         const digests = await readDigestSettings(db, user.id);
         return (
@@ -62,9 +57,14 @@ export default function SettingsPage() {
               <SettingsSection
                 id="profile-heading"
                 heading="Profile"
-                intro="Used to rank matches across all your saved searches."
+                intro="Your target roles, pay, home town, experience and projects live on your profile."
               >
-                <ProfileForm />
+                <Link
+                  href="/profile"
+                  className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+                >
+                  Edit your profile
+                </Link>
               </SettingsSection>
               <SettingsSection
                 id="email-heading"
