@@ -11,6 +11,7 @@ import {
   type SubmitHandler,
 } from "react-hook-form";
 import FormField from "@/components/FormField";
+import { CvImport, type CvImportOptions } from "@/components/cv/CvImport";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
   errorMessages,
@@ -31,7 +32,10 @@ import { updateSavedSearch } from "./search-requests";
 type EditorValues = SearchFormValues & { name: string };
 type EditorSubmission = { name: string; criteria: SearchCriteria };
 
-type SavedSearchEditorProps = { initialValues: SearchValues } & (
+type SavedSearchEditorProps = {
+  initialValues: SearchValues;
+  cvImport?: CvImportOptions;
+} & (
   | { mode: "create" }
   | {
       mode: "edit";
@@ -209,6 +213,7 @@ export function SavedSearchEditor(props: SavedSearchEditorProps) {
 
   return (
     <FormProvider {...form}>
+      {props.cvImport && <CvImport {...props.cvImport} />}
       <form
         className="grid gap-5"
         noValidate

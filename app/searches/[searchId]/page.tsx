@@ -7,6 +7,7 @@ import { RunProgress } from "@/components/searches/RunProgress";
 import { RunResults } from "@/components/searches/RunResults";
 import { SavedSearchActions } from "@/components/searches/SavedSearchActions";
 import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
+import { cvImportOptions } from "@/lib/cv/cv-import-options";
 import { SearchStatusBadge } from "@/components/searches/SearchStatusBadge";
 import SearchAlertsSwitch from "@/components/searches/SearchAlertsSwitch";
 import { Banner } from "@/components/ui/banner";
@@ -99,6 +100,7 @@ async function SavedSearchPage({ params }: PageProps<"/searches/[searchId]">) {
                   initialName={savedSearch.name}
                   criteriaVersion={savedSearch.criteriaVersion}
                   initialValues={criteriaToSearchValues(criteria)}
+                  cvImport={cvImportOptions(true)}
                 />
               </div>
             </details>

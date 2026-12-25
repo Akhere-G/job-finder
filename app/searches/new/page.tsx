@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageHero } from "@/components/ui/page-hero";
 import { SavedSearchEditor } from "@/components/searches/SavedSearchEditor";
 import { requireUser } from "@/lib/auth/session";
+import { cvImportOptions } from "@/lib/cv/cv-import-options";
 import {
   parseSearchValues,
   readSearchValues,
@@ -24,7 +25,13 @@ async function NewSearch({ searchParams }: PageProps<"/searches/new">) {
     parsed.success ? searchHref(NEW_SEARCH_PATH, parsed.data) : NEW_SEARCH_PATH,
   );
 
-  return <SavedSearchEditor mode="create" initialValues={values} />;
+  return (
+    <SavedSearchEditor
+      mode="create"
+      initialValues={values}
+      cvImport={cvImportOptions(true)}
+    />
+  );
 }
 
 export default function NewSearchPage(props: PageProps<"/searches/new">) {

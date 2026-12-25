@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import OnboardingSteps from "@/components/onboarding/OnboardingSteps";
+import { cvImportOptions } from "@/lib/cv/cv-import-options";
 import { db } from "@/db/client";
 import { ScoutNote } from "@/components/ui/scout-note";
 import { TickList } from "@/components/ui/tick-list";
@@ -49,7 +50,7 @@ async function OnboardingForPerson() {
   const user = await getUser();
   if (user && (await hasProfile(db, user.id))) redirect(SIGNED_IN_HOME_PATH);
 
-  return <OnboardingSteps intro={intro} />;
+  return <OnboardingSteps intro={intro} cvImport={cvImportOptions(false)} />;
 }
 
 export default function OnboardingPage() {

@@ -9,6 +9,7 @@ import { useFocusOnChange } from "@/components/auth/useFocusOnChange";
 import RoleRows from "@/components/search/RoleRows";
 import SearchSelect from "@/components/search/SearchSelect";
 import { errorMessages } from "@/components/search/search-form-values";
+import { CvImport, type CvImportOptions } from "@/components/cv/CvImport";
 import TokenInput, { type TokenValue } from "@/components/search/TokenInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -143,10 +144,12 @@ function OnboardingForm({
   storedDraft,
   storageAvailable,
   intro,
+  cvImport,
 }: {
   storedDraft: OnboardingDraft | null;
   storageAvailable: boolean;
   intro: ReactNode;
+  cvImport?: CvImportOptions;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<OnboardingStepNumber>(
@@ -238,130 +241,133 @@ function OnboardingForm({
       <div className="grid gap-9 py-5 lg:grid-cols-[1fr_1.25fr]">
         <div>{intro}</div>
         <FormProvider {...form}>
-          <form
-            className="grid content-start gap-5"
-            noValidate
-            onSubmit={submit}
-            onChange={() => clearErrors()}
-          >
-            <div role="alert" className="sr-only">
-              {messages}
-            </div>
-            <p role="status" className="text-sm leading-6">
-              {progressKept ? "" : PROGRESS_NOT_KEPT_MESSAGE}
-            </p>
-
-            <h2
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-section leading-tight font-extrabold tracking-[-0.02em] outline-none"
+          <div className="grid content-start gap-5">
+            {step === 1 && cvImport && <CvImport {...cvImport} />}
+            <form
+              className="grid content-start gap-5"
+              noValidate
+              onSubmit={submit}
+              onChange={() => clearErrors()}
             >
-              {title}
-            </h2>
+              <div role="alert" className="sr-only">
+                {messages}
+              </div>
+              <p role="status" className="text-sm leading-6">
+                {progressKept ? "" : PROGRESS_NOT_KEPT_MESSAGE}
+              </p>
 
-            {step === 1 && (
-              <>
-                <RoleRows />
-                <SearchSelect
-                  registration={register("seniority")}
-                  label="Level (optional)"
-                  options={seniorityOptions}
-                  error={errors.seniority?.message}
-                  required={false}
-                />
-              </>
-            )}
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-section leading-tight font-extrabold tracking-[-0.02em] outline-none"
+              >
+                {title}
+              </h2>
 
-            {step === 2 && (
-              <>
-                <SearchSelect
-                  registration={register("location")}
-                  label="Location"
-                  options={locationLabels}
-                  error={errors.location?.message}
-                />
-                <SearchSelect
-                  registration={register("workMode")}
-                  label="Work mode"
-                  options={workModeLabels}
-                  error={errors.workMode?.message}
-                />
-              </>
-            )}
+              {step === 1 && (
+                <>
+                  <RoleRows />
+                  <SearchSelect
+                    registration={register("seniority")}
+                    label="Level (optional)"
+                    options={seniorityOptions}
+                    error={errors.seniority?.message}
+                    required={false}
+                  />
+                </>
+              )}
 
-            {step === 3 && (
-              <>
-                <FormField
-                  id="minSalary"
-                  label="Minimum salary (optional)"
-                  error={errors.minSalary?.message}
-                >
-                  {(props) => (
-                    <Input
-                      {...register("minSalary")}
-                      {...props}
-                      inputMode="numeric"
-                    />
-                  )}
-                </FormField>
-                {salaryEntered && (
-                  <div className="grid gap-3 border-s-2 border-border ps-3 sm:grid-cols-2">
-                    <SearchSelect
-                      registration={register("salaryPeriod")}
-                      label="Salary period"
-                      options={salaryPeriodLabels}
-                      error={errors.salaryPeriod?.message}
-                    />
-                    <SearchSelect
-                      registration={register("salaryCurrency")}
-                      label="Currency"
-                      options={salaryCurrencyLabels}
-                      error={errors.salaryCurrency?.message}
-                    />
-                  </div>
-                )}
-              </>
-            )}
+              {step === 2 && (
+                <>
+                  <SearchSelect
+                    registration={register("location")}
+                    label="Location"
+                    options={locationLabels}
+                    error={errors.location?.message}
+                  />
+                  <SearchSelect
+                    registration={register("workMode")}
+                    label="Work mode"
+                    options={workModeLabels}
+                    error={errors.workMode?.message}
+                  />
+                </>
+              )}
 
-            {step === 4 && (
-              <Controller
-                name="skills"
-                control={control}
-                render={({ field, fieldState }) => (
+              {step === 3 && (
+                <>
                   <FormField
-                    id={field.name}
-                    label="Skills (optional)"
-                    description="Enter a skill, then press Enter or choose Add skill. Add up to 15 skills."
-                    error={fieldState.error?.message}
+                    id="minSalary"
+                    label="Minimum salary (optional)"
+                    error={errors.minSalary?.message}
                   >
-                    {(props) => <TokenInput {...field} {...props} />}
+                    {(props) => (
+                      <Input
+                        {...register("minSalary")}
+                        {...props}
+                        inputMode="numeric"
+                      />
+                    )}
                   </FormField>
-                )}
-              />
-            )}
+                  {salaryEntered && (
+                    <div className="grid gap-3 border-s-2 border-border ps-3 sm:grid-cols-2">
+                      <SearchSelect
+                        registration={register("salaryPeriod")}
+                        label="Salary period"
+                        options={salaryPeriodLabels}
+                        error={errors.salaryPeriod?.message}
+                      />
+                      <SearchSelect
+                        registration={register("salaryCurrency")}
+                        label="Currency"
+                        options={salaryCurrencyLabels}
+                        error={errors.salaryCurrency?.message}
+                      />
+                    </div>
+                  )}
+                </>
+              )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex flex-wrap gap-2">
-                {step === LAST_ONBOARDING_STEP ? (
-                  <>
-                    <Button type="button" onClick={createAccount}>
-                      Create an account to keep this
-                    </Button>
-                    <Button type="submit" variant="secondary">
-                      See jobs
-                    </Button>
-                  </>
-                ) : (
-                  <Button type="submit">Continue</Button>
+              {step === 4 && (
+                <Controller
+                  name="skills"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <FormField
+                      id={field.name}
+                      label="Skills (optional)"
+                      description="Enter a skill, then press Enter or choose Add skill. Add up to 15 skills."
+                      error={fieldState.error?.message}
+                    >
+                      {(props) => <TokenInput {...field} {...props} />}
+                    </FormField>
+                  )}
+                />
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  {step === LAST_ONBOARDING_STEP ? (
+                    <>
+                      <Button type="button" onClick={createAccount}>
+                        Create an account to keep this
+                      </Button>
+                      <Button type="submit" variant="secondary">
+                        See jobs
+                      </Button>
+                    </>
+                  ) : (
+                    <Button type="submit">Continue</Button>
+                  )}
+                </div>
+                {step > 1 && (
+                  <Button type="button" variant="quiet" onClick={goBack}>
+                    Back
+                  </Button>
                 )}
               </div>
-              {step > 1 && (
-                <Button type="button" variant="quiet" onClick={goBack}>
-                  Back
-                </Button>
-              )}
-            </div>
-          </form>
+            </form>
+          </div>
         </FormProvider>
       </div>
     </>
@@ -370,8 +376,10 @@ function OnboardingForm({
 
 export default function OnboardingSteps({
   intro = null,
+  cvImport,
 }: {
   intro?: ReactNode;
+  cvImport?: CvImportOptions;
 }) {
   const isBrowser = useIsBrowser();
   if (!isBrowser) return <p role="status">Loading the steps…</p>;
@@ -382,6 +390,7 @@ export default function OnboardingSteps({
       storedDraft={draft}
       storageAvailable={status === "ready"}
       intro={intro}
+      cvImport={cvImport}
     />
   );
 }

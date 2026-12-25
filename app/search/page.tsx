@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { BulletList } from "@/components/ui/bullet-list";
 import { PageHero } from "@/components/ui/page-hero";
 import { ScoutNote } from "@/components/ui/scout-note";
+import { getUser } from "@/lib/auth/session";
+import { cvImportOptions } from "@/lib/cv/cv-import-options";
 import { readSearchValues } from "@/lib/search/search-query";
 import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import SearchForm from "./SearchForm";
@@ -21,7 +23,14 @@ const TIPS = [
 
 async function SearchFormFromUrl({ searchParams }: PageProps<"/search">) {
   const values = readSearchValues(await searchParams);
-  return <SearchForm key={JSON.stringify(values)} initialValues={values} />;
+  const cvImport = cvImportOptions((await getUser()) !== null);
+  return (
+    <SearchForm
+      key={JSON.stringify(values)}
+      initialValues={values}
+      cvImport={cvImport}
+    />
+  );
 }
 
 export default function SearchPage(props: PageProps<"/search">) {
