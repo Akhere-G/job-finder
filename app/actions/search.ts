@@ -1,5 +1,6 @@
 import { db } from "@/db/client";
 import type * as z from "zod";
+import type { StoredProfileDetails } from "@/lib/accounts/read-profile-details";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {
   DEFAULT_RESULT_VIEW,
@@ -49,6 +50,7 @@ function fieldDetails(issues: readonly z.core.$ZodIssue[], prefix?: string) {
 export async function searchJobsAction(
   input: unknown,
   viewInput: unknown = DEFAULT_RESULT_VIEW,
+  profile: StoredProfileDetails | null = null,
 ): Promise<SearchActionResult> {
   const requestId = crypto.randomUUID();
   const criteria = searchCriteriaSchema.safeParse(input);
@@ -71,6 +73,7 @@ export async function searchJobsAction(
   try {
     const { data, meta } = await runSearch(db, criteria.data, view.data, {
       now: () => new Date(),
+      profile,
     });
     return searchActionResultSchema.parse({
       ok: true,

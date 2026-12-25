@@ -20,7 +20,7 @@ export default function JobDetailError({ retry }: { retry: () => void }) {
                 Try again
               </Button>
               <Button asChild variant="quiet">
-                <Link href="/jobs">Back to results</Link>
+                <Link href="/search">Back to results</Link>
               </Button>
             </>
           }

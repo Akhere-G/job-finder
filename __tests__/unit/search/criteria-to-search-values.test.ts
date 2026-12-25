@@ -161,7 +161,7 @@ describe("parseSearchValues", () => {
 describe("searchHref", () => {
   it("writes each role with its years and never the old top-level years", () => {
     const href = searchHref(
-      "/jobs",
+      "/search",
       searchCriteriaSchema.parse({
         roles: [
           { title: "Backend Engineer", yearsExperience: 5 },
@@ -182,7 +182,7 @@ describe("searchHref", () => {
 
   it("leaves role years out when no role has years", () => {
     const href = searchHref(
-      "/jobs",
+      "/search",
       searchCriteriaSchema.parse({
         roles: [{ title: "Backend Engineer" }, { title: "Data Engineer" }],
         location: "london",
@@ -205,7 +205,9 @@ describe("searchHref", () => {
     });
 
     expect(
-      parseSearchValues(readSearchValues(query(searchHref("/jobs", criteria)))),
+      parseSearchValues(
+        readSearchValues(query(searchHref("/search", criteria))),
+      ),
     ).toEqual({ success: true, data: criteria });
   });
 });
@@ -267,7 +269,7 @@ describe("criteriaToSearchValues", () => {
     });
 
     const values = criteriaToSearchValues(criteria);
-    const href = searchHref("/jobs", criteria);
+    const href = searchHref("/search", criteria);
     const query = new URLSearchParams(href.split("?")[1]);
 
     expect(values.seniority).toBe("senior");

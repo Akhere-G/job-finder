@@ -21,7 +21,7 @@ test.beforeEach(() => {
 });
 
 async function saveAsGuest(page: Page) {
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
   const save = page.getByRole("button", {
     name: `Save ${bestTitle} at ${employerName}`,
   });

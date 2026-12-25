@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SEARCH_MAX_PAGES } from "@/lib/config/parse-config";
 
 const { runSearch } = vi.hoisted(() => ({ runSearch: vi.fn() }));
 
@@ -20,8 +21,10 @@ const SUCCESS = {
     resultCount: 0,
     totalCount: 0,
     page: 1,
+    pageCount: 1,
     sort: "best",
-    hasMore: false,
+    hiddenCount: 0,
+    personalised: false,
     boardsChecked: 2,
     employerCount: 2,
     partialCoverage: true,
@@ -29,11 +32,11 @@ const SUCCESS = {
   },
 };
 
-async function search(input: unknown, view?: unknown) {
+async function search(input: unknown, view?: unknown, profile = null) {
   const { searchJobsAction } = await import("@/app/actions/search");
   return view === undefined
     ? searchJobsAction(input)
-    : searchJobsAction(input, view);
+    : searchJobsAction(input, view, profile);
 }
 
 async function expectActionError(input: unknown, code: string, view?: unknown) {
@@ -64,18 +67,18 @@ describe("searchJobsAction", () => {
     expect(runSearch).toHaveBeenCalledWith(
       expect.anything(),
       { ...VALID_CRITERIA, limit: 20 },
-      { sort: "best", page: 1 },
-      expect.anything(),
+      { sort: "best", page: 1, showAll: false },
+      expect.objectContaining({ profile: null }),
     );
   });
 
   it("passes a valid sort and page to the search", async () => {
-    await search(VALID_CRITERIA, { sort: "newest", page: 3 });
+    await search(VALID_CRITERIA, { sort: "closest", page: 3, showAll: true });
 
     expect(runSearch).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
-      { sort: "newest", page: 3 },
+      { sort: "closest", page: 3, showAll: true },
       expect.anything(),
     );
   });
@@ -83,7 +86,8 @@ describe("searchJobsAction", () => {
   it("returns a field error for a page beyond the last one", async () => {
     const error = await expectActionError(VALID_CRITERIA, "INVALID_FIELD", {
       sort: "best",
-      page: 6,
+      page: SEARCH_MAX_PAGES + 1,
+      showAll: false,
     });
 
     expect(error.details).toEqual([

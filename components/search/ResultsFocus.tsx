@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SEARCH_PAGE_SIZE } from "@/lib/search/result-view";
+
+export const RESULTS_HEADING_ID = "search-results-heading";
 
 export function ResultsFocus({ page }: { page: number }) {
   const previousPage = useRef(page);
 
   useEffect(() => {
-    const grew = page > previousPage.current;
+    const changed = page !== previousPage.current;
     previousPage.current = page;
-    if (!grew) return;
-    document.getElementById(`result-${(page - 1) * SEARCH_PAGE_SIZE}`)?.focus();
+    if (!changed) return;
+    document.getElementById(RESULTS_HEADING_ID)?.focus();
   }, [page]);
 
   return null;
