@@ -11,6 +11,7 @@ type AccordionProps = {
   countTone?: CountTone;
   defaultOpen?: boolean;
   className?: string;
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 };
 
@@ -26,12 +27,18 @@ function Accordion({
   countTone = "default",
   defaultOpen = false,
   className,
+  onOpenChange,
   children,
 }: AccordionProps) {
   return (
     <details
       data-slot="accordion"
       open={defaultOpen}
+      onToggle={
+        onOpenChange
+          ? (event) => onOpenChange(event.currentTarget.open)
+          : undefined
+      }
       className={cn(
         "group min-w-0 [&+&]:border-t [&+&]:border-divider first:[&>summary]:rounded-t-[0.8125rem] last:[&:not([open])>summary]:rounded-b-[0.8125rem]",
         className,
