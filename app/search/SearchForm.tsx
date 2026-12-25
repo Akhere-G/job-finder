@@ -9,6 +9,7 @@ import {
   ErrorSummary,
   type FieldProblem,
 } from "@/components/search/ErrorSummary";
+import { CvImport, type CvImportOptions } from "@/components/cv/CvImport";
 import { roleProblems } from "@/components/search/RoleRows";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
@@ -47,8 +48,10 @@ const FIELD_ORDER: (keyof SearchFormValues)[] = [
 
 export default function SearchForm({
   initialValues = defaultSearchValues,
+  cvImport,
 }: {
   initialValues?: SearchValues;
+  cvImport?: CvImportOptions;
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
@@ -77,6 +80,11 @@ export default function SearchForm({
 
   return (
     <FormProvider {...form}>
+      {cvImport && (
+        <div className="mb-6">
+          <CvImport {...cvImport} />
+        </div>
+      )}
       <form
         aria-label="Search criteria"
         className="grid content-start gap-5"
