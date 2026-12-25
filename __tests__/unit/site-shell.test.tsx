@@ -159,7 +159,7 @@ test("the account menu button shows the email's initial and is closed at first",
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
 });
 
-test("opening the account menu shows who is signed in, Settings, Privacy and Sign out", () => {
+test("opening the account menu shows who is signed in, Profile, Settings, Privacy and Sign out", () => {
   useSession.mockReturnValue(SIGNED_IN);
   render(<SiteHeader />);
 
@@ -167,6 +167,9 @@ test("opening the account menu shows who is signed in, Settings, Privacy and Sig
 
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(popup.getByText("Signed in as candidate@example.com")).toBeDefined();
+  expect(
+    popup.getByRole("link", { name: "Profile" }).getAttribute("href"),
+  ).toBe("/profile");
   expect(
     popup.getByRole("link", { name: "Settings" }).getAttribute("href"),
   ).toBe("/settings");

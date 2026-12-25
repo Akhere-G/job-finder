@@ -66,6 +66,14 @@ override_resource {
 }
 
 override_resource {
+  target          = aws_lambda_function.workflow["extract-job-insights"]
+  override_during = plan
+  values = {
+    arn = "arn:aws:lambda:eu-west-2:123456789012:function:buzzscout-production-extract-job-insights"
+  }
+}
+
+override_resource {
   target          = aws_lambda_function.workflow["list-embedding-batches"]
   override_during = plan
   values = {
@@ -158,13 +166,14 @@ run "there_is_one_function_per_task_and_one_starter_with_production_names" {
       "prepare-daily-run",
       "ingest-board",
       "evaluate-ingestion",
+      "extract-job-insights",
       "list-embedding-batches",
       "embed-jobs",
       "run-scheduled-search",
       "reconcile-notifications",
       "summarise-daily-run",
     ])
-    error_message = "There must be one function for each of the eight state machine tasks."
+    error_message = "There must be one function for each of the nine state machine tasks."
   }
 
   assert {
@@ -229,6 +238,7 @@ run "task_timeouts_fit_inside_the_state_machine_task_timeouts" {
         PrepareDailyRun        = "prepare-daily-run"
         IngestBoard            = "ingest-board"
         EvaluateIngestion      = "evaluate-ingestion"
+        ExtractJobInsights     = "extract-job-insights"
         ListEmbeddingBatches   = "list-embedding-batches"
         EmbedJobs              = "embed-jobs"
         RunScheduledSearch     = "run-scheduled-search"
@@ -273,9 +283,19 @@ run "environment_holds_only_non_secret_settings" {
   assert {
     condition = alltrue([
       for task, fn in aws_lambda_function.workflow :
-      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "NOTIFICATIONS_QUEUE_URL", "MATCHING_SCORING_METHOD"], key)])
+      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "NOTIFICATIONS_QUEUE_URL", "MATCHING_SCORING_METHOD", "JOB_INSIGHTS_MODEL"], key)])
     ])
-    error_message = "Task functions may only set SSM_PARAMETER_PREFIX, NODE_OPTIONS, NOTIFICATIONS_QUEUE_URL and MATCHING_SCORING_METHOD."
+    error_message = "Task functions may only set SSM_PARAMETER_PREFIX, NODE_OPTIONS, NOTIFICATIONS_QUEUE_URL, MATCHING_SCORING_METHOD and JOB_INSIGHTS_MODEL."
+  }
+
+  assert {
+    condition = toset([
+      for task, fn in aws_lambda_function.workflow : task
+      if contains(keys(try(fn.environment[0].variables, {})), "JOB_INSIGHTS_MODEL")
+      ]) == toset(["extract-job-insights"]) && (
+      aws_lambda_function.workflow["extract-job-insights"].environment[0].variables["JOB_INSIGHTS_MODEL"] == "nova-micro"
+    )
+    error_message = "Only extract-job-insights is told which insight model to use, nova-micro by default."
   }
 
   assert {
@@ -301,7 +321,7 @@ run "environment_holds_only_non_secret_settings" {
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] :
+      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] :
       aws_lambda_function.workflow[task].environment[0].variables["SSM_PARAMETER_PREFIX"] == "/buzzscout/production/workflow"
     ])
     error_message = "Database tasks must read /buzzscout/production/workflow."
@@ -377,9 +397,9 @@ run "every_function_has_its_own_role_that_only_lambda_can_assume" {
       length(distinct(concat(
         [for task, role in aws_iam_role.workflow : role.name],
         [aws_iam_role.daily_workflow_starter.name]
-      ))) == 9
+      ))) == 10
     )
-    error_message = "Each of the nine functions needs its own role."
+    error_message = "Each of the ten functions needs its own role."
   }
 
   assert {
@@ -440,7 +460,7 @@ run "database_tasks_read_only_the_workflow_parameters_and_the_pure_tasks_read_no
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] : (
+      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] : (
         toset(flatten([
           for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
           flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "ssm:")])
@@ -530,7 +550,7 @@ run "each_function_writes_only_its_own_log_group" {
   }
 }
 
-run "only_the_embedding_and_matching_tasks_may_invoke_the_titan_model" {
+run "bedrock_access_is_limited_to_each_task_s_own_model" {
   command = plan
 
   assert {
@@ -540,8 +560,8 @@ run "only_the_embedding_and_matching_tasks_may_invoke_the_titan_model" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in flatten([statement.Action]) : startswith(action, "bedrock:")]
       ]))
-    ]) == toset(["embed-jobs", "run-scheduled-search"])
-    error_message = "Only embed-jobs and run-scheduled-search may use Bedrock."
+    ]) == toset(["embed-jobs", "run-scheduled-search", "extract-job-insights"])
+    error_message = "Only embed-jobs, run-scheduled-search and extract-job-insights may use Bedrock."
   }
 
   assert {
@@ -558,6 +578,20 @@ run "only_the_embedding_and_matching_tasks_may_invoke_the_titan_model" {
       )
     ])
     error_message = "Bedrock access must be InvokeModel on the Titan Text Embeddings V2 model in eu-west-2 only."
+  }
+
+  assert {
+    condition = (
+      toset(flatten([
+        for statement in jsondecode(aws_iam_role_policy.workflow["extract-job-insights"].policy).Statement :
+        flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "bedrock:")])
+      ])) == toset(["arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-micro-v1:0"]) &&
+      toset(flatten([
+        for statement in jsondecode(aws_iam_role_policy.workflow["extract-job-insights"].policy).Statement :
+        flatten([statement.Action]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "bedrock:")])
+      ])) == toset(["bedrock:InvokeModel"])
+    )
+    error_message = "extract-job-insights may only InvokeModel on Amazon Nova Micro in eu-west-2."
   }
 }
 
@@ -601,7 +635,7 @@ run "reserved_concurrency_is_applied_only_when_the_variable_is_true" {
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "evaluate-ingestion", "list-embedding-batches", "reconcile-notifications", "summarise-daily-run"] :
+      for task in ["prepare-daily-run", "evaluate-ingestion", "extract-job-insights", "list-embedding-batches", "reconcile-notifications", "summarise-daily-run"] :
       aws_lambda_function.workflow[task].reserved_concurrent_executions == null
     ])
     error_message = "Only the three fan-out tasks reserve concurrency."
@@ -692,7 +726,7 @@ run "the_state_machine_logs_errors_only_to_its_own_log_group_without_execution_d
   }
 }
 
-run "the_state_machine_role_is_assumed_by_step_functions_and_invokes_exactly_the_eight_functions" {
+run "the_state_machine_role_is_assumed_by_step_functions_and_invokes_exactly_the_nine_functions" {
   command = plan
 
   assert {
@@ -716,7 +750,7 @@ run "the_state_machine_role_is_assumed_by_step_functions_and_invokes_exactly_the
         flatten([statement.Action]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "lambda:")])
       ])) == toset(["lambda:InvokeFunction"])
     )
-    error_message = "The state machine may only lambda:InvokeFunction on the eight task functions."
+    error_message = "The state machine may only lambda:InvokeFunction on the nine task functions."
   }
 
   assert {
@@ -882,4 +916,27 @@ run "the_service_trust_conditions_follow_the_environment" {
     )
     error_message = "The state machine source ARN must follow the environment's name and the scheduler source ARN must be the default schedule group."
   }
+}
+
+run "the_insight_model_switch_can_turn_nova_micro_off" {
+  command = plan
+
+  variables {
+    job_insights_model = "rules"
+  }
+
+  assert {
+    condition     = aws_lambda_function.workflow["extract-job-insights"].environment[0].variables["JOB_INSIGHTS_MODEL"] == "rules"
+    error_message = "job_insights_model must reach extract-job-insights as JOB_INSIGHTS_MODEL."
+  }
+}
+
+run "the_insight_model_switch_rejects_an_unknown_model" {
+  command = plan
+
+  variables {
+    job_insights_model = "claude"
+  }
+
+  expect_failures = [var.job_insights_model]
 }

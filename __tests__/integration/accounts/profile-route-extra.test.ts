@@ -8,7 +8,6 @@ import {
   vi,
 } from "vitest";
 import * as z from "zod";
-import { profiles } from "../../../db/profile-schema";
 import { createProfileHandlers } from "../../../lib/accounts/profile-route";
 import {
   BASE_URL,
@@ -24,17 +23,16 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import { profilesOf } from "../db/onboarding-fixtures";
+import {
+  PROFILE_DETAILS,
+  experiencesOf,
+  seedProfileDetails,
+} from "../db/profile-fixtures";
 import { NOW } from "../db/search-run-fixtures";
 
 const NUL = "\u0000";
 const STORED_VERSION = 3;
 const DATABASE_ERROR_TEXT = "connection refused by 10.0.0.5:5432";
-
-const STORED = {
-  summary: "Backend engineer working on payments APIs",
-  skills: ["TypeScript", "PostgreSQL"],
-  yearsExperience: 4,
-};
 
 const REJECT_PROFILE_WRITES = `
   CREATE OR REPLACE FUNCTION reject_profile_write() RETURNS trigger AS $$
@@ -124,13 +122,15 @@ describe("/api/profile edge cases", () => {
   }
 
   function putBody(overrides: PutBody = {}): PutBody {
-    return { ...STORED, expectedVersion: STORED_VERSION, ...overrides };
+    return {
+      ...PROFILE_DETAILS,
+      expectedVersion: STORED_VERSION,
+      ...overrides,
+    };
   }
 
   async function seedProfile(userId: string) {
-    await testDb.insert(profiles).values({
-      userId,
-      ...STORED,
+    await seedProfileDetails(userId, {
       version: STORED_VERSION,
       onboardedAt: NOW,
     });
@@ -163,7 +163,10 @@ describe("/api/profile edge cases", () => {
   describe("NUL characters", () => {
     it.each([
       { field: "summary", body: { summary: `Payments${NUL}APIs` } },
-      { field: "skills.1", body: { skills: ["TypeScript", `Post${NUL}gres`] } },
+      {
+        field: "extraSkills.1",
+        body: { extraSkills: ["Figma", `Post${NUL}gres`] },
+      },
     ])(
       "answers 422 INVALID_FIELD naming $field and creates nothing when the first save has a NUL character",
       async ({ field, body }) => {
@@ -185,7 +188,12 @@ describe("/api/profile edge cases", () => {
 
     it.each([
       { field: "summary", body: { summary: `${NUL}Payments APIs` } },
-      { field: "skills.0", body: { skills: [`TypeScript${NUL}`] } },
+      {
+        field: "projects.0.description",
+        body: {
+          projects: [{ name: "Budget", description: `A${NUL}`, skills: [] }],
+        },
+      },
     ])(
       "answers 422 INVALID_FIELD naming $field and changes nothing when an update has a NUL character",
       async ({ field, body }) => {
@@ -286,6 +294,7 @@ describe("/api/profile edge cases", () => {
       }
 
       expect(await profilesOf(userA.id)).toEqual(before);
+      expect(await experiencesOf(userA.id)).toHaveLength(2);
     });
   });
 

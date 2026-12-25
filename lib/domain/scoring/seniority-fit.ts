@@ -2,7 +2,7 @@ import type { Seniority } from "../classify-seniority";
 import { pluralYears } from "../plural-years";
 import type { Contribution, RulesV2Weights } from "./scoring-types";
 
-type KnownSeniority = Exclude<Seniority, "unknown">;
+export type KnownSeniority = Exclude<Seniority, "unknown">;
 
 const NO_MAX_YEARS = Number.POSITIVE_INFINITY;
 const ONE_BAND = 1;
@@ -25,6 +25,10 @@ export function bandIndexOf(seniority: KnownSeniority): number {
 
 export function userBandIndex(years: number): number {
   return BANDS.findLastIndex((band) => years >= band.min);
+}
+
+export function seniorityForYears(years: number): KnownSeniority {
+  return BANDS[userBandIndex(years)].seniority;
 }
 
 export function seniorityFit(

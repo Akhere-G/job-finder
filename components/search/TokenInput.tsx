@@ -8,7 +8,9 @@ type TokenInputProps = Pick<
   ComponentProps<"input">,
   "id" | "onBlur" | "aria-describedby" | "aria-invalid" | "aria-required"
 > & {
-  name: "roles" | "skills";
+  name: string;
+  item?: "role" | "skill";
+  preserveCase?: boolean;
   value: TokenValue;
   onChange: (value: TokenValue) => void;
   ref: RefCallback<HTMLInputElement>;
@@ -16,6 +18,8 @@ type TokenInputProps = Pick<
 
 export default function TokenInput({
   name,
+  item = name === "roles" ? "role" : "skill",
+  preserveCase = false,
   value: { tokens, draft },
   onChange,
   ref,
@@ -23,21 +27,22 @@ export default function TokenInput({
 }: TokenInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [announcement, setAnnouncement] = useState("");
-  const item = name === "roles" ? "role" : "skill";
+  const items = `${item}s`;
 
   function addToken() {
     inputRef.current?.focus();
     const value = draft.trim();
     if (!value) return;
 
-    const token = name === "skills" ? value.toLowerCase() : value;
+    const token =
+      item === "skill" && !preserveCase ? value.toLowerCase() : value;
     if (tokens.includes(token)) {
       onChange({ tokens, draft: "" });
       setAnnouncement(`${token} is already added.`);
       return;
     }
     onChange({ tokens: [...tokens, token], draft: "" });
-    setAnnouncement(`${token} added. ${tokens.length + 1} ${name}.`);
+    setAnnouncement(`${token} added. ${tokens.length + 1} ${items}.`);
   }
 
   function removeToken(index: number) {
@@ -46,7 +51,7 @@ export default function TokenInput({
       draft,
     });
     inputRef.current?.focus();
-    setAnnouncement(`${tokens[index]} removed. ${tokens.length - 1} ${name}.`);
+    setAnnouncement(`${tokens[index]} removed. ${tokens.length - 1} ${items}.`);
   }
 
   return (
@@ -55,7 +60,7 @@ export default function TokenInput({
         <ul
           role="list"
           className="flex flex-wrap gap-2"
-          aria-label={`Added ${name}`}
+          aria-label={`Added ${items}`}
         >
           {tokens.map((token, index) => (
             <li className="max-w-full" key={`${token}-${index}`}>

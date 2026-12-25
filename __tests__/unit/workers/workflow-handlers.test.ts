@@ -4,12 +4,14 @@ import {
   embedJobs,
   listEmbeddingBatches,
 } from "@/lib/workflow/embedding-tasks";
+import { extractJobInsightsStage } from "@/lib/workflow/extract-job-insights";
 import { ingestBoard } from "@/lib/workflow/ingest-board";
 import { prepareDailyRun } from "@/lib/workflow/prepare-daily-run";
 import { runScheduledSearch } from "@/lib/workflow/run-scheduled-search";
 import { summariseDailyRun } from "@/lib/workflow/summarise-daily-run";
 import type { Logger } from "@/lib/logging/logger";
 import { createEmbedJobsHandler } from "@/workers/embed-jobs";
+import { createExtractJobInsightsHandler } from "@/workers/extract-job-insights";
 import { createIngestBoardHandler } from "@/workers/ingest-board";
 import { createListEmbeddingBatchesHandler } from "@/workers/list-embedding-batches";
 import { createPrepareDailyRunHandler } from "@/workers/prepare-daily-run";
@@ -80,6 +82,18 @@ const CASES: WorkflowHandlerCase[] = [
       }),
   },
   {
+    name: "extract-job-insights",
+    event: {},
+    invalidEvent: null,
+    withRealTask: (deps) =>
+      createExtractJobInsightsHandler({ ...deps, extractJobInsightsStage }),
+    withTask: (deps, task) =>
+      createExtractJobInsightsHandler({
+        ...deps,
+        extractJobInsightsStage: task,
+      }),
+  },
+  {
     name: "embed-jobs",
     event: { jobIds: [JOB_ID] },
     invalidEvent: { jobIds: [] },
@@ -141,6 +155,37 @@ describe("prepare-daily-run worker", () => {
     expect(deps.now()).toEqual(FIXED_NOW);
     expect(Object.keys(deps).toSorted()).toEqual(["db", "now"]);
     expect(input).toBe(event);
+  });
+});
+
+describe("extract-job-insights worker", () => {
+  it("passes the runtime's insight model and logs a model failure by its code", async () => {
+    const insightModel = { submit: async () => ({}) };
+    const runtime = createFakeRuntime({ insightModel });
+    const outcome = {
+      extracted: 3,
+      invalidOutputs: 1,
+      outcome: "model_failed" as const,
+      errorCode: "throttled",
+    };
+    const task = vi.fn<typeof extractJobInsightsStage>(async () => outcome);
+    const { logger, entries } = createFakeLogger();
+    const handler = createExtractJobInsightsHandler({
+      loadRuntime: async () => runtime,
+      extractJobInsightsStage: task,
+      logger,
+    });
+
+    const result = await handler({});
+
+    expect(result).toBe(outcome);
+    const [deps] = task.mock.calls[0];
+    expect(deps.model).toBe(insightModel);
+    expect(deps.db).toBe(runtime.db);
+    expect(entries.map(({ level, event }) => `${level}:${event}`)).toEqual([
+      "error:job_insights_model_failed",
+      "info:job_insights_extracted",
+    ]);
   });
 });
 

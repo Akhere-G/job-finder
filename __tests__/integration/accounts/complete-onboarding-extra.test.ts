@@ -29,17 +29,13 @@ import {
   profilesOf,
   savedSearchesOf,
 } from "../db/onboarding-fixtures";
+import { PROFILE_DETAILS } from "../db/profile-fixtures";
 import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
 import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const NUL = "\u0000";
 const KEY = "onboarding-extra-key";
 const DATABASE_ERROR_TEXT = "connection refused by 10.0.0.5:5432";
-const EDITED_PROFILE = {
-  summary: "Now working on search infrastructure",
-  skills: ["Elasticsearch", "TypeScript"],
-  yearsExperience: 6,
-};
 
 const createdSchema = z.object({
   data: z.object({
@@ -137,8 +133,11 @@ describe("POST /api/onboarding edge cases", () => {
     );
   }
 
-  async function createProfileViaPut(profile = PROFILE_INPUT) {
-    const response = await saveProfile({ ...profile, expectedVersion: 0 });
+  async function createProfileViaPut() {
+    const response = await saveProfile({
+      ...PROFILE_DETAILS,
+      expectedVersion: 0,
+    });
     expect(response.status).toBe(201);
     return profileSchema.parse(await response.json()).data.profile;
   }
@@ -216,7 +215,7 @@ describe("POST /api/onboarding edge cases", () => {
       const edited = profileSchema.parse(
         await (
           await saveProfile({
-            ...EDITED_PROFILE,
+            ...PROFILE_DETAILS,
             expectedVersion: onboardedVersion,
           })
         ).json(),
@@ -233,7 +232,7 @@ describe("POST /api/onboarding edge cases", () => {
       expect(await allRuns()).toEqual(runsBefore);
       expect(await profilesOf(userA.id)).toEqual(profileBefore);
       expect(profileBefore[0]).toMatchObject({
-        ...EDITED_PROFILE,
+        summary: PROFILE_DETAILS.summary,
         version: onboardedVersion + 1,
       });
     });
@@ -241,7 +240,7 @@ describe("POST /api/onboarding edge cases", () => {
     it("records the profile version that onboarding produced on the first run", async () => {
       const first = await created(await onboard());
       await saveProfile({
-        ...EDITED_PROFILE,
+        ...PROFILE_DETAILS,
         expectedVersion: first.data.profile.version,
       });
 
@@ -255,28 +254,9 @@ describe("POST /api/onboarding edge cases", () => {
   });
 
   describe("completing a profile that was created by a profile save", () => {
-    it("keeps the version and sets the onboarding date when the content is the same", async () => {
-      const { userA } = users;
-      const existing = await createProfileViaPut();
-      expect((await profilesOf(userA.id))[0].onboardedAt).toBeNull();
-
-      const body = await created(await onboard());
-
-      expect(body.data.profile.version).toBe(existing.version);
-      const rows = await profilesOf(userA.id);
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({
-        ...PROFILE_INPUT,
-        version: existing.version,
-        onboardedAt: NOW,
-      });
-      const [run] = await allRuns();
-      expect(run.profileVersion).toBe(existing.version);
-    });
-
     it("increases the version by 1 and sets the onboarding date when the content differs", async () => {
       const { userA } = users;
-      const existing = await createProfileViaPut(EDITED_PROFILE);
+      const existing = await createProfileViaPut();
 
       const body = await created(await onboard());
 

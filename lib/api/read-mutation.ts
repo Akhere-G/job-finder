@@ -20,6 +20,7 @@ export type MutationAccess = {
 
 export type MutationOptions<Schema extends z.ZodType> = MutationAccess & {
   schema: Schema;
+  maxBodyBytes?: number;
 };
 
 export function reject(response: Response): Rejection {
@@ -55,8 +56,9 @@ export async function readValidatedBody<Schema extends z.ZodType>(
   request: Request,
   schema: Schema,
   requestId: string,
+  maxBodyBytes?: number,
 ): Promise<{ ok: true; body: z.output<Schema> } | Rejection> {
-  const json = await readJsonBody(request);
+  const json = await readJsonBody(request, maxBodyBytes);
   if (!json.ok) return reject(errorResponse(json.code, requestId));
 
   const parsed = schema.safeParse(json.value);
@@ -70,7 +72,7 @@ export async function readValidatedBody<Schema extends z.ZodType>(
 
 export async function readMutation<Schema extends z.ZodType>(
   request: Request,
-  { schema, ...access }: MutationOptions<Schema>,
+  { schema, maxBodyBytes, ...access }: MutationOptions<Schema>,
 ): Promise<
   | { ok: true; mutation: MutationCaller & { body: z.output<Schema> } }
   | Rejection
@@ -79,7 +81,12 @@ export async function readMutation<Schema extends z.ZodType>(
   if (!authenticated.ok) return authenticated;
 
   const { caller } = authenticated;
-  const read = await readValidatedBody(request, schema, caller.requestId);
+  const read = await readValidatedBody(
+    request,
+    schema,
+    caller.requestId,
+    maxBodyBytes,
+  );
   if (!read.ok) return read;
   return { ok: true, mutation: { ...caller, body: read.body } };
 }
