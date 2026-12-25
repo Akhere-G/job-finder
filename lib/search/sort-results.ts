@@ -11,8 +11,15 @@ type SortableJob = {
   salaryPeriod: string | null;
 };
 
-type SortableItem = { job: SortableJob; rank: Pick<Rank, "score"> };
-type SalaryBasis = Pick<SearchCriteria, "salaryCurrency" | "salaryPeriod">;
+export type SortableItem = {
+  job: SortableJob;
+  rank: Pick<Rank, "score">;
+  distanceMiles?: number | null;
+};
+export type SalaryBasis = Pick<
+  SearchCriteria,
+  "salaryCurrency" | "salaryPeriod"
+>;
 type Compare = (a: SortableItem, b: SortableItem) => number;
 
 const DEFAULT_SALARY_CURRENCY = "GBP";
@@ -49,6 +56,17 @@ function byHighestSalary(basis: SalaryBasis): Compare {
   };
 }
 
+function byClosest(a: SortableItem, b: SortableItem) {
+  const milesA = a.distanceMiles ?? null;
+  const milesB = b.distanceMiles ?? null;
+  if (milesA !== null && milesB !== null && milesA !== milesB) {
+    return milesA - milesB;
+  }
+  if (milesA === null && milesB !== null) return 1;
+  if (milesA !== null && milesB === null) return -1;
+  return byBestMatch(a, b);
+}
+
 export function sortRankedJobs<Item extends SortableItem>(
   items: readonly Item[],
   sort: SearchSort,
@@ -58,6 +76,7 @@ export function sortRankedJobs<Item extends SortableItem>(
     best: byBestMatch,
     newest: byNewest,
     salary: byHighestSalary(basis),
+    closest: byClosest,
   };
   return [...items].sort(compare[sort]);
 }
