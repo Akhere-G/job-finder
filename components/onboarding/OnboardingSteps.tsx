@@ -216,7 +216,7 @@ function OnboardingForm({
     const values = checkAnswers();
     if (!values) return;
     const result = parseSearchValues(values);
-    if (result.success) router.push(searchHref("/jobs", result.data));
+    if (result.success) router.push(searchHref("/search", result.data));
   }
 
   function createAccount() {

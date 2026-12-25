@@ -12,7 +12,7 @@ export default function JobNotFound() {
           headingLevel={1}
           actions={
             <Button asChild>
-              <Link href="/jobs">Back to results</Link>
+              <Link href="/search">Back to results</Link>
             </Button>
           }
         >

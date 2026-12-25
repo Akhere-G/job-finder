@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SEARCH_MAX_PAGES } from "@/lib/config/parse-config";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {
   readResultView,
@@ -15,48 +16,60 @@ const criteria = searchCriteriaSchema.parse({
 
 describe("readResultView", () => {
   it.each([
-    [{}, { sort: "best", page: 1 }],
+    [{}, { sort: "best", page: 1, showAll: false }],
     [
       { sort: "newest", page: "3" },
-      { sort: "newest", page: 3 },
+      { sort: "newest", page: 3, showAll: false },
     ],
     [
       { sort: "salary", page: ["2", "4"] },
-      { sort: "salary", page: 2 },
+      { sort: "salary", page: 2, showAll: false },
     ],
     [
-      { sort: "cheapest", page: "x" },
-      { sort: "best", page: 1 },
+      { sort: "closest", fit: "all" },
+      { sort: "closest", page: 1, showAll: true },
     ],
-    [{ page: "0" }, { sort: "best", page: 1 }],
-    [{ page: "-2" }, { sort: "best", page: 1 }],
-    [{ page: "2.5" }, { sort: "best", page: 1 }],
-    [{ page: "6" }, { sort: "best", page: 5 }],
+    [
+      { sort: "cheapest", page: "x", fit: "some" },
+      { sort: "best", page: 1, showAll: false },
+    ],
+    [{ page: "0" }, { sort: "best", page: 1, showAll: false }],
+    [{ page: "-2" }, { sort: "best", page: 1, showAll: false }],
+    [{ page: "2.5" }, { sort: "best", page: 1, showAll: false }],
+    [
+      { page: String(SEARCH_MAX_PAGES + 1) },
+      { sort: "best", page: SEARCH_MAX_PAGES, showAll: false },
+    ],
   ])("reads %j as %j", (query, view) => {
     expect(readResultView(query)).toEqual(view);
   });
 });
 
 describe("resultViewSchema", () => {
-  it("rejects a page beyond the last one so the action never serves more than five pages", () => {
-    expect(resultViewSchema.safeParse({ sort: "best", page: 6 }).success).toBe(
-      false,
-    );
+  it("rejects a page beyond the last one", () => {
+    expect(
+      resultViewSchema.safeParse({
+        sort: "best",
+        page: SEARCH_MAX_PAGES + 1,
+        showAll: false,
+      }).success,
+    ).toBe(false);
   });
 });
 
 describe("resultsHref", () => {
-  it("leaves out the default sort and first page", () => {
-    expect(resultsHref(criteria, { sort: "best", page: 1 })).toBe(
-      "/jobs?roles=Backend+Engineer&location=london&workMode=remote",
-    );
+  it("links to the search page and leaves out the defaults", () => {
+    expect(
+      resultsHref(criteria, { sort: "best", page: 1, showAll: false }),
+    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=remote");
   });
 
-  it("round-trips criteria, sort and page through the URL", () => {
-    const href = resultsHref(criteria, { sort: "salary", page: 3 });
+  it("round-trips criteria, sort, page and the fit toggle through the URL", () => {
+    const view = { sort: "closest", page: 3, showAll: true } as const;
+    const href = resultsHref(criteria, view);
     const query = new URLSearchParams(href.split("?")[1]);
 
-    expect(readResultView(query)).toEqual({ sort: "salary", page: 3 });
+    expect(readResultView(query)).toEqual(view);
     expect(parseSearchValues(readSearchValues(query)).data).toEqual(criteria);
   });
 });

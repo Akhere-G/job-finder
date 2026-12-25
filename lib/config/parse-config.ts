@@ -6,7 +6,7 @@ import type {
 
 export const BOARD_FRESHNESS_HOURS = 24;
 export const SEARCH_DEADLINE_SECONDS = 12;
-export const SEARCH_MAX_PAGES = 5;
+export const SEARCH_MAX_PAGES = 25;
 export const EMBEDDING_DAILY_JOB_LIMIT = 2000;
 export const EMBEDDING_BATCH_SIZE = 50;
 export const JOB_INSIGHT_DAILY_LIMIT = 1000;
