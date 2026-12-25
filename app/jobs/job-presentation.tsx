@@ -95,7 +95,7 @@ export function BackToResults({
   return (
     <Link
       className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-      href={criteria ? searchHref("/jobs", criteria) : "/jobs"}
+      href={criteria ? searchHref("/search", criteria) : "/search"}
     >
       {criteria ? (
         <>

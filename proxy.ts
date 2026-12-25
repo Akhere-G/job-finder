@@ -1,11 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkSearchRateLimit } from "@/lib/rate-limit";
-import type { SearchCriteria } from "@/lib/search/criteria";
-import {
-  parseSearchValues,
-  readSearchValues,
-  searchHref,
-} from "@/lib/search/search-query";
+import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
@@ -25,10 +20,7 @@ function retryWait(seconds: number) {
   );
 }
 
-function blockedSearchResponse(
-  criteria: SearchCriteria,
-  retryAfterSeconds?: number,
-) {
+function blockedSearchResponse(retryAfterSeconds?: number) {
   const headers = new Headers({
     "Cache-Control": "no-store",
     "Content-Type": "text/html; charset=utf-8",
@@ -41,7 +33,6 @@ function blockedSearchResponse(
   const message = limited
     ? `You’ve reached the search limit. Try again in ${retryWait(retryAfterSeconds)}.`
     : "We couldn’t verify this search request. Try again later.";
-  const editHref = searchHref("/search", criteria).replaceAll("&", "&amp;");
 
   return new NextResponse(
     `<!doctype html>
@@ -49,7 +40,7 @@ function blockedSearchResponse(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Search results | BuzzScout</title>
+  <title>Search | BuzzScout</title>
   <style>
     body { margin: 0; background: #faf6eb; color: #211b12; font: 1rem/1.5 system-ui, sans-serif; }
     main { max-inline-size: 76rem; margin-inline: auto; padding: 1.5rem 1rem; }
@@ -62,10 +53,10 @@ function blockedSearchResponse(
 </head>
 <body>
   <main>
-    <h1>Search results</h1>
+    <h1>Search</h1>
     <p role="status">${message}</p>
-    <nav aria-label="Search results">
-      <a href="${editHref}">Edit search</a>
+    <nav aria-label="Search">
+      <a href="/search">Back to search</a>
       <a href="/saved">Saved jobs</a>
     </nav>
   </main>
@@ -87,9 +78,8 @@ export async function proxy(request: NextRequest) {
   if (decision.status === "allowed") return NextResponse.next();
 
   return blockedSearchResponse(
-    criteria.data,
     decision.status === "limited" ? decision.retryAfterSeconds : undefined,
   );
 }
 
-export const config = { matcher: ["/jobs", "/jobs/:jobId"] };
+export const config = { matcher: ["/search", "/jobs/:jobId"] };

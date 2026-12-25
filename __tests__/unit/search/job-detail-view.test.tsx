@@ -50,6 +50,8 @@ const other: SearchJob = {
   lastCheckedAt: job.lastCheckedAt,
   postedAt: null,
   collapsedCount: 0,
+  match: null,
+  distanceMiles: null,
 };
 const search: JobDetailForSearch["search"] = {
   fitSummary: "Matches your role and location",
@@ -103,7 +105,7 @@ describe("job detail", () => {
       screen
         .getByRole("link", { name: /Back to Backend Engineer results/ })
         .getAttribute("href"),
-    ).toBe("/jobs?roles=Backend+Engineer&location=london&workMode=hybrid");
+    ).toBe("/search?roles=Backend+Engineer&location=london&workMode=hybrid");
     const more = screen.getByRole("region", { name: "More from your results" });
     expect(
       within(more)

@@ -141,7 +141,9 @@ export default async function JobDetailView({
             className="mb-4"
             actions={
               <Button asChild variant="secondary" size="sm">
-                <Link href={criteria ? searchHref("/jobs", criteria) : "/jobs"}>
+                <Link
+                  href={criteria ? searchHref("/search", criteria) : "/search"}
+                >
                   Back to results
                 </Link>
               </Button>

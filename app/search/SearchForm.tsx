@@ -47,8 +47,10 @@ const FIELD_ORDER: (keyof SearchFormValues)[] = [
 
 export default function SearchForm({
   initialValues = defaultSearchValues,
+  canResetToProfile = false,
 }: {
   initialValues?: SearchValues;
+  canResetToProfile?: boolean;
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
@@ -82,7 +84,7 @@ export default function SearchForm({
         className="grid content-start gap-5"
         noValidate
         onSubmit={handleSubmit(
-          (criteria) => router.push(searchHref("/jobs", criteria)),
+          (criteria) => router.push(searchHref("/search", criteria)),
           () => setAttempt((count) => count + 1),
         )}
         onReset={(event) => {
@@ -94,13 +96,22 @@ export default function SearchForm({
         <SearchCriteriaFields />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <Button type="submit">
-            Show jobs
+            Search
             <ArrowRight aria-hidden="true" />
           </Button>
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="reset" variant="quiet">
-              Reset
-            </Button>
+            {canResetToProfile ? (
+              <Link
+                href="/search"
+                className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+              >
+                Reset to my profile
+              </Link>
+            ) : (
+              <Button type="reset" variant="quiet">
+                Reset
+              </Button>
+            )}
             <Link
               href="/privacy"
               className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-foreground"
