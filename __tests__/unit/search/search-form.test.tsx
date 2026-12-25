@@ -25,7 +25,7 @@ function announcements() {
 }
 
 function submit() {
-  fireEvent.click(screen.getByRole("button", { name: "Show jobs" }));
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
 }
 
 beforeEach(() => push.mockClear());
@@ -114,7 +114,7 @@ describe("SearchForm", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=Data+Engineer&location=uk&workMode=unspecified",
+        "/search?roles=Data+Engineer&location=uk&workMode=unspecified",
       ),
     );
   });
@@ -137,7 +137,7 @@ describe("SearchForm", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=DevOps+Engineer&location=uk&workMode=unspecified&skills=typescript",
+        "/search?roles=DevOps+Engineer&location=uk&workMode=unspecified&skills=typescript",
       ),
     );
   });
@@ -150,7 +150,7 @@ describe("SearchForm", () => {
     submit();
     await waitFor(() =>
       expect(push).toHaveBeenLastCalledWith(
-        "/jobs?roles=DevOps+Engineer&location=uk&workMode=unspecified",
+        "/search?roles=DevOps+Engineer&location=uk&workMode=unspecified",
       ),
     );
 
@@ -158,7 +158,7 @@ describe("SearchForm", () => {
     submit();
     await waitFor(() =>
       expect(push).toHaveBeenLastCalledWith(
-        "/jobs?roles=DevOps+Engineer&location=uk&workMode=unspecified&seniority=senior",
+        "/search?roles=DevOps+Engineer&location=uk&workMode=unspecified&seniority=senior",
       ),
     );
   });
@@ -250,7 +250,7 @@ describe("SearchForm", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=Backend+Engineer&roleYears=5&roles=Data+Engineer&roleYears=&location=uk&workMode=unspecified",
+        "/search?roles=Backend+Engineer&roleYears=5&roles=Data+Engineer&roleYears=&location=uk&workMode=unspecified",
       ),
     );
   });

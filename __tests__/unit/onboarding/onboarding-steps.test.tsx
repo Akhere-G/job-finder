@@ -191,7 +191,7 @@ describe("OnboardingSteps", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=Data+Engineer&location=uk&workMode=unspecified",
+        "/search?roles=Data+Engineer&location=uk&workMode=unspecified",
       ),
     );
   });
@@ -228,7 +228,7 @@ describe("OnboardingSteps", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/jobs?roles=Data+Engineer&location=london&workMode=remote&seniority=mid&minSalary=65000&salaryPeriod=year&salaryCurrency=GBP&skills=typescript",
+        "/search?roles=Data+Engineer&location=london&workMode=remote&seniority=mid&minSalary=65000&salaryPeriod=year&salaryCurrency=GBP&skills=typescript",
       ),
     );
   });

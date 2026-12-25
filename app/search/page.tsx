@@ -1,60 +1,75 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BulletList } from "@/components/ui/bullet-list";
-import { PageHero } from "@/components/ui/page-hero";
-import { ScoutNote } from "@/components/ui/scout-note";
-import { readSearchValues } from "@/lib/search/search-query";
+import { loadSearchProfileAction } from "@/app/actions/search-profile";
 import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
+import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
+import { PageCard } from "@/components/ui/page-card";
+import { PageHero } from "@/components/ui/page-hero";
+import { profileSearchValues } from "@/lib/search/profile-search";
+import { readResultView } from "@/lib/search/result-view";
+import {
+  defaultSearchValues,
+  parseSearchValues,
+  readSearchValues,
+} from "@/lib/search/search-query";
 import SearchForm from "./SearchForm";
+import SearchResults, { ResultsLoading } from "./search-results";
 
 export const metadata: Metadata = {
-  title: "Find your next role",
+  title: "Search",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
 
-const TIPS = [
-  "Add related titles (“Platform Engineer”) to widen results.",
-  "Leave salary empty if you don't want it to filter roles.",
-  "Unknown locations and salaries are shown and labelled, never hidden.",
-];
+const ROLES_PARAM = "roles";
 
-async function SearchFormFromUrl({ searchParams }: PageProps<"/search">) {
-  const values = readSearchValues(await searchParams);
-  return <SearchForm key={JSON.stringify(values)} initialValues={values} />;
+async function SearchFromUrl({ searchParams }: PageProps<"/search">) {
+  const query = await searchParams;
+  const profile = await loadSearchProfileAction();
+  const fromUrl = query[ROLES_PARAM] !== undefined;
+  const values = fromUrl
+    ? readSearchValues(query)
+    : profile
+      ? profileSearchValues(profile)
+      : defaultSearchValues;
+  const criteria = parseSearchValues(values);
+  const view = readResultView(query);
+
+  return (
+    <ResultsStatusProvider>
+      <PageCard>
+        <SearchForm
+          key={JSON.stringify(values)}
+          initialValues={values}
+          canResetToProfile={profile !== null}
+        />
+      </PageCard>
+      {criteria.success ? (
+        <div className="mt-6">
+          <Suspense fallback={<ResultsLoading />}>
+            <SearchResults
+              criteria={criteria.data}
+              view={view}
+              profile={profile}
+            />
+          </Suspense>
+        </div>
+      ) : (
+        <Suspense fallback={null}>
+          <CatalogueCoverage className="mt-6 text-muted" />
+        </Suspense>
+      )}
+    </ResultsStatusProvider>
+  );
 }
 
 export default function SearchPage(props: PageProps<"/search">) {
   return (
-    <div className="site-content pb-8">
-      <PageHero
-        title="Find your next role"
-        lede="Only roles, location and work mode are required."
-      />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <div className="min-w-0 max-w-168">
-          <Suspense fallback={<p role="status">Loading search form…</p>}>
-            <SearchFormFromUrl {...props} />
-          </Suspense>
-          <Suspense fallback={null}>
-            <CatalogueCoverage className="mt-6 text-muted" />
-          </Suspense>
-        </div>
-        <aside className="grid content-start gap-8 lg:border-l lg:border-divider lg:pl-8">
-          <section aria-labelledby="tips-heading">
-            <h2
-              id="tips-heading"
-              className="text-section leading-tight font-extrabold tracking-[-0.02em]"
-            >
-              Tips
-            </h2>
-            <BulletList items={TIPS} className="mt-3" />
-          </section>
-          <ScoutNote>
-            A few details now help us bring you better matches.
-          </ScoutNote>
-        </aside>
-      </div>
+    <div className="site-content pb-8 [overflow-wrap:anywhere]">
+      <PageHero title="Search" />
+      <Suspense fallback={<p role="status">Loading search…</p>}>
+        <SearchFromUrl {...props} />
+      </Suspense>
     </div>
   );
 }

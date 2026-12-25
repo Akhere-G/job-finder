@@ -94,4 +94,24 @@ describe("sortRankedJobs", () => {
       ).slice(0, 2),
     ).toEqual(["daily", "no-salary"]);
   });
+
+  it("orders closest by distance with unknown distances last in best-match order", () => {
+    const places = [
+      { ...ranked("far", 90), distanceMiles: 120 },
+      { ...ranked("unknown-high", 99), distanceMiles: null },
+      { ...ranked("near", 10), distanceMiles: 5 },
+      { ...ranked("remote", 50), distanceMiles: 0 },
+      { ...ranked("unknown-low", 20), distanceMiles: null },
+      { ...ranked("near-better", 80), distanceMiles: 5 },
+    ];
+
+    expect(idsOf(sortRankedJobs(places, "closest", {}))).toEqual([
+      "remote",
+      "near-better",
+      "near",
+      "far",
+      "unknown-high",
+      "unknown-low",
+    ]);
+  });
 });
