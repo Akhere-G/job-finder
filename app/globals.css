@@ -6,7 +6,8 @@
   --foreground: #211b12;
   --surface: #fffcf5;
   --muted: #5f5546;
-  --border: #8c8069;
+  --border: #d6cab3;
+  --border-strong: #8c8069;
   --divider: #e3d9c4;
   --divider-strong: #d9cfbb;
   --primary: #f6c34c;
@@ -52,6 +53,7 @@
   --color-secondary-foreground: var(--foreground);
   --color-muted-foreground: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--border);
   --color-ring: var(--focus);
   --color-destructive: var(--error);
