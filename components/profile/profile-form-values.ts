@@ -48,7 +48,10 @@ function tokens(values: string[]): TokenValue {
   return { tokens: values, draft: "" };
 }
 
-function splitMonth(month: string | null): { month: string; year: string } {
+export function splitMonth(month: string | null): {
+  month: string;
+  year: string;
+} {
   const match = month ? MONTH_PARTS.exec(month) : null;
   return match ? { year: match[1], month: match[2] } : { year: "", month: "" };
 }
