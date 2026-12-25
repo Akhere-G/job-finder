@@ -93,3 +93,31 @@ describe("privacy notice CV import items (D62)", () => {
     expect(noticeText()).toMatch(pattern);
   });
 });
+
+describe("privacy notice profile-first items (T23.17)", () => {
+  it.each([
+    [
+      "the Profile's experience timeline, projects and target roles",
+      /experience timeline, projects, target roles/,
+    ],
+    [
+      "home town and maximum distance are used only to rank and show distance",
+      /home town and the furthest you will travel[^.]*only to rank jobs and show how far away they are/,
+    ],
+    ["daily matches and how long they are kept", /Daily matches/],
+    [
+      "job insights are catalogue data with no personal data",
+      /Job insights[\s\S]*no personal data/,
+    ],
+    [
+      "application statuses and check-in times",
+      /status you give each job[\s\S]*check-in/,
+    ],
+    [
+      "the ONS place names under the Open Government Licence",
+      /Office for National Statistics[\s\S]*Open Government Licence/,
+    ],
+  ])("describes %s", (_row, pattern) => {
+    expect(noticeText()).toMatch(pattern);
+  });
+});
