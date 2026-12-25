@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
-import { profiles } from "../../../db/profile-schema";
+import { profileExperiences, profiles } from "../../../db/profile-schema";
 import {
   DailyMatchFailedError,
   DailyMatchInProgressError,
@@ -31,6 +31,15 @@ async function createProfile(): Promise<string> {
     targetRoles: ["Backend Engineer"],
     workModes: ["remote", "hybrid"],
     summary: "Backend engineer building APIs.",
+  });
+  await testDb.insert(profileExperiences).values({
+    userId: user.id,
+    title: "Backend Engineer",
+    description: "Built services.",
+    startMonth: "2023-01-01",
+    isCurrent: true,
+    skills: ["TypeScript"],
+    position: 0,
   });
   return user.id;
 }
