@@ -2,7 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
-import { SaveToggle } from "@/app/saved/save-toggle";
+import { SaveToggle } from "@/components/applications/SaveToggle";
 import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 import { NOT_FOR_ME_LABEL } from "@/components/applications/application-labels";
 import { saveApplicationChange } from "@/components/applications/application-requests";
@@ -122,13 +122,13 @@ export function JobDetailActions({
             employerName={employerName}
           />
         )}
-        {!applied && (
+        {account && !applied && (
           <SaveToggle
             key={status ?? "untracked"}
             jobId={jobId}
             title={title}
             employerName={employerName}
-            account={account ? { application: current } : undefined}
+            application={current}
           />
         )}
         {account && !applied && (

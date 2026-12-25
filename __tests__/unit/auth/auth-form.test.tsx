@@ -404,9 +404,9 @@ describe("AuthForm", () => {
   );
 
   it.each([
-    ["sign-up", null, false, "/searches"],
+    ["sign-up", null, false, "/jobs"],
     ["sign-up", null, true, "/onboarding/complete"],
-    ["sign-in", null, false, "/searches"],
+    ["sign-in", null, false, "/jobs"],
     ["sign-in", "/saved", true, "/saved"],
   ] as const)(
     "replaces %s with the success panel and redirects (next %s, draft %s) to %s",
@@ -455,7 +455,7 @@ describe("AuthForm", () => {
     fill("sign-in");
     submit("sign-in");
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/searches"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/jobs"));
   });
 
   it("keeps the email, clears and focuses the password after wrong credentials", async () => {
@@ -604,9 +604,9 @@ describe("AuthForm", () => {
   });
 
   it.each([
-    ["sign-up", null, false, "/searches", true],
+    ["sign-up", null, false, "/jobs", true],
     ["sign-up", null, true, "/onboarding/complete", true],
-    ["sign-in", null, false, "/searches", undefined],
+    ["sign-in", null, false, "/jobs", undefined],
     ["sign-in", "/saved", true, "/saved", undefined],
   ] as const)(
     "starts Google from %s (next %s, draft %s) returning to %s",

@@ -175,26 +175,4 @@ describe("check-in popup", () => {
 
     await waitFor(() => expect(calls("/snooze")).toHaveLength(3));
   });
-
-  it("waits while the saved jobs import offer is due", async () => {
-    window.localStorage.setItem(
-      "buzzscout:saved-jobs:v1",
-      JSON.stringify({
-        version: 1,
-        jobs: [
-          {
-            jobId: FIRST_JOB,
-            title: "Backend Engineer",
-            employerName: "Acme",
-            savedAt: "2026-12-20T10:00:00.000Z",
-          },
-        ],
-      }),
-    );
-    stubCheckIns([checkIn(FIRST_JOB, "Backend Engineer", "applied", 20)]);
-    render(<CheckInPopup />);
-
-    await act(async () => {});
-    expect(calls("/api/check-ins")).toHaveLength(0);
-  });
 });

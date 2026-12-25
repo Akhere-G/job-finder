@@ -144,7 +144,7 @@ function validateSearchValues(values: SearchValues) {
 }
 
 export function searchHref(
-  path: `/jobs/${string}` | "/search" | "/searches/new",
+  path: `/jobs/${string}` | "/search",
   criteria: SearchCriteria,
 ) {
   const query = new URLSearchParams();

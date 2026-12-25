@@ -1,5 +1,4 @@
 import * as z from "zod";
-import { MAX_IMPORT_JOB_IDS } from "@/lib/applications/application-input";
 import { requestJson } from "@/lib/api/request-json";
 import {
   trackerQuery,
@@ -13,7 +12,6 @@ import {
 
 const APPLICATIONS_PATH = "/api/applications";
 
-export const SAVED_JOBS_PAGE_SIZE = 20;
 export const TRACKED_JOBS_PAGE_SIZE = 20;
 
 const salarySchema = z.object({
@@ -73,18 +71,6 @@ async function loadApplicationsPage(
   return page.success ? page.data.data : null;
 }
 
-export function loadSavedApplications(
-  cursor: string,
-): Promise<SavedApplicationsPage | null> {
-  return loadApplicationsPage(
-    new URLSearchParams({
-      status: "saved",
-      limit: String(SAVED_JOBS_PAGE_SIZE),
-      cursor,
-    }),
-  );
-}
-
 export function loadTrackedApplications(
   filter: TrackerFilter | undefined,
   cursor: string,
@@ -98,42 +84,4 @@ export function loadTrackedApplications(
   if (status) query.set("status", status);
   if (reviewState) query.set("reviewState", reviewState);
   return loadApplicationsPage(query);
-}
-
-const importResultSchema = z.object({
-  data: z.object({
-    imported: z.number(),
-    alreadySaved: z.number(),
-    ignored: z.number(),
-  }),
-});
-
-export type ImportResult = z.output<typeof importResultSchema>["data"];
-
-async function importBatch(jobIds: string[]): Promise<ImportResult | null> {
-  const response = await requestJson("/api/imports/saved-jobs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jobIds }),
-  });
-  if (!response?.ok) return null;
-
-  const result = importResultSchema.safeParse(response.json);
-  return result.success ? result.data.data : null;
-}
-
-export async function importSavedJobs(
-  jobIds: string[],
-): Promise<ImportResult | null> {
-  const total: ImportResult = { imported: 0, alreadySaved: 0, ignored: 0 };
-  for (let start = 0; start < jobIds.length; start += MAX_IMPORT_JOB_IDS) {
-    const result = await importBatch(
-      jobIds.slice(start, start + MAX_IMPORT_JOB_IDS),
-    );
-    if (!result) return null;
-    total.imported += result.imported;
-    total.alreadySaved += result.alreadySaved;
-    total.ignored += result.ignored;
-  }
-  return total;
 }

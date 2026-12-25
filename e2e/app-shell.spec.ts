@@ -7,7 +7,7 @@ const NARROW_WIDTHS = [390, 320];
 const HEIGHT = 800;
 const MIN_TARGET = 44;
 const MAX_TABS = 20;
-const GUEST_HEADER_LINKS = ["New search", "Saved", "Sign in", "Get started"];
+const GUEST_HEADER_LINKS = ["Search", "Sign in", "Get started"];
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -74,8 +74,9 @@ test("a guest at 1280 px sees the navigation and sign-in links without a Menu bu
 
   const banner = page.getByRole("banner");
   const nav = banner.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link", { name: "New search" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Saved" })).toBeVisible();
+  await expect(
+    nav.getByRole("link", { name: "Search", exact: true }),
+  ).toBeVisible();
   await expect(banner.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(banner.getByRole("link", { name: "Get started" })).toBeVisible();
   await expect(banner.getByRole("button", { name: "Menu" })).toBeHidden();
@@ -93,9 +94,11 @@ for (const width of NARROW_WIDTHS) {
     const menu = banner.getByRole("button", { name: "Menu" });
     await expect(menu).toBeVisible();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(banner.getByRole("link", { name: "New search" })).toBeHidden();
+    await expect(
+      banner.getByRole("link", { name: "Search", exact: true }),
+    ).toBeHidden();
     expect(await focusedHeaderControls(page, browserName)).not.toContain(
-      "New search",
+      "Search",
     );
 
     await menu.focus();
@@ -111,10 +114,9 @@ for (const width of NARROW_WIDTHS) {
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
       expect(box?.height).toBeGreaterThanOrEqual(MIN_TARGET);
     }
-    await expect(nav.getByRole("link", { name: "New search" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(
+      nav.getByRole("link", { name: "Search", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
     await expectNoHorizontalOverflow(page, width);
     await expectNoAxeViolations(page);
 
@@ -124,8 +126,8 @@ for (const width of NARROW_WIDTHS) {
       expect(reached).toContain(name);
     }
 
-    await nav.getByRole("link", { name: "Saved", exact: true }).click();
-    await expect(page).toHaveURL(/\/saved$/);
+    await nav.getByRole("link", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
     await expect(menu).toHaveAttribute("aria-expanded", "false");
   });
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionRow } from "@/components/ui/section-row";
 
@@ -38,18 +37,8 @@ export default function PrivacyPage() {
                 We process your criteria to show results for your request. The
                 search and results links can include your criteria, so they can
                 stay in your browser history or be seen by anyone you share a
-                link with.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Saved jobs</dt>
-              <dd>
-                Jobs you save stay in this browser until you remove them from{" "}
-                <Link href="/saved" className="underline underline-offset-4">
-                  Saved jobs
-                </Link>{" "}
-                or clear your site data. The guest service uses no cookies or
-                analytics.
+                link with. Guest search uses no cookies or analytics, and saving
+                jobs needs an account.
               </dd>
             </div>
             <div>
@@ -57,10 +46,8 @@ export default function PrivacyPage() {
               <dd>
                 If you create an account we use your email address and sign-in
                 details to sign you in, verify your email and recover your
-                account, and your profile and saved searches to match vacancies
-                to your experience and preferences. We keep them until you
-                delete your account. Search results are kept for 90 days, with
-                the latest result of each search kept while that search exists.
+                account, and your profile to match vacancies to your experience
+                and preferences. We keep them until you delete your account.
               </dd>
             </div>
             <div>
@@ -132,11 +119,10 @@ export default function PrivacyPage() {
               <dt className="font-semibold">Email digests</dt>
               <dd>
                 Email digests are optional. Resend sends digests only to a
-                verified email address that has opted in, at most one a day for
-                each active search with email alerts on, listing only jobs you
-                have not been sent before. Digest history is kept for 90 days:
-                it records which jobs were included and whether the email was
-                sent, not the email itself.
+                verified email address that has opted in, at most one a day,
+                listing only jobs you have not been sent before. Digest history
+                is kept for 90 days: it records which jobs were included and
+                whether the email was sent, not the email itself.
               </dd>
             </div>
             <div>
@@ -235,11 +221,9 @@ export default function PrivacyPage() {
             .
           </p>
           <p className="mt-3">
-            You can edit your profile, manage your searches and delete your
-            account in Settings. You can turn email digests off in Settings,
-            turn off email alerts for one search on its page, or use the
-            unsubscribe link in each email. Pausing or archiving a search stops
-            its digests.
+            You can edit your profile on the Profile page and delete your
+            account in Settings. You can turn email digests off in Settings or
+            use the unsubscribe link in each email.
           </p>
           <p className="mt-3">
             We update this notice when our use of your information changes.

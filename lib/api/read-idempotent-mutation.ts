@@ -15,7 +15,7 @@ export type IdempotentCaller = MutationCaller & { idempotencyKey: string };
 
 export type IdempotentMutation<Body> = IdempotentCaller & { body: Body };
 
-export async function authenticateIdempotentMutation(
+async function authenticateIdempotentMutation(
   request: Request,
   access: MutationAccess,
 ): Promise<{ ok: true; caller: IdempotentCaller } | Rejection> {

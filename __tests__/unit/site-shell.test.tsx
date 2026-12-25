@@ -31,14 +31,7 @@ const SIGNED_IN = {
   data: { user: { id: "user-1", email: "candidate@example.com" } },
   isPending: false,
 };
-const MEMBER_NAV = [
-  "Signals",
-  "New search",
-  "Saved searches",
-  "Saved",
-  "Applications",
-  "Notifications",
-];
+const MEMBER_NAV = ["Jobs", "Search", "Applications"];
 const SIGN_OUT_FAILED = "Couldn’t sign you out. Try again.";
 
 beforeEach(() => {
@@ -87,7 +80,7 @@ function pressOutside(element: HTMLElement) {
   fireEvent.click(element);
 }
 
-test("a guest sees New search and Saved, with the current page marked, plus Sign in and Get started", () => {
+test("a guest sees Search, marked current on a job page, plus Sign in and Get started", () => {
   usePathname.mockReturnValue("/jobs/abc");
   render(<SiteHeader />);
 
@@ -95,15 +88,11 @@ test("a guest sees New search and Saved, with the current page marked, plus Sign
     header().getByRole("link", { name: "BuzzScout" }).getAttribute("href"),
   ).toBe("/");
   const nav = mainNavigation();
-  const newSearch = nav.getByRole("link", { name: "New search" });
-  expect(newSearch.getAttribute("href")).toBe("/search");
-  expect(newSearch.getAttribute("aria-current")).toBe("page");
-  const saved = nav.getByRole("link", { name: "Saved" });
-  expect(saved.getAttribute("href")).toBe("/saved");
-  expect(saved.getAttribute("aria-current")).toBeNull();
-  expect(nav.queryByRole("link", { name: "Saved searches" })).toBeNull();
+  const search = nav.getByRole("link", { name: "Search" });
+  expect(search.getAttribute("href")).toBe("/search");
+  expect(search.getAttribute("aria-current")).toBe("page");
+  expect(nav.queryByRole("link", { name: "Jobs" })).toBeNull();
   expect(nav.queryByRole("link", { name: "Applications" })).toBeNull();
-  expect(nav.queryByRole("link", { name: "Signals" })).toBeNull();
 
   expect(new Set(hrefsOf("Sign in"))).toEqual(new Set(["/sign-in"]));
   expect(new Set(hrefsOf("Get started"))).toEqual(new Set(["/onboarding"]));
@@ -117,32 +106,25 @@ test("while the session loads the header offers neither Sign in, Get started nor
   expect(header().queryByRole("link", { name: "Sign in" })).toBeNull();
   expect(header().queryByRole("link", { name: "Get started" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
-  expect(
-    mainNavigation().getByRole("link", { name: "New search" }),
-  ).toBeDefined();
+  expect(mainNavigation().getByRole("link", { name: "Search" })).toBeDefined();
 });
 
-test("a member sees every signed-in destination in order with only the owning link marked current", () => {
+test("a member sees Jobs, Search and Applications with only the owning link marked current", () => {
   useSession.mockReturnValue(SIGNED_IN);
-  usePathname.mockReturnValue("/searches/x/runs/y");
+  usePathname.mockReturnValue("/jobs/abc");
   render(<SiteHeader />);
 
   const links = mainNavigation().getAllByRole("link");
   expect(links.map((link) => link.textContent?.trim())).toEqual(MEMBER_NAV);
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
-    "/signals",
+    "/jobs",
     "/search",
-    "/searches",
-    "/saved",
     "/applications",
-    "/notifications",
   ]);
   const current = links.filter(
     (link) => link.getAttribute("aria-current") === "page",
   );
-  expect(current.map((link) => link.textContent?.trim())).toEqual([
-    "Saved searches",
-  ]);
+  expect(current.map((link) => link.textContent?.trim())).toEqual(["Jobs"]);
   expect(header().queryByRole("link", { name: "Sign in" })).toBeNull();
   expect(header().queryByRole("link", { name: "Get started" })).toBeNull();
 });
@@ -159,7 +141,7 @@ test("the account menu button shows the email's initial and is closed at first",
   expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
 });
 
-test("opening the account menu shows who is signed in, Profile, Settings, Privacy and Sign out", () => {
+test("opening the account menu shows who is signed in, Notifications, Profile, Settings, Privacy and Sign out", () => {
   useSession.mockReturnValue(SIGNED_IN);
   render(<SiteHeader />);
 
@@ -167,6 +149,9 @@ test("opening the account menu shows who is signed in, Profile, Settings, Privac
 
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(popup.getByText("Signed in as candidate@example.com")).toBeDefined();
+  expect(
+    popup.getByRole("link", { name: "Notifications" }).getAttribute("href"),
+  ).toBe("/notifications");
   expect(
     popup.getByRole("link", { name: "Profile" }).getAttribute("href"),
   ).toBe("/profile");

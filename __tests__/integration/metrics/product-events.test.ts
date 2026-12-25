@@ -12,7 +12,6 @@ import { users } from "../../../db/auth-schema";
 import { eq } from "drizzle-orm";
 import { createOnboardingHandler } from "../../../lib/accounts/onboarding-route";
 import { createApplicationHandlers } from "../../../lib/applications/applications-routes";
-import { createSavedSearchHandler } from "../../../lib/searches/create-saved-search-route";
 import { BASE_URL, createAuthHarness } from "../auth/auth-harness";
 import {
   applicationContext,
@@ -119,21 +118,6 @@ describe("product events", () => {
 
       await saveApplication({ status: "withdrew" });
       expect(events("application_status_changed")).toHaveLength(2);
-    });
-
-    it("logs a saved search once, and not again when the same request is replayed", async () => {
-      const events = recordEvents();
-      const handler = createSavedSearchHandler(
-        routeDeps(kit, kit.users.userA.headers()),
-      );
-      const body = { criteria: CRITERIA_INPUT };
-
-      await post(handler, "/api/saved-searches", body, "search-key-1");
-      await post(handler, "/api/saved-searches", body, "search-key-1");
-
-      expect(events("search_saved")).toEqual([
-        { event: "search_saved", userId: kit.users.userA.id },
-      ]);
     });
 
     it("logs onboarding completed once, and not again when the same request is replayed", async () => {

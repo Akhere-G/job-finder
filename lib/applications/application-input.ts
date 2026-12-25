@@ -75,9 +75,3 @@ export const listApplicationsQuerySchema = z.object({
 export type ListApplicationsQuery = z.output<
   typeof listApplicationsQuerySchema
 >;
-
-export const MAX_IMPORT_JOB_IDS = 200;
-
-export const importSavedJobsSchema = z.strictObject({
-  jobIds: z.array(z.string()).max(MAX_IMPORT_JOB_IDS),
-});

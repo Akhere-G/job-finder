@@ -5,22 +5,16 @@ import {
   usesReducedHeader,
 } from "@/lib/domain/site-navigation";
 
-const GUEST_LINKS = [
-  { label: "New search", href: "/search" },
-  { label: "Saved", href: "/saved" },
-];
+const GUEST_LINKS = [{ label: "Search", href: "/search" }];
 
 const MEMBER_LINKS = [
-  { label: "Signals", href: "/signals" },
-  { label: "New search", href: "/search" },
-  { label: "Saved searches", href: "/searches" },
-  { label: "Saved", href: "/saved" },
+  { label: "Jobs", href: "/jobs" },
+  { label: "Search", href: "/search" },
   { label: "Applications", href: "/applications" },
-  { label: "Notifications", href: "/notifications" },
 ];
 
 describe("navigation links", () => {
-  it("offers a guest New search and Saved", () => {
+  it("offers a guest Search only", () => {
     expect(navigationLinks("guest")).toEqual(GUEST_LINKS);
   });
 
@@ -28,24 +22,18 @@ describe("navigation links", () => {
     expect(navigationLinks("loading")).toEqual(GUEST_LINKS);
   });
 
-  it("offers a member every signed-in destination in the mockup order", () => {
+  it("offers a member Jobs, Search and Applications", () => {
     expect(navigationLinks("member")).toEqual(MEMBER_LINKS);
   });
 });
 
 describe("current navigation link", () => {
   it.each([
+    { pathname: "/jobs", href: "/jobs" },
+    { pathname: "/jobs/abc", href: "/jobs" },
     { pathname: "/search", href: "/search" },
-    { pathname: "/jobs", href: "/search" },
-    { pathname: "/jobs/abc", href: "/search" },
-    { pathname: "/searches", href: "/searches" },
-    { pathname: "/searches/new", href: "/searches" },
-    { pathname: "/searches/x/runs/y", href: "/searches" },
-    { pathname: "/signals", href: "/signals" },
-    { pathname: "/saved", href: "/saved" },
     { pathname: "/applications", href: "/applications" },
     { pathname: "/applications/a1", href: "/applications" },
-    { pathname: "/notifications", href: "/notifications" },
   ])("marks $href for a member on $pathname", ({ pathname, href }) => {
     expect(currentNavigationHref(pathname, navigationLinks("member"))).toBe(
       href,
@@ -55,14 +43,13 @@ describe("current navigation link", () => {
   it.each([
     { pathname: "/search", href: "/search" },
     { pathname: "/jobs/abc", href: "/search" },
-    { pathname: "/saved", href: "/saved" },
   ])("marks $href for a guest on $pathname", ({ pathname, href }) => {
     expect(currentNavigationHref(pathname, navigationLinks("guest"))).toBe(
       href,
     );
   });
 
-  it.each(["/", "/settings", "/privacy", "/sign-in", "/onboarding"])(
+  it.each(["/", "/settings", "/profile", "/privacy", "/sign-in"])(
     "marks nothing on %s, which has no nav link",
     (pathname) => {
       expect(
@@ -71,7 +58,7 @@ describe("current navigation link", () => {
     },
   );
 
-  it.each(["/savedx", "/searchesque", "/jobsite", "/signalsx"])(
+  it.each(["/jobsite", "/searchx", "/applicationsx"])(
     "does not treat %s as inside a nav destination",
     (pathname) => {
       expect(
@@ -79,12 +66,6 @@ describe("current navigation link", () => {
       ).toBeNull();
     },
   );
-
-  it("does not mark Saved searches for a guest, who has no such link", () => {
-    expect(
-      currentNavigationHref("/searches", navigationLinks("guest")),
-    ).toBeNull();
-  });
 });
 
 describe("reduced header", () => {

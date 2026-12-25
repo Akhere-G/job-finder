@@ -32,7 +32,7 @@ const CREATED = 201;
 const FOREIGN_KEY_VIOLATION = "23503";
 const APPLICATION_JOB_FOREIGN_KEY = "applications_job_id_jobs_id_fkey";
 
-export type ApplicationRouteDeps = {
+type ApplicationRouteDeps = {
   db: Database;
   now: () => Date;
   authenticate: Authenticate;

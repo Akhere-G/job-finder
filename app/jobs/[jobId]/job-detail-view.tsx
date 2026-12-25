@@ -15,8 +15,8 @@ import { PageCard, PageCardSection } from "@/components/ui/page-card";
 import { StateBlock } from "@/components/ui/state-block";
 import {
   badgesBesideVerdict,
-  MATCH_VERDICTS,
-} from "@/components/jobs/match-verdict";
+  VerdictBadge,
+} from "@/components/jobs/MatchBadges";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { JobFit } from "@/lib/jobs/job-fit";
 import {
@@ -78,11 +78,7 @@ function JobHeader({
             )}
           </p>
         </div>
-        {fit && (
-          <Badge tone={MATCH_VERDICTS[fit.verdict].tone} className="text-sm">
-            {MATCH_VERDICTS[fit.verdict].label}
-          </Badge>
-        )}
+        {fit && <VerdictBadge verdict={fit.verdict} className="text-sm" />}
       </div>
       {fit && <FitBadges fit={fit} />}
       {children}
