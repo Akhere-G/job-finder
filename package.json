@@ -27,6 +27,7 @@
     "db:backfill-job-insights": "tsx --env-file=.env scripts/backfill-job-insights.ts",
     "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
     "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts",
+    "evaluate:fit": "tsx scripts/evaluate-fit.ts",
     "evaluate:cv": "tsx --conditions=react-server scripts/evaluate-cv-extraction.ts",
     "build:workers": "tsx scripts/build-workers.ts",
     "build:gazetteer": "tsx scripts/build-gazetteer.ts"
