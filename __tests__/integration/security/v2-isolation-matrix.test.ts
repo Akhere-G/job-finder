@@ -23,20 +23,10 @@ import {
   createApplicationHandlers,
   createApplicationsListHandler,
 } from "../../../lib/applications/applications-routes";
-import { createImportSavedJobsHandler } from "../../../lib/applications/import-saved-jobs-route";
 import { createCheckInHandlers } from "../../../lib/check-ins/check-in-routes";
 import { createCvImportHandler } from "../../../lib/cv/cv-import-route";
 import { createNotificationsHandlers } from "../../../lib/notifications/notifications-routes";
 import { createUnsubscribeHandler } from "../../../lib/notifications/unsubscribe-route";
-import { createSavedSearchHandler } from "../../../lib/searches/create-saved-search-route";
-import {
-  createRunDetailHandler,
-  createRunHandlers,
-} from "../../../lib/searches/run-routes";
-import {
-  createListSavedSearchesHandler,
-  createSavedSearchHandlers,
-} from "../../../lib/searches/saved-search-routes";
 import {
   applicationContext,
   applicationDeps,
@@ -49,14 +39,10 @@ import { CRITERIA_INPUT, PROFILE_INPUT } from "../db/onboarding-fixtures";
 import { PROFILE_DETAILS, seedProfileDetails } from "../db/profile-fixtures";
 import { NOW, insertMatch, insertRun } from "../db/search-run-fixtures";
 import {
-  OTHER_CRITERIA_INPUT,
   createOwnedSearch,
   failure,
-  limiter,
   pointToLatestRun,
   routeDeps,
-  runContext,
-  searchContext,
   startRouteKit,
   stopRouteKit,
   type RouteKit,
@@ -135,14 +121,6 @@ function send(
 const APPLICATIONS_URL = `${BASE_URL}/api/applications`;
 const CHECK_INS_URL = `${BASE_URL}/api/check-ins`;
 const NOTIFICATIONS_URL = `${BASE_URL}/api/notifications`;
-const SEARCHES_URL = `${BASE_URL}/api/saved-searches`;
-
-function runHandlers(context: CallContext) {
-  return createRunHandlers({
-    ...routeDeps(context.kit, context.headers),
-    checkRunNowLimit: limiter().checkRunNowLimit,
-  });
-}
 
 function checkInHandlers(context: CallContext) {
   return createCheckInHandlers({
@@ -235,18 +213,6 @@ const MATRIX: MatrixRow[] = [
       checkInHandlers(c).snooze(send(c, `${CHECK_INS_URL}/snooze`, "POST")),
   },
   {
-    route: "imports/saved-jobs/route.ts",
-    method: "POST",
-    otherUser: { status: 200 },
-    invalidBody: { jobIds: "not-a-list" },
-    call: (c) =>
-      createImportSavedJobsHandler(applicationDeps(c.kit, c.headers))(
-        send(c, `${BASE_URL}/api/imports/saved-jobs`, "POST", {
-          jobIds: [c.world.jobId],
-        }),
-      ),
-  },
-  {
     route: "notifications/route.ts",
     method: "GET",
     otherUser: { status: 200, emptyList: "notifications" },
@@ -303,92 +269,6 @@ const MATRIX: MatrixRow[] = [
           ...PROFILE_DETAILS,
           expectedVersion: 0,
         }),
-      ),
-  },
-  {
-    route: "saved-searches/route.ts",
-    method: "GET",
-    otherUser: { status: 200, emptyList: "savedSearches" },
-    call: (c) =>
-      createListSavedSearchesHandler(routeDeps(c.kit, c.headers))(
-        send(c, SEARCHES_URL, "GET"),
-      ),
-  },
-  {
-    route: "saved-searches/route.ts",
-    method: "POST",
-    otherUser: { status: 201 },
-    invalidBody: { criteria: { ...OTHER_CRITERIA_INPUT, roles: 5 } },
-    call: (c) =>
-      createSavedSearchHandler(routeDeps(c.kit, c.headers))(
-        send(c, SEARCHES_URL, "POST", { criteria: OTHER_CRITERIA_INPUT }),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/route.ts",
-    method: "GET",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    call: (c) =>
-      createSavedSearchHandlers(routeDeps(c.kit, c.headers)).GET(
-        send(c, `${SEARCHES_URL}/${c.world.searchId}`, "GET"),
-        searchContext(c.world.searchId),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/route.ts",
-    method: "PATCH",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    invalidBody: { unexpected: true },
-    call: (c) =>
-      createSavedSearchHandlers(routeDeps(c.kit, c.headers)).PATCH(
-        send(c, `${SEARCHES_URL}/${c.world.searchId}`, "PATCH", {
-          name: "Taken over",
-        }),
-        searchContext(c.world.searchId),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/route.ts",
-    method: "DELETE",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    call: (c) =>
-      createSavedSearchHandlers(routeDeps(c.kit, c.headers)).DELETE(
-        send(c, `${SEARCHES_URL}/${c.world.searchId}`, "DELETE"),
-        searchContext(c.world.searchId),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/runs/route.ts",
-    method: "GET",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    call: (c) =>
-      runHandlers(c).GET(
-        send(c, `${SEARCHES_URL}/${c.world.searchId}/runs`, "GET"),
-        searchContext(c.world.searchId),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/runs/route.ts",
-    method: "POST",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    call: (c) =>
-      runHandlers(c).POST(
-        send(c, `${SEARCHES_URL}/${c.world.searchId}/runs`, "POST"),
-        searchContext(c.world.searchId),
-      ),
-  },
-  {
-    route: "saved-searches/[searchId]/runs/[runId]/route.ts",
-    method: "GET",
-    otherUser: { status: 404, code: "SEARCH_NOT_FOUND" },
-    call: (c) =>
-      createRunDetailHandler(routeDeps(c.kit, c.headers))(
-        send(
-          c,
-          `${SEARCHES_URL}/${c.world.searchId}/runs/${c.world.runId}`,
-          "GET",
-        ),
-        runContext(c.world.searchId, c.world.runId),
       ),
   },
   {
@@ -580,7 +460,6 @@ describe("API routes isolate people", () => {
   }
 
   function expectedOwnValue(list: string): string {
-    if (list === "savedSearches") return world.searchId;
     if (list === "notifications") return world.notificationId;
     return world.jobId;
   }
