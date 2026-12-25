@@ -1,4 +1,8 @@
 import * as z from "zod";
+import type {
+  RulesScoringVersion,
+  RulesV2Weights,
+} from "@/lib/domain/scoring/scoring-types";
 
 export const BOARD_FRESHNESS_HOURS = 24;
 export const SEARCH_DEADLINE_SECONDS = 12;
@@ -7,11 +11,31 @@ export const EMBEDDING_DAILY_JOB_LIMIT = 2000;
 export const EMBEDDING_BATCH_SIZE = 50;
 export const HYBRID_VECTOR_CANDIDATE_LIMIT = 80;
 export const HYBRID_TITLE_CANDIDATE_LIMIT = 20;
-export const HYBRID_SCORING_VERSION = "hybrid-v1";
+export const ACTIVE_RULES_SCORING_VERSION: RulesScoringVersion = "rules-v1.1";
 export const HYBRID_WEIGHTS = {
   rules: 0.6,
   searchSimilarity: 0.25,
   profileSimilarity: 0.15,
+};
+export const RULES_V2_WEIGHTS: RulesV2Weights = {
+  exactTitle: 30,
+  familyTitle: 18,
+  seniorityFit: 15,
+  seniorityNear: 6,
+  seniorityFarBelowPenalty: 25,
+  seniorityAbovePenalty: 12,
+  skillInTitle: 8,
+  skillInRequirements: 6,
+  skillInDescription: 3,
+  maxSkills: 24,
+  salaryMeets: 10,
+  salaryNear: 4,
+  workMode: 8,
+  location: 15,
+  partialLocation: 8,
+  recentWeek: 6,
+  recentMonth: 3,
+  missingInformationPenalty: 6,
 };
 const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
@@ -45,8 +69,9 @@ const FIXED_SETTINGS = {
   EMBEDDING_BATCH_SIZE,
   HYBRID_VECTOR_CANDIDATE_LIMIT,
   HYBRID_TITLE_CANDIDATE_LIMIT,
-  HYBRID_SCORING_VERSION,
+  ACTIVE_RULES_SCORING_VERSION,
   HYBRID_WEIGHTS,
+  RULES_V2_WEIGHTS,
 };
 
 const configSchema = z

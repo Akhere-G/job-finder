@@ -1,5 +1,6 @@
 import type { Database, Transaction } from "@/db/types";
 import type { SearchCriteria } from "./criteria";
+import { activeRulesScoring, type RulesScoring } from "./score-job";
 import { searchAndRankJobs } from "./search-jobs";
 
 export type BoardCheck = {
@@ -53,9 +54,13 @@ export function readCatalogueWith<Jobs>(
   });
 }
 
-export async function readCatalogue(db: Database, criteria: SearchCriteria) {
+export async function readCatalogue(
+  db: Database,
+  criteria: SearchCriteria,
+  scoring: RulesScoring = activeRulesScoring(),
+) {
   const { boards, jobs } = await readCatalogueWith(db, (tx) =>
-    searchAndRankJobs(criteria, tx),
+    searchAndRankJobs(criteria, tx, scoring),
   );
   return { boards, ranked: jobs };
 }

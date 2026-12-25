@@ -4,7 +4,12 @@ import {
   type ScoreBreakdown,
 } from "@/lib/domain/hybrid-score";
 import type { SearchCriteria } from "@/lib/search/criteria";
-import { MAX_REASONS, rankJob, type Rank } from "@/lib/search/job-ranker";
+import { MAX_REASONS, type Rank } from "@/lib/search/job-ranker";
+import {
+  activeRulesScoring,
+  scoreJob,
+  type RulesScoring,
+} from "@/lib/search/score-job";
 import type { HybridCandidate } from "./find-hybrid-candidates";
 
 export const SIMILAR_TO_SEARCH_THRESHOLD = 0.7;
@@ -29,10 +34,11 @@ export function rankHybridCandidates(
   criteria: SearchCriteria,
   candidates: readonly HybridCandidate[],
   weights: HybridWeights,
+  { version, now }: RulesScoring = activeRulesScoring(),
 ): HybridRanked[] {
   const ranked: HybridRanked[] = [];
   for (const { job, searchSimilarity, profileSimilarity } of candidates) {
-    const rulesRank = rankJob(criteria, job);
+    const rulesRank = scoreJob(criteria, job, version, now);
     const { score, breakdown } = combineHybridScore(
       {
         rulesScore: rulesRank.score,

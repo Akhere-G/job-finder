@@ -2,7 +2,7 @@ import type { JobWithoutEmbedding } from "@/db/job-schema";
 import { normaliseText } from "@/lib/domain/normalise-text";
 import { matchRoleTitle } from "@/lib/domain/role-families";
 import { containsPhrase } from "@/lib/domain/text-match";
-import { matchesUkLocation } from "@/lib/domain/uk-locations";
+import { locationFit } from "@/lib/domain/scoring/location-fit";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria, SearchRole } from "./criteria";
 import { seniorityLabels, workModeLabels } from "./search-field-options";
@@ -141,67 +141,16 @@ function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
   );
 }
 
+const LOCATION_WEIGHTS = {
+  matches: LOCATION_WEIGHT,
+  partial: PARTIAL_LOCATION_WEIGHT,
+  doesnt_match: NO_WEIGHT,
+  not_stated: NO_WEIGHT,
+} as const;
+
 function locationRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
-  if (job.locationScope === "unknown") {
-    return fitRow("location", "not_stated", "Job location unknown");
-  }
-  if (job.locationScope === "non_uk") {
-    return fitRow(
-      "location",
-      "doesnt_match",
-      "Listed location is outside the UK",
-    );
-  }
-  if (job.locationScope === "remote_uk_eligible") {
-    const detail = /\bemea\b/i.test(job.locationText ?? "")
-      ? "Remote (EMEA) — check UK eligibility"
-      : "Remote region listed — check UK eligibility";
-    return fitRow("location", "partial", detail, PARTIAL_LOCATION_WEIGHT);
-  }
-
-  if (criteria.location === "uk") {
-    return fitRow(
-      "location",
-      "matches",
-      "Listed location is in the UK",
-      LOCATION_WEIGHT,
-    );
-  }
-  const matchingPlace = job.locationPlaces.find((place) =>
-    matchesUkLocation(place, criteria.location),
-  );
-  if (matchingPlace) {
-    return fitRow(
-      "location",
-      "matches",
-      `Listed location includes ${matchingPlace}`,
-      LOCATION_WEIGHT,
-    );
-  }
-
-  const acceptsRemote =
-    criteria.workMode === "remote" || criteria.workMode === "unspecified";
-  if (acceptsRemote && job.workMode === "remote") {
-    return fitRow(
-      "location",
-      "matches",
-      "Remote role with a UK location",
-      LOCATION_WEIGHT,
-    );
-  }
-  if (acceptsRemote || criteria.workMode === "hybrid") {
-    return fitRow(
-      "location",
-      "partial",
-      "UK location listed. Check whether it suits you.",
-      PARTIAL_LOCATION_WEIGHT,
-    );
-  }
-  return fitRow(
-    "location",
-    "doesnt_match",
-    "Listed location isn't in your chosen area",
-  );
+  const { verdict, detail } = locationFit(criteria, job);
+  return fitRow("location", verdict, detail, LOCATION_WEIGHTS[verdict]);
 }
 
 function workModeRow(
