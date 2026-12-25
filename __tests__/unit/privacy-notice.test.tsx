@@ -121,3 +121,19 @@ describe("privacy notice profile-first items (T23.17)", () => {
     expect(noticeText()).toMatch(pattern);
   });
 });
+
+describe("privacy notice after the profile-first change (T23.14)", () => {
+  it("no longer describes saved searches, search alerts, Signals or browser saves", () => {
+    const text = noticeText();
+
+    expect(text).not.toMatch(/saved search/i);
+    expect(text).not.toMatch(/alerts/i);
+    expect(text).not.toMatch(/signals/i);
+    expect(text).not.toMatch(/stay in this browser/i);
+    expect(document.querySelector('a[href="/saved"]')).toBeNull();
+  });
+
+  it("says one daily digest goes to each person with new matches", () => {
+    expect(noticeText()).toMatch(/at most one a day, listing only jobs/);
+  });
+});

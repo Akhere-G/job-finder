@@ -174,7 +174,7 @@ test("shows a readable privacy notice with no WCAG 2.2 AA violations at 320 px",
     ).toBeVisible();
   }
   await expect(notice).toContainText(/guest search/i);
-  await expect(notice).toContainText(/saved jobs|jobs you save/i);
+  await expect(notice).toContainText(/saving jobs needs an account/i);
   await expect(notice).toContainText(/browser/i);
   await expect(
     notice.getByRole("link", { name: /Information Commissioner/i }),
