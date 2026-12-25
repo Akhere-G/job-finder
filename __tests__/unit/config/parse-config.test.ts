@@ -230,6 +230,22 @@ describe("parseConfig", () => {
     },
   );
 
+  it("keeps check-ins on unless they are turned off", () => {
+    expect(parseConfig(validEnv())).toHaveProperty("CHECK_INS_ENABLED", true);
+    expect(
+      parseConfig({ ...validEnv(), CHECK_INS_ENABLED: "false" }),
+    ).toHaveProperty("CHECK_INS_ENABLED", false);
+  });
+
+  it.each(["TRUE", "0", "off", ""])(
+    "rejects a CHECK_INS_ENABLED value of %j",
+    (value) => {
+      expect(
+        configErrorMessage({ ...validEnv(), CHECK_INS_ENABLED: value }),
+      ).toContain("CHECK_INS_ENABLED");
+    },
+  );
+
   it("reads an optional CV Bedrock role and rejects one that is not a role ARN", () => {
     const roleArn =
       "arn:aws:iam::123456789012:role/buzzscout-production-web-cv-extraction";

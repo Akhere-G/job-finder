@@ -96,6 +96,7 @@ describe("applications constraints", () => {
         "created_at",
         "id",
         "job_id",
+        "last_check_in_at",
         "review_state",
         "status",
         "status_changed_at",

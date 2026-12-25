@@ -105,6 +105,10 @@ const configSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((value) => value === "true"),
+    CHECK_INS_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
   })
   .superRefine((config, context) => {
     const hasQueue = config.SEARCH_RUN_QUEUE_URL !== undefined;
