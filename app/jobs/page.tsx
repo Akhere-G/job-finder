@@ -9,11 +9,12 @@ import type { SearchCriteria } from "@/lib/search/criteria";
 import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
 import { readResultView } from "@/lib/search/result-view";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
+import { DailyJobsLoading, DailyJobsView } from "./daily-jobs-view";
 import JobResults, { ResultsLoading } from "./job-results";
 import { YourSearch } from "./your-search";
 
 export const metadata: Metadata = {
-  title: "Search results",
+  title: "Jobs",
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };
@@ -30,6 +31,17 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
   const view = readResultView(query);
 
   if (!criteria.success) {
+    const user = await getUser();
+    if (user) {
+      return (
+        <>
+          <PageHero title="Jobs" />
+          <Suspense fallback={<DailyJobsLoading />}>
+            <DailyJobsView userId={user.id} />
+          </Suspense>
+        </>
+      );
+    }
     return (
       <>
         <PageHero title="Search results" />
