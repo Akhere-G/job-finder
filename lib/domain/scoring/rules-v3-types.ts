@@ -8,10 +8,10 @@ export type ScoringProfile = {
   targetRoles: readonly string[];
   minimumPay: number | null;
   payCurrency: string | null;
-  payPeriod: "year" | "day" | null;
+  payPeriod: string | null;
   homeTownKey: string | null;
   maxDistanceMiles: number | null;
-  workModes: readonly Exclude<DatabaseWorkMode, "unspecified">[];
+  workModes: readonly DatabaseWorkMode[];
   experiences: readonly (DatedExperience & { skills: readonly string[] })[];
   projects: readonly { skills: readonly string[] }[];
   extraSkills: readonly string[];

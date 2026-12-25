@@ -7,8 +7,12 @@ import {
   it,
   vi,
 } from "vitest";
+import { eq } from "drizzle-orm";
 import * as z from "zod";
+import { matchRuns } from "../../../db/daily-match-schema";
 import { createProfileHandlers } from "../../../lib/accounts/profile-route";
+import { londonDate } from "../../../lib/domain/london-date";
+import { runTodaysMatch } from "../../../lib/matching/run-todays-match";
 import {
   BASE_URL,
   createAuthHarness,
@@ -90,6 +94,8 @@ describe("/api/profile", () => {
       db: testDb,
       now: () => NOW,
       dispatchSearchRun: dispatcher.dispatchSearchRun,
+      runTodaysMatch: (userId) =>
+        runTodaysMatch({ db: testDb, now: () => NOW }, userId),
       authenticate: authenticator.as(headers),
       trustedOrigin: BASE_URL,
     });
@@ -214,6 +220,23 @@ describe("/api/profile", () => {
       expect(await profilesOf(userB.id)).toEqual([]);
       const reloaded = await ok(await read(userA.headers()));
       expect(reloaded.data.profile).toEqual(body.data.profile);
+    });
+
+    it("runs today's daily match right after the save", async () => {
+      const { userA } = users;
+
+      await ok(
+        await update(userA.headers(), putBody({ expectedVersion: 0 })),
+        201,
+      );
+
+      const runs = await testDb
+        .select()
+        .from(matchRuns)
+        .where(eq(matchRuns.userId, userA.id));
+      expect(runs).toMatchObject([
+        { runDate: londonDate(NOW), status: "complete", profileVersion: 1 },
+      ]);
     });
 
     it("replaces the experience and projects and raises the version by 1, keeping the onboarding date", async () => {

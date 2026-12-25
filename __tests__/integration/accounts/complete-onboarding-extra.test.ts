@@ -119,6 +119,7 @@ describe("POST /api/onboarding edge cases", () => {
       db: testDb,
       now: () => NOW,
       dispatchSearchRun: executingDispatcher().dispatchSearchRun,
+      runTodaysMatch: async () => null,
       authenticate: authenticator.as(users.userA.headers()),
       trustedOrigin: BASE_URL,
     }).PUT(

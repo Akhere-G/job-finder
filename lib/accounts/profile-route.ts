@@ -30,6 +30,7 @@ export type ProfileRouteDeps = {
   db: Database;
   now: () => Date;
   dispatchSearchRun: DispatchSearchRun;
+  runTodaysMatch: (userId: string) => Promise<unknown>;
   authenticate: Authenticate;
   trustedOrigin: string;
 };
@@ -40,6 +41,7 @@ export function createProfileHandlers({
   db,
   now,
   dispatchSearchRun,
+  runTodaysMatch,
   authenticate,
   trustedOrigin,
 }: ProfileRouteDeps) {
@@ -87,6 +89,7 @@ export function createProfileHandlers({
       for (const searchRun of searchRuns) {
         await dispatchPendingRun(dispatchSearchRun, searchRun, requestId);
       }
+      await runTodaysMatch(userId);
       return dataResponse(
         created ? CREATED : SAVED,
         {
