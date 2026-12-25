@@ -1,5 +1,6 @@
 import { and, eq, inArray, notExists } from "drizzle-orm";
 import { applications } from "@/db/application-schema";
+import { dailyMatches } from "@/db/daily-match-schema";
 import { jobs } from "@/db/job-schema";
 import { notificationJobs } from "@/db/notification-schema";
 import { jobMatches } from "@/db/search-run-schema";
@@ -19,6 +20,12 @@ function unreferencedAmong(db: Database, jobIds: string[]) {
         .select({ jobId: jobMatches.jobId })
         .from(jobMatches)
         .where(eq(jobMatches.jobId, jobs.id)),
+    ),
+    notExists(
+      db
+        .select({ jobId: dailyMatches.jobId })
+        .from(dailyMatches)
+        .where(eq(dailyMatches.jobId, jobs.id)),
     ),
     notExists(
       db

@@ -3,6 +3,11 @@ import {
   APPLICATION_STATUSES,
   REVIEW_STATES,
 } from "../lib/domain/application-transitions";
+import {
+  MATCH_RUN_STATUSES,
+  MATCH_VERDICTS,
+} from "../lib/domain/daily-match-limits";
+import { JOB_INSIGHT_EXTRACTORS } from "../lib/domain/job-insight-limits";
 
 export const providerEnum = pgEnum("provider", [
   "greenhouse",
@@ -81,3 +86,12 @@ export const deliveryStatusEnum = pgEnum("delivery_status", [
 export const notificationChannelEnum = pgEnum("notification_channel", [
   "email",
 ]);
+export const matchRunStatusEnum = pgEnum(
+  "match_run_status",
+  MATCH_RUN_STATUSES,
+);
+export const matchVerdictEnum = pgEnum("match_verdict", MATCH_VERDICTS);
+export const jobInsightExtractorEnum = pgEnum(
+  "job_insight_extractor",
+  JOB_INSIGHT_EXTRACTORS,
+);
