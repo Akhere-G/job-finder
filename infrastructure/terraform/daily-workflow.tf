@@ -199,6 +199,7 @@ resource "aws_lambda_function" "workflow" {
       variables = merge(
         { SSM_PARAMETER_PREFIX = environment.value },
         each.value.publishes_digests ? { NOTIFICATIONS_QUEUE_URL = aws_sqs_queue.notifications.url } : {},
+        contains(local.search_run_ranking_functions, each.key) ? local.search_run_ranking_environment : {},
       )
     }
   }

@@ -273,9 +273,19 @@ run "environment_holds_only_non_secret_settings" {
   assert {
     condition = alltrue([
       for task, fn in aws_lambda_function.workflow :
-      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "NOTIFICATIONS_QUEUE_URL"], key)])
+      alltrue([for key, value in try(fn.environment[0].variables, {}) : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "NOTIFICATIONS_QUEUE_URL", "MATCHING_SCORING_METHOD"], key)])
     ])
-    error_message = "Task functions may only set SSM_PARAMETER_PREFIX, NODE_OPTIONS and NOTIFICATIONS_QUEUE_URL."
+    error_message = "Task functions may only set SSM_PARAMETER_PREFIX, NODE_OPTIONS, NOTIFICATIONS_QUEUE_URL and MATCHING_SCORING_METHOD."
+  }
+
+  assert {
+    condition = toset([
+      for task, fn in aws_lambda_function.workflow : task
+      if contains(keys(try(fn.environment[0].variables, {})), "MATCHING_SCORING_METHOD")
+      ]) == toset(["run-scheduled-search"]) && (
+      aws_lambda_function.workflow["run-scheduled-search"].environment[0].variables["MATCHING_SCORING_METHOD"] == "hybrid"
+    )
+    error_message = "Only run-scheduled-search is told how to rank search runs, hybrid by default; embed-jobs keeps embedding either way."
   }
 
   assert {

@@ -49,8 +49,8 @@ function completes(searchRunId: string) {
 function setup(
   run: typeof executeSearchRun = async (_deps, searchRunId) =>
     completes(searchRunId),
+  runtime = createFakeRuntime(),
 ) {
-  const runtime = createFakeRuntime();
   const execute = vi.fn<typeof executeSearchRun>(run);
   const fake = createFakeLogger();
   const handler = createMatchingHandler({
@@ -79,8 +79,19 @@ describe("matching worker", () => {
     expect(execute.mock.calls[1][1]).toBe(SECOND_RUN_ID);
     const deps: RunDeps = firstDeps;
     expect(deps.db).toBe(runtime.db);
-    expect(deps.embedder).toBe(runtime.embedder);
+    expect(deps.embedder).toBe(runtime.matchingEmbedder);
     expect(deps.now()).toEqual(FIXED_NOW);
+  });
+
+  it("runs without an embedder when the runtime ranks by rules only", async () => {
+    const { execute, handler } = setup(
+      undefined,
+      createFakeRuntime({ matchingEmbedder: undefined }),
+    );
+
+    await handler(sqsEvent([runRecord("message-1", FIRST_RUN_ID)]));
+
+    expect(execute.mock.calls[0][0].embedder).toBeUndefined();
   });
 
   it("returns no failures for an empty batch and runs nothing", async () => {
