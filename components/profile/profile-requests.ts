@@ -7,15 +7,42 @@ const PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND";
 const PROFILE_VERSION_CONFLICT = "PROFILE_VERSION_CONFLICT";
 const INVALID_FIELD = "INVALID_FIELD";
 
-const profileResponseSchema = z.object({
-  data: z.object({
-    profile: z.object({
-      summary: z.string().nullable(),
-      skills: z.array(z.string()),
-      yearsExperience: z.number().nullable(),
-      version: z.number(),
+const skillsSchema = z.array(z.string());
+
+const storedProfileSchema = z.object({
+  summary: z.string().nullable(),
+  targetRoles: z.array(z.string()),
+  minimumPay: z
+    .object({ amount: z.number(), period: z.enum(["year", "day"]) })
+    .nullable(),
+  homeTown: z
+    .object({ key: z.string(), name: z.string(), county: z.string() })
+    .nullable(),
+  maxDistanceMiles: z.number().nullable(),
+  workModes: z.array(z.enum(["remote", "hybrid", "in-office"])),
+  experiences: z.array(
+    z.object({
+      title: z.string(),
+      company: z.string().nullable(),
+      description: z.string(),
+      startMonth: z.string(),
+      endMonth: z.string().nullable(),
+      skills: skillsSchema,
     }),
-  }),
+  ),
+  projects: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string(),
+      skills: skillsSchema,
+    }),
+  ),
+  extraSkills: skillsSchema,
+  version: z.number(),
+});
+
+const profileResponseSchema = z.object({
+  data: z.object({ profile: storedProfileSchema }),
 });
 
 export type StoredProfile = z.output<
