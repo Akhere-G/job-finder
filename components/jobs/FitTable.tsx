@@ -2,20 +2,19 @@ import { Check, Minus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import type {
-  FitCriterion,
-  FitRow,
-  FitVerdict,
-} from "@/lib/search/explain-fit";
+  FitV3Criterion,
+  FitV3Row,
+  FitV3Verdict,
+} from "@/lib/domain/scoring/v3-fit";
 
 const CRITERION_LABELS = {
-  role: "Role",
-  location: "Location",
-  work_mode: "Work mode",
   level: "Level",
-  experience: "Experience",
-  salary: "Salary",
-  skills: "Skills",
-} satisfies Record<FitCriterion, string>;
+  role: "Role",
+  pay: "Pay",
+  distance: "Distance",
+  required_skills: "Required skills",
+  nice_to_have: "Nice to have",
+} satisfies Record<FitV3Criterion, string>;
 
 const VERDICTS = {
   matches: {
@@ -39,14 +38,14 @@ const VERDICTS = {
     className: "text-[#4a4237]",
   },
 } satisfies Record<
-  FitVerdict,
+  FitV3Verdict,
   { label: string; icon: ReactNode; className: string }
 >;
 
 const CELL = "border-b border-divider px-2 py-2.5 text-left align-top";
 const STACKED_CELL = "max-sm:border-0 max-sm:p-0";
 
-export function FitTable({ rows }: { rows: FitRow[] }) {
+export function FitTable({ rows }: { rows: FitV3Row[] }) {
   return (
     <table
       role="table"

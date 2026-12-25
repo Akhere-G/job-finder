@@ -79,13 +79,14 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(
     page.getByRole("heading", { level: 1, name: "QA Engineer" }),
   ).toBeVisible();
+  const about = page.getByRole("region", { name: "About this listing" });
+  await expect(about.getByText(/Ashby board/)).toBeVisible();
+  await expect(about.locator("time[datetime]")).toHaveCount(2);
+  await about.getByText("Full job description").click();
   await expect(page.getByText(jobDescription)).toBeVisible();
-  const source = page.getByRole("region", { name: "Source and freshness" });
-  await expect(source.getByText("Ashby")).toBeVisible();
-  await expect(source.locator("time[datetime]")).toHaveCount(3);
 
   const apply = page.getByRole("link", {
-    name: /Apply on the employer's site.*opens in a new tab/,
+    name: /Apply on .*opens in a new tab/,
   });
   await expect(apply).toHaveAttribute("target", "_blank");
   await expect(apply).toHaveAttribute("rel", "noopener noreferrer");
@@ -137,9 +138,7 @@ test("opens a closed role directly and offers a way back to results", async ({
     page.getByRole("heading", { level: 1, name: "Closed Engineer role" }),
   ).toBeVisible();
   await expect(page.getByText("Role closed", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Apply on the employer's site/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Apply on/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Back to results" }).click();
   await expect(page).toHaveURL(/\/jobs$/);
 });
