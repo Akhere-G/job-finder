@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 function resultsTitle({ roles }: SearchCriteria) {
   const [first, ...others] = roles;
-  if (others.length === 0) return `Results for ${first}`;
-  return `Results for ${first} and ${others.length} more`;
+  if (others.length === 0) return `Results for ${first.title}`;
+  return `Results for ${first.title} and ${others.length} more`;
 }
 
 async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
