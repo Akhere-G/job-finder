@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("submits with the keyboard and restores the criteria on edit", async ({
+test("submits with the keyboard and keeps the criteria in the form above the results", async ({
   browserName,
   page,
 }) => {
@@ -14,7 +14,7 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     );
   await page.goto("/search");
   await expect(
-    page.getByRole("heading", { name: "Find your next role" }),
+    page.getByRole("heading", { level: 1, name: "Search" }),
   ).toBeVisible();
 
   const firstRole = page.getByLabel("Role 1", { exact: true });
@@ -69,16 +69,12 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await page.keyboard.type("TypeScript");
   await tab();
   await tab();
-  await expect(page.getByRole("button", { name: "Show jobs" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/jobs\?/);
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Results for Backend Engineer and 1 more",
-    }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/search\?/);
   const query = new URL(page.url()).searchParams;
   expect(query.getAll("roles")).toEqual([
     "Backend Engineer",
@@ -95,15 +91,6 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     skills: "typescript",
   });
 
-  const editSearch = page
-    .getByRole("complementary")
-    .getByRole("link", { name: "Edit search" });
-  await expect(editSearch).toBeVisible();
-  await expect(page.getByText("Loading results…", { exact: true })).toHaveCount(
-    0,
-  );
-  await editSearch.press("Enter");
-  await expect(page).toHaveURL(/\/search\?/);
   const searchForm = page.getByRole("form", { name: "Search criteria" });
   await expect(searchForm.getByLabel("Role 1", { exact: true })).toHaveValue(
     "Backend Engineer",
@@ -149,7 +136,7 @@ test("validation has no WCAG AA violations or horizontal overflow at 320 px", as
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/search");
-  await page.getByRole("button", { name: "Show jobs" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Enter at least one role.",
   );

@@ -14,7 +14,7 @@ const PROXY_IP = "192.0.2.26";
 const MIDNIGHT = Date.parse("2026-12-13T00:00:00.000Z");
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
-const RESULTS_URL = "https://buzzscout.example/jobs?roles=Backend+Engineer";
+const RESULTS_URL = "https://buzzscout.example/search?roles=Backend+Engineer";
 
 const fetchUpstash = vi.fn<typeof fetch>();
 
@@ -53,7 +53,7 @@ describe("guest search rate limiting", () => {
     vi.useRealTimers();
   });
 
-  it("counts each Show more or sort request as one search", async () => {
+  it("counts each page or sort request as one search", async () => {
     mockUpstash(fetchUpstash, UPSTASH_URL);
     const pagedUrl = `${RESULTS_URL}&sort=newest&page=2`;
     for (let index = 0; index < 20; index++) {
@@ -189,7 +189,7 @@ describe("guest search rate limiting", () => {
     mockUpstash(fetchUpstash, UPSTASH_URL);
 
     expect(
-      (await search(CLIENT_IP, "https://buzzscout.example/jobs")).status,
+      (await search(CLIENT_IP, "https://buzzscout.example/search")).status,
     ).toBe(200);
     expect(
       (await search(CLIENT_IP, `${RESULTS_URL}&workMode=invalid`)).status,
@@ -203,5 +203,21 @@ describe("guest search rate limiting", () => {
       "https://buzzscout.example/jobs/10000000-0000-4000-8000-000000000001?roles=Backend+Engineer";
 
     expect(unstable_doesMiddlewareMatch({ config, url: detailUrl })).toBe(true);
+  });
+
+  it("limits the search page and links a blocked search back to a blank form", async () => {
+    const { config } = await import("@/proxy");
+    mockUpstash(fetchUpstash, UPSTASH_URL);
+    for (let index = 0; index < 20; index++) await search();
+
+    const blocked = await search();
+
+    expect(unstable_doesMiddlewareMatch({ config, url: RESULTS_URL })).toBe(
+      true,
+    );
+    expect(blocked.status).toBe(429);
+    expect(await blocked.text()).toContain(
+      '<a href="/search">Back to search</a>',
+    );
   });
 });

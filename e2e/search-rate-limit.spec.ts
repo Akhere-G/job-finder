@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const criteria = new URLSearchParams({ roles: "Backend Engineer" });
-const resultsPath = `/jobs?${criteria}`;
+const resultsPath = `/search?${criteria}`;
 const limitedIp = "203.0.113.21";
 const otherIp = "203.0.113.22";
 
@@ -20,9 +20,7 @@ test("returns an accessible uncached 429 with a retry time for a limited search"
   expect(html).toMatch(
     /<[^>]+role="status"[^>]*>[^<]*reached the search limit\. Try again in \d+/,
   );
-  expect(html).toMatch(
-    /<a\b[^>]*href="\/search\?roles=Backend\+Engineer[^"]*"[^>]*>Edit search<\/a>/,
-  );
+  expect(html).toContain('<a href="/search">Back to search</a>');
 
   const allowed = await request.get(resultsPath, {
     headers: { "x-forwarded-for": otherIp },
