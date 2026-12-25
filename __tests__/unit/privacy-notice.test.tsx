@@ -93,3 +93,24 @@ describe("privacy notice CV import items (D62)", () => {
     expect(noticeText()).toMatch(pattern);
   });
 });
+
+describe("place data attribution (D67)", () => {
+  it("credits the ONS gazetteer under the Open Government Licence", () => {
+    render(<PrivacyPage />);
+
+    expect(noticeTextFromScreen()).toMatch(
+      /Contains public sector information licensed under the Open Government Licence v3\.0\. Source: Office for National Statistics/,
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "Open Government Licence v3.0" })
+        .getAttribute("href"),
+    ).toBe(
+      "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    );
+  });
+});
+
+function noticeTextFromScreen(): string {
+  return screen.getByRole("article").textContent ?? "";
+}

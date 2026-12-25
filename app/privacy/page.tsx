@@ -201,6 +201,20 @@ export default function PrivacyPage() {
             We update this notice when our use of your information changes.
           </p>
         </SectionRow>
+
+        <SectionRow heading="Place data">
+          <p>
+            Distances between towns use the ONS Index of Place Names. Contains
+            public sector information licensed under the{" "}
+            <a
+              href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+              className="underline underline-offset-4"
+            >
+              Open Government Licence v3.0
+            </a>
+            . Source: Office for National Statistics.
+          </p>
+        </SectionRow>
       </div>
     </article>
   );
