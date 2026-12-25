@@ -4,7 +4,13 @@ import { jobs } from "./job-schema";
 import { accounts, sessions, users, verifications } from "./auth-schema";
 import { userActivityDays } from "./activity-schema";
 import { applications } from "./application-schema";
-import { profiles } from "./profile-schema";
+import {
+  profileExperiences,
+  profileProjects,
+  profiles,
+} from "./profile-schema";
+import { dailyMatches, matchRuns } from "./daily-match-schema";
+import { jobInsights } from "./job-insight-schema";
 import { savedSearches } from "./saved-search-schema";
 import {
   notificationDeliveries,
@@ -54,6 +60,8 @@ export { employers, employerBoards, jobs };
 export { accounts, sessions, users, verifications };
 export { userActivityDays };
 export { applications, profiles, savedSearches };
+export { profileExperiences, profileProjects };
+export { dailyMatches, jobInsights, matchRuns };
 export { jobMatches, searchRuns };
 export { notificationDeliveries, notificationJobs, notifications };
 export * from "./enums";

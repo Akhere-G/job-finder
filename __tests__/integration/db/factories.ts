@@ -70,6 +70,7 @@ const jobsFactory = defineFactory({
     locationText: null,
     locationScope: "unknown",
     locationPlaces: [],
+    jobLocationKeys: [],
     workMode: "unspecified",
     salaryMin: null,
     salaryMax: null,

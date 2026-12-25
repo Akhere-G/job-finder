@@ -1,27 +1,50 @@
 import { sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
+  boolean,
   char,
   check,
+  date,
   index,
   integer,
   pgTable,
   smallint,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
+import { salaryPeriodEnum, workModeEnum } from "./enums";
+import { sqlNumber, sqlNumberList, sqlTextList } from "./sql-list";
 import {
   EMBEDDING_HASH_LENGTH,
   embeddingAllOrNone,
   embeddingFields,
 } from "./embedding-schema";
 import {
+  MAX_DISTANCE_MILES_OPTIONS,
+  MAX_EXPERIENCE_COMPANY_LENGTH,
+  MAX_EXPERIENCE_DESCRIPTION_LENGTH,
+  MAX_EXPERIENCE_SKILLS,
+  MAX_EXPERIENCE_TITLE_LENGTH,
+  MAX_MINIMUM_PAY,
+  MAX_PROFILE_EXPERIENCES,
+  MAX_PROFILE_EXTRA_SKILLS,
+  MAX_PROFILE_PROJECTS,
   MAX_PROFILE_SKILLS,
   MAX_PROFILE_SUMMARY_LENGTH,
   MAX_PROFILE_YEARS_EXPERIENCE,
+  MAX_PROJECT_DESCRIPTION_LENGTH,
+  MAX_PROJECT_NAME_LENGTH,
+  MAX_PROJECT_SKILLS,
+  MAX_TARGET_ROLES,
+  PROFILE_PAY_CURRENCIES,
+  PROFILE_PAY_PERIODS,
 } from "../lib/domain/profile-limits";
+
+const PAY_COLUMN_COUNT = 3;
 
 export const DEFAULT_PROFILE_TIMEZONE = "Europe/London";
 
@@ -40,6 +63,23 @@ export const profiles = pgTable(
     version: integer("version").notNull().default(1),
     timezone: text("timezone").notNull().default(DEFAULT_PROFILE_TIMEZONE),
     onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+    targetRoles: text("target_roles")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    minimumPay: integer("minimum_pay"),
+    payCurrency: text("pay_currency"),
+    payPeriod: salaryPeriodEnum("pay_period"),
+    homeTownKey: text("home_town_key"),
+    maxDistanceMiles: smallint("max_distance_miles"),
+    workModes: workModeEnum("work_modes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::work_mode[]`),
+    extraSkills: text("extra_skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     embeddingInputHash: char("embedding_input_hash", {
       length: EMBEDDING_HASH_LENGTH,
     }),
@@ -60,8 +100,145 @@ export const profiles = pgTable(
       "profiles_years_experience_range",
       sql`${table.yearsExperience} BETWEEN 0 AND ${sql.raw(String(MAX_PROFILE_YEARS_EXPERIENCE))}`,
     ),
+    check(
+      "profiles_target_roles_count",
+      sql`cardinality(${table.targetRoles}) <= ${sqlNumber(MAX_TARGET_ROLES)}`,
+    ),
+    check(
+      "profiles_pay_all_or_none",
+      sql`num_nonnulls(${table.minimumPay}, ${table.payCurrency}, ${table.payPeriod}) IN (0, ${sqlNumber(PAY_COLUMN_COUNT)})`,
+    ),
+    check(
+      "profiles_minimum_pay_range",
+      sql`${table.minimumPay} BETWEEN 1 AND ${sqlNumber(MAX_MINIMUM_PAY)}`,
+    ),
+    check(
+      "profiles_pay_currency_allowed",
+      sql`${table.payCurrency} IN (${sqlTextList(PROFILE_PAY_CURRENCIES)})`,
+    ),
+    check(
+      "profiles_pay_period_allowed",
+      sql`${table.payPeriod} IN (${sqlTextList(PROFILE_PAY_PERIODS)})`,
+    ),
+    check(
+      "profiles_max_distance_allowed",
+      sql`${table.maxDistanceMiles} IN (${sqlNumberList(MAX_DISTANCE_MILES_OPTIONS)})`,
+    ),
+    check(
+      "profiles_work_modes_wanted",
+      sql`NOT ('unspecified' = ANY(${table.workModes}))`,
+    ),
+    check(
+      "profiles_extra_skills_count",
+      sql`cardinality(${table.extraSkills}) <= ${sqlNumber(MAX_PROFILE_EXTRA_SKILLS)}`,
+    ),
     index("profiles_onboarded_at_idx").on(table.onboardedAt),
   ],
 );
+
+function firstOfMonth(column: AnyPgColumn) {
+  return sql`extract(day from ${column}) = 1`;
+}
+
+export const profileExperiences = pgTable(
+  "profile_experiences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    company: text("company"),
+    description: text("description").notNull().default(""),
+    startMonth: date("start_month").notNull(),
+    endMonth: date("end_month"),
+    isCurrent: boolean("is_current").notNull().default(false),
+    skills: text("skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    position: smallint("position").notNull(),
+    ...auditFields,
+  },
+  (table) => [
+    unique("profile_experiences_user_id_position_unique").on(
+      table.userId,
+      table.position,
+    ),
+    check(
+      "profile_experiences_position_range",
+      sql`${table.position} BETWEEN 0 AND ${sqlNumber(MAX_PROFILE_EXPERIENCES - 1)}`,
+    ),
+    check(
+      "profile_experiences_title_length",
+      sql`char_length(${table.title}) BETWEEN 1 AND ${sqlNumber(MAX_EXPERIENCE_TITLE_LENGTH)}`,
+    ),
+    check(
+      "profile_experiences_company_length",
+      sql`char_length(${table.company}) BETWEEN 1 AND ${sqlNumber(MAX_EXPERIENCE_COMPANY_LENGTH)}`,
+    ),
+    check(
+      "profile_experiences_description_length",
+      sql`char_length(${table.description}) <= ${sqlNumber(MAX_EXPERIENCE_DESCRIPTION_LENGTH)}`,
+    ),
+    check(
+      "profile_experiences_skills_count",
+      sql`cardinality(${table.skills}) <= ${sqlNumber(MAX_EXPERIENCE_SKILLS)}`,
+    ),
+    check("profile_experiences_start_month", firstOfMonth(table.startMonth)),
+    check("profile_experiences_end_month", firstOfMonth(table.endMonth)),
+    check(
+      "profile_experiences_end_or_current",
+      sql`(${table.isCurrent} AND ${table.endMonth} IS NULL) OR (NOT ${table.isCurrent} AND ${table.endMonth} IS NOT NULL)`,
+    ),
+    check(
+      "profile_experiences_end_after_start",
+      sql`${table.endMonth} >= ${table.startMonth}`,
+    ),
+  ],
+);
+
+export const profileProjects = pgTable(
+  "profile_projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    skills: text("skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    position: smallint("position").notNull(),
+    ...auditFields,
+  },
+  (table) => [
+    unique("profile_projects_user_id_position_unique").on(
+      table.userId,
+      table.position,
+    ),
+    check(
+      "profile_projects_position_range",
+      sql`${table.position} BETWEEN 0 AND ${sqlNumber(MAX_PROFILE_PROJECTS - 1)}`,
+    ),
+    check(
+      "profile_projects_name_length",
+      sql`char_length(${table.name}) BETWEEN 1 AND ${sqlNumber(MAX_PROJECT_NAME_LENGTH)}`,
+    ),
+    check(
+      "profile_projects_description_length",
+      sql`char_length(${table.description}) <= ${sqlNumber(MAX_PROJECT_DESCRIPTION_LENGTH)}`,
+    ),
+    check(
+      "profile_projects_skills_count",
+      sql`cardinality(${table.skills}) <= ${sqlNumber(MAX_PROJECT_SKILLS)}`,
+    ),
+  ],
+);
+
+export type ProfileExperience = typeof profileExperiences.$inferSelect;
+export type ProfileProject = typeof profileProjects.$inferSelect;
 
 export type Profile = typeof profiles.$inferSelect;

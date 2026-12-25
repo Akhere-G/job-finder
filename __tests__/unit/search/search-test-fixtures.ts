@@ -20,6 +20,7 @@ export function jobFixture(overrides: Partial<Job> = {}): Job {
     locationText,
     locationScope: scope,
     locationPlaces: places,
+    jobLocationKeys: [],
     workMode: "hybrid",
     salaryMin: 55000,
     salaryMax: 65000,
