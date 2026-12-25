@@ -27,7 +27,8 @@ async function createAccount(page: Page, baseURL: string | undefined) {
 
 async function fillProfile(page: Page) {
   await page.goto("/profile");
-  await page.getByRole("button", { name: "Set up my profile" }).click();
+  await page.getByRole("link", { name: "Set up my profile" }).click();
+  await page.getByRole("button", { name: "Start the form" }).click();
   await page
     .getByRole("textbox", { name: "Target roles" })
     .fill("Frontend Engineer");
@@ -35,6 +36,7 @@ async function fillProfile(page: Page) {
   await page.getByLabel("Minimum pay").fill("50,000");
   await page.getByLabel("Home town").fill("Reading, Berkshire");
   await page.getByRole("checkbox", { name: "Remote" }).check();
+  await page.getByRole("button", { name: "Next: experience" }).click();
   await page.getByRole("button", { name: "Add experience" }).click();
   await page.getByLabel("Job title").fill("Frontend Engineer");
   await page.getByLabel("Start month").selectOption("03");
@@ -50,10 +52,13 @@ test("a person fills in and saves their profile, and sees it after a reload", as
   await fillProfile(page);
 
   await expect(page.getByText(/About \d+ years in total/)).toBeVisible();
+  await page.getByRole("button", { name: "Next: projects" }).click();
   await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Profile saved")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your profile is saved" }),
+  ).toBeVisible();
 
-  await page.reload();
+  await page.goto("/profile");
 
   await expect(page.getByLabel("Home town")).toHaveValue("Reading, Berkshire");
   await expect(
@@ -62,17 +67,29 @@ test("a person fills in and saves their profile, and sees it after a reload", as
   await expect(page.getByText(/About \d+ years in total/)).toBeVisible();
 });
 
-test("the profile form has no WCAG AA violations or overflow at 320 px", async ({
-  page,
-  baseURL,
-}) => {
-  await createAccount(page, baseURL);
-  await page.setViewportSize({ width: MOBILE_WIDTH, height: 800 });
-  await fillProfile(page);
-
+async function expectAccessibleAtMobileWidth(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations).toEqual([]);
   expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
     MOBILE_WIDTH,
   );
+}
+
+test("first run, its steps and the saved profile have no WCAG AA violations or overflow at 320 px", async ({
+  page,
+  baseURL,
+}) => {
+  await createAccount(page, baseURL);
+  await page.setViewportSize({ width: MOBILE_WIDTH, height: 800 });
+  await page.goto("/profile/setup");
+  await expectAccessibleAtMobileWidth(page);
+
+  await fillProfile(page);
+  await expectAccessibleAtMobileWidth(page);
+
+  await page.getByRole("button", { name: "Next: projects" }).click();
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await page.goto("/profile");
+  await expect(page.getByLabel("Home town")).toHaveValue("Reading, Berkshire");
+  await expectAccessibleAtMobileWidth(page);
 });

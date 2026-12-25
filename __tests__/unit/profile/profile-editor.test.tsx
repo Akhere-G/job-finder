@@ -145,18 +145,13 @@ describe("ProfileEditor", () => {
     expect(screen.getByText(/About 3 years in total/)).toBeTruthy();
   });
 
-  it("offers to set up a profile when there is none, then shows the empty form", async () => {
+  it("sends a person without a profile to the first-run setup", async () => {
     fetchMock.mockResolvedValueOnce(failed(404, "PROFILE_NOT_FOUND"));
 
     render(<ProfileEditor />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Set up my profile" }),
-    );
 
-    expect(screen.getByLabelText("Target roles")).toBeTruthy();
-    expect(
-      screen.getByText(/Add your roles to work out your years and level/),
-    ).toBeTruthy();
+    const link = await screen.findByRole("link", { name: "Set up my profile" });
+    expect(link.getAttribute("href")).toBe("/profile/setup");
   });
 
   it("shows an error state with one way to try again", async () => {
@@ -176,6 +171,11 @@ describe("ProfileEditor", () => {
       .mockResolvedValueOnce(profileResponse({ version: STORED_VERSION + 1 }));
     render(<ProfileEditor />);
     await screen.findByText(/About 3 years in total/);
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll("#home-town-options option").length,
+      ).toBeGreaterThan(0),
+    );
 
     fireEvent.change(screen.getByLabelText("Minimum pay"), {
       target: { value: "55,000" },
@@ -236,5 +236,57 @@ describe("ProfileEditor", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Reload" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+  });
+  it("fills the form from a CV and saves nothing until Save profile is pressed", async () => {
+    fetchMock.mockResolvedValueOnce(profileResponse()).mockResolvedValueOnce(
+      Response.json({
+        data: {
+          suggestion: {
+            roles: [{ title: "Backend Engineer" }],
+            skills: ["Kubernetes"],
+            experiences: [
+              {
+                title: "Backend Engineer",
+                company: "Monzo",
+                startMonth: "2019-01",
+                endMonth: "2023-02",
+                current: false,
+                description: "Payment APIs.",
+                skills: ["Go"],
+              },
+            ],
+            projects: [],
+            truncated: false,
+          },
+        },
+      }),
+    );
+    render(<ProfileEditor cvImportEnabled />);
+    await screen.findByText(/About 3 years in total/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Upload CV" }));
+    fireEvent.change(screen.getByLabelText("CV file"), {
+      target: { files: [new File(["cv"], "cv.pdf")] },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Read my CV" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Remove Backend Engineer" }),
+    ).toBeTruthy();
+    expect(
+      within(experienceSection()).getByRole("heading", {
+        name: "Backend Engineer · Monzo",
+      }),
+    ).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("hides the CV row when CV import is off", async () => {
+    fetchMock.mockResolvedValueOnce(profileResponse());
+    render(<ProfileEditor />);
+    await screen.findByText(/About 3 years in total/);
+
+    expect(screen.queryByRole("button", { name: "Upload CV" })).toBeNull();
   });
 });
