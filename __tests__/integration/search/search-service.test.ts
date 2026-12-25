@@ -1,10 +1,38 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { jobInsights } from "@/db/job-insight-schema";
+import type { StoredProfileDetails } from "@/lib/accounts/read-profile-details";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import { DEFAULT_RESULT_VIEW, type ResultView } from "@/lib/search/result-view";
 import { emptyTables, endConnection, testDb } from "../db";
 import { testFactories } from "../db/factories";
 
 const factory = testFactories(testDb);
+const PROFILE: StoredProfileDetails = {
+  profile: {
+    summary: "Backend engineer",
+    version: 1,
+    onboardedAt: null,
+    targetRoles: ["Backend Engineer"],
+    minimumPay: null,
+    payCurrency: null,
+    payPeriod: null,
+    homeTownKey: "london",
+    maxDistanceMiles: 300,
+    workModes: [],
+    extraSkills: [],
+  },
+  experiences: [
+    {
+      title: "Backend Engineer",
+      company: "Acme",
+      description: "Built APIs",
+      startMonth: "2023-01-01",
+      endMonth: null,
+      skills: ["TypeScript"],
+    },
+  ],
+  projects: [],
+};
 const NOW = new Date("2026-12-06T12:00:00.000Z");
 const FRESH = new Date("2026-12-06T11:00:00.000Z");
 const STALE = new Date("2026-12-05T11:00:00.000Z");
@@ -81,8 +109,10 @@ describe("search with seeded data", () => {
       resultCount: 3,
       totalCount: 3,
       page: 1,
+      pageCount: 1,
       sort: "best",
-      hasMore: false,
+      hiddenCount: 0,
+      personalised: false,
       boardsChecked: 2,
       employerCount: 1,
       partialCoverage: false,
@@ -120,7 +150,7 @@ describe("search with seeded data", () => {
     ).toBe(true);
   });
 
-  it("counts every displayable match and returns the pages so far", async () => {
+  it("counts every displayable match and returns one page at a time", async () => {
     const board = await factory.employerBoards.create({
       lastSuccessfulFetchAt: FRESH,
     });
@@ -138,7 +168,7 @@ describe("search with seeded data", () => {
     });
 
     const first = await search();
-    const second = await search({ sort: "best", page: 2 });
+    const second = await search({ ...DEFAULT_RESULT_VIEW, page: 2 });
 
     expect(first.data.results).toHaveLength(20);
     expect(first.data.results[0]?.jobId).toBe(best.id);
@@ -146,30 +176,33 @@ describe("search with seeded data", () => {
       resultCount: 20,
       totalCount: 25,
       page: 1,
-      hasMore: true,
+      pageCount: 2,
     });
-    expect(second.data.results).toHaveLength(25);
-    expect(second.data.results.slice(0, 20)).toEqual(first.data.results);
+    expect(second.data.results).toHaveLength(5);
     expect(second.meta).toMatchObject({
-      resultCount: 25,
+      resultCount: 5,
       totalCount: 25,
       page: 2,
-      hasMore: false,
+      pageCount: 2,
     });
   });
 
-  it("stops offering more results after the last page", async () => {
+  it("serves the last page for a page past the end", async () => {
     const board = await factory.employerBoards.create({
       lastSuccessfulFetchAt: FRESH,
     });
-    for (let index = 0; index < 101; index += 1) {
+    for (let index = 0; index < 21; index += 1) {
       await factory.jobs.create({ boardId: board.id });
     }
 
-    const result = await search({ sort: "best", page: 5 });
+    const result = await search({ ...DEFAULT_RESULT_VIEW, page: 5 });
 
-    expect(result.data.results).toHaveLength(100);
-    expect(result.meta).toMatchObject({ totalCount: 101, hasMore: false });
+    expect(result.data.results).toHaveLength(1);
+    expect(result.meta).toMatchObject({
+      totalCount: 21,
+      page: 2,
+      pageCount: 2,
+    });
   });
 
   it("sorts by highest comparable salary with unpaid listings last", async () => {
@@ -195,7 +228,7 @@ describe("search with seeded data", () => {
       salaryMax: 90_000,
     });
 
-    const result = await search({ sort: "salary", page: 1 });
+    const result = await search({ ...DEFAULT_RESULT_VIEW, sort: "salary" });
 
     expect(result.data.results.map(({ jobId }) => jobId)).toEqual([
       higher.id,
@@ -227,8 +260,10 @@ describe("search with seeded data", () => {
       resultCount: 1,
       totalCount: 1,
       page: 1,
+      pageCount: 1,
       sort: "best",
-      hasMore: false,
+      hiddenCount: 0,
+      personalised: false,
       boardsChecked: 2,
       employerCount: 2,
       partialCoverage: true,
@@ -255,8 +290,10 @@ describe("search with seeded data", () => {
         resultCount: 0,
         totalCount: 0,
         page: 1,
+        pageCount: 1,
         sort: "best",
-        hasMore: false,
+        hiddenCount: 0,
+        personalised: false,
         boardsChecked: 1,
         employerCount: 1,
         partialCoverage: true,
@@ -272,8 +309,10 @@ describe("search with seeded data", () => {
         resultCount: 0,
         totalCount: 0,
         page: 1,
+        pageCount: 1,
         sort: "best",
-        hasMore: false,
+        hiddenCount: 0,
+        personalised: false,
         boardsChecked: 0,
         employerCount: 0,
         partialCoverage: false,
@@ -356,5 +395,77 @@ describe("search with seeded data", () => {
       senior.id,
       unknown.id,
     ]);
+  });
+
+  it("assesses each job against the profile, hides roles that might not be a fit and sorts by distance", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const london = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      seniority: "mid",
+      locationText: "London, UK",
+      locationScope: "uk",
+      jobLocationKeys: ["london"],
+      workMode: "in_office",
+    });
+    const leeds = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      seniority: "mid",
+      locationText: "Leeds, UK",
+      locationScope: "uk",
+      jobLocationKeys: ["leeds"],
+      workMode: "in_office",
+    });
+    const unrelated = await factory.jobs.create({
+      boardId: board.id,
+      title: "Head of Sales Engineering",
+      seniority: "lead",
+      workMode: "in_office",
+    });
+    await testDb.insert(jobInsights).values({
+      jobId: london.id,
+      requiredSkills: ["TypeScript"],
+      inputHash: "a".repeat(64),
+      extractor: "rules",
+      extractedAt: NOW,
+    });
+    const { runSearch } = await import("@/lib/search/search-service");
+    const criteria = searchCriteriaSchema.parse({
+      roles: [{ title: "Backend Engineer" }],
+      location: "uk",
+      workMode: "unspecified",
+    });
+    const options = { now: () => NOW, profile: PROFILE };
+
+    const closest = await runSearch(
+      testDb,
+      criteria,
+      { ...DEFAULT_RESULT_VIEW, sort: "closest" },
+      options,
+    );
+    const everything = await runSearch(
+      testDb,
+      criteria,
+      { ...DEFAULT_RESULT_VIEW, showAll: true },
+      options,
+    );
+
+    expect(closest.meta).toMatchObject({ personalised: true, hiddenCount: 1 });
+    expect(closest.data.results.map(({ jobId }) => jobId)).toEqual([
+      london.id,
+      leeds.id,
+    ]);
+    expect(closest.data.results[0]).toMatchObject({ distanceMiles: 0 });
+    for (const result of closest.data.results) {
+      expect(result.match).not.toBeNull();
+    }
+    expect(everything.meta).toMatchObject({ totalCount: 3, hiddenCount: 0 });
+    expect(
+      everything.data.results.find(({ jobId }) => jobId === unrelated.id)?.match
+        ?.verdict,
+    ).toBe("might_not_be_a_fit");
   });
 });

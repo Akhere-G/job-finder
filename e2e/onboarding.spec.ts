@@ -84,7 +84,7 @@ test("see jobs opens the results for the answers given", async ({ page }) => {
   await reachLastStep(page);
   await page.getByRole("button", { name: "See jobs", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/jobs\?/);
+  await expect(page).toHaveURL(/\/search\?/);
   const query = new URL(page.url()).searchParams;
   expect(query.getAll("roles")).toEqual(["Backend Engineer"]);
   expect(query.getAll("roleYears")).toEqual(["4"]);

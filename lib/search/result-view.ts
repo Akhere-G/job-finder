@@ -4,17 +4,24 @@ import { MAX_LIMIT, type SearchCriteria } from "./criteria";
 import { searchHref } from "./search-query";
 
 export const SEARCH_PAGE_SIZE = MAX_LIMIT;
-export const SEARCH_SORTS = ["best", "newest", "salary"] as const;
+export const SEARCH_SORTS = ["best", "newest", "salary", "closest"] as const;
+const SHOW_ALL_PARAM = "fit";
+const SHOW_ALL_VALUE = "all";
 
 export const resultViewSchema = z.strictObject({
   sort: z.enum(SEARCH_SORTS),
   page: z.number().int().min(1).max(SEARCH_MAX_PAGES),
+  showAll: z.boolean(),
 });
 
 export type SearchSort = (typeof SEARCH_SORTS)[number];
 export type ResultView = z.infer<typeof resultViewSchema>;
 
-export const DEFAULT_RESULT_VIEW: ResultView = { sort: "best", page: 1 };
+export const DEFAULT_RESULT_VIEW: ResultView = {
+  sort: "best",
+  page: 1,
+  showAll: false,
+};
 
 type ViewQuery = Record<string, string | string[] | undefined>;
 
@@ -40,15 +47,23 @@ export function readResultView(query: ViewQuery | URLSearchParams): ResultView {
   return {
     sort: readSort(firstValue(query, "sort")),
     page: readPage(firstValue(query, "page")),
+    showAll: firstValue(query, SHOW_ALL_PARAM) === SHOW_ALL_VALUE,
   };
 }
 
-export function resultsHref(criteria: SearchCriteria, view: ResultView) {
-  const [path, query] = searchHref("/jobs", criteria).split("?");
-  const params = new URLSearchParams(query);
-  if (view.sort !== DEFAULT_RESULT_VIEW.sort) params.set("sort", view.sort);
+export function viewParams(view: ResultView): [string, string][] {
+  const params: [string, string][] = [];
+  if (view.showAll) params.push([SHOW_ALL_PARAM, SHOW_ALL_VALUE]);
+  if (view.sort !== DEFAULT_RESULT_VIEW.sort) params.push(["sort", view.sort]);
   if (view.page > DEFAULT_RESULT_VIEW.page) {
-    params.set("page", String(view.page));
+    params.push(["page", String(view.page)]);
   }
+  return params;
+}
+
+export function resultsHref(criteria: SearchCriteria, view: ResultView) {
+  const [path, query] = searchHref("/search", criteria).split("?");
+  const params = new URLSearchParams(query);
+  for (const [name, value] of viewParams(view)) params.set(name, value);
   return `${path}?${params}`;
 }

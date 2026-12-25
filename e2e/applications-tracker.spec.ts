@@ -29,7 +29,7 @@ async function signUpAndSaveJob(page: Page, baseURL: string | undefined) {
     },
   });
   expect(response.ok()).toBe(true);
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
   const save = page.getByRole("button", {
     name: `Save ${bestTitle} at ${employerName}`,
   });

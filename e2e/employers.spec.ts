@@ -29,9 +29,10 @@ async function expectAccessibleAt320(page: Page) {
 test("an empty search names the coverage and links to the employer directory", async ({
   page,
 }) => {
-  await page.goto(`/jobs?${noMatchQuery}`);
+  await page.goto(`/search?${noMatchQuery}`);
 
-  const empty = page.getByText(/No roles meet all your criteria yet/);
+  const empty = page.locator("[data-slot=state-block]");
+  await expect(empty).toContainText("No roles meet all your criteria yet.");
   await expect(empty).toContainText("BuzzScout searches");
   await empty.getByRole("link", { name: /UK tech employer/ }).click();
 
