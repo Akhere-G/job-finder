@@ -381,10 +381,10 @@ run "apply_role_can_manage_event_source_mappings_only_for_named_functions" {
   assert {
     condition = length([
       for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
-      if s.Sid == "ReadEventSourceMappings" &&
-      alltrue([for a in flatten([s.Action]) : contains(["lambda:GetEventSourceMapping", "lambda:ListTags"], a)]) &&
+      if s.Sid == "ReadAndTagEventSourceMappings" &&
+      alltrue([for a in flatten([s.Action]) : contains(["lambda:GetEventSourceMapping", "lambda:ListTags", "lambda:TagResource", "lambda:UntagResource"], a)]) &&
       alltrue([for r in flatten([s.Resource]) : r != "*" && strcontains(r, ":event-source-mapping:")])
     ]) == 1
-    error_message = "Reading event source mappings must stay limited to this account's mapping ARNs."
+    error_message = "Reading and tagging event source mappings must stay limited to this account's mapping ARNs; tag requests carry no function ARN to condition on."
   }
 }
