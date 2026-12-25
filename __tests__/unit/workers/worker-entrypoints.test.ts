@@ -11,7 +11,7 @@ import { handler as notificationHandler } from "@/workers/notification";
 import { handler as retentionHandler } from "@/workers/retention";
 import { handler as prepareDailyRunHandler } from "@/workers/prepare-daily-run";
 import { handler as reconcileNotificationsHandler } from "@/workers/reconcile-notifications";
-import { handler as runScheduledSearchHandler } from "@/workers/run-scheduled-search";
+import { handler as runDailyMatchHandler } from "@/workers/run-daily-match";
 import { handler as startDailyWorkflowHandler } from "@/workers/start-daily-workflow";
 import { handler as summariseDailyRunHandler } from "@/workers/summarise-daily-run";
 
@@ -28,7 +28,7 @@ const SQS_EVENT = {
 const SCHEDULER_EVENT = { "detail-type": "Scheduled Event" };
 const RUN_DATE = "2026-12-23";
 const BOARD_ID = "5a1f0c6e-3f0a-4d3e-9a55-8d3b0d1c7a01";
-const SAVED_SEARCH_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
+const USER_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
 const JOB_ID = "9c3f2e80-5b2c-4f50-9c77-0f5d2f3e9c03";
 const EMPTY_INGESTION_RESULTS = { results: [[], [], []] };
 const STARTER_EVENT = { scheduledTime: "2026-12-23T05:00:00Z" };
@@ -77,9 +77,9 @@ describe("worker entry points", () => {
     ["list-embedding-batches", listEmbeddingBatchesHandler, {}],
     ["embed-jobs", embedJobsHandler, { jobIds: [JOB_ID] }],
     [
-      "run-scheduled-search",
-      runScheduledSearchHandler,
-      { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE },
+      "run-daily-match",
+      runDailyMatchHandler,
+      { userId: USER_ID, runDate: RUN_DATE },
     ],
     [
       "summarise-daily-run",
