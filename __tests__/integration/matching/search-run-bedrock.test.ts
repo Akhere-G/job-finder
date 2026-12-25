@@ -1,11 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { boardAdapters } from "../../../lib/ats/board-adapters";
-import { HYBRID_SCORING_VERSION } from "../../../lib/config/parse-config";
 import { createBedrockEmbedder } from "../../../lib/embeddings/bedrock-embedder";
 import { EMBEDDING_MODEL_ID } from "../../../lib/embeddings/embedding-model";
 import { createPacedEmbedder } from "../../../lib/embeddings/paced-embedder";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
-import { RULES_SCORING_VERSION } from "../../../lib/matching/rank-catalogue";
 import { createMatchingHandler } from "../../../workers/matching";
 import type { WorkerRuntime } from "../../../workers/runtime/worker-runtime";
 import {
@@ -130,7 +128,7 @@ describe("search runs at the Bedrock boundary", () => {
     expect(await findRun(run.id)).toMatchObject({
       status: "complete",
       scoringMethod: "hybrid",
-      scoringVersion: HYBRID_SCORING_VERSION,
+      scoringVersion: "hybrid-v1",
     });
     const matches = await findMatchesOf(run.id);
     expect(matches.length).toBeGreaterThan(0);
@@ -159,7 +157,7 @@ describe("search runs at the Bedrock boundary", () => {
     expect(result.status).toBe("complete");
     expect(await findRun(run.id)).toMatchObject({
       scoringMethod: "rules",
-      scoringVersion: RULES_SCORING_VERSION,
+      scoringVersion: "rules-v1.1",
     });
     const failure = lines.find((line) => line.includes("embedding_failed"));
     expect(failure && JSON.parse(failure)).toEqual({
@@ -191,7 +189,7 @@ describe("search runs at the Bedrock boundary", () => {
     expect(await findRun(run.id)).toMatchObject({
       status: "complete",
       scoringMethod: "rules",
-      scoringVersion: RULES_SCORING_VERSION,
+      scoringVersion: "rules-v1.1",
     });
   });
 
@@ -215,7 +213,7 @@ describe("search runs at the Bedrock boundary", () => {
     expect(await findRun(editedRun.id)).toMatchObject({
       status: "complete",
       scoringMethod: "hybrid",
-      scoringVersion: HYBRID_SCORING_VERSION,
+      scoringVersion: "hybrid-v1",
     });
   });
 });
