@@ -7,6 +7,12 @@ if (!baseUrl) {
 
 const origin = new URL(baseUrl).origin;
 const timeout = 30_000;
+const UNAUTHENTICATED = 401;
+
+function authorisationHeaders() {
+  const token = process.env.SMOKE_ID_TOKEN;
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
 const browser = await chromium.launch();
 
 try {
@@ -46,21 +52,35 @@ try {
 
   await page.getByRole("link", { name: "Start a search" }).click();
   await check(
-    page.getByRole("heading", { name: "Find your next role" }),
+    page.getByRole("heading", { level: 1, name: "Search" }),
   ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Role 1", exact: true })
     .fill("Backend Engineer");
-  await page.getByRole("button", { name: "Show jobs" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
 
-  await check(page).toHaveURL(/\/jobs\?roles=Backend\+Engineer/);
+  await check(page).toHaveURL(/\/search\?.*roles=Backend\+Engineer/);
+  await check(page.locator("[data-results-status]")).toHaveText(
+    /^\d+ jobs?, page \d+ of \d+$/,
+  );
   await check(
-    page.getByRole("heading", { name: "Results for Backend Engineer" }),
-  ).toBeVisible();
-  await check(
-    page.getByRole("status").getByText(/^(Top \d+ of )?\d+ match(es)?$/),
-  ).toBeVisible();
-  console.log("Passed landing, partial prefetch, and database-backed search.");
+    page.getByRole("heading", { level: 2, name: "Results" }),
+  ).toBeAttached();
+
+  const jobs = await page.goto(`${origin}/jobs`);
+  check(jobs?.ok()).toBe(true);
+  await check(page).toHaveURL(/\/search(\?|$)/);
+
+  const checkIns = await page.request.get(`${origin}/api/check-ins`, {
+    headers: authorisationHeaders(),
+  });
+  check(checkIns.status()).toBe(UNAUTHENTICATED);
+  check(checkIns.headers()["cache-control"]).toBe("no-store");
+  check((await checkIns.json()).error.code).toBe("UNAUTHENTICATED");
+
+  console.log(
+    "Passed landing, partial prefetch, database-backed search, the guest Jobs redirect and the check-ins endpoint.",
+  );
 } finally {
   await browser.close();
 }
