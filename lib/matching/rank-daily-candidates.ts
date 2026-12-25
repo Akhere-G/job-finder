@@ -1,4 +1,7 @@
-import { combineHybridScore } from "@/lib/domain/hybrid-score";
+import {
+  combineHybridScore,
+  type HybridWeights,
+} from "@/lib/domain/hybrid-score";
 import {
   assessJobV3,
   type JobAssessment,
@@ -18,6 +21,7 @@ export function rankDailyCandidates(
   candidates: readonly DailyCandidate[],
   now: Date,
   limit: number,
+  weights: HybridWeights = DAILY_MATCH_HYBRID_WEIGHTS,
 ): RankedDailyMatch[] {
   const ranked: RankedDailyMatch[] = [];
   for (const candidate of candidates) {
@@ -34,7 +38,7 @@ export function rankDailyCandidates(
         searchSimilarity: null,
         profileSimilarity: candidate.profileSimilarity,
       },
-      DAILY_MATCH_HYBRID_WEIGHTS,
+      weights,
     );
     ranked.push({ jobId: candidate.job.id, score, assessment });
   }
