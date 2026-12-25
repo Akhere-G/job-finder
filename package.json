@@ -27,7 +27,8 @@
     "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
     "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts",
     "evaluate:cv": "tsx --conditions=react-server scripts/evaluate-cv-extraction.ts",
-    "build:workers": "tsx scripts/build-workers.ts"
+    "build:workers": "tsx scripts/build-workers.ts",
+    "build:gazetteer": "tsx scripts/build-gazetteer.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1196.0",
