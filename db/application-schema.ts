@@ -21,6 +21,7 @@ export const applications = pgTable(
     statusChangedAt: timestamp("status_changed_at", {
       withTimezone: true,
     }).notNull(),
+    lastCheckInAt: timestamp("last_check_in_at", { withTimezone: true }),
     ...auditFields,
   },
   (table) => [

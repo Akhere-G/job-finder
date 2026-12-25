@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   emailDigestsEnabled: boolean("email_digests_enabled")
     .default(false)
     .notNull(),
+  checkInDueAt: timestamp("check_in_due_at", { withTimezone: true }),
   ...auditFields,
 });
 
