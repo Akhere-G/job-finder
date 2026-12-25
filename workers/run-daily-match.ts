@@ -41,7 +41,7 @@ export function createRunDailyMatchHandler(deps: RunDailyMatchDeps) {
           { db, embedder: matchingEmbedder, now },
           event,
         );
-        if (outcome.status === "complete") {
+        if (outcome.status === "complete" && outcome.notificationEligible) {
           await publishWithoutFailing(
             deps.loadQueue(),
             outcome.matchRunId,
