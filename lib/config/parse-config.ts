@@ -1,4 +1,5 @@
 import * as z from "zod";
+import type { RulesV2Weights } from "@/lib/domain/scoring/scoring-types";
 
 export const BOARD_FRESHNESS_HOURS = 24;
 export const SEARCH_DEADLINE_SECONDS = 12;
@@ -12,6 +13,26 @@ export const HYBRID_WEIGHTS = {
   rules: 0.6,
   searchSimilarity: 0.25,
   profileSimilarity: 0.15,
+};
+export const RULES_V2_WEIGHTS: RulesV2Weights = {
+  exactTitle: 30,
+  familyTitle: 18,
+  seniorityFit: 15,
+  seniorityNear: 6,
+  seniorityFarBelowPenalty: 25,
+  seniorityAbovePenalty: 12,
+  skillInTitle: 8,
+  skillInRequirements: 6,
+  skillInDescription: 3,
+  maxSkills: 24,
+  salaryMeets: 10,
+  salaryNear: 4,
+  workMode: 8,
+  location: 15,
+  partialLocation: 8,
+  recentWeek: 6,
+  recentMonth: 3,
+  missingInformationPenalty: 6,
 };
 const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
@@ -47,6 +68,7 @@ const FIXED_SETTINGS = {
   HYBRID_TITLE_CANDIDATE_LIMIT,
   HYBRID_SCORING_VERSION,
   HYBRID_WEIGHTS,
+  RULES_V2_WEIGHTS,
 };
 
 const configSchema = z
