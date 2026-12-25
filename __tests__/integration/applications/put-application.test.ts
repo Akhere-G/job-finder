@@ -367,7 +367,7 @@ describe("PUT /api/applications/:jobId", () => {
       [
         {
           problem: "an unknown status",
-          body: { status: "interviewing" },
+          body: { status: "not_applied" },
           field: "status",
         },
         {
@@ -376,7 +376,11 @@ describe("PUT /api/applications/:jobId", () => {
           field: "reviewState",
         },
         { problem: "a numeric status", body: { status: 1 }, field: "status" },
-        { problem: "a null status", body: { status: null }, field: "status" },
+        {
+          problem: "an empty status",
+          body: { status: "" },
+          field: "status",
+        },
         { problem: "a score field", body: { score: 90 }, field: "body" },
         {
           problem: "a finalScore field next to valid fields",
