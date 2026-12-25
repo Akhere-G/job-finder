@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { ScoutIllustration } from "./scout-illustration";
+import { ScoutIllustration, type ScoutMood } from "./scout-illustration";
 
 type EmptyStateProps = {
   title: ReactNode;
   headingLevel?: 1 | 2 | 3;
-  mood?: "rest" | "happy";
+  mood?: ScoutMood;
   children?: ReactNode;
   actions?: ReactNode;
 };
