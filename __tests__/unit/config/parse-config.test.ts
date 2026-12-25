@@ -130,7 +130,7 @@ describe("parseConfig", () => {
       EMBEDDING_BATCH_SIZE: "1",
       HYBRID_VECTOR_CANDIDATE_LIMIT: "1",
       HYBRID_TITLE_CANDIDATE_LIMIT: "1",
-      HYBRID_SCORING_VERSION: "other",
+      ACTIVE_RULES_SCORING_VERSION: "rules-v2",
       HYBRID_WEIGHTS: "{}",
     });
 
@@ -145,7 +145,7 @@ describe("parseConfig", () => {
       EMBEDDING_BATCH_SIZE: 50,
       HYBRID_VECTOR_CANDIDATE_LIMIT: 80,
       HYBRID_TITLE_CANDIDATE_LIMIT: 20,
-      HYBRID_SCORING_VERSION: "hybrid-v1",
+      ACTIVE_RULES_SCORING_VERSION: "rules-v1.1",
       HYBRID_WEIGHTS: {
         rules: 0.6,
         searchSimilarity: 0.25,

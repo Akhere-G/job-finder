@@ -58,3 +58,5 @@ export type RulesV2Weights = {
   recentMonth: number;
   missingInformationPenalty: number;
 };
+
+export type RulesScoringVersion = "rules-v1.1" | "rules-v2";

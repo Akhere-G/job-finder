@@ -3,7 +3,7 @@ import { collapseDuplicatePostings } from "@/lib/domain/duplicate-postings";
 import { toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { SearchCriteria } from "./criteria";
-import { rankJob } from "./job-ranker";
+import { activeRulesScoring, scoreJob, type RulesScoring } from "./score-job";
 
 const EMBEDDING_COLUMNS_EXCLUDED = {
   embedding: false,
@@ -90,12 +90,13 @@ export function collapseCatalogueDuplicates<Item>(
 export async function searchAndRankJobs(
   criteria: SearchCriteria,
   database?: SearchDatabase,
+  { version, now }: RulesScoring = activeRulesScoring(),
 ) {
   const jobs = await searchJobs(criteria, database);
   const rankedJobs = collapseCatalogueDuplicates(jobs, (job) => job).map(
     ({ item: job, collapsedCount }) => ({
       job,
-      rank: rankJob(criteria, job),
+      rank: scoreJob(criteria, job, version, now),
       collapsedCount,
     }),
   );

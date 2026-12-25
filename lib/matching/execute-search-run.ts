@@ -8,7 +8,10 @@ import {
   type relations,
 } from "@/db/schema";
 import type { SearchRun } from "@/db/search-run-schema";
-import { BOARD_FRESHNESS_HOURS } from "@/lib/config/parse-config";
+import {
+  ACTIVE_RULES_SCORING_VERSION,
+  BOARD_FRESHNESS_HOURS,
+} from "@/lib/config/parse-config";
 import { toSearchCriteria } from "@/lib/domain/to-search-criteria";
 import type { Embedder } from "@/lib/embeddings/bedrock-embedder";
 import { EmbeddingProviderError } from "@/lib/embeddings/embedding-provider-error";
@@ -18,6 +21,7 @@ import {
   summariseCoverage,
 } from "@/lib/search/catalogue";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import type { RulesScoringVersion } from "@/lib/search/score-job";
 import {
   rankByHybrid,
   rankByRules,
@@ -34,6 +38,7 @@ export type ExecuteSearchRunDeps = {
   freshnessHours?: number;
   leaseMs?: number;
   embedder?: Embedder;
+  rulesScoringVersion?: RulesScoringVersion;
 };
 
 export type ExecuteSearchRunResult = {
@@ -144,14 +149,20 @@ async function embedQueries(
 
 async function rankCatalogue(
   run: ClaimedRun,
-  { db, embedder }: ExecuteSearchRunDeps,
+  {
+    db,
+    embedder,
+    now,
+    rulesScoringVersion = ACTIVE_RULES_SCORING_VERSION,
+  }: ExecuteSearchRunDeps,
   criteria: SearchCriteria,
 ): Promise<RankedCatalogue> {
+  const scoring = { version: rulesScoringVersion, now: now() };
   const queryEmbeddings = embedder
     ? await readQueryEmbeddings(db, run.savedSearchId)
     : undefined;
-  if (!queryEmbeddings) return rankByRules(db, criteria);
-  return rankByHybrid(db, criteria, queryEmbeddings);
+  if (!queryEmbeddings) return rankByRules(db, criteria, scoring);
+  return rankByHybrid(db, criteria, queryEmbeddings, { scoring });
 }
 
 async function findMatches(

@@ -81,11 +81,13 @@ function locationContribution(
   const { verdict, detail } = locationFit(criteria, job);
   if (verdict === "not_stated") return { missing: detail };
   if (verdict === "matches") {
+    const [place] = job.locationPlaces;
+    const namesPlace = criteria.location === "uk" && place !== undefined;
     return {
       contribution: {
         feature: "location",
         points: weights.location,
-        reason: detail,
+        reason: namesPlace ? `Listed location includes ${place}` : detail,
         confirms: "location",
       },
     };

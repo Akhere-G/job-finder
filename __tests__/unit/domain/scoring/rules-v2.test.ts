@@ -86,6 +86,13 @@ describe("scoreJobV2", () => {
     expect(wellPaid.reasons).toContain("Listed salary meets your minimum");
   });
 
+  it("names the listed place when the search covers the whole UK", () => {
+    expect(
+      score(criteria(), { title: "Software Engineer", locationText: "Leeds" })
+        .reasons,
+    ).toContain("Listed location includes Leeds");
+  });
+
   it("uses only the matched role's years for seniority", () => {
     const search = criteria({
       roles: [
@@ -131,7 +138,9 @@ describe("scoreJobV2", () => {
       postedAt: NOW,
     });
 
-    expect(strong.fitSummary).toBe("Matches your role, experience and location");
+    expect(strong.fitSummary).toBe(
+      "Matches your role, experience and location",
+    );
     expect(strong.score).toBeLessThanOrEqual(100);
     expect(strong.reasons).toHaveLength(3);
   });

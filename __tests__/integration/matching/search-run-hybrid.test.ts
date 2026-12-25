@@ -1,8 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  HYBRID_SCORING_VERSION,
-  HYBRID_WEIGHTS,
-} from "../../../lib/config/parse-config";
+import { HYBRID_WEIGHTS } from "../../../lib/config/parse-config";
 import { EMBEDDING_MODEL_ID } from "../../../lib/embeddings/embedding-model";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
 import { accountFactories } from "../db/account-factories";
@@ -127,6 +124,26 @@ describe("search runs with hybrid ranking", () => {
   });
   afterAll(endConnection);
 
+  it("records hybrid-v2 when the rules part of the blend is scorer v2", async () => {
+    const board = await createFreshBoard();
+    await createJob(board.id, {
+      title: BACKEND_TITLE,
+      ...similarToSearchAndProfile(0.6, 0.8),
+    });
+    const account = await createAccountWithSearch();
+
+    await executeSearchRun(
+      { ...runDeps(new FakeEmbedder()), rulesScoringVersion: "rules-v2" },
+      account.run.id,
+    );
+
+    expect(await findRun(account.run.id)).toMatchObject({
+      status: "complete",
+      scoringMethod: "hybrid",
+      scoringVersion: "hybrid-v2",
+    });
+  });
+
   it("records the hybrid method and version and stores the weighted breakdown on each match", async () => {
     const board = await createFreshBoard();
     const job = await createJob(board.id, {
@@ -139,7 +156,7 @@ describe("search runs with hybrid ranking", () => {
     expect(await findRun(run.id)).toMatchObject({
       status: "complete",
       scoringMethod: "hybrid",
-      scoringVersion: HYBRID_SCORING_VERSION,
+      scoringVersion: "hybrid-v1",
     });
     const [match] = await findMatchesOf(run.id);
     expect(match.jobId).toBe(job.id);

@@ -16,6 +16,7 @@ import {
   createSearchRun,
 } from "../../../lib/matching/create-search-run";
 import { executeSearchRun } from "../../../lib/matching/execute-search-run";
+import { canonicaliseCriteria } from "../../../lib/domain/canonicalise-criteria";
 import { MAX_LIMIT } from "../../../lib/search/criteria";
 import { employerBoards } from "../../../db/employer-schema";
 import { accountFactories } from "../db/account-factories";
@@ -293,6 +294,86 @@ describe("search runs", () => {
           NOW,
         ),
       ).rejects.toThrow();
+    });
+  });
+
+  describe("choosing the rules scorer", () => {
+    const REVIEW_CRITERIA = canonicaliseCriteria({
+      roles: [{ title: "Software Engineer", yearsExperience: 5 }],
+      location: "uk",
+      workMode: "unspecified",
+      skills: ["TypeScript"],
+    });
+    const TYPESCRIPT = "Requirements\nTypeScript and PostgreSQL.";
+
+    it("records the scorer version the run used", async () => {
+      await createReadyJobs(titled("Backend Engineer"));
+      const { run } = await pendingRunOf();
+
+      await executeSearchRun(
+        runDeps({ rulesScoringVersion: "rules-v2" }),
+        run.id,
+      );
+
+      expect(await findRun(run.id)).toMatchObject({
+        status: "complete",
+        scoringMethod: "rules",
+        scoringVersion: "rules-v2",
+      });
+    });
+
+    it("keeps an internship out of the top half for five years' experience and varies the top reasons", async () => {
+      const [intern] = await createReadyJobs([
+        {
+          title: "Software Engineer Intern",
+          seniority: "intern",
+          description: TYPESCRIPT,
+        },
+        { title: "Staff Software Engineer", seniority: "lead" },
+        {
+          title: "Software Engineer",
+          seniority: "mid",
+          locationText: "Manchester",
+          locationPlaces: ["Manchester"],
+          description: TYPESCRIPT,
+        },
+        {
+          title: "Software Engineer II",
+          seniority: "mid",
+          locationText: "Edinburgh",
+          locationPlaces: ["Edinburgh"],
+        },
+        {
+          title: "Senior Software Engineer",
+          seniority: "senior",
+          description: TYPESCRIPT,
+        },
+        {
+          title: "Senior Software Engineer, Payments",
+          seniority: "senior",
+          workMode: "remote",
+        },
+        { title: "Backend Developer", seniority: "senior" },
+      ]);
+      const { run } = await pendingRunOf(
+        { criteriaSnapshot: REVIEW_CRITERIA },
+        { criteria: REVIEW_CRITERIA },
+      );
+
+      await executeSearchRun(
+        runDeps({ rulesScoringVersion: "rules-v2" }),
+        run.id,
+      );
+
+      const matches = await findMatchesOf(run.id);
+      const internRank = matches.find(
+        (match) => match.jobId === intern.id,
+      )?.rank;
+      expect(internRank).toBeGreaterThan(matches.length / 2);
+      const topReasons = matches
+        .slice(0, 3)
+        .map((match) => JSON.stringify(match.reasons));
+      expect(new Set(topReasons).size).toBeGreaterThan(1);
     });
   });
 

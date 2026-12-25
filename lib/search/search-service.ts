@@ -13,6 +13,7 @@ import { SEARCH_PAGE_SIZE, type ResultView } from "./result-view";
 import type { searchAndRankJobs } from "./search-jobs";
 import { sortRankedJobs } from "./sort-results";
 import { readCatalogue, summariseCoverage } from "./catalogue";
+import { activeRulesScoring } from "./score-job";
 
 export { SearchDatabaseUnavailableError } from "./catalogue";
 
@@ -67,7 +68,11 @@ export async function runSearch(
   { now, freshnessHours = BOARD_FRESHNESS_HOURS }: SearchOptions,
 ): Promise<SearchResult> {
   const asOf = now();
-  const { boards, ranked } = await readCatalogue(db, criteria);
+  const { boards, ranked } = await readCatalogue(
+    db,
+    criteria,
+    activeRulesScoring(asOf),
+  );
 
   const displayable: (RankedJob & { result: SearchJob })[] = [];
   for (const item of ranked) {

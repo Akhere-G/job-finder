@@ -1,5 +1,8 @@
 import * as z from "zod";
-import type { RulesV2Weights } from "@/lib/domain/scoring/scoring-types";
+import type {
+  RulesScoringVersion,
+  RulesV2Weights,
+} from "@/lib/domain/scoring/scoring-types";
 
 export const BOARD_FRESHNESS_HOURS = 24;
 export const SEARCH_DEADLINE_SECONDS = 12;
@@ -8,7 +11,7 @@ export const EMBEDDING_DAILY_JOB_LIMIT = 2000;
 export const EMBEDDING_BATCH_SIZE = 50;
 export const HYBRID_VECTOR_CANDIDATE_LIMIT = 80;
 export const HYBRID_TITLE_CANDIDATE_LIMIT = 20;
-export const HYBRID_SCORING_VERSION = "hybrid-v1";
+export const ACTIVE_RULES_SCORING_VERSION: RulesScoringVersion = "rules-v1.1";
 export const HYBRID_WEIGHTS = {
   rules: 0.6,
   searchSimilarity: 0.25,
@@ -66,7 +69,7 @@ const FIXED_SETTINGS = {
   EMBEDDING_BATCH_SIZE,
   HYBRID_VECTOR_CANDIDATE_LIMIT,
   HYBRID_TITLE_CANDIDATE_LIMIT,
-  HYBRID_SCORING_VERSION,
+  ACTIVE_RULES_SCORING_VERSION,
   HYBRID_WEIGHTS,
   RULES_V2_WEIGHTS,
 };

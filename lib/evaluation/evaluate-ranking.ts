@@ -170,7 +170,7 @@ export async function evaluateRanking({
         db,
         search.criteria,
         { searchEmbedding: searchEmbeddings[index], profileEmbedding: null },
-        weights,
+        { weights },
       ),
     );
     reports.push({
