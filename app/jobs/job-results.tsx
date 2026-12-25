@@ -17,6 +17,8 @@ import { Banner } from "@/components/ui/banner";
 import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ReasonChips } from "@/components/ui/reason-chips";
+import { RowList } from "@/components/ui/row-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import type { SearchCriteria } from "@/lib/search/criteria";
@@ -86,22 +88,17 @@ function ResultRow({
       title={job.title}
       href={searchHref(`/jobs/${job.jobId}`, criteria)}
       employerName={job.company.name}
-      location={job.location || "Location not stated"}
-      workMode={workModeLabels[job.workMode]}
-      salary={salaryLabel(job.salary)}
-      fitSummary={job.fitSummary}
-      reasons={job.reasons}
-      provenance={<Provenance job={job} />}
+      facts={[
+        job.location || "Location not stated",
+        workModeLabels[job.workMode],
+        salaryLabel(job.salary),
+      ]}
+      reason={job.fitSummary}
       applyUrl={job.applyUrl}
       featured={index === 0}
       headingId={`result-${index}`}
-      note={
-        job.collapsedCount > 0
-          ? `Also listed ${job.collapsedCount} more ${job.collapsedCount === 1 ? "time" : "times"} by this employer`
-          : undefined
-      }
-      badge={<ApplicationStatusBadge application={application} />}
-      saveControl={
+      badges={<ApplicationStatusBadge application={application} />}
+      trailing={
         <SaveToggle
           jobId={job.jobId}
           title={job.title}
@@ -109,7 +106,18 @@ function ResultRow({
           account={applicationStates ? { application } : undefined}
         />
       }
-    />
+    >
+      <ReasonChips reasons={job.reasons} label="Why it fits" />
+      {job.collapsedCount > 0 ? (
+        <p className="text-sm text-muted">
+          Also listed {job.collapsedCount} more{" "}
+          {job.collapsedCount === 1 ? "time" : "times"} by this employer
+        </p>
+      ) : null}
+      <p className="text-[0.8125rem] text-muted">
+        <Provenance job={job} />
+      </p>
+    </JobRow>
   );
 }
 
@@ -234,10 +242,10 @@ export default async function JobResults({
             </p>
           </div>
           <SortResultsForm criteria={criteria} view={view} />
-          <ol
-            role="list"
-            aria-label="Ranked jobs"
-            className="grid [&>li:last-child]:border-b"
+          <RowList
+            ordered
+            label="Ranked jobs"
+            className="border-y border-divider"
           >
             {results.map((job, index) => (
               <ResultRow
@@ -248,7 +256,7 @@ export default async function JobResults({
                 applicationStates={applicationStates}
               />
             ))}
-          </ol>
+          </RowList>
           <ResultsFocus page={view.page} />
           {hasMore && (
             <Button asChild variant="secondary" className="justify-self-start">

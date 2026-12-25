@@ -92,3 +92,17 @@ describe("Accordion", () => {
     expect(renderAccordion(true).open).toBe(true);
   });
 });
+
+describe("RowList ordered", () => {
+  it("renders an ordered list when the order means a ranking", () => {
+    render(
+      <RowList label="Ranked jobs" ordered>
+        <span key="a">Backend Engineer</span>
+      </RowList>,
+    );
+
+    expect(screen.getByRole("list", { name: "Ranked jobs" }).tagName).toBe(
+      "OL",
+    );
+  });
+});

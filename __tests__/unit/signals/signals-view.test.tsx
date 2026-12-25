@@ -46,12 +46,15 @@ describe("signals view", () => {
 
     expect(screen.getByText("1 new")).toBeTruthy();
     expect(screen.getByText("New")).toBeTruthy();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^More actions for / })[0],
+    );
     expect(
       screen
-        .getByRole("link", { name: /Apply on the employer/ })
+        .getByRole("menuitem", { name: /Apply on .*opens in a new tab/ })
         .getAttribute("href"),
     ).toBe("https://job-boards.greenhouse.io/acme/jobs/1");
-    const link = screen.getByRole("link", { name: /View job/ });
+    const link = screen.getByRole("menuitem", { name: "View job" });
     expect(link.getAttribute("href")).toBe(`/jobs/${JOB_ID}`);
 
     fireEvent.click(link);

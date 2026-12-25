@@ -1,8 +1,6 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode, Ref } from "react";
-import { ApplyLink } from "@/app/jobs/job-presentation";
-import { JobFacts } from "@/components/jobs/JobFacts";
+import { JobRow } from "@/components/jobs/JobRow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,62 +24,40 @@ export function SavedJobRow({
   employerName,
   closed = false,
   facts,
-  applyUrl,
+  applyUrl = null,
   provenance,
   statusControl,
   removeRef,
   onRemove,
 }: SavedJobRowProps) {
-  const href = `/jobs/${jobId}`;
-
   return (
-    <li className="grid gap-2.5 border-t border-divider px-4 py-4.5 last:border-b sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-row-title leading-tight font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">
-            <Link
-              href={href}
-              prefetch={false}
-              className="no-underline hover:underline"
+    <li className="border-t border-divider last:border-b">
+      <JobRow
+        title={title}
+        href={`/jobs/${jobId}`}
+        employerName={employerName}
+        facts={facts ? [facts.location, facts.salary] : []}
+        applyUrl={applyUrl}
+        badges={closed ? <Badge tone="red">Role closed</Badge> : null}
+        trailing={
+          <>
+            {statusControl}
+            <Button
+              ref={removeRef}
+              type="button"
+              variant="ghost"
+              aria-label={`Remove ${title} at ${employerName}`}
+              onClick={onRemove}
             >
-              {title}
-            </Link>
-          </h3>
-          {closed && <Badge tone="red">Role closed</Badge>}
-        </div>
-        <p className="font-semibold">{employerName}</p>
-        {facts && <JobFacts {...facts} />}
-        {provenance && <p className="text-sm text-muted">{provenance}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {!closed && (
-          <Link
-            href={href}
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 font-bold"
-          >
-            View job<span className="sr-only">: {title}</span>
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        )}
-        {statusControl}
-        <Button
-          ref={removeRef}
-          type="button"
-          variant="ghost"
-          aria-label={`Remove ${title} at ${employerName}`}
-          onClick={onRemove}
-        >
-          Remove
-        </Button>
-        {applyUrl && (
-          <ApplyLink
-            href={applyUrl}
-            title={title}
-            employerName={employerName}
-          />
-        )}
-      </div>
+              Remove
+            </Button>
+          </>
+        }
+      >
+        {provenance ? (
+          <p className="text-[0.8125rem] text-muted">{provenance}</p>
+        ) : null}
+      </JobRow>
     </li>
   );
 }
