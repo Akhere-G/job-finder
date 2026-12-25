@@ -15,6 +15,10 @@ import {
   type Embedder,
 } from "@/lib/embeddings/bedrock-embedder";
 import { createPacedEmbedder } from "@/lib/embeddings/paced-embedder";
+import {
+  createBedrockInsightClient,
+  type InsightModelClient,
+} from "@/lib/insights/bedrock-insight-client";
 
 const PARAMETER_PREFIX_VARIABLE = "SSM_PARAMETER_PREFIX";
 const MAX_POOL_CONNECTIONS = 2;
@@ -22,6 +26,9 @@ const SECRET_NAMES = ["DATABASE_URL"];
 const SCORING_METHOD_VARIABLE = "MATCHING_SCORING_METHOD";
 const DEFAULT_SCORING_METHOD = "hybrid";
 const scoringMethodSchema = z.enum(["hybrid", "rules"]);
+const INSIGHTS_MODEL_VARIABLE = "JOB_INSIGHTS_MODEL";
+const DEFAULT_INSIGHTS_MODEL = "nova-micro";
+const insightsModelSchema = z.enum(["nova-micro", "rules"]);
 
 type ScoringMethod = z.infer<typeof scoringMethodSchema>;
 
@@ -30,6 +37,7 @@ export type WorkerRuntime = {
   adapters: BoardAdapters;
   embedder: Embedder;
   matchingEmbedder: Embedder | undefined;
+  insightModel: InsightModelClient | undefined;
   now: () => Date;
 };
 
@@ -65,6 +73,17 @@ function scoringMethodOf(
   return parsed.data;
 }
 
+function usesInsightModel(env: Record<string, string | undefined>): boolean {
+  const value = env[INSIGHTS_MODEL_VARIABLE] ?? DEFAULT_INSIGHTS_MODEL;
+  const parsed = insightsModelSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new Error(
+      `${INSIGHTS_MODEL_VARIABLE} must be one of ${insightsModelSchema.options.join(", ")}.`,
+    );
+  }
+  return parsed.data === "nova-micro";
+}
+
 export function cachedLoader<Runtime>(
   create: () => Promise<Runtime>,
 ): () => Promise<Runtime> {
@@ -87,6 +106,9 @@ async function createRuntime({
 }: WorkerRuntimeLoaderOptions): Promise<WorkerRuntime> {
   const prefix = parameterPrefixOf(env);
   const scoringMethod = scoringMethodOf(env);
+  const insightModel = usesInsightModel(env)
+    ? createBedrockInsightClient()
+    : undefined;
   const secrets = await loadSsmSecrets(secretReader, {
     prefix,
     names: SECRET_NAMES,
@@ -98,6 +120,7 @@ async function createRuntime({
     adapters: boardAdapters,
     embedder,
     matchingEmbedder: scoringMethod === "hybrid" ? embedder : undefined,
+    insightModel,
     now: () => new Date(),
   };
 }
