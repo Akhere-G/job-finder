@@ -3,8 +3,8 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { saveApplicationChange } from "@/components/applications/application-requests";
 import type {
+  ApplicationStatus,
   ApplicationSummary,
-  ReviewState,
 } from "@/lib/domain/application-transitions";
 import {
   getServerSavedJobs,
@@ -96,54 +96,54 @@ function AccountSaveToggle({
   application: ApplicationSummary | null;
 }) {
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const [reviewState, setReviewState] = useState<ReviewState>(
-    application?.reviewState ?? "opened",
+  const [status, setStatus] = useState<ApplicationStatus | null>(
+    application?.status ?? null,
   );
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [undo, setUndo] = useState<{
-    restore: ReviewState;
+    restore: ApplicationStatus | null;
     label: "Undo saving" | "Undo removing";
   } | null>(null);
 
-  async function changeReviewState(next: ReviewState): Promise<boolean> {
-    const previous = reviewState;
-    setReviewState(next);
+  async function changeStatus(
+    next: ApplicationStatus | null,
+  ): Promise<boolean> {
+    const previous = status;
+    setStatus(next);
     setIsSaving(true);
-    const saved = await saveApplicationChange(job.jobId, {
-      reviewState: next,
-    });
+    const saved = await saveApplicationChange(job.jobId, { status: next });
     setIsSaving(false);
     if (saved) {
       setMessage(
-        next === "saved" ? `${job.title} saved.` : `${job.title} removed.`,
+        next === null ? `${job.title} removed.` : `${job.title} saved.`,
       );
       return true;
     }
-    setReviewState(previous);
+    setStatus(previous);
     setMessage(
-      next === "saved"
-        ? `Couldn’t save ${job.title}. Try again.`
-        : `Couldn’t remove ${job.title}. Try again.`,
+      next === null
+        ? `Couldn’t remove ${job.title}. Try again.`
+        : `Couldn’t save ${job.title}. Try again.`,
     );
     return false;
   }
 
   async function toggle() {
-    const previous = reviewState;
-    const next = previous === "saved" ? "opened" : "saved";
+    const previous = status;
+    const next = previous === null ? "saved" : null;
     setUndo(null);
-    if (await changeReviewState(next)) {
+    if (await changeStatus(next)) {
       setUndo({
         restore: previous,
-        label: next === "saved" ? "Undo saving" : "Undo removing",
+        label: next === null ? "Undo removing" : "Undo saving",
       });
     }
   }
 
   async function undoChange() {
     if (!undo) return;
-    if (await changeReviewState(undo.restore)) {
+    if (await changeStatus(undo.restore)) {
       toggleRef.current?.focus();
       setUndo(null);
     }
@@ -153,7 +153,7 @@ function AccountSaveToggle({
     <SaveControl
       title={job.title}
       employerName={job.employerName}
-      saved={reviewState === "saved"}
+      saved={status !== null}
       disabled={isSaving}
       message={message}
       undoLabel={undo?.label ?? null}

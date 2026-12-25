@@ -29,7 +29,7 @@ async function insertSavedApplications(
   now: Date,
 ): Promise<number> {
   if (jobIds.length === 0) return 0;
-  const initial = applyApplicationChange(null, { reviewState: "saved" }, now);
+  const initial = applyApplicationChange(null, { status: "saved" }, now);
   const inserted = await tx
     .insert(applications)
     .values(

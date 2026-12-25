@@ -58,7 +58,7 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
   ).toBeVisible();
   const table = page.getByRole("table", { name: "Tracked jobs" });
   await expect(table.getByRole("link", { name: bestTitle })).toBeVisible();
-  await expect(statusSelect(page)).toHaveValue("not_applied");
+  await expect(statusSelect(page)).toHaveValue("saved");
 
   await statusSelect(page).selectOption("applied");
   await expect(page.getByText("Status updated to Applied.")).toBeVisible();
@@ -70,8 +70,8 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
   await expect(page).toHaveURL(/\/applications\?status=applied$/);
   await expect(table.getByRole("link", { name: bestTitle })).toBeVisible();
 
-  await statusSelect(page).selectOption("not_applied");
-  await expect(page.getByText("Status updated to Not applied.")).toBeVisible();
+  await statusSelect(page).selectOption("interviewing");
+  await expect(page.getByText("Status updated to Interviewing.")).toBeVisible();
   await page
     .getByRole("button", {
       name: `Undo status change for ${bestTitle} at ${employerName}`,
@@ -85,11 +85,11 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
 
   await page
     .getByRole("navigation", { name: "Filter by status" })
-    .getByRole("link", { name: "Withdrawn" })
+    .getByRole("link", { name: "Withdrew" })
     .click();
-  await expect(page).toHaveURL(/status=user_withdrew$/);
+  await expect(page).toHaveURL(/status=withdrew$/);
   await expect(
-    page.getByRole("heading", { name: "No jobs marked Withdrawn." }),
+    page.getByRole("heading", { name: "No jobs marked Withdrew." }),
   ).toBeVisible();
 });
 

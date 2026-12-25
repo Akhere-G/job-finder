@@ -1,33 +1,38 @@
 import { describe, expect, it } from "vitest";
 import {
-  parseTrackerStatus,
+  parseTrackerFilter,
   trackerHref,
 } from "@/lib/applications/tracker-filter";
 
-describe("tracker status filter in the URL", () => {
-  it.each(["not_applied", "applied", "user_withdrew", "company_rejected"])(
-    "accepts the status %s",
-    (status) => {
-      expect(parseTrackerStatus(status)).toBe(status);
-    },
-  );
+describe("tracker filter in the URL", () => {
+  it.each([
+    "saved",
+    "applied",
+    "interviewing",
+    "withdrew",
+    "rejected",
+    "hired",
+    "dismissed",
+  ])("accepts the filter %s", (filter) => {
+    expect(parseTrackerFilter(filter)).toBe(filter);
+  });
 
-  it.each([undefined, "", "saved", "APPLIED", "applied,user_withdrew"])(
+  it.each([undefined, "", "not_applied", "APPLIED", "applied,withdrew"])(
     "treats %j as no filter",
     (value) => {
-      expect(parseTrackerStatus(value)).toBeUndefined();
+      expect(parseTrackerFilter(value)).toBeUndefined();
     },
   );
 
   it("treats a repeated parameter as no filter", () => {
-    expect(parseTrackerStatus(["applied", "user_withdrew"])).toBeUndefined();
+    expect(parseTrackerFilter(["applied", "withdrew"])).toBeUndefined();
   });
 
   it("builds the page address for each filter", () => {
     expect(trackerHref()).toBe("/applications");
-    expect(trackerHref("applied")).toBe("/applications?status=applied");
-    expect(trackerHref("company_rejected")).toBe(
-      "/applications?status=company_rejected",
+    expect(trackerHref("interviewing")).toBe(
+      "/applications?status=interviewing",
     );
+    expect(trackerHref("dismissed")).toBe("/applications?status=dismissed");
   });
 });

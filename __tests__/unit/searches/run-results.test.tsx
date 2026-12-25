@@ -24,7 +24,7 @@ describe("run results", () => {
       <RunResults
         results={[
           runResult({
-            application: { status: "applied", reviewState: "saved" },
+            application: { status: "applied", reviewState: "opened" },
           }),
           runResult({
             rank: 2,

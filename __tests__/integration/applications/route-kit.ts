@@ -129,7 +129,7 @@ export async function findApplicationsOf(userId: string) {
 
 export const applicationSchema = z.object({
   jobId: z.uuid(),
-  status: z.enum(APPLICATION_STATUSES),
+  status: z.enum(APPLICATION_STATUSES).nullable(),
   reviewState: z.enum(REVIEW_STATES),
   appliedAt: z.iso.datetime().nullable(),
   statusChangedAt: z.iso.datetime(),

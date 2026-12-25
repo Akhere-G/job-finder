@@ -73,7 +73,6 @@ describe("GET /api/applications", () => {
     const [otherJobId] = await createJobs(kit, 1);
     await insertApplication(userA.id, kit.jobId, {
       status: "applied",
-      reviewState: "saved",
       appliedAt: minutesFrom(NOW, -30),
       statusChangedAt: minutesFrom(NOW, -30),
       createdAt: minutesFrom(NOW, -60),
@@ -92,7 +91,7 @@ describe("GET /api/applications", () => {
       kit.jobId,
     ]);
     expect(applications[0]).toMatchObject({
-      status: "not_applied",
+      status: null,
       reviewState: "opened",
       appliedAt: null,
       jobClosed: true,
@@ -101,7 +100,7 @@ describe("GET /api/applications", () => {
     expect(applications[1]).toEqual(
       expect.objectContaining({
         status: "applied",
-        reviewState: "saved",
+        reviewState: "opened",
         appliedAt: minutesFrom(NOW, -30).toISOString(),
         statusChangedAt: minutesFrom(NOW, -30).toISOString(),
         createdAt: minutesFrom(NOW, -60).toISOString(),
@@ -149,10 +148,11 @@ describe("GET /api/applications", () => {
   describe("filters", () => {
     const FILTERS: { query: string; expected: number[] }[] = [
       { query: "?status=applied", expected: [0, 1] },
-      { query: "?status=user_withdrew", expected: [3] },
-      { query: "?reviewState=saved", expected: [0, 2] },
-      { query: "?status=applied&reviewState=saved", expected: [0] },
-      { query: "?status=company_rejected", expected: [] },
+      { query: "?status=withdrew", expected: [3] },
+      { query: "?reviewState=dismissed", expected: [1, 3] },
+      { query: "?status=applied&reviewState=dismissed", expected: [1] },
+      { query: "?status=saved", expected: [2] },
+      { query: "?status=rejected", expected: [] },
     ];
 
     it.each(FILTERS)(
@@ -161,10 +161,10 @@ describe("GET /api/applications", () => {
         const { userA, userB } = kit.users;
         const jobIds = await createJobs(kit, 5);
         const shapes = [
-          { status: "applied", reviewState: "saved" },
           { status: "applied", reviewState: "opened" },
-          { status: "not_applied", reviewState: "saved" },
-          { status: "user_withdrew", reviewState: "dismissed" },
+          { status: "applied", reviewState: "dismissed" },
+          { status: "saved", reviewState: "opened" },
+          { status: "withdrew", reviewState: "dismissed" },
         ] as const;
         for (const [index, shape] of shapes.entries()) {
           await insertApplication(userA.id, jobIds[index], {
@@ -174,7 +174,7 @@ describe("GET /api/applications", () => {
         }
         await insertApplication(userB.id, jobIds[4], {
           status: "applied",
-          reviewState: "saved",
+          reviewState: "dismissed",
         });
 
         const { applications } = await listPage(query);
@@ -309,7 +309,7 @@ describe("GET /api/applications", () => {
       const jobIds = await createJobs(kit, 4);
       for (const [index, jobId] of jobIds.entries()) {
         await insertApplication(userA.id, jobId, {
-          status: index % 2 === 0 ? "applied" : "not_applied",
+          status: index % 2 === 0 ? "applied" : null,
           updatedAt: minutesFrom(NOW, -index),
         });
       }

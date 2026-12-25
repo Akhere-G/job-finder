@@ -8,13 +8,12 @@ export function ApplicationStatusBadge({
   application: ApplicationSummary | null;
 }) {
   if (!application) return null;
-  const { status, reviewState } = application;
-  if (status === "applied") {
-    return <Badge tone="sage">{APPLICATION_STATUS_LABELS.applied}</Badge>;
+  const { status } = application;
+  if (status === null) return null;
+  if (status === "saved")
+    return <Badge>{APPLICATION_STATUS_LABELS.saved}</Badge>;
+  if (status === "applied" || status === "interviewing" || status === "hired") {
+    return <Badge tone="sage">{APPLICATION_STATUS_LABELS[status]}</Badge>;
   }
-  if (status !== "not_applied") {
-    return <Badge tone="grey">{APPLICATION_STATUS_LABELS[status]}</Badge>;
-  }
-  if (reviewState === "saved") return <Badge>Saved</Badge>;
-  return null;
+  return <Badge tone="grey">{APPLICATION_STATUS_LABELS[status]}</Badge>;
 }

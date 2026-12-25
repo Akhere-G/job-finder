@@ -137,7 +137,7 @@ describe("PUT /api/applications/:jobId", () => {
 
       expect(application).toEqual({
         jobId: kit.jobId,
-        status: "not_applied",
+        status: null,
         reviewState: "opened",
         appliedAt: null,
         statusChangedAt: NOW.toISOString(),
@@ -148,7 +148,7 @@ describe("PUT /api/applications/:jobId", () => {
       expect(
         await findApplication(kit.users.userA.id, kit.jobId),
       ).toMatchObject({
-        status: "not_applied",
+        status: null,
         reviewState: "opened",
         appliedAt: null,
       });
@@ -163,7 +163,7 @@ describe("PUT /api/applications/:jobId", () => {
           putSchema,
         );
 
-        const expectedAppliedAt = status === "applied" ? NOW : null;
+        const expectedAppliedAt = status === "saved" ? null : NOW;
         expect(application).toMatchObject({
           status,
           reviewState: "opened",
@@ -178,16 +178,30 @@ describe("PUT /api/applications/:jobId", () => {
 
     it("keeps the default status when only the review state is sent", async () => {
       const { application } = await success(
-        await put(kit.jobId, { reviewState: "saved" }),
+        await put(kit.jobId, { reviewState: "dismissed" }),
         201,
         putSchema,
       );
 
       expect(application).toMatchObject({
-        status: "not_applied",
-        reviewState: "saved",
+        status: null,
+        reviewState: "dismissed",
         appliedAt: null,
       });
+    });
+
+    it("clears the status when null is sent", async () => {
+      await insertApplication(kit.users.userA.id, kit.jobId, {
+        status: "saved",
+      });
+
+      const { application } = await success(
+        await put(kit.jobId, { status: null }),
+        200,
+        putSchema,
+      );
+
+      expect(application).toMatchObject({ status: null, appliedAt: null });
     });
 
     it("takes every timestamp from the injected clock", async () => {
@@ -206,7 +220,7 @@ describe("PUT /api/applications/:jobId", () => {
       const closed = await createJob(kit.boardId, { closedAt: NOW });
 
       const { application } = await success(
-        await put(closed.id, { reviewState: "saved" }),
+        await put(closed.id, { status: "saved" }),
         201,
         putSchema,
       );
@@ -217,7 +231,7 @@ describe("PUT /api/applications/:jobId", () => {
     it("leaves one record when two first requests for the same job arrive together", async () => {
       const responses = await Promise.all([
         put(kit.jobId, { status: "applied" }),
-        put(kit.jobId, { reviewState: "saved" }),
+        put(kit.jobId, { reviewState: "dismissed" }),
       ]);
 
       expect(responses.map((response) => response.status).sort()).toEqual([
@@ -227,7 +241,7 @@ describe("PUT /api/applications/:jobId", () => {
       expect(stored).toHaveLength(1);
       expect(stored[0]).toMatchObject({
         status: "applied",
-        reviewState: "saved",
+        reviewState: "dismissed",
       });
     });
   });
@@ -237,7 +251,7 @@ describe("PUT /api/applications/:jobId", () => {
       const appliedAt = hoursFrom(NOW, -3);
       const created = await insertApplication(kit.users.userA.id, kit.jobId, {
         status: "applied",
-        reviewState: "saved",
+        reviewState: "dismissed",
         appliedAt,
         statusChangedAt: appliedAt,
         createdAt: hoursFrom(NOW, -5),
@@ -245,15 +259,15 @@ describe("PUT /api/applications/:jobId", () => {
       });
 
       const { application } = await success(
-        await put(kit.jobId, { status: "user_withdrew" }, { now: () => LATER }),
+        await put(kit.jobId, { status: "withdrew" }, { now: () => LATER }),
         200,
         putSchema,
       );
 
       expect(application).toEqual({
         jobId: kit.jobId,
-        status: "user_withdrew",
-        reviewState: "saved",
+        status: "withdrew",
+        reviewState: "dismissed",
         appliedAt: appliedAt.toISOString(),
         statusChangedAt: LATER.toISOString(),
         createdAt: created.createdAt.toISOString(),
@@ -291,7 +305,7 @@ describe("PUT /api/applications/:jobId", () => {
       const earlier = hoursFrom(NOW, -3);
       await insertApplication(kit.users.userA.id, kit.jobId, {
         status: "applied",
-        reviewState: "saved",
+        reviewState: "dismissed",
         appliedAt: earlier,
         statusChangedAt: earlier,
         updatedAt: earlier,
@@ -306,7 +320,7 @@ describe("PUT /api/applications/:jobId", () => {
 
       expect(application).toMatchObject({
         status: "applied",
-        reviewState: "saved",
+        reviewState: "dismissed",
       });
       expect(await findApplication(kit.users.userA.id, kit.jobId)).toEqual(
         before,

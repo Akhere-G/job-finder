@@ -1,6 +1,6 @@
 import { publishedSalaryRange } from "@/lib/ats/salary";
 import { approvedApplyUrl } from "@/lib/jobs/apply-url";
-import { and, count, desc, eq, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, lt, or } from "drizzle-orm";
 import { applications, employerBoards, employers, jobs } from "@/db/schema";
 import type { Application } from "@/db/application-schema";
 import type { Database, Transaction } from "@/db/types";
@@ -9,7 +9,11 @@ import {
   type ApplicationChange,
   type ApplicationState,
 } from "@/lib/domain/application-transitions";
-import type { TrackedApplicationCounts } from "@/lib/domain/tracked-application-counts";
+import {
+  addToCounts,
+  emptyTrackedCounts,
+  type TrackedApplicationCounts,
+} from "@/lib/domain/tracked-application-counts";
 import { isUuid } from "@/lib/searches/saved-search-queries";
 import {
   encodeApplicationCursor,
@@ -141,10 +145,7 @@ export async function deleteOwnedApplication(
 }
 
 function isTracked() {
-  return or(
-    eq(applications.reviewState, "saved"),
-    ne(applications.status, "not_applied"),
-  );
+  return isNotNull(applications.status);
 }
 
 function isOlderThan({ updatedAt, id }: ApplicationCursor) {
@@ -223,24 +224,21 @@ export async function countTrackedApplications(
   userId: string,
 ): Promise<TrackedApplicationCounts> {
   const rows = await db
-    .select({ status: applications.status, total: count() })
+    .select({
+      status: applications.status,
+      reviewState: applications.reviewState,
+      total: count(),
+    })
     .from(applications)
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
     .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
     .innerJoin(employers, eq(employers.id, employerBoards.employerId))
-    .where(and(eq(applications.userId, userId), isTracked()))
-    .groupBy(applications.status);
+    .where(eq(applications.userId, userId))
+    .groupBy(applications.status, applications.reviewState);
 
-  const counts: TrackedApplicationCounts = {
-    all: 0,
-    not_applied: 0,
-    applied: 0,
-    user_withdrew: 0,
-    company_rejected: 0,
-  };
-  for (const { status, total } of rows) {
-    counts[status] = total;
-    counts.all += total;
+  const counts = emptyTrackedCounts();
+  for (const { status, reviewState, total } of rows) {
+    addToCounts(counts, { status, reviewState }, total);
   }
   return counts;
 }

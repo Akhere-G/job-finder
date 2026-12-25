@@ -92,7 +92,7 @@ function ResultRow({ result }: { result: RunResult }) {
             jobId={result.jobId}
             title={result.title}
             employerName={company.name}
-            status={application?.status ?? "not_applied"}
+            status={application?.status ?? null}
           />
         </>
       }

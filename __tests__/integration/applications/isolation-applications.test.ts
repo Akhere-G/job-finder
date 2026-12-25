@@ -45,13 +45,18 @@ describe("applications routes isolate people", () => {
     const { userA, userB } = kit.users;
     await insertApplication(userA.id, kit.jobId, {
       status: "applied",
-      reviewState: "saved",
+      reviewState: "dismissed",
     });
     const GET = createApplicationsListHandler(
       applicationDeps(kit, userB.headers()),
     );
 
-    for (const query of ["", "?status=applied", "?reviewState=saved"]) {
+    for (const query of [
+      "",
+      "?status=applied",
+      "?reviewState=dismissed",
+      "?tracked=true",
+    ]) {
       const page = await success(
         await GET(applicationRequest(query)),
         200,
@@ -66,7 +71,7 @@ describe("applications routes isolate people", () => {
     const appliedAt = new Date("2026-12-21T09:00:00.000Z");
     await insertApplication(userA.id, kit.jobId, {
       status: "applied",
-      reviewState: "saved",
+      reviewState: "dismissed",
       appliedAt,
       statusChangedAt: appliedAt,
       updatedAt: appliedAt,
@@ -87,7 +92,7 @@ describe("applications routes isolate people", () => {
       z.object({ application: applicationSchema }),
     );
     expect(application).toMatchObject({
-      status: "not_applied",
+      status: null,
       reviewState: "dismissed",
       appliedAt: null,
     });
