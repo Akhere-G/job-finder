@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { JobRow } from "@/components/jobs/JobRow";
 
@@ -26,7 +32,9 @@ describe("JobRow", () => {
 
     const heading = screen.getByRole("heading", { level: 3 });
     expect(
-      within(heading).getByRole("link", { name: "Backend Engineer" }).getAttribute("href"),
+      within(heading)
+        .getByRole("link", { name: "Backend Engineer" })
+        .getAttribute("href"),
     ).toBe(JOB.href);
     for (const text of ["Acme", ...JOB.facts]) {
       expect(screen.getByText(text)).toBeTruthy();
@@ -39,7 +47,9 @@ describe("JobRow", () => {
     const menu = openMenu();
 
     expect(
-      within(menu).getByRole("menuitem", { name: "View job" }).getAttribute("href"),
+      within(menu)
+        .getByRole("menuitem", { name: "View job" })
+        .getAttribute("href"),
     ).toBe(JOB.href);
     const apply = within(menu).getByRole("menuitem", {
       name: /Apply on Acme.*opens in a new tab/,
@@ -52,7 +62,9 @@ describe("JobRow", () => {
 
     const menu = openMenu();
 
-    expect(within(menu).queryByRole("menuitem", { name: /Apply on/ })).toBeNull();
+    expect(
+      within(menu).queryByRole("menuitem", { name: /Apply on/ }),
+    ).toBeNull();
   });
 
   it("adds the context's own menu items after the standard ones", () => {
@@ -62,16 +74,25 @@ describe("JobRow", () => {
         {...JOB}
         applyUrl={null}
         menuItems={[
-          { kind: "button", label: "Remove from Applications", onSelect: onRemove, tone: "danger" },
+          {
+            kind: "button",
+            label: "Remove from Applications",
+            onSelect: onRemove,
+            tone: "danger",
+          },
         ]}
       />,
     );
 
     const menu = openMenu();
     expect(
-      within(menu).getAllByRole("menuitem").map((item) => item.textContent),
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
     ).toEqual(["View job", "Remove from Applications"]);
-    fireEvent.click(within(menu).getByRole("menuitem", { name: "Remove from Applications" }));
+    fireEvent.click(
+      within(menu).getByRole("menuitem", { name: "Remove from Applications" }),
+    );
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
@@ -102,11 +123,17 @@ describe("JobRow", () => {
       <JobRow
         {...JOB}
         applyUrl={null}
-        trailing={<button type="button" aria-pressed="false">Save</button>}
+        trailing={
+          <button type="button" aria-pressed="false">
+            Save
+          </button>
+        }
       />,
     );
 
-    const buttons = screen.getAllByRole("button").map((button) => button.textContent || button.getAttribute("aria-label"));
+    const buttons = screen
+      .getAllByRole("button")
+      .map((button) => button.textContent || button.getAttribute("aria-label"));
     expect(buttons).toEqual(["Save", MENU_NAME]);
   });
 
@@ -118,7 +145,10 @@ describe("JobRow", () => {
         trailing={
           <>
             <span>Updated 9 Dec</span>
-            <select aria-label="Status for Backend Engineer at Acme" defaultValue="applied">
+            <select
+              aria-label="Status for Backend Engineer at Acme"
+              defaultValue="applied"
+            >
               <option value="applied">Applied</option>
             </select>
           </>
@@ -128,7 +158,9 @@ describe("JobRow", () => {
 
     expect(screen.getByText("Updated 9 Dec")).toBeTruthy();
     expect(
-      screen.getByRole("combobox", { name: "Status for Backend Engineer at Acme" }),
+      screen.getByRole("combobox", {
+        name: "Status for Backend Engineer at Acme",
+      }),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: MENU_NAME })).toBeTruthy();
   });
