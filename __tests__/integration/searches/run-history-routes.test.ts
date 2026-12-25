@@ -294,14 +294,14 @@ describe("run history and run detail routes", () => {
           userId: userA.id,
           jobId: kit.jobId,
           status: "applied",
-          reviewState: "saved",
+          reviewState: "opened",
           appliedAt: NOW,
           statusChangedAt: NOW,
         },
         {
           userId: userB.id,
           jobId: closedJob.id,
-          status: "company_rejected",
+          status: "rejected",
           reviewState: "dismissed",
           statusChangedAt: NOW,
         },
@@ -335,7 +335,7 @@ describe("run history and run detail routes", () => {
         missingInformation: ["salary"],
         jobClosed: false,
         applyUrl: expect.stringMatching(/^https:\/\//),
-        application: { status: "applied", reviewState: "saved" },
+        application: { status: "applied", reviewState: "opened" },
       });
       expect(body.results[1]).toMatchObject({
         jobId: closedJob.id,

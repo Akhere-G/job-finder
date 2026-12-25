@@ -115,14 +115,16 @@ async function countApplicationsByStatus(
   db: Database,
 ): Promise<Record<ApplicationStatus, number>> {
   const result = await db.execute<{ status: ApplicationStatus; total: number }>(
-    sql`SELECT status::text AS status, count(*)::int AS total FROM applications GROUP BY status`,
+    sql`SELECT status::text AS status, count(*)::int AS total FROM applications WHERE status IS NOT NULL GROUP BY status`,
   );
 
   const counts: Record<ApplicationStatus, number> = {
-    not_applied: 0,
+    saved: 0,
     applied: 0,
-    user_withdrew: 0,
-    company_rejected: 0,
+    interviewing: 0,
+    withdrew: 0,
+    rejected: 0,
+    hired: 0,
   };
   for (const { status, total } of result.rows) {
     if (APPLICATION_STATUSES.includes(status)) counts[status] = total;

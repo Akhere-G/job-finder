@@ -2,10 +2,13 @@ import * as z from "zod";
 import { MAX_IMPORT_JOB_IDS } from "@/lib/applications/application-input";
 import { requestJson } from "@/lib/api/request-json";
 import {
+  trackerQuery,
+  type TrackerFilter,
+} from "@/lib/applications/tracker-filter";
+import {
   APPLICATION_STATUSES,
   REVIEW_STATES,
   type ApplicationChange,
-  type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
 
 const APPLICATIONS_PATH = "/api/applications";
@@ -22,7 +25,7 @@ const salarySchema = z.object({
 
 const savedApplicationSchema = z.object({
   jobId: z.uuid(),
-  status: z.enum(APPLICATION_STATUSES),
+  status: z.enum(APPLICATION_STATUSES).nullable(),
   reviewState: z.enum(REVIEW_STATES),
   jobClosed: z.boolean(),
   title: z.string(),
@@ -74,7 +77,7 @@ export function loadSavedApplications(
 ): Promise<SavedApplicationsPage | null> {
   return loadApplicationsPage(
     new URLSearchParams({
-      reviewState: "saved",
+      status: "saved",
       limit: String(SAVED_JOBS_PAGE_SIZE),
       cursor,
     }),
@@ -82,15 +85,17 @@ export function loadSavedApplications(
 }
 
 export function loadTrackedApplications(
-  status: ApplicationStatus | undefined,
+  filter: TrackerFilter | undefined,
   cursor: string,
 ): Promise<SavedApplicationsPage | null> {
   const query = new URLSearchParams({
-    tracked: "true",
     limit: String(TRACKED_JOBS_PAGE_SIZE),
     cursor,
   });
+  const { tracked, status, reviewState } = trackerQuery(filter);
+  if (tracked) query.set("tracked", "true");
   if (status) query.set("status", status);
+  if (reviewState) query.set("reviewState", reviewState);
   return loadApplicationsPage(query);
 }
 

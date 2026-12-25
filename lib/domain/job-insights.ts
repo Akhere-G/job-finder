@@ -148,7 +148,7 @@ function withoutSkills(
   return skills.filter((name) => !excluded.includes(name));
 }
 
-function truncate(text: string): string {
+export function truncateRequirement(text: string): string {
   if (text.length <= MAX_INSIGHT_REQUIREMENT_LENGTH) return text;
   const room = MAX_INSIGHT_REQUIREMENT_LENGTH - ELLIPSIS.length;
   const cut = text.slice(0, room);
@@ -163,7 +163,7 @@ function requirementBullets(sections: readonly Section[]): string[] {
     for (const line of section.lines) {
       if (!BULLET_PREFIX.test(line)) continue;
       const text = line.replace(BULLET_PREFIX, "").replace(/\s+/gu, " ").trim();
-      if (text !== "") bullets.push(truncate(text));
+      if (text !== "") bullets.push(truncateRequirement(text));
     }
   }
   return bullets.slice(0, MAX_INSIGHT_REQUIREMENTS);

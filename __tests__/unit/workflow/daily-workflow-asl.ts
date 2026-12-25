@@ -6,6 +6,7 @@ export const WORKFLOW_FUNCTIONS = [
   "PrepareDailyRun",
   "IngestBoard",
   "EvaluateIngestion",
+  "ExtractJobInsights",
   "ListEmbeddingBatches",
   "EmbedJobs",
   "RunScheduledSearch",

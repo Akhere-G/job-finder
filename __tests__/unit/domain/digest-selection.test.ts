@@ -112,7 +112,7 @@ describe("planDigest", () => {
           match("never-fetched", { rank: 5, boardLastSuccessfulFetchAt: null }),
           match("dismissed", {
             rank: 6,
-            application: { status: "not_applied", reviewState: "dismissed" },
+            application: { status: null, reviewState: "dismissed" },
           }),
           match("applied", {
             rank: 7,
@@ -120,12 +120,12 @@ describe("planDigest", () => {
           }),
           match("rejected", {
             rank: 8,
-            application: { status: "company_rejected", reviewState: "saved" },
+            application: { status: "rejected", reviewState: "opened" },
           }),
           match("notified", { rank: 9, previouslyNotified: true }),
           match("saved", {
             rank: 10,
-            application: { status: "not_applied", reviewState: "saved" },
+            application: { status: "saved", reviewState: "opened" },
           }),
           match("job-a", { rank: 1 }),
         ],

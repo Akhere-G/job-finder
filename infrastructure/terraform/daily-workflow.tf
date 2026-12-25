@@ -43,6 +43,15 @@ locals {
       uses_bedrock         = false
       publishes_digests    = false
     }
+    extract-job-insights = {
+      placeholder          = "ExtractJobInsights"
+      timeout_seconds      = 900
+      memory_mb            = 512
+      reserved_concurrency = null
+      uses_database        = true
+      uses_bedrock         = true
+      publishes_digests    = false
+    }
     list-embedding-batches = {
       placeholder          = "ListEmbeddingBatches"
       timeout_seconds      = 60
@@ -90,6 +99,15 @@ locals {
     }
   }
 
+  job_insights_model_arn = "arn:aws:bedrock:${var.region}::foundation-model/amazon.nova-micro-v1:0"
+
+  workflow_bedrock_model_arns = {
+    extract-job-insights = local.job_insights_model_arn
+  }
+
+  job_insights_functions   = toset(["extract-job-insights"])
+  job_insights_environment = { JOB_INSIGHTS_MODEL = var.job_insights_model }
+
   workflow_function_names = {
     for task, settings in local.workflow_tasks : task => "${local.name_prefix}-${task}"
   }
@@ -118,7 +136,7 @@ locals {
         {
           Effect   = "Allow"
           Action   = ["bedrock:InvokeModel"]
-          Resource = [local.titan_embedding_model_arn]
+          Resource = [lookup(local.workflow_bedrock_model_arns, task, local.titan_embedding_model_arn)]
         },
       ] : [],
       settings.publishes_digests ? [
@@ -200,6 +218,7 @@ resource "aws_lambda_function" "workflow" {
         { SSM_PARAMETER_PREFIX = environment.value },
         each.value.publishes_digests ? { NOTIFICATIONS_QUEUE_URL = aws_sqs_queue.notifications.url } : {},
         contains(local.search_run_ranking_functions, each.key) ? local.search_run_ranking_environment : {},
+        contains(local.job_insights_functions, each.key) ? local.job_insights_environment : {},
       )
     }
   }

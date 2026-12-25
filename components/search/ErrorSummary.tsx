@@ -8,9 +8,11 @@ export type FieldProblem = { id: string; label: string; message: string };
 export function ErrorSummary({
   problems,
   attempt,
+  purpose = "to see jobs",
 }: {
   problems: FieldProblem[];
   attempt: number;
+  purpose?: string;
 }) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const focusedAttempt = useRef(0);
@@ -33,7 +35,7 @@ export function ErrorSummary({
     >
       <Banner tone="error" role={null}>
         <p className="font-bold">
-          Fix {count} {count === 1 ? "field" : "fields"} to see jobs:
+          Fix {count} {count === 1 ? "field" : "fields"} {purpose}:
         </p>
         <ul className="mt-1 list-disc ps-4.5">
           {problems.map((problem) => (

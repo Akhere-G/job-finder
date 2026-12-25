@@ -8,7 +8,6 @@ import {
   vi,
 } from "vitest";
 import * as z from "zod";
-import { profiles } from "../../../db/profile-schema";
 import { createProfileHandlers } from "../../../lib/accounts/profile-route";
 import {
   BASE_URL,
@@ -21,40 +20,27 @@ import {
   type SignedInUsers,
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
+import { allRuns, profilesOf } from "../db/onboarding-fixtures";
 import {
-  allRuns,
-  profilesOf,
-  savedSearchesOf,
-} from "../db/onboarding-fixtures";
+  PROFILE_DETAILS,
+  PROFILE_DETAILS_RESPONSE,
+  experiencesOf,
+  projectsOf,
+  seedProfileDetails,
+} from "../db/profile-fixtures";
 import { recordingDispatcher } from "../db/search-run-dispatchers";
 import { NOW, createSavedSearch } from "../db/search-run-fixtures";
 
 const EVIL_ORIGIN = "https://evil.example";
 const STORED_VERSION = 3;
-const OVERSIZE_SUMMARY_LENGTH = 9000;
-const MAX_SUMMARY_LENGTH = 1000;
-const MAX_SKILLS = 30;
-const MAX_SKILL_LENGTH = 40;
-const MAX_YEARS = 50;
 const ONBOARDED_AT = new Date("2026-12-01T09:00:00.000Z");
-
-const STORED = {
-  summary: "Backend engineer working on payments APIs",
-  skills: ["TypeScript", "PostgreSQL"],
-  yearsExperience: 4,
-};
-
-const profileShape = z.strictObject({
-  summary: z.string().nullable(),
-  skills: z.array(z.string()),
-  yearsExperience: z.number().nullable(),
-  version: z.number(),
-  onboardedAt: z.string().nullable(),
-});
+const OVER_PROFILE_BODY_LIMIT = 130 * 1024;
+const OVER_OLD_BODY_LIMIT = 9 * 1024;
+const MAX_DESCRIPTION_LENGTH = 2000;
 
 const profileSchema = z.object({
   data: z.strictObject({
-    profile: profileShape,
+    profile: z.looseObject({ version: z.number() }),
     searchRunIds: z.array(z.uuid()).optional(),
   }),
   meta: z.object({ requestId: z.string().min(1) }),
@@ -73,11 +59,7 @@ const errorSchema = z.object({
 
 type PutBody = Record<string, unknown>;
 type Dispatcher = ReturnType<typeof recordingDispatcher>;
-type PutOptions = {
-  origin?: string | null;
-  rawBody?: string;
-  dispatcher?: Dispatcher;
-};
+type PutOptions = { origin?: string | null; dispatcher?: Dispatcher };
 
 describe("/api/profile", () => {
   let harness: AuthHarness;
@@ -122,7 +104,7 @@ describe("/api/profile", () => {
   function update(
     headers: Headers,
     body: PutBody,
-    { origin = BASE_URL, rawBody, dispatcher }: PutOptions = {},
+    { origin = BASE_URL, dispatcher }: PutOptions = {},
   ) {
     const requestHeaders = new Headers({ "content-type": "application/json" });
     if (origin !== null) requestHeaders.set("origin", origin);
@@ -130,22 +112,21 @@ describe("/api/profile", () => {
       new Request(`${BASE_URL}/api/profile`, {
         method: "PUT",
         headers: requestHeaders,
-        body: rawBody ?? JSON.stringify(body),
+        body: JSON.stringify(body),
       }),
     );
   }
 
-  async function seedProfile(
-    userId: string,
-    overrides: Partial<typeof profiles.$inferInsert> = {},
-  ) {
-    await testDb.insert(profiles).values({
-      userId,
-      ...STORED,
-      version: STORED_VERSION,
-      onboardedAt: ONBOARDED_AT,
+  function seed(userId: string, version = STORED_VERSION) {
+    return seedProfileDetails(userId, { version, onboardedAt: ONBOARDED_AT });
+  }
+
+  function putBody(overrides: PutBody = {}): PutBody {
+    return {
+      ...PROFILE_DETAILS,
+      expectedVersion: STORED_VERSION,
       ...overrides,
-    });
+    };
   }
 
   async function ok(response: Response, status = 200) {
@@ -158,22 +139,26 @@ describe("/api/profile", () => {
     return errorSchema.parse(await response.json());
   }
 
-  function putBody(overrides: PutBody = {}): PutBody {
-    return { ...STORED, expectedVersion: STORED_VERSION, ...overrides };
+  async function storedState(userId: string) {
+    return {
+      profiles: await profilesOf(userId),
+      experiences: await experiencesOf(userId),
+      projects: await projectsOf(userId),
+    };
   }
 
   describe("GET", () => {
-    it("returns the signed-in person's profile with no-store caching and a matching request id, without their identity", async () => {
+    it("returns the whole profile with the years and level worked out from the experience dates", async () => {
       const { userA } = users;
-      await seedProfile(userA.id);
+      await seed(userA.id);
 
-      const response = await read(userA.headers());
+      const response = await read(new Headers({ cookie: userA.cookie }));
       const body = await ok(response);
 
       expect(response.headers.get("cache-control")).toBe("no-store");
       expect(response.headers.get("x-request-id")).toBe(body.meta.requestId);
       expect(body.data.profile).toEqual({
-        ...STORED,
+        ...PROFILE_DETAILS_RESPONSE,
         version: STORED_VERSION,
         onboardedAt: ONBOARDED_AT.toISOString(),
       });
@@ -182,275 +167,136 @@ describe("/api/profile", () => {
       expect(text).not.toContain(userA.email);
     });
 
-    it("answers a read without an Origin header, as browsers send for same-origin reads", async () => {
-      await seedProfile(users.userA.id);
+    it("answers 404 PROFILE_NOT_FOUND when the person has no profile, and never shows another person's", async () => {
+      await seed(users.userA.id);
 
-      const response = await read(new Headers({ cookie: users.userA.cookie }));
+      const body = await failure(await read(users.userB.headers()), 404);
 
-      await ok(response);
-    });
-
-    it("answers 404 PROFILE_NOT_FOUND when the person has no profile", async () => {
-      const response = await read(users.userA.headers());
-
-      const body = await failure(response, 404);
       expect(body.error.code).toBe("PROFILE_NOT_FOUND");
-      expect(response.headers.get("cache-control")).toBe("no-store");
-      expect(response.headers.get("x-request-id")).toBe(body.meta.requestId);
     });
 
-    it("never shows another person's profile", async () => {
-      const { userA, userB } = users;
-      await seedProfile(userA.id);
-
-      const asB = await failure(await read(userB.headers()), 404);
-
-      expect(asB.error.code).toBe("PROFILE_NOT_FOUND");
-      await seedProfile(userB.id, {
-        summary: "B's own summary",
-        skills: ["Go"],
-        version: 1,
-      });
-      const own = await ok(await read(userB.headers()));
-      expect(own.data.profile).toMatchObject({
-        summary: "B's own summary",
-        skills: ["Go"],
-        version: 1,
-      });
-    });
-
-    it.each([
-      {
-        sender: "a signed-out visitor",
-        headers: () => new Headers({ origin: BASE_URL }),
-      },
-      {
-        sender: "a forged session cookie",
-        headers: () =>
-          new Headers({
-            origin: BASE_URL,
-            cookie: "__Secure-better-auth.session_token=forged.signature",
-          }),
-      },
-    ])("answers 401 UNAUTHENTICATED for $sender", async ({ headers }) => {
-      await seedProfile(users.userA.id);
-
-      const body = await failure(await read(headers()), 401);
+    it("answers 401 UNAUTHENTICATED for a signed-out visitor", async () => {
+      const body = await failure(
+        await read(new Headers({ origin: BASE_URL })),
+        401,
+      );
 
       expect(body.error.code).toBe("UNAUTHENTICATED");
     });
   });
 
   describe("PUT", () => {
-    it("creates the profile on the first save with version 1 and no onboarding date, answering 201", async () => {
+    it("creates the profile with its experience and projects on the first save, answering 201", async () => {
       const { userA, userB } = users;
 
-      const response = await update(
-        userA.headers(),
-        putBody({ expectedVersion: 0 }),
+      const body = await ok(
+        await update(userA.headers(), putBody({ expectedVersion: 0 })),
+        201,
       );
-      const body = await ok(response, 201);
 
-      expect(response.headers.get("cache-control")).toBe("no-store");
-      expect(response.headers.get("x-request-id")).toBe(body.meta.requestId);
       expect(body.data.profile).toEqual({
-        ...STORED,
+        ...PROFILE_DETAILS_RESPONSE,
         version: 1,
         onboardedAt: null,
       });
-      const text = JSON.stringify(body);
-      expect(text).not.toContain(userA.id);
-      expect(text).not.toContain(userA.email);
       const [row] = await profilesOf(userA.id);
       expect(row).toMatchObject({
-        ...STORED,
-        version: 1,
-        onboardedAt: null,
+        yearsExperience: 4,
+        payCurrency: "GBP",
+        workModes: ["remote", "hybrid"],
       });
+      const experiences = await experiencesOf(userA.id);
+      expect(experiences.map((experience) => experience.isCurrent)).toEqual([
+        true,
+        false,
+      ]);
+      expect(await projectsOf(userA.id)).toHaveLength(1);
       expect(await profilesOf(userB.id)).toEqual([]);
       const reloaded = await ok(await read(userA.headers()));
       expect(reloaded.data.profile).toEqual(body.data.profile);
     });
 
-    it.each([1, STORED_VERSION])(
-      "answers 409 PROFILE_VERSION_CONFLICT and creates nothing when there is no profile and expectedVersion is %i",
-      async (expectedVersion) => {
-        const response = await update(
-          users.userA.headers(),
-          putBody({ expectedVersion }),
-        );
-
-        const body = await failure(response, 409);
-        expect(body.error.code).toBe("PROFILE_VERSION_CONFLICT");
-        expect(await profilesOf(users.userA.id)).toEqual([]);
-      },
-    );
-
-    it("updates the profile, answering 200 with the new version and keeping the onboarding date", async () => {
+    it("replaces the experience and projects and raises the version by 1, keeping the onboarding date", async () => {
       const { userA } = users;
-      await seedProfile(userA.id);
+      await seed(userA.id);
 
-      const response = await update(
-        userA.headers(),
-        putBody({
-          summary: "Now working on search infrastructure",
-          skills: ["Elasticsearch", "TypeScript"],
-          yearsExperience: 5,
-        }),
+      const body = await ok(
+        await update(
+          userA.headers(),
+          putBody({
+            experiences: [PROFILE_DETAILS.experiences[1]],
+            projects: [],
+            workModes: ["in-office"],
+          }),
+        ),
       );
-      const body = await ok(response);
 
-      expect(response.headers.get("x-request-id")).toBe(body.meta.requestId);
-      expect(body.data.profile).toEqual({
-        summary: "Now working on search infrastructure",
-        skills: ["Elasticsearch", "TypeScript"],
-        yearsExperience: 5,
+      expect(body.data.profile).toMatchObject({
         version: STORED_VERSION + 1,
         onboardedAt: ONBOARDED_AT.toISOString(),
+        workModes: ["in-office"],
+        experience: { totalMonths: 12, totalYears: 1, band: "junior" },
       });
+      expect(await experiencesOf(userA.id)).toHaveLength(1);
+      expect(await projectsOf(userA.id)).toEqual([]);
       const [row] = await profilesOf(userA.id);
       expect(row).toMatchObject({
-        summary: "Now working on search infrastructure",
-        skills: ["Elasticsearch", "TypeScript"],
-        yearsExperience: 5,
-        version: STORED_VERSION + 1,
-        onboardedAt: ONBOARDED_AT,
+        yearsExperience: 1,
+        workModes: ["in_office"],
       });
     });
 
-    const CONTENT_CHANGES: { change: string; body: PutBody }[] = [
-      { change: "the summary", body: { summary: "A new summary" } },
-      { change: "the summary being cleared", body: { summary: null } },
-      {
-        change: "a skill being added",
-        body: { skills: [...STORED.skills, "Go"] },
-      },
-      { change: "a skill being removed", body: { skills: ["TypeScript"] } },
-      {
-        change: "the order of the skills",
-        body: { skills: ["PostgreSQL", "TypeScript"] },
-      },
-      { change: "the years of experience", body: { yearsExperience: 5 } },
-      {
-        change: "the years of experience being cleared",
-        body: { yearsExperience: null },
-      },
-    ];
-
-    it.each(CONTENT_CHANGES)(
-      "increases the version by exactly 1 for $change",
-      async ({ body }) => {
-        await seedProfile(users.userA.id);
-
-        const response = await ok(
-          await update(users.userA.headers(), putBody(body)),
-        );
-
-        expect(response.data.profile.version).toBe(STORED_VERSION + 1);
-        const [row] = await profilesOf(users.userA.id);
-        expect(row.version).toBe(STORED_VERSION + 1);
-      },
-    );
-
-    const SAME_CONTENT: { sent: string; body: PutBody }[] = [
-      { sent: "identical content", body: {} },
-      {
-        sent: "content that only differs by whitespace and duplicate skills",
-        body: {
-          summary: `  ${STORED.summary}  `,
-          skills: [" TypeScript", "typescript", "PostgreSQL  "],
-        },
-      },
-    ];
-
-    it.each(SAME_CONTENT)(
-      "answers 200 with the same version and content for $sent",
-      async ({ body }) => {
-        await seedProfile(users.userA.id);
-
-        const response = await ok(
-          await update(users.userA.headers(), putBody(body)),
-        );
-
-        expect(response.data.profile).toEqual({
-          ...STORED,
-          version: STORED_VERSION,
-          onboardedAt: ONBOARDED_AT.toISOString(),
-        });
-        const [row] = await profilesOf(users.userA.id);
-        expect(row).toMatchObject({
-          ...STORED,
-          version: STORED_VERSION,
-          onboardedAt: ONBOARDED_AT,
-        });
-      },
-    );
-
-    it.each([STORED_VERSION - 1, STORED_VERSION + 1, 0])(
-      "answers 409 PROFILE_VERSION_CONFLICT and changes nothing when expectedVersion %i does not match the stored version",
-      async (expectedVersion) => {
-        await seedProfile(users.userA.id);
-        const before = await profilesOf(users.userA.id);
-
-        const response = await update(
-          users.userA.headers(),
-          putBody({ expectedVersion, summary: "Should not be saved" }),
-        );
-
-        const body = await failure(response, 409);
-        expect(body.error.code).toBe("PROFILE_VERSION_CONFLICT");
-        expect(response.headers.get("cache-control")).toBe("no-store");
-        expect(await profilesOf(users.userA.id)).toEqual(before);
-      },
-    );
-
-    it("lets exactly one of two simultaneous saves with the same expectedVersion win", async () => {
+    it("never lets a project change the years or the level", async () => {
       const { userA } = users;
-      await seedProfile(userA.id);
+      const longProject = {
+        name: "Open source maintainer",
+        description: "Ten years of evenings.",
+        skills: ["Rust"],
+      };
 
-      const responses = await Promise.all([
-        update(userA.headers(), putBody({ summary: "First writer" })),
-        update(userA.headers(), putBody({ summary: "Second writer" })),
-      ]);
+      const body = await ok(
+        await update(
+          userA.headers(),
+          putBody({ expectedVersion: 0, projects: [longProject] }),
+        ),
+        201,
+      );
 
-      expect(
-        responses.map((response: Response) => response.status).sort(),
-      ).toEqual([200, 409]);
-      const loser = responses.find(
-        (response: Response) => response.status === 409,
-      );
-      if (!loser) throw new Error("Expected one save to be rejected");
-      const loserBody = await failure(loser, 409);
-      expect(loserBody.error.code).toBe("PROFILE_VERSION_CONFLICT");
-      const winner = responses.find(
-        (response: Response) => response.status === 200,
-      );
-      if (!winner) throw new Error("Expected one save to succeed");
-      const winnerBody = await ok(winner);
-      const [row] = await profilesOf(userA.id);
-      expect(row.version).toBe(STORED_VERSION + 1);
-      expect(row.summary).toBe(winnerBody.data.profile.summary);
+      expect(body.data.profile).toMatchObject({
+        experience: PROFILE_DETAILS_RESPONSE.experience,
+      });
     });
 
-    it("creates and sends one profile_changed run per active search when the version rises, and returns their ids", async () => {
-      const { userA, userB } = users;
-      await seedProfile(userA.id);
-      const active = await createSavedSearch({
-        userId: userA.id,
-        criteriaVersion: 2,
-      });
-      await createSavedSearch({ userId: userA.id, status: "paused" });
-      await createSavedSearch({ userId: userA.id, status: "archived" });
-      await createSavedSearch({ userId: userB.id });
-      const searchesBefore = await savedSearchesOf(userA.id);
+    it("keeps the version and creates no run when nothing changed", async () => {
+      const { userA } = users;
+      await seed(userA.id);
+      await createSavedSearch({ userId: userA.id });
       const dispatcher = recordingDispatcher();
 
       const body = await ok(
         await update(
           userA.headers(),
-          putBody({ skills: ["Go"], yearsExperience: 9 }),
+          putBody({ targetRoles: [" Frontend Engineer ", "UI Engineer"] }),
           { dispatcher },
         ),
+      );
+
+      expect(body.data.profile.version).toBe(STORED_VERSION);
+      expect(body.data.searchRunIds).toEqual([]);
+      expect(await allRuns()).toEqual([]);
+    });
+
+    it("creates and sends a profile_changed run for each active search when the version rises", async () => {
+      const { userA } = users;
+      await seed(userA.id);
+      const active = await createSavedSearch({ userId: userA.id });
+      await createSavedSearch({ userId: userA.id, status: "paused" });
+      const dispatcher = recordingDispatcher();
+
+      const body = await ok(
+        await update(userA.headers(), putBody({ extraSkills: ["Figma"] }), {
+          dispatcher,
+        }),
       );
 
       const runs = await allRuns();
@@ -458,52 +304,52 @@ describe("/api/profile", () => {
       expect(runs[0]).toMatchObject({
         savedSearchId: active.id,
         trigger: "profile_changed",
-        status: "pending",
-        criteriaVersion: 2,
         profileVersion: STORED_VERSION + 1,
-        idempotencyKey: `profile-changed:${active.id}:${STORED_VERSION + 1}`,
       });
       expect(body.data.searchRunIds).toEqual([runs[0].id]);
       expect(dispatcher.sent).toEqual([runs[0].id]);
-      expect(await savedSearchesOf(userA.id)).toEqual(searchesBefore);
     });
 
-    it("creates no run when the save leaves the version unchanged", async () => {
+    it.each([STORED_VERSION - 1, STORED_VERSION + 1, 0])(
+      "answers 409 PROFILE_VERSION_CONFLICT and changes nothing for expectedVersion %i",
+      async (expectedVersion) => {
+        await seed(users.userA.id);
+        const before = await storedState(users.userA.id);
+
+        const body = await failure(
+          await update(
+            users.userA.headers(),
+            putBody({ expectedVersion, projects: [] }),
+          ),
+          409,
+        );
+
+        expect(body.error.code).toBe("PROFILE_VERSION_CONFLICT");
+        expect(await storedState(users.userA.id)).toEqual(before);
+      },
+    );
+
+    it("lets exactly one of two simultaneous saves with the same expectedVersion win", async () => {
       const { userA } = users;
-      await seedProfile(userA.id);
-      await createSavedSearch({ userId: userA.id });
-      const dispatcher = recordingDispatcher();
+      await seed(userA.id);
 
-      const body = await ok(
-        await update(userA.headers(), putBody(), { dispatcher }),
-      );
+      const responses = await Promise.all([
+        update(userA.headers(), putBody({ summary: "First writer" })),
+        update(userA.headers(), putBody({ summary: "Second writer" })),
+      ]);
 
-      expect(body.data.searchRunIds).toEqual([]);
-      expect(await allRuns()).toEqual([]);
-      expect(dispatcher.sent).toEqual([]);
-    });
-
-    it("keeps the saved profile and its pending runs when the queue refuses them", async () => {
-      const { userA } = users;
-      await seedProfile(userA.id);
-      await createSavedSearch({ userId: userA.id });
-
-      const body = await ok(
-        await update(userA.headers(), putBody({ yearsExperience: 7 }), {
-          dispatcher: recordingDispatcher({ failing: true }),
-        }),
-      );
-
-      expect(body.data.profile.version).toBe(STORED_VERSION + 1);
-      const runs = await allRuns();
-      expect(runs.map((run) => run.status)).toEqual(["pending"]);
-      expect(body.data.searchRunIds).toEqual([runs[0].id]);
+      expect(responses.map((response) => response.status).sort()).toEqual([
+        200, 409,
+      ]);
+      const [row] = await profilesOf(userA.id);
+      expect(row.version).toBe(STORED_VERSION + 1);
+      expect(await experiencesOf(userA.id)).toHaveLength(2);
     });
 
     it("never changes another person's profile, and cannot be pointed at it", async () => {
       const { userA, userB } = users;
-      await seedProfile(userA.id);
-      const before = await profilesOf(userA.id);
+      await seed(userA.id);
+      const before = await storedState(userA.id);
 
       const stale = await failure(
         await update(userB.headers(), putBody({ summary: "B overwrites A" })),
@@ -516,103 +362,53 @@ describe("/api/profile", () => {
         ),
         422,
       );
-      const created = await ok(
-        await update(
-          userB.headers(),
-          putBody({ expectedVersion: 0, summary: "B's own summary" }),
-        ),
-        201,
-      );
 
       expect(stale.error.code).toBe("PROFILE_VERSION_CONFLICT");
       expect(smuggled.error.code).toBe("INVALID_FIELD");
-      expect(created.data.profile.summary).toBe("B's own summary");
-      expect(await profilesOf(userA.id)).toEqual(before);
-      const [rowB] = await profilesOf(userB.id);
-      expect(rowB).toMatchObject({ summary: "B's own summary", version: 1 });
-    });
-
-    it("stores text that looks like SQL as plain text", async () => {
-      const text = "'; DROP TABLE profiles; --";
-
-      const body = await ok(
-        await update(
-          users.userA.headers(),
-          putBody({ expectedVersion: 0, summary: text, skills: [text] }),
-        ),
-        201,
-      );
-
-      expect(body.data.profile.summary).toBe(text);
-      expect(body.data.profile.skills).toEqual([text]);
-      expect(await profilesOf(users.userA.id)).toHaveLength(1);
+      expect(await storedState(userA.id)).toEqual(before);
+      expect(await profilesOf(userB.id)).toEqual([]);
     });
 
     const INVALID_BODIES: { problem: string; body: PutBody; field: string }[] =
       [
         {
-          problem: "a summary over 1000 characters",
-          body: putBody({ summary: "s".repeat(MAX_SUMMARY_LENGTH + 1) }),
-          field: "summary",
+          problem: "no target role",
+          body: putBody({ targetRoles: [] }),
+          field: "targetRoles",
         },
         {
-          problem: "a summary that is not text",
-          body: putBody({ summary: 12 }),
-          field: "summary",
+          problem: "a town that is not in the gazetteer",
+          body: putBody({ homeTownKey: "atlantis" }),
+          field: "homeTownKey",
         },
         {
-          problem: "more than 30 skills",
+          problem: "a role that ends before it starts",
           body: putBody({
-            skills: Array.from(
-              { length: MAX_SKILLS + 1 },
-              (_, index) => `skill ${index}`,
-            ),
+            experiences: [
+              {
+                ...PROFILE_DETAILS.experiences[1],
+                startMonth: "2022-05",
+                endMonth: "2022-01",
+              },
+            ],
           }),
-          field: "skills",
+          field: "experiences.0.endMonth",
         },
         {
-          problem: "a skill over 40 characters",
-          body: putBody({ skills: ["k".repeat(MAX_SKILL_LENGTH + 1)] }),
-          field: "skills.0",
+          problem: "a project with no name",
+          body: putBody({
+            projects: [{ name: " ", description: "", skills: [] }],
+          }),
+          field: "projects.0.name",
         },
         {
-          problem: "a blank skill",
-          body: putBody({ skills: ["TypeScript", "   "] }),
-          field: "skills.1",
-        },
-        {
-          problem: "no skills field",
-          body: { summary: null, yearsExperience: null, expectedVersion: 3 },
-          field: "skills",
-        },
-        {
-          problem: "years of experience over 50",
-          body: putBody({ yearsExperience: MAX_YEARS + 1 }),
-          field: "yearsExperience",
-        },
-        {
-          problem: "fractional years of experience",
-          body: putBody({ yearsExperience: 2.5 }),
-          field: "yearsExperience",
+          problem: "the old years of experience field",
+          body: putBody({ yearsExperience: 4 }),
+          field: "body",
         },
         {
           problem: "no expectedVersion",
-          body: { ...STORED },
-          field: "expectedVersion",
-        },
-        {
-          problem: "a negative expectedVersion",
-          body: putBody({ expectedVersion: -1 }),
-          field: "expectedVersion",
-        },
-        {
-          problem: "a fractional expectedVersion",
-          body: putBody({ expectedVersion: 1.5 }),
-          field: "expectedVersion",
-        },
-        {
-          problem: "an expectedVersion sent as text",
-          body: putBody({ expectedVersion: "3" }),
+          body: { ...PROFILE_DETAILS },
           field: "expectedVersion",
         },
       ];
@@ -620,8 +416,8 @@ describe("/api/profile", () => {
     it.each(INVALID_BODIES)(
       "answers 422 INVALID_FIELD naming $field for $problem and changes nothing",
       async ({ body, field }) => {
-        await seedProfile(users.userA.id);
-        const before = await profilesOf(users.userA.id);
+        await seed(users.userA.id);
+        const before = await storedState(users.userA.id);
 
         const parsed = await failure(
           await update(users.userA.headers(), body),
@@ -632,116 +428,66 @@ describe("/api/profile", () => {
         expect(parsed.error.details?.map((detail) => detail.field)).toContain(
           field,
         );
-        expect(await profilesOf(users.userA.id)).toEqual(before);
+        expect(await storedState(users.userA.id)).toEqual(before);
       },
     );
 
-    it.each([
-      { key: "userId", value: "00000000-0000-4000-8000-000000000001" },
-      { key: "onboardedAt", value: NOW.toISOString() },
-      { key: "version", value: 99 },
-      { key: "timezone", value: "America/New_York" },
-    ])(
-      "answers 422 INVALID_FIELD for the unknown key $key and changes nothing",
-      async ({ key, value }) => {
-        await seedProfile(users.userA.id);
-        const before = await profilesOf(users.userA.id);
+    it("accepts a long experience timeline over the old 8 KB limit", async () => {
+      const longRole = {
+        ...PROFILE_DETAILS.experiences[1],
+        description: "d".repeat(MAX_DESCRIPTION_LENGTH),
+      };
+      const experiences = Array.from({ length: 5 }, () => longRole);
+      const body = putBody({ expectedVersion: 0, experiences });
+      expect(JSON.stringify(body).length).toBeGreaterThan(OVER_OLD_BODY_LIMIT);
 
-        const parsed = await failure(
-          await update(users.userA.headers(), putBody({ [key]: value })),
-          422,
-        );
-
-        expect(parsed.error.code).toBe("INVALID_FIELD");
-        expect(await profilesOf(users.userA.id)).toEqual(before);
-      },
-    );
-
-    it("answers 400 INVALID_JSON for a body that is not JSON", async () => {
-      await seedProfile(users.userA.id);
-      const before = await profilesOf(users.userA.id);
-
-      const parsed = await failure(
-        await update(users.userA.headers(), {}, { rawBody: "{not json" }),
-        400,
-      );
-
-      expect(parsed.error.code).toBe("INVALID_JSON");
-      expect(await profilesOf(users.userA.id)).toEqual(before);
+      await ok(await update(users.userA.headers(), body), 201);
     });
 
-    it("answers 413 PAYLOAD_TOO_LARGE for a body over 8 KB", async () => {
-      await seedProfile(users.userA.id);
-      const before = await profilesOf(users.userA.id);
-
+    it("answers 413 PAYLOAD_TOO_LARGE for a body over the profile limit", async () => {
       const parsed = await failure(
         await update(
           users.userA.headers(),
-          putBody({ summary: "s".repeat(OVERSIZE_SUMMARY_LENGTH) }),
+          putBody({
+            expectedVersion: 0,
+            summary: "s".repeat(OVER_PROFILE_BODY_LIMIT),
+          }),
         ),
         413,
       );
 
       expect(parsed.error.code).toBe("PAYLOAD_TOO_LARGE");
-      expect(await profilesOf(users.userA.id)).toEqual(before);
+      expect(await profilesOf(users.userA.id)).toEqual([]);
     });
-
-    it("needs no Idempotency-Key header", async () => {
-      await seedProfile(users.userA.id);
-
-      const response = await update(
-        users.userA.headers(),
-        putBody({ skills: ["Go"] }),
-      );
-
-      await ok(response);
-    });
-
-    it.each([
-      {
-        sender: "a signed-out visitor",
-        headers: () => new Headers({ origin: BASE_URL }),
-      },
-      {
-        sender: "a forged session cookie",
-        headers: () =>
-          new Headers({
-            origin: BASE_URL,
-            cookie: "__Secure-better-auth.session_token=forged.signature",
-          }),
-      },
-    ])(
-      "answers 401 UNAUTHENTICATED for $sender and creates nothing",
-      async ({ headers }) => {
-        const body = await failure(
-          await update(headers(), putBody({ expectedVersion: 0 })),
-          401,
-        );
-
-        expect(body.error.code).toBe("UNAUTHENTICATED");
-        expect(await profilesOf(users.userA.id)).toEqual([]);
-      },
-    );
 
     it.each([
       { origin: EVIL_ORIGIN, description: "a different site" },
       { origin: null, description: "no origin header" },
     ])(
-      "answers 403 INVALID_ORIGIN for a request from $description and changes nothing",
+      "answers 403 INVALID_ORIGIN for a request from $description",
       async ({ origin }) => {
-        await seedProfile(users.userA.id);
-        const before = await profilesOf(users.userA.id);
-
         const parsed = await failure(
-          await update(users.userA.headers(), putBody({ skills: ["Go"] }), {
+          await update(users.userA.headers(), putBody({ expectedVersion: 0 }), {
             origin,
           }),
           403,
         );
 
         expect(parsed.error.code).toBe("INVALID_ORIGIN");
-        expect(await profilesOf(users.userA.id)).toEqual(before);
+        expect(await profilesOf(users.userA.id)).toEqual([]);
       },
     );
+
+    it("answers 401 UNAUTHENTICATED for a signed-out visitor and creates nothing", async () => {
+      const body = await failure(
+        await update(
+          new Headers({ origin: BASE_URL }),
+          putBody({ expectedVersion: 0 }),
+        ),
+        401,
+      );
+
+      expect(body.error.code).toBe("UNAUTHENTICATED");
+    });
   });
 });

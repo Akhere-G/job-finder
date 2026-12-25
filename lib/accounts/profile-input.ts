@@ -8,13 +8,13 @@ import {
 
 const experienceError = `Enter a whole number from 0 to ${MAX_PROFILE_YEARS_EXPERIENCE}.`;
 const NUL_CHARACTER = "\u0000";
-const nulError = "Remove the null character.";
+export const nulError = "Remove the null character.";
 
-function hasNoNulCharacter(value: string): boolean {
+export function hasNoNulCharacter(value: string): boolean {
   return !value.includes(NUL_CHARACTER);
 }
 
-function dedupeIgnoringCase(skills: string[]): string[] {
+export function dedupeIgnoringCase(skills: string[]): string[] {
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const skill of skills) {
@@ -26,7 +26,7 @@ function dedupeIgnoringCase(skills: string[]): string[] {
   return unique;
 }
 
-const summary = z
+export const profileSummarySchema = z
   .string()
   .trim()
   .max(
@@ -36,7 +36,7 @@ const summary = z
   .refine(hasNoNulCharacter, nulError)
   .transform((value) => value || null);
 
-const skill = z
+export const profileSkillSchema = z
   .string()
   .trim()
   .min(1, "Enter a skill.")
@@ -47,9 +47,9 @@ const skill = z
   .refine(hasNoNulCharacter, nulError);
 
 export const profileInputSchema = z.strictObject({
-  summary: summary.nullable().default(null),
+  summary: profileSummarySchema.nullable().default(null),
   skills: z
-    .array(skill)
+    .array(profileSkillSchema)
     .max(MAX_PROFILE_SKILLS, `Enter up to ${MAX_PROFILE_SKILLS} skills.`)
     .transform(dedupeIgnoringCase),
   yearsExperience: z

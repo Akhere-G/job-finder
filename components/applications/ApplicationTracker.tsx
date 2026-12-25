@@ -6,7 +6,11 @@ import { salaryLabel } from "@/app/jobs/job-presentation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { trackerHref } from "@/lib/applications/tracker-filter";
+import {
+  NOT_FOR_ME_FILTER,
+  trackerHref,
+  type TrackerFilter,
+} from "@/lib/applications/tracker-filter";
 import {
   APPLICATION_STATUSES,
   type ApplicationStatus,
@@ -17,7 +21,10 @@ import {
 } from "@/lib/domain/tracked-application-counts";
 import { ApplicationStatusSelect } from "./ApplicationStatusSelect";
 import { ClosedRolesGroup } from "./ClosedRolesGroup";
-import { APPLICATION_STATUS_LABELS } from "./application-labels";
+import {
+  APPLICATION_STATUS_LABELS,
+  NOT_FOR_ME_LABEL,
+} from "./application-labels";
 import {
   loadTrackedApplications,
   type SavedApplication,
@@ -26,29 +33,42 @@ import {
 
 type ApplicationTrackerProps = {
   initial: SavedApplicationsPage & { counts: TrackedApplicationCounts };
-  status?: ApplicationStatus;
+  filter?: TrackerFilter;
 };
 
-type StatusChange = (item: SavedApplication, next: ApplicationStatus) => void;
+type StatusChange = (
+  item: SavedApplication,
+  next: ApplicationStatus | null,
+) => void;
+
+function filterLabel(filter: TrackerFilter): string {
+  return filter === NOT_FOR_ME_FILTER
+    ? NOT_FOR_ME_LABEL
+    : APPLICATION_STATUS_LABELS[filter];
+}
 
 const CELL = "block sm:table-cell sm:border-b sm:border-divider sm:px-2";
 
 function StatusFilter({
-  status,
+  filter,
   counts,
 }: {
-  status?: ApplicationStatus;
+  filter?: TrackerFilter;
   counts: TrackedApplicationCounts;
 }) {
-  const options: { label: string; value?: ApplicationStatus; count: number }[] =
-    [
-      { label: "All", count: counts.all },
-      ...APPLICATION_STATUSES.map((value) => ({
-        label: APPLICATION_STATUS_LABELS[value],
-        value,
-        count: counts[value],
-      })),
-    ];
+  const options: { label: string; value?: TrackerFilter; count: number }[] = [
+    { label: "All", count: counts.all },
+    ...APPLICATION_STATUSES.map((value) => ({
+      label: APPLICATION_STATUS_LABELS[value],
+      value,
+      count: counts[value],
+    })),
+    {
+      label: NOT_FOR_ME_LABEL,
+      value: NOT_FOR_ME_FILTER,
+      count: counts.dismissed,
+    },
+  ];
 
   return (
     <nav aria-label="Filter by status" className="mb-4.5">
@@ -57,7 +77,7 @@ function StatusFilter({
           <li key={label}>
             <Link
               href={trackerHref(value)}
-              aria-current={value === status ? "page" : undefined}
+              aria-current={value === filter ? "page" : undefined}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold aria-[current=page]:border-primary-soft aria-[current=page]:bg-primary-soft aria-[current=page]:font-extrabold"
             >
               {label} <span className="text-muted">{count}</span>
@@ -69,16 +89,16 @@ function StatusFilter({
   );
 }
 
-function EmptyTracker({ status }: { status?: ApplicationStatus }) {
+function EmptyTracker({ filter }: { filter?: TrackerFilter }) {
   return (
     <EmptyState
       title={
-        status
-          ? `No jobs marked ${APPLICATION_STATUS_LABELS[status]}.`
+        filter
+          ? `No jobs marked ${filterLabel(filter)}.`
           : "No tracked jobs yet."
       }
       actions={
-        status ? (
+        filter ? (
           <Button asChild variant="secondary">
             <Link href={trackerHref()}>Show all tracked jobs</Link>
           </Button>
@@ -89,7 +109,7 @@ function EmptyTracker({ status }: { status?: ApplicationStatus }) {
         )
       }
     >
-      {!status && (
+      {!filter && (
         <p className="text-muted">
           Save a role or set its status to keep track of it here.
         </p>
@@ -119,7 +139,9 @@ function TrackedRow({
           >
             {item.title}
           </Link>
-          {item.reviewState === "saved" && <Badge>Saved</Badge>}
+          {item.reviewState === NOT_FOR_ME_FILTER && (
+            <Badge tone="grey">{NOT_FOR_ME_LABEL}</Badge>
+          )}
           {item.jobClosed && <Badge tone="red">Role closed</Badge>}
         </span>
       </td>
@@ -200,7 +222,7 @@ function TrackedTable({
 
 export function ApplicationTracker({
   initial,
-  status,
+  filter,
 }: ApplicationTrackerProps) {
   const [items, setItems] = useState(initial.applications);
   const [counts, setCounts] = useState(initial.counts);
@@ -225,7 +247,7 @@ export function ApplicationTracker({
   async function showMore() {
     if (!nextCursor) return;
     setIsLoadingMore(true);
-    const page = await loadTrackedApplications(status, nextCursor);
+    const page = await loadTrackedApplications(filter, nextCursor);
     setIsLoadingMore(false);
     if (!page) {
       setMessage("Couldn’t load more tracked jobs. Try again.");
@@ -244,13 +266,13 @@ export function ApplicationTracker({
 
   return (
     <>
-      <StatusFilter status={status} counts={counts} />
+      <StatusFilter filter={filter} counts={counts} />
       <p role="status" className="text-sm text-muted not-empty:py-2">
         {message}
       </p>
 
       {items.length === 0 ? (
-        <EmptyTracker status={status} />
+        <EmptyTracker filter={filter} />
       ) : (
         <>
           {open.length > 0 && (

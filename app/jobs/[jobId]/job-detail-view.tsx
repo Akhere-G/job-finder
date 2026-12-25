@@ -190,7 +190,7 @@ export default async function JobDetailView({
               jobId={normalisedJobId}
               title={job.title}
               employerName={job.employerName}
-              status={application?.status ?? "not_applied"}
+              status={application?.status ?? null}
             />
           )}
         </div>

@@ -73,11 +73,11 @@ describe("applications constraints", () => {
   afterAll(endConnection);
 
   describe("defaults", () => {
-    it("starts a record as not applied and opened with no applied date", async () => {
+    it("starts a record untracked and opened with no applied date", async () => {
       const created = await insertApplication();
 
       expect(created).toMatchObject({
-        status: "not_applied",
+        status: null,
         reviewState: "opened",
         appliedAt: null,
         statusChangedAt: STATUS_CHANGED_AT,
@@ -96,6 +96,7 @@ describe("applications constraints", () => {
         "created_at",
         "id",
         "job_id",
+        "last_check_in_at",
         "review_state",
         "status",
         "status_changed_at",
@@ -206,17 +207,19 @@ describe("applications constraints", () => {
 
   describe("status and review state", () => {
     it.each([
-      "not_applied",
+      "saved",
       "applied",
-      "user_withdrew",
-      "company_rejected",
+      "interviewing",
+      "withdrew",
+      "rejected",
+      "hired",
     ] as const)("accepts the %s status", async (status) => {
       const created = await insertApplication({ status });
 
       expect(created).toMatchObject({ status });
     });
 
-    it.each(["opened", "saved", "dismissed"] as const)(
+    it.each(["opened", "dismissed"] as const)(
       "accepts the %s review state",
       async (reviewState) => {
         const created = await insertApplication({ reviewState });
@@ -232,21 +235,21 @@ describe("applications constraints", () => {
       const error = await captureDatabaseError(
         testDb.execute(sql`
           INSERT INTO applications (user_id, job_id, status, status_changed_at)
-          VALUES (${userId}, ${jobId}, 'interviewing', now())
+          VALUES (${userId}, ${jobId}, 'not_applied', now())
         `),
       );
 
       expect(error).toMatchObject({ code: INVALID_TEXT_REPRESENTATION });
     });
 
-    it("rejects a review state outside opened, saved and dismissed", async () => {
+    it("rejects a review state outside opened and dismissed", async () => {
       const userId = await createUserId();
       const jobId = await createJobId();
 
       const error = await captureDatabaseError(
         testDb.execute(sql`
           INSERT INTO applications (user_id, job_id, review_state, status_changed_at)
-          VALUES (${userId}, ${jobId}, 'archived', now())
+          VALUES (${userId}, ${jobId}, 'saved', now())
         `),
       );
 
@@ -255,9 +258,11 @@ describe("applications constraints", () => {
   });
 
   describe("indexes", () => {
-    it("indexes records by user and status", async () => {
+    it("indexes tracked records by user and status", async () => {
       expect(await applicationIndexDefinitions()).toContainEqual(
-        expect.stringMatching(/\(user_id, status\)$/),
+        expect.stringMatching(
+          /\(user_id, status\) WHERE \(status IS NOT NULL\)$/,
+        ),
       );
     });
 

@@ -105,10 +105,10 @@ describe("product events", () => {
       );
     }
 
-    it("logs a status change once, and not a repeat, a review-state change or a plain save", async () => {
+    it("logs a status change once, and not a repeat or a review-state change", async () => {
       const events = recordEvents();
 
-      await saveApplication({ reviewState: "saved" });
+      await saveApplication({});
       await saveApplication({ status: "applied" });
       await saveApplication({ status: "applied" });
       await saveApplication({ reviewState: "dismissed" });
@@ -117,7 +117,7 @@ describe("product events", () => {
         { event: "application_status_changed", userId: kit.users.userA.id },
       ]);
 
-      await saveApplication({ status: "user_withdrew" });
+      await saveApplication({ status: "withdrew" });
       expect(events("application_status_changed")).toHaveLength(2);
     });
 

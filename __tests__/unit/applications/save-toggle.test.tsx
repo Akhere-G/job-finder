@@ -58,7 +58,7 @@ describe("save toggle for a signed-in user", () => {
     render(
       <SaveToggle
         {...job}
-        account={{ application: { status: "applied", reviewState: "saved" } }}
+        account={{ application: { status: "applied", reviewState: "opened" } }}
       />,
     );
 
@@ -79,7 +79,7 @@ describe("save toggle for a signed-in user", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
     expect(requestedPaths()).toEqual([`/api/applications/${JOB_ID}`]);
     expect(sentMethods()).toEqual(["PUT"]);
-    expect(sentBodies()).toEqual([{ reviewState: "saved" }]);
+    expect(sentBodies()).toEqual([{ status: "saved" }]);
     expect(window.localStorage.getItem("buzzscout:saved-jobs:v1")).toBeNull();
 
     finish(applicationSaved());
@@ -87,12 +87,12 @@ describe("save toggle for a signed-in user", () => {
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("removes a saved job by setting the review state back to opened, and undoes it", async () => {
+  it("removes a tracked job by clearing its status, and undoes it", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     render(
       <SaveToggle
         {...job}
-        account={{ application: { status: "applied", reviewState: "saved" } }}
+        account={{ application: { status: "applied", reviewState: "opened" } }}
       />,
     );
 
@@ -103,13 +103,10 @@ describe("save toggle for a signed-in user", () => {
     fireEvent.click(screen.getByRole("button", { name: UNDO_REMOVING }));
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
     await waitFor(() => expect(sentBodies().length).toBe(2));
-    expect(sentBodies()).toEqual([
-      { reviewState: "opened" },
-      { reviewState: "saved" },
-    ]);
+    expect(sentBodies()).toEqual([{ status: null }, { status: "applied" }]);
   });
 
-  it("undoes a save by setting the review state back to opened", async () => {
+  it("undoes a save by clearing the status", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     render(<SaveToggle {...job} account={{ application: null }} />);
 
@@ -119,7 +116,7 @@ describe("save toggle for a signed-in user", () => {
 
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
     await waitFor(() => expect(sentBodies().length).toBe(2));
-    expect(sentBodies()[1]).toEqual({ reviewState: "opened" });
+    expect(sentBodies()[1]).toEqual({ status: null });
   });
 
   it("rolls back and announces the error when the API refuses the save", async () => {
@@ -140,7 +137,7 @@ describe("save toggle for a signed-in user", () => {
       <SaveToggle
         {...job}
         account={{
-          application: { status: "not_applied", reviewState: "saved" },
+          application: { status: "saved", reviewState: "opened" },
         }}
       />,
     );

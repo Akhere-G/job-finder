@@ -62,6 +62,7 @@ function runtimeWith(
     adapters: boardAdapters,
     embedder,
     matchingEmbedder,
+    insightModel: undefined,
     now: () => NOW,
   };
 }

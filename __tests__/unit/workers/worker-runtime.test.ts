@@ -90,6 +90,34 @@ describe("worker runtime", () => {
     await runtime.db.$client.end();
   });
 
+  it("extracts job insights with Nova Micro unless the switch says rules", async () => {
+    const { reader } = secretReader();
+
+    const byDefault = await loaderWith(reader)();
+    const rulesOnly = await loaderWith(reader, {
+      SSM_PARAMETER_PREFIX: PARAMETER_PREFIX,
+      JOB_INSIGHTS_MODEL: "rules",
+    })();
+
+    expect(typeof byDefault.insightModel?.submit).toBe("function");
+    expect(rulesOnly.insightModel).toBeUndefined();
+    await byDefault.db.$client.end();
+    await rulesOnly.db.$client.end();
+  });
+
+  it("refuses an unknown insight model before reading secrets", async () => {
+    const { reader, getParameters } = secretReader();
+
+    await expect(
+      loaderWith(reader, {
+        SSM_PARAMETER_PREFIX: PARAMETER_PREFIX,
+        JOB_INSIGHTS_MODEL: "claude",
+      })(),
+    ).rejects.toThrow(/JOB_INSIGHTS_MODEL/);
+
+    expect(getParameters).not.toHaveBeenCalled();
+  });
+
   it("refuses an unknown scoring method before reading secrets", async () => {
     const { reader, getParameters } = secretReader();
 

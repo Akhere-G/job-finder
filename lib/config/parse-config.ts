@@ -9,6 +9,8 @@ export const SEARCH_DEADLINE_SECONDS = 12;
 export const SEARCH_MAX_PAGES = 5;
 export const EMBEDDING_DAILY_JOB_LIMIT = 2000;
 export const EMBEDDING_BATCH_SIZE = 50;
+export const JOB_INSIGHT_DAILY_LIMIT = 1000;
+export const JOB_INSIGHT_BATCH_SIZE = 25;
 export const HYBRID_VECTOR_CANDIDATE_LIMIT = 80;
 export const HYBRID_TITLE_CANDIDATE_LIMIT = 20;
 export const ACTIVE_RULES_SCORING_VERSION: RulesScoringVersion = "rules-v1.1";
@@ -104,6 +106,10 @@ const configSchema = z
     CV_IMPORT_ENABLED: z
       .enum(["true", "false"])
       .default("false")
+      .transform((value) => value === "true"),
+    CHECK_INS_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
       .transform((value) => value === "true"),
   })
   .superRefine((config, context) => {

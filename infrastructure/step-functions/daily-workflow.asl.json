@@ -313,7 +313,7 @@
         "savedSearchIds.$": "$.savedSearchIds",
         "ingestion.$": "$.ingestion"
       },
-      "Next": "ListEmbeddingBatches"
+      "Next": "ExtractJobInsights"
     },
     "SkipIngestionEvaluation": {
       "Type": "Pass",
@@ -322,6 +322,33 @@
         "savedSearchIds.$": "$.savedSearchIds",
         "ingestion": null
       },
+      "Next": "ExtractJobInsights"
+    },
+    "ExtractJobInsights": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${ExtractJobInsightsFunctionArn}",
+        "Payload": {}
+      },
+      "TimeoutSeconds": 900,
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 10,
+          "BackoffRate": 2,
+          "MaxAttempts": 1,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "ListEmbeddingBatches",
+          "ResultPath": null
+        }
+      ],
+      "ResultPath": null,
       "Next": "ListEmbeddingBatches"
     },
     "ListEmbeddingBatches": {

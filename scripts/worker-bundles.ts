@@ -10,6 +10,7 @@ const WORKER_NAMES = [
   "prepare-daily-run",
   "ingest-board",
   "evaluate-ingestion",
+  "extract-job-insights",
   "list-embedding-batches",
   "embed-jobs",
   "run-scheduled-search",

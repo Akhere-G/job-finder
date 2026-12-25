@@ -32,7 +32,7 @@ function renderSelect() {
       jobId={JOB_ID}
       title={TITLE}
       employerName={EMPLOYER}
-      status="not_applied"
+      status={null}
     />,
   );
 }
@@ -58,13 +58,10 @@ describe("undoing a status change", () => {
     const undo = await screen.findByRole("button", { name: UNDO_NAME });
     fireEvent.click(undo);
 
-    await waitFor(() => expect(select().value).toBe("not_applied"));
-    expect(sentBodies()).toEqual([
-      { status: "applied" },
-      { status: "not_applied" },
-    ]);
+    await waitFor(() => expect(select().value).toBe(""));
+    expect(sentBodies()).toEqual([{ status: "applied" }, { status: null }]);
     expect(
-      await screen.findByText("Status restored to Not applied."),
+      await screen.findByText("Status restored to Not tracked."),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: UNDO_NAME })).toBeNull();
   });
@@ -75,8 +72,8 @@ describe("undoing a status change", () => {
 
     fireEvent.change(select(), { target: { value: "applied" } });
     await screen.findByText("Status updated to Applied.");
-    fireEvent.change(select(), { target: { value: "company_rejected" } });
-    await screen.findByText("Status updated to Rejected by employer.");
+    fireEvent.change(select(), { target: { value: "rejected" } });
+    await screen.findByText("Status updated to Rejected.");
     fireEvent.click(screen.getByRole("button", { name: UNDO_NAME }));
 
     await waitFor(() => expect(select().value).toBe("applied"));
@@ -88,7 +85,7 @@ describe("undoing a status change", () => {
 
     fireEvent.change(select(), { target: { value: "applied" } });
 
-    await waitFor(() => expect(select().value).toBe("not_applied"));
+    await waitFor(() => expect(select().value).toBe(""));
     expect(screen.queryByRole("button", { name: UNDO_NAME })).toBeNull();
   });
 

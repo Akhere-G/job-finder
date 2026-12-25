@@ -25,6 +25,7 @@ type PageCardSectionProps = {
   heading: ReactNode;
   headingLevel?: HeadingLevel;
   lede?: ReactNode;
+  action?: ReactNode;
   className?: string;
   children: ReactNode;
 };
@@ -33,6 +34,7 @@ function PageCardSection({
   heading,
   headingLevel = 2,
   lede,
+  action,
   className,
   children,
 }: PageCardSectionProps) {
@@ -45,12 +47,15 @@ function PageCardSection({
       data-slot="page-card-section"
       className={cn("min-w-0 [&+&]:mt-9", className)}
     >
-      <Heading
-        id={headingId}
-        className="mb-1.5 text-xl leading-tight font-extrabold tracking-[-0.015em]"
-      >
-        {heading}
-      </Heading>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Heading
+          id={headingId}
+          className="text-xl leading-tight font-extrabold tracking-[-0.015em]"
+        >
+          {heading}
+        </Heading>
+        {action}
+      </div>
       {lede ? <p className="mb-3.5 text-sm text-muted">{lede}</p> : null}
       {children}
     </section>

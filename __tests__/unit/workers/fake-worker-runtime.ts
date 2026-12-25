@@ -19,6 +19,7 @@ export function createFakeRuntime(
     adapters: boardAdapters,
     embedder: { embed: async () => [] },
     matchingEmbedder: { embed: async () => [] },
+    insightModel: undefined,
     now: () => FIXED_NOW,
     ...overrides,
   };

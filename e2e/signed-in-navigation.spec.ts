@@ -10,6 +10,7 @@ const protectedPages = [
   { path: "/searches", title: "Saved searches" },
   { path: "/applications", title: "Applications" },
   { path: "/settings", title: "Settings" },
+  { path: "/profile", title: "Profile" },
 ];
 
 const memberNavigation = [

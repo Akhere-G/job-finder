@@ -53,9 +53,7 @@ export function AccountSavedJobs({
     setRestoredId(null);
     setRemoved(null);
     setItems((current) => current.filter(({ jobId }) => jobId !== item.jobId));
-    const saved = await saveApplicationChange(item.jobId, {
-      reviewState: "opened",
-    });
+    const saved = await saveApplicationChange(item.jobId, { status: null });
     if (!saved) {
       setItems((current) => insertAt(current, item, index));
       setMessage(`Couldn’t remove ${item.title}. Try again.`);
@@ -71,7 +69,7 @@ export function AccountSavedJobs({
     setItems((current) => insertAt(current, item, index));
     setRemoved(null);
     const saved = await saveApplicationChange(item.jobId, {
-      reviewState: "saved",
+      status: item.status,
     });
     if (!saved) {
       setItems((current) =>

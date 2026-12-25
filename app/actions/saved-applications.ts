@@ -9,7 +9,7 @@ export async function loadSavedApplicationsAction() {
   if (!user) return null;
 
   const page = await listOwnedApplications(db, user.id, {
-    reviewState: "saved",
+    status: "saved",
     limit: SAVED_JOBS_PAGE_SIZE,
   });
   return {
