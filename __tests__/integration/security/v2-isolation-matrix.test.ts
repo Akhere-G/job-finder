@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { eq, inArray } from "drizzle-orm";
-import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { applications } from "../../../db/application-schema";
 import { users } from "../../../db/auth-schema";
 import { notifications } from "../../../db/notification-schema";
@@ -53,6 +61,8 @@ import {
   stopRouteKit,
   type RouteKit,
 } from "../searches/route-kit";
+
+vi.mock("server-only", () => ({}));
 
 const API_ROOT = path.join(process.cwd(), "app", "api");
 const AUTH_ROUTE_FOLDER = "auth";
