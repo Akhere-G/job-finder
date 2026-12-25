@@ -26,6 +26,8 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   await tab();
+  await expect(page.getByText("Fill from your CV")).toBeFocused();
+  await tab();
   await expect(firstRole).toBeFocused();
   await page.keyboard.type("Backend Engineer");
   await tab();

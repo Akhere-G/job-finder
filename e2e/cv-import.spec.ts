@@ -36,8 +36,10 @@ test("fills the search from a CV by keyboard, then searches only when asked", as
   await page.keyboard.press("Enter");
 
   const search = page.getByRole("form", { name: "Search criteria" });
-  await expect(search.getByLabel("Role 1")).toBeFocused();
-  await expect(search.getByLabel("Role 1")).toHaveValue("Backend Engineer");
+  await expect(search.getByLabel("Role 1", { exact: true })).toBeFocused();
+  await expect(search.getByLabel("Role 1", { exact: true })).toHaveValue(
+    "Backend Engineer",
+  );
   await expect(search.getByLabel("Location")).toHaveValue("manchester");
   await expect(page).toHaveURL(/\/search$/);
 
@@ -68,5 +70,7 @@ test("onboarding step 1 can be filled from a CV", async ({ page }) => {
     .getByRole("button", { name: "Apply to search" })
     .click();
 
-  await expect(page.getByLabel("Role 1")).toHaveValue("Backend Engineer");
+  await expect(page.getByLabel("Role 1", { exact: true })).toHaveValue(
+    "Backend Engineer",
+  );
 });
