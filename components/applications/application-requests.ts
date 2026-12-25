@@ -34,6 +34,7 @@ const savedApplicationSchema = z.object({
   salary: salarySchema.nullable(),
   applyUrl: z.url({ protocol: /^https$/ }).nullable(),
   lastCheckedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
 });
 
 const savedApplicationsPageSchema = z.object({

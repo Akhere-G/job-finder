@@ -12,6 +12,7 @@ export type JobRowProps = {
   employerName: string;
   facts: string[];
   applyUrl: string | null;
+  applyLabel?: string;
   verdict?: ReactNode;
   badges?: ReactNode;
   reason?: ReactNode;
@@ -43,10 +44,11 @@ function standardMenuItems({
   href,
   employerName,
   applyUrl,
+  applyLabel = `Apply on ${employerName}`,
   onOpen,
 }: Pick<
   JobRowProps,
-  "href" | "employerName" | "applyUrl" | "onOpen"
+  "href" | "employerName" | "applyUrl" | "applyLabel" | "onOpen"
 >): ActionsMenuItem[] {
   const items: ActionsMenuItem[] = [
     { kind: "link", label: "View job", href, onSelect: onOpen },
@@ -54,7 +56,7 @@ function standardMenuItems({
   if (isApprovedApplyUrl(applyUrl)) {
     items.push({
       kind: "link",
-      label: `Apply on ${employerName}`,
+      label: applyLabel,
       href: applyUrl,
       external: true,
     });
@@ -88,6 +90,7 @@ export function JobRow({
   employerName,
   facts,
   applyUrl,
+  applyLabel,
   verdict,
   badges,
   reason,
@@ -100,7 +103,13 @@ export function JobRow({
   onOpen,
 }: JobRowProps) {
   const items = [
-    ...standardMenuItems({ href, employerName, applyUrl, onOpen }),
+    ...standardMenuItems({
+      href,
+      employerName,
+      applyUrl,
+      applyLabel,
+      onOpen,
+    }),
     ...menuItems,
   ];
 

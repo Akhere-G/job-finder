@@ -30,6 +30,13 @@ function rememberDismissal(): void {
   }
 }
 
+export function hasPendingSavedJobsImport(): boolean {
+  const snapshot = readSavedJobs();
+  return (
+    snapshot.status === "ready" && snapshot.jobs.length > 0 && !wasDismissed()
+  );
+}
+
 function countOf(count: number): string {
   return `${count} saved ${count === 1 ? "job" : "jobs"}`;
 }
