@@ -38,7 +38,7 @@ test("a signed-in person saves a result to the account, removes it and restores 
 }) => {
   await page.setViewportSize({ width: MOBILE_WIDTH, height: 640 });
   await signUp(page, baseURL);
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
 
   const save = page.getByRole("button", {
     name: `Save ${bestTitle} at ${employerName}`,
@@ -95,7 +95,7 @@ test("a signed-in person records an application status that is kept after reload
   baseURL,
 }) => {
   await signUp(page, baseURL);
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
 
   const status = page.getByRole("combobox", {
     name: `Application status for ${bestTitle} at ${employerName}`,
@@ -109,7 +109,7 @@ test("a signed-in person records an application status that is kept after reload
 });
 
 test("a guest sees no application controls", async ({ page }) => {
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
 
   await expect(
     page.getByRole("button", { name: `Save ${bestTitle} at ${employerName}` }),
