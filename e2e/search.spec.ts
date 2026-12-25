@@ -73,6 +73,12 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/jobs\?/);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Results for Backend Engineer and 1 more",
+    }),
+  ).toBeVisible();
   const query = new URL(page.url()).searchParams;
   expect(query.getAll("roles")).toEqual([
     "Backend Engineer",
