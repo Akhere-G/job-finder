@@ -134,3 +134,100 @@ test("the dialog opens and closes with the keyboard", async ({
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+test("the gallery shows the layout and state primitives", async ({ page }) => {
+  const main = await openGallery(page);
+
+  await expect(main.locator('[data-slot="page-card"]').first()).toBeVisible();
+  await expect(main.getByRole("list", { name: "Sample jobs" })).toBeVisible();
+  await expect(main.locator("summary", { hasText: "Today" })).toBeVisible();
+  await expect(
+    main.getByRole("button", { name: "More actions for Backend Engineer" }),
+  ).toBeVisible();
+  for (const mood of ["rest", "happy", "searching", "worried"]) {
+    await expect(
+      main.locator(`svg[data-mood="${mood}"]`).first(),
+    ).toBeAttached();
+  }
+  await expect(
+    main.getByRole("heading", { level: 3, name: "We couldn't load your jobs" }),
+  ).toBeVisible();
+  await expect(
+    main.locator('[data-slot="skeleton-rows"][aria-busy="true"]'),
+  ).toBeAttached();
+});
+
+test("the actions menu works with the keyboard", async ({ page }) => {
+  const main = await openGallery(page);
+  const trigger = main.getByRole("button", {
+    name: "More actions for Backend Engineer",
+  });
+
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(menu.getByRole("menuitem", { name: "View job" })).toBeFocused();
+
+  const axe = await new AxeBuilder({ page }).withTags(WCAG_AA_TAGS).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("menuitem", { name: /Apply on employer/ }),
+  ).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(
+    menu.getByRole("menuitem", { name: "Not for me" }),
+  ).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeHidden();
+  await expect(main.getByText("Marked as not for you.")).toBeVisible();
+});
+
+test("the actions menu fits a 320 px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: VIEWPORT_HEIGHT });
+  const main = await openGallery(page);
+
+  await main
+    .getByRole("button", { name: "More actions for Backend Engineer" })
+    .click();
+  await expect(page.getByRole("menu")).toBeVisible();
+
+  expect(
+    await page.locator("html").evaluate((html) => html.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("an accordion opens and closes with the keyboard", async ({ page }) => {
+  const main = await openGallery(page);
+  const today = main.locator("details", {
+    has: page.locator("summary", { hasText: "Today" }),
+  });
+
+  await expect(today).toHaveAttribute("open", "");
+  await today.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(today).not.toHaveAttribute("open");
+  await page.keyboard.press("Space");
+  await expect(today).toHaveAttribute("open", "");
+});
+
+test("skeleton rows stop shimmering under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openGallery(page);
+
+  const animation = await page
+    .locator(".skeleton-shimmer")
+    .first()
+    .evaluate((element) => getComputedStyle(element).animationName);
+  expect(animation).toBe("none");
+});

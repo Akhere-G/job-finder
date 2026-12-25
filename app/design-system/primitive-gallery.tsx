@@ -2,6 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import FormField from "@/components/FormField";
+import { Accordion } from "@/components/ui/accordion";
+import {
+  ActionsMenu,
+  type ActionsMenuItem,
+} from "@/components/ui/actions-menu";
 import { Badge, ExampleTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,9 +17,13 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { PageCard, PageCardSection } from "@/components/ui/page-card";
 import { ReasonChips } from "@/components/ui/reason-chips";
+import { RowList } from "@/components/ui/row-list";
 import { SectionRow } from "@/components/ui/section-row";
 import { Separator } from "@/components/ui/separator";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
+import { StateBlock } from "@/components/ui/state-block";
 import { Textarea } from "@/components/ui/textarea";
 import { UndoToast } from "@/components/ui/toast";
 import { Token } from "@/components/ui/token";
@@ -30,6 +39,26 @@ const BUTTON_VARIANTS = [
 const INITIAL_SKILLS = ["TypeScript", "React"];
 
 const SAMPLE_REASONS = ["Title matches Backend", "Remote in the UK"];
+
+const SAMPLE_ROWS = [
+  { title: "Backend Engineer", facts: "Monzo · London · Hybrid" },
+  { title: "Platform Engineer", facts: "Wise · Remote (UK)" },
+  { title: "Frontend Engineer", facts: "Octopus Energy · Manchester" },
+];
+
+const SAMPLE_DAYS = [
+  { title: "Today", meta: "Thu 25 Dec", count: "2 new", isNew: true },
+  { title: "Yesterday", meta: "Wed 24 Dec", count: "1 job", isNew: false },
+];
+
+const SCOUT_STATES = [
+  { mood: "rest", title: "No saved jobs yet" },
+  { mood: "happy", title: "All caught up" },
+  { mood: "searching", title: "Finding today's matches" },
+  { mood: "worried", title: "We couldn't load your jobs" },
+] as const;
+
+const SKELETON_ROW_COUNT = 2;
 
 function Actions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-2.5">{children}</div>;
@@ -188,6 +217,124 @@ function ToastExample() {
   );
 }
 
+function SampleRow({ title, facts }: { title: string; facts: string }) {
+  return (
+    <div className="px-4 py-4 sm:px-5">
+      <p className="font-bold">{title}</p>
+      <p className="text-sm text-muted">{facts}</p>
+    </div>
+  );
+}
+
+function PageCardExample() {
+  return (
+    <PageCard>
+      <PageCardSection heading="How it fits you" headingLevel={3}>
+        <p>Sections are separated by spacing and their heading.</p>
+      </PageCardSection>
+      <PageCardSection
+        heading="About this listing"
+        headingLevel={3}
+        lede="From the employer's Greenhouse board."
+      >
+        <p>No line sits above a section heading.</p>
+      </PageCardSection>
+    </PageCard>
+  );
+}
+
+function RowListExample() {
+  return (
+    <PageCard padded={false}>
+      <RowList label="Sample jobs">
+        {SAMPLE_ROWS.map((row) => (
+          <SampleRow key={row.title} {...row} />
+        ))}
+      </RowList>
+    </PageCard>
+  );
+}
+
+function AccordionExample() {
+  return (
+    <PageCard padded={false}>
+      {SAMPLE_DAYS.map((day, index) => (
+        <Accordion
+          key={day.title}
+          title={day.title}
+          meta={day.meta}
+          count={day.count}
+          countTone={day.isNew ? "new" : "default"}
+          defaultOpen={index === 0}
+        >
+          <RowList>
+            {SAMPLE_ROWS.slice(0, day.isNew ? 2 : 1).map((row) => (
+              <SampleRow key={row.title} {...row} />
+            ))}
+          </RowList>
+        </Accordion>
+      ))}
+    </PageCard>
+  );
+}
+
+function ActionsMenuExample() {
+  const [dismissed, setDismissed] = useState(false);
+  const items: ActionsMenuItem[] = [
+    { kind: "link", label: "View job", href: "/design-system" },
+    {
+      kind: "link",
+      label: "Apply on employer",
+      href: "https://boards.greenhouse.io/",
+      external: true,
+    },
+    {
+      kind: "button",
+      label: "Not for me",
+      tone: "danger",
+      onSelect: () => setDismissed(true),
+    },
+  ];
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p role="status">{dismissed ? "Marked as not for you." : ""}</p>
+      <ActionsMenu label="More actions for Backend Engineer" items={items} />
+    </div>
+  );
+}
+
+function StateExamples() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {SCOUT_STATES.map(({ mood, title }) => (
+        <PageCard key={mood} padded={false}>
+          <StateBlock
+            mood={mood}
+            title={title}
+            headingLevel={3}
+            actions={
+              <Button type="button" variant="secondary">
+                Search jobs
+              </Button>
+            }
+          >
+            Scout mood: {mood}.
+          </StateBlock>
+        </PageCard>
+      ))}
+    </div>
+  );
+}
+
+function SkeletonExample() {
+  return (
+    <PageCard padded={false}>
+      <SkeletonRows rows={SKELETON_ROW_COUNT} trailing label="Loading jobs" />
+    </PageCard>
+  );
+}
+
 export default function PrimitiveGallery() {
   return (
     <div className="mt-8 border-b border-divider">
@@ -210,6 +357,24 @@ export default function PrimitiveGallery() {
           <Separator className="my-3" />
           <p>A card holds one self-contained item.</p>
         </Card>
+      </SectionRow>
+      <SectionRow heading="Page card">
+        <PageCardExample />
+      </SectionRow>
+      <SectionRow heading="Row list">
+        <RowListExample />
+      </SectionRow>
+      <SectionRow heading="Accordion">
+        <AccordionExample />
+      </SectionRow>
+      <SectionRow heading="Actions menu">
+        <ActionsMenuExample />
+      </SectionRow>
+      <SectionRow heading="States">
+        <StateExamples />
+      </SectionRow>
+      <SectionRow heading="Skeleton rows">
+        <SkeletonExample />
       </SectionRow>
       <SectionRow heading="Undo toast">
         <ToastExample />
