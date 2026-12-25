@@ -145,18 +145,13 @@ describe("ProfileEditor", () => {
     expect(screen.getByText(/About 3 years in total/)).toBeTruthy();
   });
 
-  it("offers to set up a profile when there is none, then shows the empty form", async () => {
+  it("sends a person without a profile to the first-run setup", async () => {
     fetchMock.mockResolvedValueOnce(failed(404, "PROFILE_NOT_FOUND"));
 
     render(<ProfileEditor />);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Set up my profile" }),
-    );
 
-    expect(screen.getByLabelText("Target roles")).toBeTruthy();
-    expect(
-      screen.getByText(/Add your roles to work out your years and level/),
-    ).toBeTruthy();
+    const link = await screen.findByRole("link", { name: "Set up my profile" });
+    expect(link.getAttribute("href")).toBe("/profile/setup");
   });
 
   it("shows an error state with one way to try again", async () => {
@@ -176,6 +171,11 @@ describe("ProfileEditor", () => {
       .mockResolvedValueOnce(profileResponse({ version: STORED_VERSION + 1 }));
     render(<ProfileEditor />);
     await screen.findByText(/About 3 years in total/);
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll("#home-town-options option").length,
+      ).toBeGreaterThan(0),
+    );
 
     fireEvent.change(screen.getByLabelText("Minimum pay"), {
       target: { value: "55,000" },
