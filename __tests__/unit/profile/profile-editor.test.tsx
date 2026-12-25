@@ -171,6 +171,11 @@ describe("ProfileEditor", () => {
       .mockResolvedValueOnce(profileResponse({ version: STORED_VERSION + 1 }));
     render(<ProfileEditor />);
     await screen.findByText(/About 3 years in total/);
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll("#home-town-options option").length,
+      ).toBeGreaterThan(0),
+    );
 
     fireEvent.change(screen.getByLabelText("Minimum pay"), {
       target: { value: "55,000" },
