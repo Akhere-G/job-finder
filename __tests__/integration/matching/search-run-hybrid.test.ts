@@ -37,7 +37,7 @@ const LATER_RUN_MINUTES = 30;
 const RULES_SCORE_OF_MATCHING_JOB = 70;
 const RULES_SCORE_OF_OTHER_TITLE = 30;
 const BACKEND_TITLE = "Backend Engineer";
-const OTHER_TITLE = "Software Developer, Payments";
+const OTHER_TITLE = "Payments Operations Specialist";
 const UNRELATED_TITLE = "Pastry Chef";
 const SIMILARITIES_FOR_REPEAT_RUN = [0.9, 0.9, 0.7, 0.3];
 
@@ -193,7 +193,7 @@ describe("search runs with hybrid ranking", () => {
       expect(result.status).toBe("complete");
       expect(await findRun(run.id)).toMatchObject({
         scoringMethod: "rules",
-        scoringVersion: "rules-v1",
+        scoringVersion: "rules-v1.1",
       });
       const matches = await findMatchesOf(run.id);
       expect(matches).toHaveLength(2);

@@ -1,6 +1,7 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
-import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { normaliseText } from "@/lib/domain/normalise-text";
+import { matchRoleTitle } from "@/lib/domain/role-families";
+import { containsPhrase } from "@/lib/domain/text-match";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria, SearchRole } from "./criteria";
@@ -9,6 +10,7 @@ import { seniorityLabels, workModeLabels } from "./search-field-options";
 export { normaliseText };
 
 const ROLE_WEIGHT = 30;
+const FAMILY_ROLE_WEIGHT = 18;
 const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
@@ -66,14 +68,6 @@ export type FitRow = {
 export type WeightedFitRow = FitRow & { weight: number };
 export type FitAssessment = { fitSummary: string; rows: WeightedFitRow[] };
 
-function containsPhrase(text: string, phrase: string): boolean {
-  const escaped = escapeRegExp(phrase);
-  return new RegExp(
-    `(?<![\\p{L}\\p{N}+#])${escaped}(?![\\p{L}\\p{N}+#])`,
-    "u",
-  ).test(text);
-}
-
 function matchingSkills(
   description: string,
   skills: readonly string[],
@@ -111,6 +105,16 @@ function matchedRole(
   return best?.role;
 }
 
+function familyMatch(
+  job: FitJob,
+  roles: readonly SearchRole[],
+): { role: SearchRole; label: string } | undefined {
+  for (const role of roles) {
+    const match = matchRoleTitle(role.title, job.title);
+    if (match.kind === "family") return { role, label: match.family.label };
+  }
+}
+
 function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
   const role = matchedRole(job, criteria.roles);
   if (role) {
@@ -119,6 +123,15 @@ function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
       "matches",
       `Title matches ${role.title}`,
       ROLE_WEIGHT,
+    );
+  }
+  const related = familyMatch(job, criteria.roles);
+  if (related) {
+    return fitRow(
+      "role",
+      "partial",
+      `Related ${related.label} role to ${related.role.title}`,
+      FAMILY_ROLE_WEIGHT,
     );
   }
   return fitRow(
