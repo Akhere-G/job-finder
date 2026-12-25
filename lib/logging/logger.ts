@@ -37,6 +37,8 @@ const ALLOWED_FIELDS = new Set([
   "notificationsDeleted",
   "reason",
   "errorCode",
+  "extracted",
+  "invalidOutputs",
 ]);
 
 const MAX_VALUE_LENGTH = 200;
