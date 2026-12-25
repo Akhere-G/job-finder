@@ -21,7 +21,7 @@ export type JobFitDetails = {
   fit: JobFit | null;
 };
 
-const SCORING_COLUMNS = {
+export const SCORING_COLUMNS = {
   title: jobs.title,
   seniority: jobs.seniority,
   locationScope: jobs.locationScope,
@@ -52,9 +52,14 @@ async function readScorableJob(db: Database, jobId: string) {
   return row;
 }
 
-type ScorableRow = NonNullable<Awaited<ReturnType<typeof readScorableJob>>>;
+type ScorableInsightColumns = Pick<
+  NonNullable<Awaited<ReturnType<typeof readScorableJob>>>,
+  "requiredSkills" | "niceToHaveSkills" | "minYearsRequired" | "seniorityHint"
+>;
 
-function insightsOf(row: ScorableRow): JobInsightsForScoring | null {
+export function insightsOf(
+  row: ScorableInsightColumns,
+): JobInsightsForScoring | null {
   if (row.requiredSkills === null || row.niceToHaveSkills === null) return null;
   return {
     requiredSkills: row.requiredSkills,

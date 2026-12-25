@@ -13,7 +13,10 @@ import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
 import { PageCard, PageCardSection } from "@/components/ui/page-card";
 import { StateBlock } from "@/components/ui/state-block";
-import type { MatchVerdict } from "@/lib/domain/scoring/rules-v3-types";
+import {
+  badgesBesideVerdict,
+  MATCH_VERDICTS,
+} from "@/components/jobs/match-verdict";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import type { JobFit } from "@/lib/jobs/job-fit";
 import {
@@ -26,15 +29,6 @@ import {
 
 type JobDetail = NonNullable<Awaited<ReturnType<typeof loadJobDetailAction>>>;
 
-const VERDICTS = {
-  strong_match: { label: "Strong match", tone: "sage" },
-  worth_a_look: { label: "Worth a look", tone: "gold" },
-  might_not_be_a_fit: { label: "Might not be a fit", tone: "grey" },
-} as const satisfies Record<
-  MatchVerdict,
-  { label: string; tone: "sage" | "gold" | "grey" }
->;
-
 function jobFacts(job: JobDetail): string[] {
   return [
     job.employerName,
@@ -45,8 +39,7 @@ function jobFacts(job: JobDetail): string[] {
 }
 
 function FitBadges({ fit }: { fit: JobFit }) {
-  const verdict = VERDICTS[fit.verdict];
-  const badges = fit.badges.filter((badge) => badge.label !== verdict.label);
+  const badges = badgesBesideVerdict(fit.verdict, fit.badges);
   if (badges.length === 0) return null;
   return (
     <ul role="list" aria-label="Fit" className="mt-3 flex flex-wrap gap-2">
@@ -86,8 +79,8 @@ function JobHeader({
           </p>
         </div>
         {fit && (
-          <Badge tone={VERDICTS[fit.verdict].tone} className="text-sm">
-            {VERDICTS[fit.verdict].label}
+          <Badge tone={MATCH_VERDICTS[fit.verdict].tone} className="text-sm">
+            {MATCH_VERDICTS[fit.verdict].label}
           </Badge>
         )}
       </div>
