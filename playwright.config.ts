@@ -5,6 +5,7 @@ const isCi = Boolean(process.env.CI);
 const e2eDatabaseUrl = process.env.E2E_DATABASE_URL;
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
+const bedrockPort = 3101;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -49,10 +50,16 @@ export default defineConfig({
       RESEND_API_KEY: "playwright-fixture-resend-key",
       EMAIL_FROM: "BuzzScout <noreply@example.invalid>",
       E2E_EMAIL_OUTBOX: EMAIL_OUTBOX_PATH,
+      CV_IMPORT_ENABLED: "true",
+      E2E_BEDROCK_PORT: String(bedrockPort),
+      AWS_ENDPOINT_URL_BEDROCK_RUNTIME: `http://127.0.0.1:${bedrockPort}`,
+      AWS_ACCESS_KEY_ID: "playwright-fixture-access-key",
+      AWS_SECRET_ACCESS_KEY: "playwright-fixture-secret-key",
       NODE_OPTIONS: [
         process.env.NODE_OPTIONS,
         "--require=./e2e/upstash-fixture.cjs",
         "--require=./e2e/auth-providers-fixture.cjs",
+        "--require=./e2e/bedrock-fixture.cjs",
       ]
         .filter(Boolean)
         .join(" "),
