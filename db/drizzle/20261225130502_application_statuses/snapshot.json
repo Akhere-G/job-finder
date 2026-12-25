@@ -1,0 +1,139 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a8a9b694-608d-49bf-a138-dc497a8976dd",
+  "prevIds": [
+    "9d9cad56-83d6-4d5c-b998-3928674f5701"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "application_status"
+      ],
+      "writes": [
+        "s|enum|public.application_status",
+        "n|enum|public.application_status",
+        "e|enum|public.application_status",
+        "n|type|public.application_status",
+        "s|colprop|public.applications.status.type",
+        "s|colprop|public.applications.status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.applications",
+        "n|sch|public",
+        "n|col|public.applications.status"
+      ],
+      "sqlHash": "e8048fe192b8a6fa"
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "review_state"
+      ],
+      "writes": [
+        "s|enum|public.review_state",
+        "n|enum|public.review_state",
+        "e|enum|public.review_state",
+        "n|type|public.review_state",
+        "s|colprop|public.applications.review_state.type",
+        "s|colprop|public.applications.review_state.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.applications",
+        "n|sch|public",
+        "n|col|public.applications.review_state"
+      ],
+      "sqlHash": "1020dcbcb0f3698f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "applications",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.applications.status.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.applications",
+        "n|sch|public",
+        "n|col|public.applications.status"
+      ],
+      "sqlHash": "92649f8ffc835c1c"
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "applications",
+        "applications_user_id_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.applications_user_id_status_idx",
+        "n|idx|public.applications_user_id_status_idx",
+        "e|idx|public.applications_user_id_status_idx",
+        "n|rel|public.applications_user_id_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.applications",
+        "n|sch|public",
+        "n|col|public.applications.user_id",
+        "n|col|public.applications.status"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "78c3a64f0c668d97"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"application_status\"]",
+      "set": {
+        "values": [
+          "saved",
+          "applied",
+          "interviewing",
+          "withdrew",
+          "rejected",
+          "hired"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"review_state\"]",
+      "set": {
+        "values": [
+          "opened",
+          "dismissed"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"applications\",\"status\"]",
+      "set": {
+        "notNull": false,
+        "default": null
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"applications_user_id_status_idx\"]",
+      "set": {
+        "where": "(\"status\" is not null)"
+      }
+    }
+  ]
+}
