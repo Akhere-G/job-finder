@@ -70,8 +70,8 @@ locals {
       uses_bedrock         = true
       publishes_digests    = false
     }
-    run-scheduled-search = {
-      placeholder          = "RunScheduledSearch"
+    run-daily-match = {
+      placeholder          = "RunDailyMatch"
       timeout_seconds      = 240
       memory_mb            = 512
       reserved_concurrency = 4

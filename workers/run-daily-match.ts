@@ -1,50 +1,50 @@
 import { errorName } from "@/lib/auth/log";
 import type { Logger } from "@/lib/logging/logger";
 import type { NotificationQueue } from "@/lib/queues/notification-queue";
-import { runScheduledSearch } from "@/lib/workflow/run-scheduled-search";
+import { runDailyMatch } from "@/lib/workflow/run-daily-match";
 import { loadRuntime, logger } from "./runtime";
 import { notificationQueueFromEnv } from "./runtime/notification-queue";
 import { runLoggedTask } from "./runtime/run-logged-task";
 import type { WorkerRuntime } from "./runtime/worker-runtime";
 
-type RunScheduledSearchDeps = {
+type RunDailyMatchDeps = {
   loadRuntime: () => Promise<WorkerRuntime>;
-  runScheduledSearch: typeof runScheduledSearch;
+  runDailyMatch: typeof runDailyMatch;
   loadQueue: () => NotificationQueue;
   logger: Logger;
 };
 
 async function publishWithoutFailing(
   queue: NotificationQueue,
-  searchRunId: string,
+  matchRunId: string,
   contextLogger: Logger,
 ): Promise<void> {
   try {
-    await queue.publishDigestRequest(searchRunId);
+    await queue.publishDigestRequest(matchRunId);
   } catch (error) {
     contextLogger.error("digest_request_publish_failed", {
-      searchRunId,
+      matchRunId,
       errorClass: errorName(error),
     });
   }
 }
 
-export function createRunScheduledSearchHandler(deps: RunScheduledSearchDeps) {
+export function createRunDailyMatchHandler(deps: RunDailyMatchDeps) {
   return function handler(event: unknown) {
     return runLoggedTask(
       deps.logger,
       event,
-      "run_scheduled_search_failed",
+      "run_daily_match_failed",
       async (contextLogger) => {
         const { db, matchingEmbedder, now } = await deps.loadRuntime();
-        const outcome = await deps.runScheduledSearch(
+        const outcome = await deps.runDailyMatch(
           { db, embedder: matchingEmbedder, now },
           event,
         );
-        if (outcome.notificationEligible && outcome.searchRunId) {
+        if (outcome.status === "complete") {
           await publishWithoutFailing(
             deps.loadQueue(),
-            outcome.searchRunId,
+            outcome.matchRunId,
             contextLogger,
           );
         }
@@ -54,9 +54,9 @@ export function createRunScheduledSearchHandler(deps: RunScheduledSearchDeps) {
   };
 }
 
-export const handler = createRunScheduledSearchHandler({
+export const handler = createRunDailyMatchHandler({
   loadRuntime,
-  runScheduledSearch,
+  runDailyMatch,
   loadQueue: () => notificationQueueFromEnv(process.env),
   logger,
 });

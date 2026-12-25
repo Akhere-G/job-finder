@@ -27,8 +27,8 @@ export function createReconcileNotificationsHandler(
         const result = await deps.reconcileNotifications(
           {
             db,
-            publishDigestRequest: (searchRunId) =>
-              queue.publishDigestRequest(searchRunId),
+            publishDigestRequest: (matchRunId) =>
+              queue.publishDigestRequest(matchRunId),
           },
           event,
         );

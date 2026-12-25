@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requestJson } from "@/lib/api/request-json";
 
-type NotificationItem = {
+export type NotificationItem = {
   id: string;
-  savedSearchId: string;
-  searchName: string;
   digestDate: string;
   jobCount: number;
   deliveryStatus: string | null;
@@ -26,8 +24,8 @@ const DELIVERY_LABELS: Record<string, string> = {
 };
 const MARK_FAILED = "That digest could not be marked as read. Try again.";
 
-function rolesLabel(count: number): string {
-  return `${count} new ${count === 1 ? "role" : "roles"}`;
+function matchesLabel(count: number): string {
+  return `${count} new ${count === 1 ? "match" : "matches"}`;
 }
 
 async function markRead(id: string): Promise<boolean> {
@@ -108,16 +106,16 @@ export default function NotificationList({
               />
               <div className="min-w-0">
                 <Link
-                  href={`/searches/${item.savedSearchId}`}
+                  href="/jobs"
                   className={cn(
                     "no-underline hover:underline [overflow-wrap:anywhere]",
                     isUnread ? "font-extrabold" : "font-semibold",
                   )}
                 >
-                  {item.searchName}
+                  Daily matches
                 </Link>
                 <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm text-muted">
-                  <span>{rolesLabel(item.jobCount)}</span>
+                  <span>{matchesLabel(item.jobCount)}</span>
                   {item.deliveryStatus && (
                     <span>
                       {DELIVERY_LABELS[item.deliveryStatus] ??
@@ -138,7 +136,7 @@ export default function NotificationList({
                     variant="ghost"
                     size="sm"
                     disabled={pendingId === item.id}
-                    aria-label={`Mark ${item.searchName} digest as read`}
+                    aria-label={`Mark the ${item.digestDate} digest as read`}
                     onClick={() => void markItemRead(item.id)}
                   >
                     Mark read

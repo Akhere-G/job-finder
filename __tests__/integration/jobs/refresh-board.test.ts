@@ -19,6 +19,7 @@ import { listJobsNeedingEmbeddings } from "../../../lib/embeddings/list-jobs-nee
 import { accountFactories } from "../db/account-factories";
 import {
   createDigestSearch,
+  createDigestUser,
   recordApplication,
   recordNotification,
 } from "../db/digest-fixtures";
@@ -617,8 +618,8 @@ describe("board refresh", () => {
       [
         "a notification",
         async (jobId: string) => {
-          const search = await createDigestSearch();
-          await recordNotification(search, DIGEST_DATE, [jobId]);
+          const user = await createDigestUser();
+          await recordNotification(user.id, DIGEST_DATE, [jobId]);
         },
       ],
     ])(

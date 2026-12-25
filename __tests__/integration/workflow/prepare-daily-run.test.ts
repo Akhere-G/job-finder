@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { profiles } from "../../../db/profile-schema";
 import { searchRuns } from "../../../db/search-run-schema";
 import { prepareDailyRun } from "../../../lib/workflow/prepare-daily-run";
 import { accountFactories } from "../db/account-factories";
@@ -12,6 +13,7 @@ import {
 } from "../db/search-run-fixtures";
 
 const factory = testFactories(testDb);
+const accounts = accountFactories(testDb);
 
 const NOW = new Date("2026-12-22T05:00:00.000Z");
 const RUN_DATE = "2026-12-22";
@@ -51,6 +53,15 @@ async function insertPendingOnDemand(
   });
 }
 
+async function createUserWithProfile(): Promise<string> {
+  const user = await accounts.users.create();
+  await testDb.insert(profiles).values({
+    userId: user.id,
+    targetRoles: ["Backend Engineer"],
+  });
+  return user.id;
+}
+
 describe("prepareDailyRun", () => {
   beforeEach(async () => {
     await emptyAuthTables();
@@ -59,7 +70,7 @@ describe("prepareDailyRun", () => {
   });
   afterAll(endConnection);
 
-  it("returns the IDs of active boards grouped by provider and of active saved searches only", async () => {
+  it("returns the IDs of active boards grouped by provider and of every person with a Profile", async () => {
     const greenhouseBoards = [
       await createBoardOf("greenhouse"),
       await createBoardOf("greenhouse"),
@@ -67,9 +78,11 @@ describe("prepareDailyRun", () => {
     const ashbyBoard = await createBoardOf("ashby");
     await createBoardOf("lever", { active: false, disabledReason: "retired" });
     await createBoardOf("ashby", { active: false });
-    const activeSearch = await createSavedSearch({ status: "active" });
-    await createSavedSearch({ status: "paused" });
-    await createSavedSearch({ status: "archived" });
+    const profileUsers = [
+      await createUserWithProfile(),
+      await createUserWithProfile(),
+    ];
+    await accounts.users.create();
 
     const result = await prepareDailyRun(deps(), { runDate: RUN_DATE });
 
@@ -79,13 +92,13 @@ describe("prepareDailyRun", () => {
     );
     expect(result.boardIdsByProvider.lever).toEqual([]);
     expect(result.boardIdsByProvider.ashby).toEqual([ashbyBoard]);
-    expect(result.savedSearchIds).toEqual([activeSearch.id]);
+    expect(result.userIds).toEqual(sorted(profileUsers));
     expect(result.failedOnDemandRuns).toBe(0);
     expect(Object.keys(result).sort()).toEqual([
       "boardIdsByProvider",
       "failedOnDemandRuns",
       "runDate",
-      "savedSearchIds",
+      "userIds",
     ]);
   });
 
@@ -95,7 +108,7 @@ describe("prepareDailyRun", () => {
     expect(result).toEqual({
       runDate: RUN_DATE,
       boardIdsByProvider: { greenhouse: [], lever: [], ashby: [] },
-      savedSearchIds: [],
+      userIds: [],
       failedOnDemandRuns: 0,
     });
   });

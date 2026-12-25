@@ -13,7 +13,7 @@ const WORKER_NAMES = [
   "extract-job-insights",
   "list-embedding-batches",
   "embed-jobs",
-  "run-scheduled-search",
+  "run-daily-match",
   "reconcile-notifications",
   "retention",
   "summarise-daily-run",
