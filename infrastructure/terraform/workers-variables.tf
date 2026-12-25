@@ -34,3 +34,14 @@ variable "matching_scoring_method" {
     error_message = "matching_scoring_method must be hybrid or rules."
   }
 }
+
+variable "job_insights_model" {
+  description = "How the daily workflow extracts job insights: nova-micro (Amazon Nova Micro, capped at 1,000 jobs a day, falling back to the rules insights on any failure) or rules (rules only, no Bedrock call)."
+  type        = string
+  default     = "nova-micro"
+
+  validation {
+    condition     = contains(["nova-micro", "rules"], var.job_insights_model)
+    error_message = "job_insights_model must be nova-micro or rules."
+  }
+}
