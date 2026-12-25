@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
-import { hasPendingSavedJobsImport } from "@/components/applications/SavedJobsImport";
 import { Button } from "@/components/ui/button";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { ScoutIllustration } from "@/components/ui/scout-illustration";
@@ -181,7 +180,6 @@ export function CheckInPopup() {
   const finished = index >= checkIns.length;
 
   useEffect(() => {
-    if (hasPendingSavedJobsImport()) return;
     let cancelled = false;
     loadCheckIns().then((loaded) => {
       if (cancelled || loaded.length === 0) return;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { loadMatchDayAction } from "@/app/actions/daily-jobs";
 import { salaryLabel, workModeLabels } from "@/app/jobs/job-presentation";
-import { SaveToggle } from "@/app/saved/save-toggle";
+import { SaveToggle } from "@/components/applications/SaveToggle";
 import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
 import { saveApplicationChange } from "@/components/applications/application-requests";
 import { NOT_FOR_ME_LABEL } from "@/components/applications/application-labels";
@@ -85,7 +85,7 @@ function DailyJobRow({
             jobId={job.jobId}
             title={job.title}
             employerName={job.employerName}
-            account={{ application: job.application }}
+            application={job.application}
           />
         )
       }

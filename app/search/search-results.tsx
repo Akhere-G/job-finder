@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
-import { SaveToggle } from "@/app/saved/save-toggle";
+import { SaveToggle } from "@/components/applications/SaveToggle";
 import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
 import {
   CoverageLine,
@@ -86,12 +86,14 @@ function ResultRow({
       reason={<FitLine job={job} />}
       watchOut={job.match?.watchOut[0]}
       trailing={
-        <SaveToggle
-          jobId={job.jobId}
-          title={job.title}
-          employerName={job.company.name}
-          account={applicationStates ? { application } : undefined}
-        />
+        applicationStates ? (
+          <SaveToggle
+            jobId={job.jobId}
+            title={job.title}
+            employerName={job.company.name}
+            application={application}
+          />
+        ) : null
       }
     />
   );

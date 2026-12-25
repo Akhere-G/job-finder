@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SaveToggle } from "@/app/saved/save-toggle";
+import { SaveToggle } from "@/components/applications/SaveToggle";
 import {
   EMPLOYER,
   JOB_ID,
@@ -38,27 +38,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("save toggle for a guest", () => {
-  it("keeps the save in this browser and never calls the API", async () => {
-    render(<SaveToggle {...job} />);
-    await waitFor(() => expect(toggle().hasAttribute("disabled")).toBe(false));
-
-    fireEvent.click(toggle());
-
-    expect(toggle().getAttribute("aria-pressed")).toBe("true");
-    expect(window.localStorage.getItem("buzzscout:saved-jobs:v1")).toContain(
-      JOB_ID,
-    );
-    expect(fetchMock.mock.calls.length).toBe(0);
-  });
-});
-
 describe("save toggle for a signed-in user", () => {
   it("shows an account save as pressed", () => {
     render(
       <SaveToggle
         {...job}
-        account={{ application: { status: "applied", reviewState: "opened" } }}
+        application={{ status: "applied", reviewState: "opened" }}
       />,
     );
 
@@ -72,7 +57,7 @@ describe("save toggle for a signed-in user", () => {
         finish = resolve;
       }),
     );
-    render(<SaveToggle {...job} account={{ application: null }} />);
+    render(<SaveToggle {...job} application={null} />);
 
     fireEvent.click(toggle());
 
@@ -92,7 +77,7 @@ describe("save toggle for a signed-in user", () => {
     render(
       <SaveToggle
         {...job}
-        account={{ application: { status: "applied", reviewState: "opened" } }}
+        application={{ status: "applied", reviewState: "opened" }}
       />,
     );
 
@@ -108,7 +93,7 @@ describe("save toggle for a signed-in user", () => {
 
   it("undoes a save by clearing the status", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
-    render(<SaveToggle {...job} account={{ application: null }} />);
+    render(<SaveToggle {...job} application={null} />);
 
     fireEvent.click(toggle());
     await screen.findByText(`${TITLE} saved.`);
@@ -121,7 +106,7 @@ describe("save toggle for a signed-in user", () => {
 
   it("rolls back and announces the error when the API refuses the save", async () => {
     fetchMock.mockResolvedValue(apiFailure());
-    render(<SaveToggle {...job} account={{ application: null }} />);
+    render(<SaveToggle {...job} application={null} />);
 
     fireEvent.click(toggle());
 
@@ -136,9 +121,7 @@ describe("save toggle for a signed-in user", () => {
     render(
       <SaveToggle
         {...job}
-        account={{
-          application: { status: "saved", reviewState: "opened" },
-        }}
+        application={{ status: "saved", reviewState: "opened" }}
       />,
     );
 

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { requestJson } from "@/lib/api/request-json";
 
-export type NotificationItem = {
+type NotificationItem = {
   id: string;
   savedSearchId: string;
   searchName: string;

@@ -9,11 +9,11 @@ describe("product event log line", () => {
   it("is one JSON line holding the event name and the user ID only", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
 
-    logProductEvent("search_saved", USER_ID);
+    logProductEvent("sign_up", USER_ID);
 
     expect(info).toHaveBeenCalledTimes(1);
     expect(JSON.parse(String(info.mock.calls[0][0]))).toEqual({
-      event: "search_saved",
+      event: "sign_up",
       userId: USER_ID,
     });
   });

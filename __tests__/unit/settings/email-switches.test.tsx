@@ -6,10 +6,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import SearchAlertsSwitch from "@/components/searches/SearchAlertsSwitch";
 import EmailDigestsSetting from "@/components/settings/EmailDigestsSetting";
 
-const SEARCH_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -103,54 +101,5 @@ describe("email digests setting", () => {
     expect(
       screen.getByText("Verify your email address to turn on email digests."),
     ).toBeTruthy();
-  });
-});
-
-describe("search alerts switch", () => {
-  it("turns a search's alerts off through the saved search API", async () => {
-    render(<SearchAlertsSwitch searchId={SEARCH_ID} initialEnabled />);
-    const toggle = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Email me new matches",
-    });
-    const finish = respondWith(200, {
-      data: { savedSearch: { alertsEnabled: false }, searchRun: null },
-      meta: { requestId: "r" },
-    });
-
-    fireEvent.click(toggle);
-
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `/api/saved-searches/${SEARCH_ID}`,
-    );
-    expect(requestBody()).toEqual({ alertsEnabled: false });
-    expect(toggle.checked).toBe(true);
-
-    finish();
-
-    await waitFor(() => expect(toggle.checked).toBe(false));
-    expect(screen.getByRole("status").textContent).toBe(
-      "Email alerts are off for this search.",
-    );
-  });
-
-  it("keeps the old value and says so when the change fails", async () => {
-    render(<SearchAlertsSwitch searchId={SEARCH_ID} initialEnabled />);
-    const toggle = screen.getByRole<HTMLInputElement>("checkbox", {
-      name: "Email me new matches",
-    });
-    const finish = respondWith(503, {
-      error: { code: "DATABASE_UNAVAILABLE", message: "Down" },
-      meta: { requestId: "r" },
-    });
-
-    fireEvent.click(toggle);
-    finish();
-
-    await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toBe(
-        "Email alerts could not be changed. Try again.",
-      ),
-    );
-    expect(toggle.checked).toBe(true);
   });
 });
