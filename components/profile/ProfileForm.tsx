@@ -21,6 +21,9 @@ import {
 } from "@/components/ui/native-select";
 import { PageCard, PageCardSection } from "@/components/ui/page-card";
 import { MAX_DISTANCE_MILES_OPTIONS } from "@/lib/domain/profile-limits";
+import type { CvSuggestion } from "@/lib/domain/normalise-cv-suggestion";
+import { applyCvSuggestion } from "./apply-cv-suggestion";
+import CvUploadRow from "./CvUploadRow";
 import ExperienceList from "./ExperienceList";
 import { loadHomeTownOptions, type HomeTownOption } from "./home-town-options";
 import ProjectList from "./ProjectList";
@@ -223,9 +226,11 @@ function OtherSkillsSection() {
 export default function ProfileForm({
   initial,
   onReload,
+  cvImportEnabled = false,
 }: {
   initial: StoredProfile | null;
   onReload: () => void;
+  cvImportEnabled?: boolean;
 }) {
   const [version, setVersion] = useState(
     initial?.version ?? NO_PROFILE_VERSION,
@@ -253,6 +258,13 @@ export default function ProfileForm({
     }
     setProblems(mapped);
     setAttempt((count) => count + 1);
+  }
+
+  function fillFromCv(suggestion: CvSuggestion) {
+    setSavedMessage("");
+    form.reset(applyCvSuggestion(form.getValues(), suggestion), {
+      keepDefaultValues: true,
+    });
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -317,6 +329,7 @@ export default function ProfileForm({
           </Banner>
         )}
         <PageCard>
+          {cvImportEnabled ? <CvUploadRow onSuggestion={fillFromCv} /> : null}
           <LookingForSection homeTowns={homeTowns} />
           <ExperienceList />
           <ProjectList />

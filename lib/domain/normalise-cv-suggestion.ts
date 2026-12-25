@@ -113,7 +113,9 @@ function validMonth(value: string | null): string | null {
 
 function experienceMonths(experience: CvExtractionExperience) {
   const startMonth = validMonth(experience.startMonth);
-  const endMonth = experience.isCurrent ? null : validMonth(experience.endMonth);
+  const endMonth = experience.isCurrent
+    ? null
+    : validMonth(experience.endMonth);
   if (startMonth !== null && endMonth !== null && endMonth < startMonth) {
     return { startMonth, endMonth: null };
   }

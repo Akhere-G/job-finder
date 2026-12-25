@@ -65,9 +65,7 @@ describe("extractCvSuggestion", () => {
           skills: ["TypeScript"],
         },
       ],
-      projects: [
-        { name: "Bus tracker", description: null, skills: ["React"] },
-      ],
+      projects: [{ name: "Bus tracker", description: null, skills: ["React"] }],
     });
 
     const { suggestion } = await extractCvSuggestion(CV_TEXT, [], client);

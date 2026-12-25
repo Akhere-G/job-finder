@@ -28,7 +28,11 @@ function toEditorState(outcome: LoadOutcome, key: number): EditorState {
   return { kind: "unavailable" };
 }
 
-export default function ProfileEditor() {
+export default function ProfileEditor({
+  cvImportEnabled = false,
+}: {
+  cvImportEnabled?: boolean;
+}) {
   const [state, setState] = useState<EditorState>({ kind: "loading" });
 
   useEffect(() => {
@@ -99,6 +103,7 @@ export default function ProfileEditor() {
     <ProfileForm
       key={state.key}
       initial={state.profile}
+      cvImportEnabled={cvImportEnabled}
       onReload={() => void reload()}
     />
   );
