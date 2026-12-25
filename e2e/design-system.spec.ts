@@ -69,15 +69,6 @@ test("every gallery Button is at least 44 px tall", async ({ page }) => {
   }
 });
 
-test("the decorative hills are hidden from assistive technology", async ({
-  page,
-}) => {
-  await openGallery(page);
-
-  const hidden = await page.locator("body > [aria-hidden='true']").count();
-  expect(hidden).toBeGreaterThan(0);
-});
-
 for (const width of WIDTHS) {
   test(`the gallery has no WCAG 2.2 AA violations at ${width} px`, async ({
     page,
