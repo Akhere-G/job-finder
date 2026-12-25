@@ -9,6 +9,8 @@ import { JobRow } from "@/components/jobs/JobRow";
 import { Badge } from "@/components/ui/badge";
 import { Banner } from "@/components/ui/banner";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ReasonChips } from "@/components/ui/reason-chips";
+import { RowList } from "@/components/ui/row-list";
 import type { RunResult } from "@/lib/searches/run-results";
 import { topMatches } from "./match-count";
 
@@ -68,19 +70,15 @@ function ResultRow({ result }: { result: RunResult }) {
       title={result.title}
       href={`/jobs/${result.jobId}`}
       employerName={company.name}
-      location={result.location || "Location not stated"}
-      workMode={workModeLabels[result.workMode]}
-      salary={salaryLabel(result.salary)}
-      fitSummary={result.fitSummary}
-      reasons={result.reasons}
-      provenance={
-        <>
-          Last checked <JobTime value={result.lastCheckedAt.toISOString()} />
-        </>
-      }
+      facts={[
+        result.location || "Location not stated",
+        workModeLabels[result.workMode],
+        salaryLabel(result.salary),
+      ]}
+      reason={result.fitSummary}
       applyUrl={result.applyUrl}
-      badge={result.jobClosed ? <Badge tone="red">Role closed</Badge> : null}
-      saveControl={
+      badges={result.jobClosed ? <Badge tone="red">Role closed</Badge> : null}
+      trailing={
         <>
           <SaveToggle
             jobId={result.jobId}
@@ -96,7 +94,12 @@ function ResultRow({ result }: { result: RunResult }) {
           />
         </>
       }
-    />
+    >
+      <ReasonChips reasons={result.reasons} label="Why it fits" />
+      <p className="text-[0.8125rem] text-muted">
+        Last checked <JobTime value={result.lastCheckedAt.toISOString()} />
+      </p>
+    </JobRow>
   );
 }
 
@@ -134,11 +137,15 @@ export function RunResults({
         <NoticeBanner notice={{ tone: "info", text: PARTIAL_NOTICE }} />
       )}
       {results.length > 0 ? (
-        <ol aria-label="Ranked jobs" role="list">
+        <RowList
+          ordered
+          label="Ranked jobs"
+          className="border-y border-divider"
+        >
           {results.map((result) => (
             <ResultRow key={result.jobId} result={result} />
           ))}
-        </ol>
+        </RowList>
       ) : (
         <EmptyState
           headingLevel={3}

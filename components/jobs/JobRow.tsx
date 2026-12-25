@@ -1,64 +1,125 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { JobFacts } from "./JobFacts";
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import { ReasonChips } from "@/components/ui/reason-chips";
+import {
+  ActionsMenu,
+  type ActionsMenuItem,
+} from "@/components/ui/actions-menu";
 
 export type JobRowProps = {
   title: string;
   href: string;
   employerName: string;
-  location: string;
-  workMode: string;
-  salary: string;
-  fitSummary?: string;
-  reasons?: string[];
-  provenance: ReactNode;
+  facts: string[];
   applyUrl: string | null;
+  verdict?: ReactNode;
+  badges?: ReactNode;
+  reason?: ReactNode;
+  watchOut?: ReactNode;
+  children?: ReactNode;
+  trailing?: ReactNode;
+  menuItems?: ActionsMenuItem[];
   featured?: boolean;
-  badge?: ReactNode;
-  saveControl?: ReactNode;
-  onOpen?: () => void;
   headingId?: string;
-  note?: ReactNode;
+  onOpen?: () => void;
 };
 
-const ROW_CLASS = "grid gap-2.5 border-t border-divider px-4 py-4.5";
-const FEATURED_CLASS =
-  "rounded-lg border border-primary-soft bg-primary-wash [&+li]:border-t-0";
+const APPROVED_APPLY_PROTOCOL = "https:";
+
+const ROW_CLASS =
+  "grid min-w-0 gap-2.5 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-4 sm:px-5";
+const FEATURED_CLASS = "rounded-lg border border-primary-soft bg-primary-wash";
+
+function isApprovedApplyUrl(url: string | null): url is string {
+  if (!url) return false;
+  try {
+    return new URL(url).protocol === APPROVED_APPLY_PROTOCOL;
+  } catch {
+    return false;
+  }
+}
+
+function standardMenuItems({
+  href,
+  employerName,
+  applyUrl,
+  onOpen,
+}: Pick<
+  JobRowProps,
+  "href" | "employerName" | "applyUrl" | "onOpen"
+>): ActionsMenuItem[] {
+  const items: ActionsMenuItem[] = [
+    { kind: "link", label: "View job", href, onSelect: onOpen },
+  ];
+  if (isApprovedApplyUrl(applyUrl)) {
+    items.push({
+      kind: "link",
+      label: `Apply on ${employerName}`,
+      href: applyUrl,
+      external: true,
+    });
+  }
+  return items;
+}
+
+function FactsLine({
+  employerName,
+  facts,
+}: {
+  employerName: string;
+  facts: string[];
+}) {
+  return (
+    <p className="flex flex-wrap gap-x-1.5 text-sm text-muted">
+      <span className="font-semibold text-foreground">{employerName}</span>
+      {facts.map((fact) => (
+        <span key={fact}>
+          <span aria-hidden="true">· </span>
+          {fact}
+        </span>
+      ))}
+    </p>
+  );
+}
 
 export function JobRow({
   title,
   href,
   employerName,
-  location,
-  workMode,
-  salary,
-  fitSummary,
-  reasons = [],
-  provenance,
+  facts,
   applyUrl,
+  verdict,
+  badges,
+  reason,
+  watchOut,
+  children,
+  trailing,
+  menuItems = [],
   featured = false,
-  badge,
-  saveControl,
-  onOpen,
   headingId,
-  note,
+  onOpen,
 }: JobRowProps) {
+  const items = [
+    ...standardMenuItems({ href, employerName, applyUrl, onOpen }),
+    ...menuItems,
+  ];
+
   return (
-    <li className={cn(ROW_CLASS, featured && FEATURED_CLASS)}>
-      <div className="min-w-0">
+    <article
+      data-slot="job-row"
+      className={cn(ROW_CLASS, featured && FEATURED_CLASS)}
+    >
+      <div className="grid min-w-0 gap-1.5">
         {featured ? (
-          <p className="mb-0.5 text-xs font-extrabold tracking-[0.04em] text-[#5c4510] uppercase">
+          <p className="text-xs font-extrabold tracking-[0.04em] text-[#5c4510] uppercase">
             Best match
           </p>
         ) : null}
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h3
             id={headingId}
             tabIndex={headingId ? -1 : undefined}
-            className="text-row-title font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]"
+            className="text-[1.0625rem] leading-snug font-bold [overflow-wrap:anywhere]"
           >
             <Link
               href={href}
@@ -69,53 +130,26 @@ export function JobRow({
               {title}
             </Link>
           </h3>
-          {badge}
+          {verdict}
         </div>
-        <p className="mt-0.5 font-semibold">{employerName}</p>
-        <JobFacts location={location} workMode={workMode} salary={salary} />
-        {note ? <p className="mt-1 text-sm text-muted">{note}</p> : null}
-        {fitSummary ? (
-          <p className="mt-1.5 text-[0.9375rem]">{fitSummary}</p>
+        <FactsLine employerName={employerName} facts={facts} />
+        {badges ? <div className="flex flex-wrap gap-1.5">{badges}</div> : null}
+        {reason ? <p className="text-[0.90625rem]">{reason}</p> : null}
+        {watchOut ? (
+          <p className="text-[0.90625rem] text-error">
+            <span className="font-semibold">Watch out:</span> {watchOut}
+          </p>
         ) : null}
-        {reasons.length > 0 ? (
-          <ReasonChips
-            reasons={reasons}
-            label="Why it fits"
-            className="mt-1.5"
-          />
-        ) : null}
-        <p className="mt-1.5 text-[0.8125rem] text-muted">{provenance}</p>
+        {children}
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <Link
-          href={href}
-          prefetch={false}
-          onClick={onOpen}
-          className="inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-primary-border decoration-2 underline-offset-4"
-        >
-          View job
-          <span className="sr-only">
-            : {title} at {employerName}
-          </span>
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
-        {saveControl}
-        {applyUrl ? (
-          <a
-            href={applyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
-          >
-            Apply on the employer&apos;s site
-            <ExternalLink aria-hidden="true" className="size-3.5" />
-            <span className="sr-only">
-              {" "}
-              for {title} at {employerName} (opens in a new tab)
-            </span>
-          </a>
-        ) : null}
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        {trailing}
+        <ActionsMenu
+          label={`More actions for ${title} at ${employerName}`}
+          items={items}
+          className="ml-auto sm:ml-0"
+        />
       </div>
-    </li>
+    </article>
   );
 }

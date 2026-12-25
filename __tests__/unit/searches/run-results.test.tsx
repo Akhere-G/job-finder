@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunHistory } from "@/components/searches/RunHistory";
 import { RunResults } from "@/components/searches/RunResults";
@@ -60,11 +60,16 @@ describe("run results", () => {
     });
     expect(status instanceof HTMLSelectElement && status.value).toBe("applied");
     expect(
-      screen.getAllByRole("link", { name: /View job/ })[0].getAttribute("href"),
+      screen
+        .getAllByRole("link", { name: "Backend Engineer" })[0]
+        .getAttribute("href"),
     ).toBe(`/jobs/${JOB_ID}`);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^More actions for / })[0],
+    );
     expect(
       screen
-        .getAllByRole("link", { name: /Apply on the employer/ })[0]
+        .getByRole("menuitem", { name: /Apply on .*opens in a new tab/ })
         .getAttribute("href"),
     ).toBe("https://job-boards.greenhouse.io/acme/jobs/1");
     expect(

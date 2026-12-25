@@ -97,9 +97,12 @@ describe("saved jobs in the account", () => {
 
     expect(screen.getByText("London, UK")).toBeTruthy();
     expect(screen.getByText("£52,000–£65,000 per year")).toBeTruthy();
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^More actions for / })[0],
+    );
     expect(
       screen
-        .getByRole("link", { name: /Apply on the employer's site/ })
+        .getByRole("menuitem", { name: /Apply on .*opens in a new tab/ })
         .getAttribute("href"),
     ).toBe(`https://jobs.ashbyhq.com/acme/${JOB_ID}`);
   });
