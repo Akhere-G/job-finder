@@ -6,6 +6,7 @@ import type { BoardAdapters } from "@/lib/ats/job-api";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
 import { classifyLocation } from "@/lib/domain/classify-location";
 import { classifySeniority } from "@/lib/domain/classify-seniority";
+import { toJobLocationKeys } from "@/lib/domain/distance";
 import { isTechJobTitle } from "@/lib/domain/tech-job-title";
 import {
   buildJobEmbeddingText,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/embeddings/embedding-text";
 import { computeContentHash } from "./content-hash";
 import { deleteUnreferencedJobs } from "./delete-unreferenced-jobs";
+import { syncJobInsights, type JobDescription } from "./sync-job-insights";
 
 type Database = NodePgDatabase<typeof relations>;
 
@@ -167,6 +169,7 @@ function toJobRow(
     seniority: classifySeniority(job.title),
     locationScope: location.scope,
     locationPlaces: location.places,
+    jobLocationKeys: toJobLocationKeys(location, job.locationText ?? ""),
     firstSeenAt: now,
     lastSeenAt: now,
     closedAt: null,
@@ -193,7 +196,7 @@ async function upsertJobs(
   board: EmployerBoard,
   rows: (typeof jobs.$inferInsert)[],
   now: Date,
-): Promise<void> {
+): Promise<JobDescription[]> {
   const retiredBoard = tx
     .select({ id: employerBoards.id })
     .from(employerBoards)
@@ -206,9 +209,10 @@ async function upsertJobs(
       ),
     );
 
+  const upserted: JobDescription[] = [];
   for (let start = 0; start < rows.length; start += JOB_INSERT_BATCH_SIZE) {
     const batch = rows.slice(start, start + JOB_INSERT_BATCH_SIZE);
-    await tx
+    const stored = await tx
       .insert(jobs)
       .values(batch)
       .onConflictDoUpdate({
@@ -220,6 +224,7 @@ async function upsertJobs(
           locationText: sql`${excluded("location_text")}`,
           locationScope: sql`${excluded("location_scope")}`,
           locationPlaces: sql`${excluded("location_places")}`,
+          jobLocationKeys: sql`${excluded("job_location_keys")}`,
           workMode: sql`${excluded("work_mode")}`,
           salaryMin: sql`${excluded("salary_min")}`,
           salaryMax: sql`${excluded("salary_max")}`,
@@ -235,8 +240,11 @@ async function upsertJobs(
           closedAt: null,
           updatedAt: now,
         },
-      });
+      })
+      .returning({ jobId: jobs.id, description: jobs.description });
+    upserted.push(...stored);
   }
+  return upserted;
 }
 
 type ClosedJob = { id: string; title: string };
@@ -300,7 +308,8 @@ async function commitSnapshot(
 
     const { techJobs, filtered } = splitByTechTitle(snapshotJobs);
     const rows = techJobs.map((job) => toJobRow(job, board.id, now));
-    await upsertJobs(tx, board, rows, now);
+    const upserted = await upsertJobs(tx, board, rows, now);
+    await syncJobInsights(tx, upserted, now);
     const closed = await closeUnseenJobs(tx, board.id, now);
     const deleted = await deleteUnreferencedJobs(tx, nonTechIds(closed));
     return {
