@@ -5,6 +5,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { HomeTownOption } from "./home-town-options";
 import { toFormFieldErrors, type FormFieldError } from "./profile-field-errors";
 import {
+  homeTownLabel,
   toFormValues,
   toProfileRequest,
   type ProfileValues,
@@ -17,6 +18,13 @@ const CONFLICT_MESSAGE =
   "Your profile changed somewhere else. Reload to see the latest version before saving.";
 const SAVE_FAILED_MESSAGE =
   "We couldn’t save your profile. Your changes are kept here. Try again.";
+
+function savedHomeTownOption(profile: StoredProfile | null): HomeTownOption[] {
+  if (!profile?.homeTown) return [];
+  return [
+    { key: profile.homeTown.key, label: homeTownLabel(profile.homeTown) },
+  ];
+}
 
 export type ProfileSaveResult = "saved" | "rejected" | "failed";
 
@@ -33,6 +41,9 @@ export function useProfileSave({
     initial?.version ?? NO_PROFILE_VERSION,
   );
   const [summary] = useState(initial?.summary ?? null);
+  const [savedHomeTown, setSavedHomeTown] = useState(
+    savedHomeTownOption(initial),
+  );
   const [isBusy, setIsBusy] = useState(false);
   const [problems, setProblems] = useState<FormFieldError[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -69,13 +80,14 @@ export function useProfileSave({
       toProfileRequest(form.getValues(), {
         summary,
         expectedVersion: version,
-        lookupHomeTown: lookupIn(homeTowns),
+        lookupHomeTown: lookupIn([...savedHomeTown, ...homeTowns]),
       }),
     );
     isSaving.current = false;
     setIsBusy(false);
     if (outcome.kind === "saved") {
       setVersion(outcome.profile.version);
+      setSavedHomeTown(savedHomeTownOption(outcome.profile));
       form.reset(toFormValues(outcome.profile));
       return { result: "saved", problems: [] };
     }
