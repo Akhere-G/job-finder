@@ -1,4 +1,4 @@
-const { createServer } = process.getBuiltinModule("node:http");
+const { createServer } = process.getBuiltinModule("node:http2");
 const { isMainThread } = process.getBuiltinModule("node:worker_threads");
 
 const port = Number(process.env.E2E_BEDROCK_PORT);
@@ -39,7 +39,7 @@ if (isMainThread && port > 0) {
   const server = createServer((request, response) => {
     request.resume();
     request.on("end", () => {
-      response.setHeader("content-type", "application/json");
+      response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify(converseReply()));
     });
   });
