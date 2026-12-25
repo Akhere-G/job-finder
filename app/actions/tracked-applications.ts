@@ -5,16 +5,18 @@ import {
   listOwnedApplications,
 } from "@/lib/applications/application-queries";
 import { toListedApplicationResponse } from "@/lib/applications/application-response";
-import type { ApplicationStatus } from "@/lib/domain/application-transitions";
+import {
+  trackerQuery,
+  type TrackerFilter,
+} from "@/lib/applications/tracker-filter";
 
 export async function loadTrackedApplicationsPage(
   userId: string,
-  status: ApplicationStatus | undefined,
+  filter: TrackerFilter | undefined,
 ) {
   const [page, counts] = await Promise.all([
     listOwnedApplications(db, userId, {
-      tracked: true,
-      status,
+      ...trackerQuery(filter),
       limit: TRACKED_JOBS_PAGE_SIZE,
     }),
     countTrackedApplications(db, userId),

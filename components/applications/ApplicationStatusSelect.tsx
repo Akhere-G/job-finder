@@ -10,19 +10,33 @@ import {
   APPLICATION_STATUSES,
   type ApplicationStatus,
 } from "@/lib/domain/application-transitions";
-import { APPLICATION_STATUS_LABELS } from "./application-labels";
+import {
+  APPLICATION_STATUS_LABELS,
+  NOT_TRACKED_LABEL,
+} from "./application-labels";
 import { saveApplicationChange } from "./application-requests";
 
 type ApplicationStatusSelectProps = {
   jobId: string;
   title: string;
   employerName: string;
-  status: ApplicationStatus;
-  onStatusChange?: (status: ApplicationStatus) => void;
+  status: ApplicationStatus | null;
+  onStatusChange?: (status: ApplicationStatus | null) => void;
 };
 
-function toStatus(value: string): ApplicationStatus | undefined {
+type TrackedStatus = ApplicationStatus | null;
+
+const NOT_TRACKED_VALUE = "";
+
+function toStatus(value: string): TrackedStatus | undefined {
+  if (value === NOT_TRACKED_VALUE) return null;
   return APPLICATION_STATUSES.find((status) => status === value);
+}
+
+function statusLabel(status: TrackedStatus): string {
+  return status === null
+    ? NOT_TRACKED_LABEL
+    : APPLICATION_STATUS_LABELS[status];
 }
 
 export function ApplicationStatusSelect({
@@ -35,31 +49,31 @@ export function ApplicationStatusSelect({
   const selectId = useId();
   const [status, setStatus] = useState(initialStatus);
   const [message, setMessage] = useState("");
-  const [undoStatus, setUndoStatus] = useState<ApplicationStatus | null>(null);
+  const [undo, setUndo] = useState<{ status: TrackedStatus } | null>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
 
   async function change(event: ChangeEvent<HTMLSelectElement>) {
     const next = toStatus(event.target.value);
-    if (!next || next === status) return;
+    if (next === undefined || next === status) return;
 
     const previous = status;
     setStatus(next);
     setMessage("");
-    setUndoStatus(null);
+    setUndo(null);
     const saved = await saveApplicationChange(jobId, { status: next });
     if (saved) {
       onStatusChange?.(next);
-      setUndoStatus(previous);
-      setMessage(`Status updated to ${APPLICATION_STATUS_LABELS[next]}.`);
+      setUndo({ status: previous });
+      setMessage(`Status updated to ${statusLabel(next)}.`);
       return;
     }
     setStatus(previous);
     setMessage(`Couldn’t update the status for ${title}. Try again.`);
   }
 
-  async function undo() {
-    if (!undoStatus) return;
-    const restored = undoStatus;
+  async function undoChange() {
+    if (!undo) return;
+    const restored = undo.status;
     const saved = await saveApplicationChange(jobId, { status: restored });
     if (!saved) {
       setMessage(`Couldn’t restore the status for ${title}. Try again.`);
@@ -67,8 +81,8 @@ export function ApplicationStatusSelect({
     }
     setStatus(restored);
     onStatusChange?.(restored);
-    setUndoStatus(null);
-    setMessage(`Status restored to ${APPLICATION_STATUS_LABELS[restored]}.`);
+    setUndo(null);
+    setMessage(`Status restored to ${statusLabel(restored)}.`);
     selectRef.current?.focus();
   }
 
@@ -81,9 +95,12 @@ export function ApplicationStatusSelect({
         ref={selectRef}
         id={selectId}
         aria-label={`Application status for ${title} at ${employerName}`}
-        value={status}
+        value={status ?? NOT_TRACKED_VALUE}
         onChange={change}
       >
+        <NativeSelectOption value={NOT_TRACKED_VALUE}>
+          {NOT_TRACKED_LABEL}
+        </NativeSelectOption>
         {APPLICATION_STATUSES.map((value) => (
           <NativeSelectOption key={value} value={value}>
             {APPLICATION_STATUS_LABELS[value]}
@@ -93,13 +110,13 @@ export function ApplicationStatusSelect({
       <p role="status" className="text-sm text-muted [overflow-wrap:anywhere]">
         {message}
       </p>
-      {undoStatus && (
+      {undo && (
         <Button
           type="button"
           variant="ghost"
           className="underline underline-offset-4"
           aria-label={`Undo status change for ${title} at ${employerName}`}
-          onClick={undo}
+          onClick={undoChange}
         >
           Undo
         </Button>

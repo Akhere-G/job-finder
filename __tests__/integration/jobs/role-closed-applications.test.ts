@@ -89,7 +89,7 @@ describe("a role closing and reopening", () => {
       userId: user.id,
       jobId: job.id,
       status: "applied",
-      reviewState: "saved",
+      reviewState: "opened",
       appliedAt: APPLIED_AT,
       statusChangedAt: APPLIED_AT,
       createdAt: APPLIED_AT,

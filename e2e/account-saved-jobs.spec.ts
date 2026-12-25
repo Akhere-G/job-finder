@@ -100,7 +100,7 @@ test("a signed-in person records an application status that is kept after reload
   const status = page.getByRole("combobox", {
     name: `Application status for ${bestTitle} at ${employerName}`,
   });
-  await expect(status).toHaveValue("not_applied");
+  await expect(status).toHaveValue("");
   await status.selectOption("applied");
   await expect(page.getByText("Status updated to Applied.")).toBeVisible();
 

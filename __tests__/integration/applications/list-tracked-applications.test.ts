@@ -48,7 +48,7 @@ describe("GET /api/applications?tracked=true", () => {
   async function seedMixedRecords(userId: string) {
     const [saved, applied, dismissedOnly, openedOnly, dismissedApplied, both] =
       jobIds;
-    await insertApplication(userId, saved, { reviewState: "saved" });
+    await insertApplication(userId, saved, { status: "saved" });
     await insertApplication(userId, applied, { status: "applied" });
     await insertApplication(userId, dismissedOnly, {
       reviewState: "dismissed",
@@ -59,8 +59,7 @@ describe("GET /api/applications?tracked=true", () => {
       reviewState: "dismissed",
     });
     await insertApplication(userId, both, {
-      status: "company_rejected",
-      reviewState: "saved",
+      status: "rejected",
     });
     return {
       saved,
@@ -72,7 +71,7 @@ describe("GET /api/applications?tracked=true", () => {
     };
   }
 
-  it("lists saved records and records with a status, and leaves out dismissed-only and opened-only ones", async () => {
+  it("lists records with a status, and leaves out dismissed-only and opened-only ones", async () => {
     const ids = await seedMixedRecords(kit.users.userA.id);
 
     expect(await listedJobIds("?tracked=true")).toEqual(
@@ -92,7 +91,7 @@ describe("GET /api/applications?tracked=true", () => {
     expect(await listedJobIds("?tracked=true&status=applied")).toEqual(
       [ids.applied, ids.dismissedApplied].sort(),
     );
-    expect(await listedJobIds("?tracked=true&status=not_applied")).toEqual([
+    expect(await listedJobIds("?tracked=true&status=saved")).toEqual([
       ids.saved,
     ]);
   });
@@ -125,10 +124,10 @@ describe("GET /api/applications?tracked=true", () => {
 
   it("never lists another user's records", async () => {
     await insertApplication(kit.users.userB.id, jobIds[0], {
-      reviewState: "saved",
+      status: "saved",
     });
     await insertApplication(kit.users.userA.id, jobIds[1], {
-      reviewState: "saved",
+      status: "saved",
     });
 
     expect(await listedJobIds("?tracked=true")).toEqual([jobIds[1]]);

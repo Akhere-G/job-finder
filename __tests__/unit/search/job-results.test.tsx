@@ -217,7 +217,7 @@ describe("job results", () => {
   it("shows a signed-in user their saved state and application status for each result", async () => {
     respond([job]);
     vi.mocked(loadApplicationStatesAction).mockResolvedValue({
-      [job.jobId]: { status: "applied", reviewState: "saved" },
+      [job.jobId]: { status: "applied", reviewState: "opened" },
     });
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));

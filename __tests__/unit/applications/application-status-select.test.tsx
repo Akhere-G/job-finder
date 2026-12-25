@@ -29,7 +29,7 @@ function select() {
   return element;
 }
 
-function renderSelect(status: "not_applied" | "applied" = "not_applied") {
+function renderSelect(status: "applied" | null = null) {
   render(
     <ApplicationStatusSelect
       jobId={JOB_ID}
@@ -47,17 +47,20 @@ afterEach(() => {
 });
 
 describe("application status select", () => {
-  it("offers the four statuses with their labels and shows the current one", () => {
+  it("offers not tracked and the six statuses and shows the current one", () => {
     renderSelect("applied");
 
     const labels = screen
       .getAllByRole("option")
       .map((option) => option.textContent);
     expect(labels).toEqual([
-      "Not applied",
+      "Not tracked",
+      "Saved",
       "Applied",
-      "Withdrawn",
-      "Rejected by employer",
+      "Interviewing",
+      "Withdrew",
+      "Rejected",
+      "Hired",
     ]);
     expect(select().value).toBe("applied");
   });
@@ -66,13 +69,25 @@ describe("application status select", () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     renderSelect();
 
-    fireEvent.change(select(), { target: { value: "company_rejected" } });
+    fireEvent.change(select(), { target: { value: "interviewing" } });
 
-    expect(select().value).toBe("company_rejected");
+    expect(select().value).toBe("interviewing");
     expect(requestedPaths()).toEqual([`/api/applications/${JOB_ID}`]);
-    expect(sentBodies()).toEqual([{ status: "company_rejected" }]);
+    expect(sentBodies()).toEqual([{ status: "interviewing" }]);
     expect(
-      await screen.findByText("Status updated to Rejected by employer."),
+      await screen.findByText("Status updated to Interviewing."),
+    ).toBeTruthy();
+  });
+
+  it("clears the status when not tracked is chosen", async () => {
+    fetchMock.mockImplementation(async () => applicationSaved());
+    renderSelect("applied");
+
+    fireEvent.change(select(), { target: { value: "" } });
+
+    expect(sentBodies()).toEqual([{ status: null }]);
+    expect(
+      await screen.findByText("Status updated to Not tracked."),
     ).toBeTruthy();
   });
 
@@ -80,7 +95,7 @@ describe("application status select", () => {
     fetchMock.mockResolvedValue(apiFailure());
     renderSelect("applied");
 
-    fireEvent.change(select(), { target: { value: "user_withdrew" } });
+    fireEvent.change(select(), { target: { value: "withdrew" } });
 
     await waitFor(() => expect(select().value).toBe("applied"));
     expect(screen.getByRole("status").textContent).toMatch(
@@ -94,7 +109,7 @@ describe("application status select", () => {
 
     fireEvent.change(select(), { target: { value: "applied" } });
 
-    await waitFor(() => expect(select().value).toBe("not_applied"));
+    await waitFor(() => expect(select().value).toBe(""));
     expect(screen.getByRole("status").textContent).toMatch(
       /couldn.t update the status/i,
     );

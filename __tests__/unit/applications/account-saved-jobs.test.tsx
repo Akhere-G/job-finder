@@ -27,8 +27,8 @@ const THIRD_JOB_ID = "10000000-0000-4000-8000-000000000004";
 function savedItem(jobId: string, title: string, jobClosed = false) {
   return {
     jobId,
-    status: "not_applied",
-    reviewState: "saved",
+    status: "saved",
+    reviewState: "opened",
     appliedAt: null,
     statusChangedAt: "2026-12-20T10:00:00.000Z",
     createdAt: "2026-12-20T10:00:00.000Z",
@@ -136,7 +136,7 @@ describe("saved jobs in the account", () => {
 
     expect(screen.queryByRole("link", { name: TITLE })).toBeNull();
     expect(requestedPaths()).toEqual([`/api/applications/${JOB_ID}`]);
-    expect(sentBodies()).toEqual([{ reviewState: "opened" }]);
+    expect(sentBodies()).toEqual([{ status: null }]);
     expect(await screen.findByText(`${TITLE} removed.`)).toBeTruthy();
 
     fireEvent.click(
@@ -146,10 +146,7 @@ describe("saved jobs in the account", () => {
     );
 
     expect(await screen.findByRole("link", { name: TITLE })).toBeTruthy();
-    expect(sentBodies()).toEqual([
-      { reviewState: "opened" },
-      { reviewState: "saved" },
-    ]);
+    expect(sentBodies()).toEqual([{ status: null }, { status: "saved" }]);
     const titles = screen.getAllByRole("link").map((link) => link.textContent);
     expect(titles.indexOf(TITLE)).toBeLessThan(
       titles.indexOf("Platform Engineer"),
@@ -190,7 +187,7 @@ describe("saved jobs in the account", () => {
     ).toBeTruthy();
     const url = new URL(requestedPaths()[0], "http://localhost");
     expect(url.pathname).toBe("/api/applications");
-    expect(url.searchParams.get("reviewState")).toBe("saved");
+    expect(url.searchParams.get("status")).toBe("saved");
     expect(url.searchParams.get("cursor")).toBe("next-cursor");
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Show more" })).toBeNull(),

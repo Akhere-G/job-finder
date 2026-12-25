@@ -5,16 +5,23 @@ import {
   applyApplicationChange,
   type ApplicationState,
   type ApplicationStatus,
-  type ReviewState,
 } from "@/lib/domain/application-transitions";
 
 const NOW = new Date("2026-12-22T09:00:00.000Z");
 const EARLIER = new Date("2026-12-01T09:00:00.000Z");
 const ORIGINAL_APPLIED_AT = new Date("2026-12-10T09:00:00.000Z");
 
+const APPLIED_OR_LATER = [
+  "applied",
+  "interviewing",
+  "withdrew",
+  "rejected",
+  "hired",
+] as const;
+
 function stateWith(overrides: Partial<ApplicationState>): ApplicationState {
   return {
-    status: "not_applied",
+    status: null,
     reviewState: "opened",
     appliedAt: null,
     statusChangedAt: EARLIER,
@@ -22,20 +29,11 @@ function stateWith(overrides: Partial<ApplicationState>): ApplicationState {
   };
 }
 
-function statusPairs(): [ApplicationStatus, ApplicationStatus][] {
-  const pairs: [ApplicationStatus, ApplicationStatus][] = [];
-  for (const from of APPLICATION_STATUSES) {
-    for (const to of APPLICATION_STATUSES) {
-      pairs.push([from, to]);
-    }
-  }
-  return pairs;
-}
-
-function reviewStatePairs(): [ReviewState, ReviewState][] {
-  const pairs: [ReviewState, ReviewState][] = [];
-  for (const from of REVIEW_STATES) {
-    for (const to of REVIEW_STATES) {
+function statusPairs(): [ApplicationStatus | null, ApplicationStatus | null][] {
+  const values = [null, ...APPLICATION_STATUSES];
+  const pairs: [ApplicationStatus | null, ApplicationStatus | null][] = [];
+  for (const from of values) {
+    for (const to of values) {
       pairs.push([from, to]);
     }
   }
@@ -45,83 +43,55 @@ function reviewStatePairs(): [ReviewState, ReviewState][] {
 describe("application vocabulary", () => {
   it("lists the application statuses and review states", () => {
     expect(APPLICATION_STATUSES).toEqual([
-      "not_applied",
+      "saved",
       "applied",
-      "user_withdrew",
-      "company_rejected",
+      "interviewing",
+      "withdrew",
+      "rejected",
+      "hired",
     ]);
-    expect(REVIEW_STATES).toEqual(["opened", "saved", "dismissed"]);
+    expect(REVIEW_STATES).toEqual(["opened", "dismissed"]);
   });
 });
 
 describe("applyApplicationChange for a new record", () => {
-  it("defaults to not applied and opened with no applied date", () => {
+  it("starts untracked and opened with no applied date", () => {
     expect(applyApplicationChange(null, {}, NOW)).toEqual({
-      status: "not_applied",
+      status: null,
       reviewState: "opened",
       appliedAt: null,
       statusChangedAt: NOW,
     });
   });
 
-  it("keeps the defaults for the other field when only the review state is given", () => {
-    expect(applyApplicationChange(null, { reviewState: "saved" }, NOW)).toEqual(
-      {
-        status: "not_applied",
-        reviewState: "saved",
-        appliedAt: null,
-        statusChangedAt: NOW,
-      },
-    );
-  });
-
-  it("sets the applied date when the first status is applied", () => {
-    expect(applyApplicationChange(null, { status: "applied" }, NOW)).toEqual({
-      status: "applied",
+  it("saves a job without an applied date", () => {
+    expect(applyApplicationChange(null, { status: "saved" }, NOW)).toEqual({
+      status: "saved",
       reviewState: "opened",
-      appliedAt: NOW,
+      appliedAt: null,
       statusChangedAt: NOW,
     });
   });
 
-  it.each(["user_withdrew", "company_rejected"] as const)(
-    "starts with the %s status without an applied date",
+  it.each(APPLIED_OR_LATER)(
+    "sets the applied date when the first status is %s",
     (status) => {
       expect(applyApplicationChange(null, { status }, NOW)).toMatchObject({
         status,
-        appliedAt: null,
-        statusChangedAt: NOW,
+        appliedAt: NOW,
       });
     },
   );
-
-  it("applies a status and a review state given together", () => {
-    expect(
-      applyApplicationChange(
-        null,
-        { status: "applied", reviewState: "saved" },
-        NOW,
-      ),
-    ).toEqual({
-      status: "applied",
-      reviewState: "saved",
-      appliedAt: NOW,
-      statusChangedAt: NOW,
-    });
-  });
 });
 
 describe("applyApplicationChange status", () => {
   describe.each(statusPairs())("from %s to %s", (from, to) => {
-    const current = stateWith({
-      status: from,
-      appliedAt: from === "applied" ? ORIGINAL_APPLIED_AT : null,
-    });
+    const current = stateWith({ status: from, reviewState: "dismissed" });
 
-    it("sets the new status", () => {
-      expect(applyApplicationChange(current, { status: to }, NOW).status).toBe(
-        to,
-      );
+    it("sets the new status and keeps the review state", () => {
+      const next = applyApplicationChange(current, { status: to }, NOW);
+
+      expect(next).toMatchObject({ status: to, reviewState: "dismissed" });
     });
 
     it("moves the status change time only when the status differs", () => {
@@ -129,165 +99,71 @@ describe("applyApplicationChange status", () => {
 
       expect(next.statusChangedAt).toEqual(from === to ? EARLIER : NOW);
     });
+  });
 
-    it("leaves the review state alone", () => {
+  it.each(APPLIED_OR_LATER)(
+    "keeps the first applied date when the status moves to %s",
+    (to) => {
       const next = applyApplicationChange(
-        { ...current, reviewState: "saved" },
+        stateWith({ status: "applied", appliedAt: ORIGINAL_APPLIED_AT }),
+        { status: to === "applied" ? "interviewing" : to },
+        NOW,
+      );
+
+      expect(next.appliedAt).toEqual(ORIGINAL_APPLIED_AT);
+    },
+  );
+
+  it.each([null, "saved"] as const)(
+    "keeps the applied date when the status is corrected back to %s",
+    (to) => {
+      const next = applyApplicationChange(
+        stateWith({ status: "applied", appliedAt: ORIGINAL_APPLIED_AT }),
         { status: to },
         NOW,
       );
 
-      expect(next.reviewState).toBe("saved");
-    });
-  });
-
-  describe("applied date", () => {
-    it.each(["not_applied", "user_withdrew", "company_rejected"] as const)(
-      "is set to now when the status changes from %s to applied",
-      (from) => {
-        const next = applyApplicationChange(
-          stateWith({ status: from }),
-          { status: "applied" },
-          NOW,
-        );
-
-        expect(next.appliedAt).toEqual(NOW);
-      },
-    );
-
-    it("is set again when an applied record that was withdrawn is applied once more", () => {
-      const withdrawn = stateWith({
-        status: "user_withdrew",
-        appliedAt: ORIGINAL_APPLIED_AT,
-      });
-
-      const next = applyApplicationChange(
-        withdrawn,
-        { status: "applied" },
-        NOW,
-      );
-
-      expect(next.appliedAt).toEqual(NOW);
-    });
-
-    it("is kept when the status is applied again", () => {
-      const applied = stateWith({
-        status: "applied",
-        appliedAt: ORIGINAL_APPLIED_AT,
-      });
-
-      const next = applyApplicationChange(applied, { status: "applied" }, NOW);
-
       expect(next.appliedAt).toEqual(ORIGINAL_APPLIED_AT);
-    });
+    },
+  );
 
-    it.each(["not_applied", "user_withdrew", "company_rejected"] as const)(
-      "is kept when an applied record moves to %s",
-      (to) => {
-        const applied = stateWith({
-          status: "applied",
-          appliedAt: ORIGINAL_APPLIED_AT,
-        });
+  it("leaves the status alone when the change gives none", () => {
+    const current = stateWith({ status: "interviewing" });
 
-        const next = applyApplicationChange(applied, { status: to }, NOW);
-
-        expect(next.appliedAt).toEqual(ORIGINAL_APPLIED_AT);
-      },
-    );
-
-    it.each(
-      statusPairs().filter(
-        ([, to]) => to !== "applied" && to !== "not_applied",
-      ),
-    )(
-      "stays empty for a record that never applied when moving from %s to %s",
-      (from, to) => {
-        const next = applyApplicationChange(
-          stateWith({ status: from }),
-          { status: to },
-          NOW,
-        );
-
-        expect(next.appliedAt).toBeNull();
-      },
-    );
+    expect(
+      applyApplicationChange(current, { reviewState: "dismissed" }, NOW),
+    ).toMatchObject({ status: "interviewing", statusChangedAt: EARLIER });
   });
 });
 
 describe("applyApplicationChange review state", () => {
-  describe.each(reviewStatePairs())("from %s to %s", (from, to) => {
+  it.each([
+    ["opened", "dismissed"],
+    ["dismissed", "opened"],
+  ] as const)("moves from %s to %s without touching the status", (from, to) => {
     const current = stateWith({
       reviewState: from,
       status: "applied",
       appliedAt: ORIGINAL_APPLIED_AT,
     });
 
-    it("sets the new review state", () => {
-      const next = applyApplicationChange(current, { reviewState: to }, NOW);
-
-      expect(next.reviewState).toBe(to);
-    });
-
-    it("leaves the status, applied date and status change time alone", () => {
-      const next = applyApplicationChange(current, { reviewState: to }, NOW);
-
-      expect(next).toMatchObject({
-        status: "applied",
-        appliedAt: ORIGINAL_APPLIED_AT,
-        statusChangedAt: EARLIER,
-      });
+    expect(applyApplicationChange(current, { reviewState: to }, NOW)).toEqual({
+      ...current,
+      reviewState: to,
     });
   });
 
-  it.each(["saved", "dismissed"] as const)(
-    "undoes %s back to opened",
-    (reviewState) => {
-      const next = applyApplicationChange(
-        stateWith({ reviewState }),
-        { reviewState: "opened" },
-        NOW,
-      );
-
-      expect(next.reviewState).toBe("opened");
-    },
-  );
-});
-
-describe("applyApplicationChange", () => {
   it("returns the same values when the change is empty", () => {
-    const current = stateWith({
-      status: "applied",
-      reviewState: "saved",
-      appliedAt: ORIGINAL_APPLIED_AT,
-    });
+    const current = stateWith({ status: "hired", appliedAt: EARLIER });
 
     expect(applyApplicationChange(current, {}, NOW)).toEqual(current);
-  });
-
-  it("changes a status and a review state given together", () => {
-    const next = applyApplicationChange(
-      stateWith({ reviewState: "saved" }),
-      { status: "applied", reviewState: "dismissed" },
-      NOW,
-    );
-
-    expect(next).toEqual({
-      status: "applied",
-      reviewState: "dismissed",
-      appliedAt: NOW,
-      statusChangedAt: NOW,
-    });
   });
 
   it("does not modify the record it was given", () => {
     const current = stateWith({});
     const snapshot = { ...current };
 
-    applyApplicationChange(
-      current,
-      { status: "applied", reviewState: "saved" },
-      NOW,
-    );
+    applyApplicationChange(current, { status: "applied" }, NOW);
 
     expect(current).toEqual(snapshot);
   });

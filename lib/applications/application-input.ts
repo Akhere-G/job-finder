@@ -8,7 +8,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 
 export const applicationChangeSchema = z.strictObject({
-  status: z.enum(APPLICATION_STATUSES).optional(),
+  status: z.enum(APPLICATION_STATUSES).nullable().optional(),
   reviewState: z.enum(REVIEW_STATES).optional(),
 });
 

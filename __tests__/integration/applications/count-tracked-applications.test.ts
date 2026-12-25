@@ -33,17 +33,16 @@ describe("tracked application counts", () => {
       opened,
       dismissed,
     ] = jobIds;
-    await insertApplication(userId, saved, { reviewState: "saved" });
+    await insertApplication(userId, saved, { status: "saved" });
     await insertApplication(userId, applied, { status: "applied" });
     await insertApplication(userId, dismissedApplied, {
       status: "applied",
       reviewState: "dismissed",
     });
     await insertApplication(userId, rejected, {
-      status: "company_rejected",
-      reviewState: "saved",
+      status: "rejected",
     });
-    await insertApplication(userId, withdrew, { status: "user_withdrew" });
+    await insertApplication(userId, withdrew, { status: "withdrew" });
     await insertApplication(userId, opened, { reviewState: "opened" });
     await insertApplication(userId, dismissed, { reviewState: "dismissed" });
     await insertApplication(kit.users.userB.id, saved, {
@@ -52,10 +51,13 @@ describe("tracked application counts", () => {
 
     await expect(countTrackedApplications(testDb, userId)).resolves.toEqual({
       all: 5,
-      not_applied: 1,
+      saved: 1,
       applied: 2,
-      user_withdrew: 1,
-      company_rejected: 1,
+      interviewing: 0,
+      withdrew: 1,
+      rejected: 1,
+      hired: 0,
+      dismissed: 2,
     });
   });
 });

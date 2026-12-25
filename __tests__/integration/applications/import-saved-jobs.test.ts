@@ -74,7 +74,7 @@ describe("POST /api/imports/saved-jobs", () => {
     return success(await importJobs(body, options), 200, importSchema);
   }
 
-  it("creates a saved, not-applied application for each known job and reports the counts", async () => {
+  it("creates an application with the saved status for each known job and reports the counts", async () => {
     const result = await imported({ jobIds: [jobIds[0], jobIds[1]] });
 
     expect(result).toEqual({ imported: 2, alreadySaved: 0, ignored: 0 });
@@ -84,8 +84,8 @@ describe("POST /api/imports/saved-jobs", () => {
     );
     for (const record of records) {
       expect(record).toMatchObject({
-        status: "not_applied",
-        reviewState: "saved",
+        status: "saved",
+        reviewState: "opened",
         appliedAt: null,
       });
     }
@@ -129,7 +129,7 @@ describe("POST /api/imports/saved-jobs", () => {
       updatedAt: earlier,
     });
     expect(await findApplication(kit.users.userA.id, jobIds[1])).toMatchObject({
-      status: "not_applied",
+      status: null,
       reviewState: "opened",
     });
   });

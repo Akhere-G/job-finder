@@ -6,10 +6,13 @@ import {
 
 const counts: TrackedApplicationCounts = {
   all: 4,
-  not_applied: 1,
+  saved: 1,
   applied: 2,
-  user_withdrew: 0,
-  company_rejected: 1,
+  interviewing: 0,
+  withdrew: 0,
+  rejected: 1,
+  hired: 0,
+  dismissed: 1,
 };
 
 describe("updateTrackedCounts", () => {
@@ -18,28 +21,38 @@ describe("updateTrackedCounts", () => {
       updateTrackedCounts(
         counts,
         { status: "applied", reviewState: "opened" },
-        { status: "company_rejected", reviewState: "opened" },
+        { status: "interviewing", reviewState: "opened" },
       ),
-    ).toEqual({ ...counts, applied: 1, company_rejected: 2 });
+    ).toEqual({ ...counts, applied: 1, interviewing: 1 });
   });
 
-  it("counts a record once it becomes tracked", () => {
+  it("counts a record once it has a status", () => {
     expect(
       updateTrackedCounts(
         counts,
-        { status: "not_applied", reviewState: "opened" },
-        { status: "applied", reviewState: "opened" },
+        { status: null, reviewState: "opened" },
+        { status: "saved", reviewState: "opened" },
       ),
-    ).toEqual({ ...counts, all: 5, applied: 3 });
+    ).toEqual({ ...counts, all: 5, saved: 2 });
   });
 
-  it("stops counting a record that is no longer tracked", () => {
+  it("stops counting a record whose status is cleared", () => {
     expect(
       updateTrackedCounts(
         counts,
-        { status: "applied", reviewState: "dismissed" },
-        { status: "not_applied", reviewState: "dismissed" },
+        { status: "saved", reviewState: "opened" },
+        { status: null, reviewState: "opened" },
       ),
-    ).toEqual({ ...counts, all: 3, applied: 1 });
+    ).toEqual({ ...counts, all: 3, saved: 0 });
+  });
+
+  it("counts a record marked not for me", () => {
+    expect(
+      updateTrackedCounts(
+        counts,
+        { status: null, reviewState: "opened" },
+        { status: null, reviewState: "dismissed" },
+      ),
+    ).toEqual({ ...counts, dismissed: 2 });
   });
 });

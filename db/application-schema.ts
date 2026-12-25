@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, isNotNull } from "drizzle-orm";
 import { index, pgTable, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
@@ -15,7 +15,7 @@ export const applications = pgTable(
     jobId: uuid("job_id")
       .notNull()
       .references(() => jobs.id, { onDelete: "restrict" }),
-    status: applicationStatusEnum("status").notNull().default("not_applied"),
+    status: applicationStatusEnum("status"),
     reviewState: reviewStateEnum("review_state").notNull().default("opened"),
     appliedAt: timestamp("applied_at", { withTimezone: true }),
     statusChangedAt: timestamp("status_changed_at", {
@@ -25,7 +25,9 @@ export const applications = pgTable(
   },
   (table) => [
     unique("applications_user_id_job_id_unique").on(table.userId, table.jobId),
-    index("applications_user_id_status_idx").on(table.userId, table.status),
+    index("applications_user_id_status_idx")
+      .on(table.userId, table.status)
+      .where(isNotNull(table.status)),
     index("applications_user_id_review_state_updated_at_idx").on(
       table.userId,
       table.reviewState,

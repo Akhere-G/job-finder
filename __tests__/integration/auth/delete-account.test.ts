@@ -79,7 +79,7 @@ describe("deleting an account", () => {
       userId,
       jobId,
       status: "applied",
-      reviewState: "saved",
+      reviewState: "opened",
       statusChangedAt: NOW,
       createdAt: NOW,
       updatedAt: NOW,

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { loadTrackedApplicationsPage } from "@/app/actions/tracked-applications";
 import { ApplicationTracker } from "@/components/applications/ApplicationTracker";
 import SignedInPage from "@/components/SignedInPage";
-import { parseTrackerStatus } from "@/lib/applications/tracker-filter";
+import { parseTrackerFilter } from "@/lib/applications/tracker-filter";
 
 export const metadata: Metadata = {
   title: "Applications",
@@ -19,12 +19,12 @@ export default function ApplicationsPage({
       lede="A private record of what you’ve done. Statuses are yours to set."
     >
       {async (user) => {
-        const status = parseTrackerStatus((await searchParams).status);
+        const filter = parseTrackerFilter((await searchParams).status);
         return (
           <ApplicationTracker
-            key={status ?? "all"}
-            initial={await loadTrackedApplicationsPage(user.id, status)}
-            status={status}
+            key={filter ?? "all"}
+            initial={await loadTrackedApplicationsPage(user.id, filter)}
+            filter={filter}
           />
         );
       }}

@@ -99,12 +99,7 @@ describe("beta metrics", () => {
       await createJob(board.id, { externalId: "m3" }),
       await createJob(board.id, { externalId: "m4" }),
     ];
-    const statuses = [
-      "applied",
-      "applied",
-      "user_withdrew",
-      "not_applied",
-    ] as const;
+    const statuses = ["applied", "applied", "withdrew", null] as const;
     for (const [index, job] of jobs.entries()) {
       await testDb.insert(applications).values({
         userId: index % 2 === 0 ? first : second,
@@ -158,10 +153,12 @@ describe("beta metrics", () => {
     const metrics = await collectBetaMetrics(testDb, NOW);
 
     expect(metrics.applicationsByStatus).toEqual({
-      not_applied: 1,
+      saved: 0,
       applied: 2,
-      user_withdrew: 1,
-      company_rejected: 0,
+      interviewing: 0,
+      withdrew: 1,
+      rejected: 0,
+      hired: 0,
     });
   });
 
@@ -174,10 +171,12 @@ describe("beta metrics", () => {
       activeOnTwoDaysWithinSevenDaysOfSignUp: 0,
       runsPerWeek: [],
       applicationsByStatus: {
-        not_applied: 0,
+        saved: 0,
         applied: 0,
-        user_withdrew: 0,
-        company_rejected: 0,
+        interviewing: 0,
+        withdrew: 0,
+        rejected: 0,
+        hired: 0,
       },
     });
   });

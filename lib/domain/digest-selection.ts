@@ -1,3 +1,7 @@
+import {
+  isAppliedOrLater,
+  type ApplicationSummary,
+} from "./application-transitions";
 import { londonDate } from "./london-date";
 
 export const DIGEST_BOARD_FRESHNESS_HOURS = 48;
@@ -13,10 +17,7 @@ export type DigestIneligibleReason =
   | "email_not_verified"
   | "digest_date_passed";
 
-export type DigestApplication = {
-  status: "not_applied" | "applied" | "user_withdrew" | "company_rejected";
-  reviewState: "opened" | "saved" | "dismissed";
-};
+export type DigestApplication = ApplicationSummary;
 
 export type DigestMatch = {
   jobId: string;
@@ -75,7 +76,7 @@ function isReviewedAway(application: DigestApplication | null): boolean {
   if (!application) return false;
   return (
     application.reviewState === "dismissed" ||
-    application.status !== "not_applied"
+    isAppliedOrLater(application.status)
   );
 }
 

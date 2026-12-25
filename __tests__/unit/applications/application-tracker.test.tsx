@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationTracker } from "@/components/applications/ApplicationTracker";
 import type { SavedApplication } from "@/components/applications/application-requests";
-import type { ApplicationStatus } from "@/lib/domain/application-transitions";
+import type { TrackerFilter } from "@/lib/applications/tracker-filter";
 import type { TrackedApplicationCounts } from "@/lib/domain/tracked-application-counts";
 import {
   COMPANY_ID,
@@ -29,10 +29,13 @@ const THIRD_JOB_ID = "10000000-0000-4000-8000-000000000004";
 const SECOND_TITLE = "Platform Engineer";
 const NO_COUNTS: TrackedApplicationCounts = {
   all: 0,
-  not_applied: 0,
+  saved: 0,
   applied: 0,
-  user_withdrew: 0,
-  company_rejected: 0,
+  interviewing: 0,
+  withdrew: 0,
+  rejected: 0,
+  hired: 0,
+  dismissed: 0,
 };
 
 function item(
@@ -43,8 +46,8 @@ function item(
   return {
     jobId,
     title,
-    status: "not_applied",
-    reviewState: "saved",
+    status: "saved",
+    reviewState: "opened",
     jobClosed: false,
     company: { id: COMPANY_ID, name: EMPLOYER },
     location: null,
@@ -65,7 +68,7 @@ function page(items: SavedApplication[], nextCursor: string | null) {
 function renderTracker(
   items: SavedApplication[],
   options: {
-    status?: ApplicationStatus;
+    filter?: TrackerFilter;
     nextCursor?: string | null;
     counts?: TrackedApplicationCounts;
   } = {},
@@ -77,7 +80,7 @@ function renderTracker(
         nextCursor: options.nextCursor ?? null,
         counts: options.counts ?? NO_COUNTS,
       }}
-      status={options.status}
+      filter={options.filter}
     />,
   );
 }
@@ -112,9 +115,7 @@ describe("application tracker", () => {
       within(table).getByRole("link", { name: TITLE }).getAttribute("href"),
     ).toBe(`/jobs/${JOB_ID}`);
     expect(within(table).getAllByText(EMPLOYER)).toHaveLength(2);
-    expect((statusSelect(TITLE) as HTMLSelectElement).value).toBe(
-      "not_applied",
-    );
+    expect((statusSelect(TITLE) as HTMLSelectElement).value).toBe("saved");
     expect((statusSelect(SECOND_TITLE) as HTMLSelectElement).value).toBe(
       "applied",
     );
@@ -123,7 +124,7 @@ describe("application tracker", () => {
   it("shows a plain count on each filter and updates it when a status changes", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     renderTracker([item(JOB_ID, TITLE)], {
-      counts: { ...NO_COUNTS, all: 1, not_applied: 1 },
+      counts: { ...NO_COUNTS, all: 1, saved: 1 },
     });
     const filters = screen.getByRole("navigation", {
       name: "Filter by status",
@@ -154,18 +155,15 @@ describe("application tracker", () => {
     ).toBeNull();
   });
 
-  it("marks the jobs that are saved", () => {
+  it("marks the jobs that are not for me", () => {
     renderTracker([
-      item(JOB_ID, TITLE, { reviewState: "saved" }),
-      item(SECOND_JOB_ID, SECOND_TITLE, {
-        reviewState: "opened",
-        status: "applied",
-      }),
+      item(JOB_ID, TITLE, { reviewState: "dismissed", status: null }),
+      item(SECOND_JOB_ID, SECOND_TITLE, { status: "applied" }),
     ]);
 
     const rows = screen.getAllByRole("row").slice(1);
-    expect(within(rows[0]).getByText("Saved")).toBeTruthy();
-    expect(within(rows[1]).queryByText("Saved")).toBeNull();
+    expect(within(rows[0]).getByText("Not for me")).toBeTruthy();
+    expect(within(rows[1]).queryByText("Not for me")).toBeNull();
   });
 
   it("shows no charts or percentages", () => {
@@ -209,17 +207,20 @@ describe("application tracker", () => {
 
   it("offers a filter by status, marks the current one and links each to the page address", () => {
     renderTracker([item(JOB_ID, TITLE, { status: "applied" })], {
-      status: "applied",
+      filter: "applied",
     });
 
     const filter = screen.getByRole("navigation", { name: "Filter by status" });
     const links = within(filter).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/applications",
-      "/applications?status=not_applied",
+      "/applications?status=saved",
       "/applications?status=applied",
-      "/applications?status=user_withdrew",
-      "/applications?status=company_rejected",
+      "/applications?status=interviewing",
+      "/applications?status=withdrew",
+      "/applications?status=rejected",
+      "/applications?status=hired",
+      "/applications?status=dismissed",
     ]);
     expect(
       links
@@ -255,10 +256,10 @@ describe("application tracker", () => {
   });
 
   it("explains an empty filter and offers to show everything", () => {
-    renderTracker([], { status: "user_withdrew" });
+    renderTracker([], { filter: "withdrew" });
 
     expect(
-      screen.getByRole("heading", { name: "No jobs marked Withdrawn." }),
+      screen.getByRole("heading", { name: "No jobs marked Withdrew." }),
     ).toBeTruthy();
     expect(
       screen
@@ -279,7 +280,7 @@ describe("application tracker", () => {
       ),
     );
     renderTracker([item(JOB_ID, TITLE, { status: "applied" })], {
-      status: "applied",
+      filter: "applied",
       nextCursor: "cursor-1",
     });
 
@@ -297,6 +298,24 @@ describe("application tracker", () => {
       cursor: "cursor-1",
     });
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+  });
+
+  it("loads more jobs that are not for me by review state", async () => {
+    fetchMock.mockResolvedValue(page([], null));
+    renderTracker(
+      [item(JOB_ID, TITLE, { status: null, reviewState: "dismissed" })],
+      { filter: "dismissed", nextCursor: "cursor-1" },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+
+    await waitFor(() => expect(requestedPaths()).toHaveLength(1));
+    const query = new URL(requestedPaths()[0], "https://buzzscout.example");
+    expect(Object.fromEntries(query.searchParams)).toEqual({
+      limit: "20",
+      cursor: "cursor-1",
+      reviewState: "dismissed",
+    });
   });
 
   it("keeps the list and announces the error when the next page cannot load", async () => {

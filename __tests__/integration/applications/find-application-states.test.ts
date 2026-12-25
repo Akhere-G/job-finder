@@ -24,7 +24,6 @@ describe("application states for a set of jobs", () => {
     ];
     await insertApplication(kit.users.userA.id, first, {
       status: "applied",
-      reviewState: "saved",
     });
     await insertApplication(kit.users.userA.id, second, {
       reviewState: "dismissed",
@@ -37,8 +36,8 @@ describe("application states for a set of jobs", () => {
     ]);
 
     expect(states).toEqual({
-      [first]: { status: "applied", reviewState: "saved" },
-      [second]: { status: "not_applied", reviewState: "dismissed" },
+      [first]: { status: "applied", reviewState: "opened" },
+      [second]: { status: null, reviewState: "dismissed" },
     });
   });
 
@@ -48,7 +47,7 @@ describe("application states for a set of jobs", () => {
       status: "applied",
     });
     await insertApplication(kit.users.userA.id, other, {
-      reviewState: "saved",
+      status: "saved",
     });
 
     expect(
