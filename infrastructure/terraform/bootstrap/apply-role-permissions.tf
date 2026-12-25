@@ -126,8 +126,6 @@ resource "aws_iam_role_policy" "apply" {
           "lambda:CreateEventSourceMapping",
           "lambda:UpdateEventSourceMapping",
           "lambda:DeleteEventSourceMapping",
-          "lambda:TagResource",
-          "lambda:UntagResource",
         ]
         Resource = local.event_mapping_arns
         Condition = {
@@ -135,9 +133,14 @@ resource "aws_iam_role_policy" "apply" {
         }
       },
       {
-        Sid      = "ReadEventSourceMappings"
-        Effect   = "Allow"
-        Action   = ["lambda:GetEventSourceMapping", "lambda:ListTags"]
+        Sid    = "ReadAndTagEventSourceMappings"
+        Effect = "Allow"
+        Action = [
+          "lambda:GetEventSourceMapping",
+          "lambda:ListTags",
+          "lambda:TagResource",
+          "lambda:UntagResource",
+        ]
         Resource = local.event_mapping_arns
       },
       {
