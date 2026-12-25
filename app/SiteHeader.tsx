@@ -20,7 +20,7 @@ const SIGN_IN_HREF = "/sign-in";
 const GET_STARTED_HREF = "/onboarding";
 
 const navLinkClass =
-  "inline-flex min-h-11 items-center rounded-lg px-3.5 text-[0.9375rem] font-medium no-underline hover:bg-primary-wash aria-[current=page]:bg-primary-soft aria-[current=page]:font-bold aria-[current=page]:shadow-[inset_0_-2px_0_var(--primary-border)]";
+  "inline-flex min-h-11 items-center rounded-lg px-3.5 text-[0.9375rem] font-medium no-underline hover:bg-primary-wash aria-[current=page]:bg-primary-soft aria-[current=page]:font-bold";
 
 function MenuIcon() {
   return (

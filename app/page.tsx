@@ -63,7 +63,7 @@ function ExampleResult({
     <li
       className={
         featured
-          ? "grid gap-1 rounded-lg border border-l-[5px] border-primary-soft border-l-primary-border bg-primary-wash px-2.5 py-3.5"
+          ? "grid gap-1 rounded-lg border border-primary-soft bg-primary-wash px-2.5 py-3.5"
           : "grid gap-1 border-y border-divider px-2.5 py-3.5"
       }
     >

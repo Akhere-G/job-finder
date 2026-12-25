@@ -26,7 +26,7 @@ export type JobRowProps = {
 
 const ROW_CLASS = "grid gap-2.5 border-t border-divider px-4 py-4.5";
 const FEATURED_CLASS =
-  "rounded-lg border border-l-[5px] border-primary-soft border-l-primary-border bg-primary-wash [&+li]:border-t-0";
+  "rounded-lg border border-primary-soft bg-primary-wash [&+li]:border-t-0";
 
 export function JobRow({
   title,

@@ -58,7 +58,7 @@ function StatusFilter({
             <Link
               href={trackerHref(value)}
               aria-current={value === status ? "page" : undefined}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold aria-[current=page]:border-primary-border aria-[current=page]:bg-primary-soft aria-[current=page]:font-extrabold"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold aria-[current=page]:border-primary-soft aria-[current=page]:bg-primary-soft aria-[current=page]:font-extrabold"
             >
               {label} <span className="text-muted">{count}</span>
             </Link>

@@ -3,13 +3,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 const bannerVariants = cva(
-  "flex items-start gap-3 rounded-lg border border-l-[5px] border-divider px-4 py-3 [overflow-wrap:anywhere]",
+  "flex items-start gap-3 rounded-lg border px-4 py-3 [overflow-wrap:anywhere]",
   {
     variants: {
       tone: {
-        notice: "border-l-primary-border bg-primary-wash",
-        info: "border-l-focus bg-accent",
-        error: "border-l-error bg-error-wash",
+        notice: "border-primary-soft bg-primary-wash",
+        info: "border-sage bg-accent",
+        error: "border-error-wash bg-error-wash",
       },
     },
     defaultVariants: { tone: "notice" },
