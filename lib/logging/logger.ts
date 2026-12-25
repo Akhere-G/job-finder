@@ -18,6 +18,7 @@ const ALLOWED_FIELDS = new Set([
   "executionId",
   "boardId",
   "searchRunId",
+  "matchRunId",
   "messageId",
   "errorClass",
   "status",

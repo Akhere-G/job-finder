@@ -20,7 +20,10 @@ function record(messageId: string, body: string) {
 }
 
 function digestRecord(messageId: string, searchRunId: string) {
-  return record(messageId, JSON.stringify({ schemaVersion: 1, searchRunId }));
+  return record(
+    messageId,
+    JSON.stringify({ schemaVersion: 2, matchRunId: searchRunId }),
+  );
 }
 
 function setup(
@@ -72,7 +75,7 @@ describe("notification worker", () => {
       Records: [
         record(
           "bad",
-          JSON.stringify({ searchRunId: FIRST_RUN_ID, email: "x@y.z" }),
+          JSON.stringify({ matchRunId: FIRST_RUN_ID, email: "x@y.z" }),
         ),
         digestRecord("good", FIRST_RUN_ID),
         digestRecord("failing", SECOND_RUN_ID),
@@ -89,7 +92,7 @@ describe("notification worker", () => {
       level: "error",
       event: "digest_delivery_failed",
       details: {
-        searchRunId: SECOND_RUN_ID,
+        matchRunId: SECOND_RUN_ID,
         messageId: "failing",
         errorCode: "timeout",
       },
@@ -99,7 +102,7 @@ describe("notification worker", () => {
   it("acknowledges outcomes that need no retry", async () => {
     const { handler, entries } = setup(async () => ({
       status: "ineligible",
-      reason: "alerts_off",
+      reason: "digests_off",
     }));
 
     const result = await handler({
@@ -111,10 +114,10 @@ describe("notification worker", () => {
       level: "info",
       event: "digest_processed",
       details: {
-        searchRunId: FIRST_RUN_ID,
+        matchRunId: FIRST_RUN_ID,
         messageId: "m-1",
         status: "ineligible",
-        reason: "alerts_off",
+        reason: "digests_off",
       },
     });
   });
