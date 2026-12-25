@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         title="Privacy"
         lede={
           <>
-            Effective <time dateTime="2026-12-24">24 December 2026</time>
+            Effective <time dateTime="2026-12-25">25 December 2026</time>
           </>
         }
       />
@@ -61,6 +61,33 @@ export default function PrivacyPage() {
                 to your experience and preferences. We keep them until you
                 delete your account. Search results are kept for 90 days, with
                 the latest result of each search kept while that search exists.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Career details</dt>
+              <dd>
+                Your profile can hold your experience timeline, projects, target
+                roles and the pay you are looking for. If you add your home town
+                and the furthest you will travel, we use them only to rank jobs
+                and show how far away they are. We keep these details until you
+                change them or delete your account.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Daily matches</dt>
+              <dd>
+                Each morning we compare new jobs with your profile and keep the
+                best matches for you to look at. Matches you have not saved or
+                applied to are deleted after 90 days.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Applications and check-ins</dt>
+              <dd>
+                We keep the status you give each job, such as saved, applied or
+                interviewing, and when it changed. Every so often we ask how an
+                application is going (a check-in) and record when we asked. We
+                keep these until you remove the job or delete your account.
               </dd>
             </div>
             <div>
@@ -118,6 +145,23 @@ export default function PrivacyPage() {
                 Job details come from public employer job boards. A job&rsquo;s
                 description and embedding are cleared 90 days after the job
                 closes.
+              </dd>
+              <dd className="mt-2">
+                Job insights, such as the skills and years of experience a job
+                asks for, are read from the job description by Amazon Bedrock.
+                They describe the job only and hold no personal data.
+              </dd>
+              <dd className="mt-2">
+                Distances use town locations from the Office for National
+                Statistics Index of Place Names. Source: Office for National
+                Statistics licensed under the{" "}
+                <a
+                  href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+                  className="underline underline-offset-4"
+                >
+                  Open Government Licence v3.0
+                </a>
+                . Contains OS data © Crown copyright and database right 2026.
               </dd>
             </div>
             <div>
@@ -199,20 +243,6 @@ export default function PrivacyPage() {
           </p>
           <p className="mt-3">
             We update this notice when our use of your information changes.
-          </p>
-        </SectionRow>
-
-        <SectionRow heading="Place data">
-          <p>
-            Distances between towns use the ONS Index of Place Names. Contains
-            public sector information licensed under the{" "}
-            <a
-              href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
-              className="underline underline-offset-4"
-            >
-              Open Government Licence v3.0
-            </a>
-            . Source: Office for National Statistics.
           </p>
         </SectionRow>
       </div>

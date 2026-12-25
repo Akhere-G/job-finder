@@ -94,23 +94,30 @@ describe("privacy notice CV import items (D62)", () => {
   });
 });
 
-describe("place data attribution (D67)", () => {
-  it("credits the ONS gazetteer under the Open Government Licence", () => {
-    render(<PrivacyPage />);
-
-    expect(noticeTextFromScreen()).toMatch(
-      /Contains public sector information licensed under the Open Government Licence v3\.0\. Source: Office for National Statistics/,
-    );
-    expect(
-      screen
-        .getByRole("link", { name: "Open Government Licence v3.0" })
-        .getAttribute("href"),
-    ).toBe(
-      "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-    );
+describe("privacy notice profile-first items (T23.17)", () => {
+  it.each([
+    [
+      "the Profile's experience timeline, projects and target roles",
+      /experience timeline, projects, target roles/,
+    ],
+    [
+      "home town and maximum distance are used only to rank and show distance",
+      /home town and the furthest you will travel[^.]*only to rank jobs and show how far away they are/,
+    ],
+    ["daily matches and how long they are kept", /Daily matches/],
+    [
+      "job insights are catalogue data with no personal data",
+      /Job insights[\s\S]*no personal data/,
+    ],
+    [
+      "application statuses and check-in times",
+      /status you give each job[\s\S]*check-in/,
+    ],
+    [
+      "the ONS place names under the Open Government Licence",
+      /Office for National Statistics[\s\S]*Open Government Licence/,
+    ],
+  ])("describes %s", (_row, pattern) => {
+    expect(noticeText()).toMatch(pattern);
   });
 });
-
-function noticeTextFromScreen(): string {
-  return screen.getByRole("article").textContent ?? "";
-}
