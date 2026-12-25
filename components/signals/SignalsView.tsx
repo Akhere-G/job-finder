@@ -14,6 +14,7 @@ import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
 import { DescriptionList } from "@/components/ui/description-list";
 import { EmptyState } from "@/components/ui/empty-state";
+import { RowList } from "@/components/ui/row-list";
 import type { publishedSalaryRange } from "@/lib/ats/salary";
 import {
   signalsPageState,
@@ -127,24 +128,27 @@ function SearchGroup({
       </div>
       <RunNotice search={search} />
       {search.matches.length > 0 && (
-        <ul role="list" className="mt-2">
+        <RowList className="mt-2 border-y border-divider">
           {search.matches.map((match) => (
             <JobRow
               key={matchKey(match)}
               title={match.title}
               href={`/jobs/${match.jobId}`}
               employerName={match.employerName}
-              location={match.location || "Location not stated"}
-              workMode={workModeLabels[match.workMode]}
-              salary={salaryLabel(match.salary)}
-              fitSummary={match.fitSummary}
-              provenance={`From ${search.name}`}
+              facts={[
+                match.location || "Location not stated",
+                workModeLabels[match.workMode],
+                salaryLabel(match.salary),
+              ]}
+              reason={match.fitSummary}
               applyUrl={match.applyUrl}
-              badge={match.isNew ? <Badge tone="gold">New</Badge> : null}
+              badges={match.isNew ? <Badge tone="gold">New</Badge> : null}
               onOpen={() => onOpen(match)}
-            />
+            >
+              <p className="text-[0.8125rem] text-muted">From {search.name}</p>
+            </JobRow>
           ))}
-        </ul>
+        </RowList>
       )}
     </section>
   );

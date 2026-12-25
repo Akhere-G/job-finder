@@ -65,7 +65,8 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   expect(accessibility.violations).toEqual([]);
 
   const viewJob = results.getByRole("link", {
-    name: /View job: QA Engineer/,
+    name: "QA Engineer",
+    exact: true,
   });
   await viewJob.scrollIntoViewIfNeeded();
   const scrollPosition = await page.evaluate(() => window.scrollY);
@@ -110,7 +111,7 @@ test("job details have no WCAG AA violations or horizontal overflow at 320 px", 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(resultsPath);
   const detailPath = await page
-    .getByRole("link", { name: /View job: QA Engineer/ })
+    .getByRole("link", { name: "QA Engineer", exact: true })
     .getAttribute("href");
   if (!detailPath) throw new Error("The QA Engineer result has no detail URL.");
   await page.goto(detailPath);

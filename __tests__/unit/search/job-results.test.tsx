@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
@@ -146,9 +152,12 @@ describe("job results", () => {
         container.querySelector(`time[datetime="${timestamp}"]`),
       ).toBeTruthy();
     }
-    const link = screen.getAllByRole("link", {
-      name: /Apply on the employer's site/,
-    })[0];
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^More actions for / })[0],
+    );
+    const link = screen.getByRole("menuitem", {
+      name: /Apply on .*opens in a new tab/,
+    });
     expect(link.getAttribute("href")).toBe(job.applyUrl);
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -160,7 +169,7 @@ describe("job results", () => {
 
     render(await JobResults({ criteria, view: DEFAULT_RESULT_VIEW }));
 
-    const link = screen.getByRole("link", { name: /View job/ });
+    const link = screen.getByRole("link", { name: job.title });
     expect(link.getAttribute("href")).toBe(
       `/jobs/${job.jobId}?roles=Backend+Engineer&location=london&workMode=hybrid`,
     );
