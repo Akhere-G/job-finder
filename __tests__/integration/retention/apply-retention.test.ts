@@ -10,7 +10,11 @@ import {
 import { applyRetention } from "../../../lib/retention/apply-retention";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
-import { createDigestSearch, recordNotification } from "../db/digest-fixtures";
+import {
+  createDigestSearch,
+  createDigestUser,
+  recordNotification,
+} from "../db/digest-fixtures";
 import {
   createFreshBoard,
   createJob,
@@ -130,9 +134,9 @@ describe("applyRetention", () => {
   it("deletes notifications with their jobs and deliveries after 90 days and keeps newer ones", async () => {
     const board = await createFreshBoard();
     const job = await createJob(board.id);
-    const search = await createDigestSearch();
-    const old = await recordNotification(search, "2026-09-20", [job.id]);
-    const recent = await recordNotification(search, "2026-09-27", [job.id]);
+    const user = await createDigestUser();
+    const old = await recordNotification(user.id, "2026-09-20", [job.id]);
+    const recent = await recordNotification(user.id, "2026-09-27", [job.id]);
     await testDb
       .update(notifications)
       .set({ createdAt: OLD })

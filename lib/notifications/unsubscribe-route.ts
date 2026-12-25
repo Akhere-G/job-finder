@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { savedSearches } from "@/db/schema";
+import { users } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { readUnsubscribeToken } from "./unsubscribe-token";
 
@@ -31,15 +31,15 @@ export function createUnsubscribeHandler({
 
   return async function GET(request: Request): Promise<Response> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
-    const savedSearchId = readUnsubscribeToken(secret, token);
-    if (!savedSearchId) {
+    const userId = readUnsubscribeToken(secret, token);
+    if (!userId) {
       return redirectTo(`${confirmationUrl}${INVALID_LINK_QUERY}`);
     }
 
     await db
-      .update(savedSearches)
-      .set({ alertsEnabled: false, updatedAt: now() })
-      .where(eq(savedSearches.id, savedSearchId));
+      .update(users)
+      .set({ emailDigestsEnabled: false, updatedAt: now() })
+      .where(eq(users.id, userId));
     return redirectTo(confirmationUrl);
   };
 }

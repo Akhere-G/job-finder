@@ -7,8 +7,7 @@ import {
   notificationJobs,
   notifications,
 } from "../../../db/notification-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
-import { searchRuns } from "../../../db/search-run-schema";
+import { matchRuns } from "../../../db/daily-match-schema";
 import { accountFactories } from "./account-factories";
 import {
   captureDatabaseError,
@@ -17,7 +16,6 @@ import {
 } from "./database-error";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "./index";
 import { testFactories } from "./factories";
-import { createSavedSearch, insertRun } from "./search-run-fixtures";
 
 const DIGEST_DATE = "2026-12-23";
 const NEXT_DIGEST_DATE = "2026-12-24";
@@ -41,12 +39,10 @@ async function createNotification(
   overrides: Partial<typeof notifications.$inferInsert> = {},
 ) {
   const userId = await createUserId();
-  const search = await createSavedSearch({ userId });
   const [created] = await testDb
     .insert(notifications)
     .values({
       userId,
-      savedSearchId: search.id,
       digestDate: DIGEST_DATE,
       ...overrides,
     })
@@ -81,13 +77,9 @@ describe("notification constraints", () => {
     expect(row.emailDigestsEnabled).toBe(false);
   });
 
-  it("allows one digest per saved search per day", async () => {
+  it("allows one digest per person per day", async () => {
     const first = await createNotification();
-    const sameDay = {
-      userId: first.userId,
-      savedSearchId: first.savedSearchId,
-      digestDate: DIGEST_DATE,
-    };
+    const sameDay = { userId: first.userId, digestDate: DIGEST_DATE };
 
     const error = await captureDatabaseError(
       testDb.insert(notifications).values(sameDay),
@@ -126,7 +118,7 @@ describe("notification constraints", () => {
     expect(removeJob.code).toBe(FOREIGN_KEY_VIOLATION);
   });
 
-  it("removes a digest with its jobs and deliveries when the saved search is deleted", async () => {
+  it("removes a digest with its jobs and deliveries when the account is deleted", async () => {
     const notification = await createNotification();
     const jobId = await createJobId();
     await testDb
@@ -134,9 +126,7 @@ describe("notification constraints", () => {
       .values({ notificationId: notification.id, jobId });
     await insertDelivery(notification.id);
 
-    await testDb
-      .delete(savedSearches)
-      .where(eq(savedSearches.id, notification.savedSearchId));
+    await testDb.delete(users).where(eq(users.id, notification.userId));
 
     expect(await testDb.select().from(notifications)).toEqual([]);
     expect(await testDb.select().from(notificationJobs)).toEqual([]);
@@ -145,18 +135,25 @@ describe("notification constraints", () => {
 
   it("keeps a digest when the run it was built from is deleted", async () => {
     const notification = await createNotification();
-    const run = await insertRun(notification.savedSearchId);
+    const [run] = await testDb
+      .insert(matchRuns)
+      .values({
+        userId: notification.userId,
+        runDate: DIGEST_DATE,
+        profileVersion: 1,
+      })
+      .returning();
     await testDb
       .update(notifications)
-      .set({ searchRunId: run.id })
+      .set({ matchRunId: run.id })
       .where(eq(notifications.id, notification.id));
 
-    await testDb.delete(searchRuns).where(eq(searchRuns.id, run.id));
+    await testDb.delete(matchRuns).where(eq(matchRuns.id, run.id));
 
     const [row] = await testDb
       .select()
       .from(notifications)
       .where(eq(notifications.id, notification.id));
-    expect(row.searchRunId).toBeNull();
+    expect(row.matchRunId).toBeNull();
   });
 });

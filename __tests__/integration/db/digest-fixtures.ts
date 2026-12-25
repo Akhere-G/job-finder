@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { applications } from "../../../db/application-schema";
 import { users } from "../../../db/auth-schema";
+import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
 import {
   notificationJobs,
   notifications,
@@ -16,6 +17,7 @@ import {
 } from "./search-run-fixtures";
 
 const accounts = accountFactories(testDb);
+const TOP_SCORE = 90;
 
 export async function createDigestUser(
   overrides: Partial<typeof users.$inferInsert> = {},
@@ -39,10 +41,6 @@ export async function createDigestSearch(
     userId,
   });
   return { ...search, userId };
-}
-
-export async function createBoardFetchedAt(fetchedAt: Date) {
-  return createBoard(fetchedAt);
 }
 
 export async function insertScheduledRun(
@@ -70,20 +68,53 @@ export async function insertScheduledRun(
   return run;
 }
 
+export async function createBoardFetchedAt(fetchedAt: Date) {
+  return createBoard(fetchedAt);
+}
+
+export async function insertDailyMatchRun(
+  userId: string,
+  runDate: string,
+  jobIds: string[],
+  completedAt: Date,
+  overrides: Partial<typeof matchRuns.$inferInsert> = {},
+) {
+  const [run] = await testDb
+    .insert(matchRuns)
+    .values({
+      userId,
+      runDate,
+      status: "complete",
+      profileVersion: 1,
+      requestedAt: completedAt,
+      completedAt,
+      resultCount: jobIds.length,
+      ...overrides,
+    })
+    .returning();
+  for (let index = 0; index < jobIds.length; index++) {
+    await testDb.insert(dailyMatches).values({
+      userId,
+      jobId: jobIds[index],
+      matchRunId: run.id,
+      matchedOn: runDate,
+      score: TOP_SCORE - index,
+      verdict: "strong_match",
+      scoringVersion: "rules-v3",
+    });
+  }
+  return run;
+}
+
 export async function recordNotification(
-  search: { id: string; userId: string },
+  userId: string,
   digestDate: string,
   jobIds: string[],
-  searchRunId: string | null = null,
+  matchRunId: string | null = null,
 ) {
   const [notification] = await testDb
     .insert(notifications)
-    .values({
-      userId: search.userId,
-      savedSearchId: search.id,
-      searchRunId,
-      digestDate,
-    })
+    .values({ userId, matchRunId, digestDate })
     .returning();
   for (const jobId of jobIds) {
     await testDb

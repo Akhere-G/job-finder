@@ -1,15 +1,14 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import {
+  dailyMatches,
+  employerBoards,
   employers,
-  jobMatches,
   jobs,
+  matchRuns,
   notificationDeliveries,
   notificationJobs,
   notifications,
-  savedSearches,
-  searchRuns,
   users,
-  employerBoards,
 } from "@/db/schema";
 import type { Database, Transaction } from "@/db/types";
 import {
@@ -64,26 +63,21 @@ type PreparedSend =
   | { kind: "send"; deliveryId: string; message: KeyedEmailMessage }
   | { kind: "done"; outcome: DigestOutcome };
 
-async function lockSavedSearchOfRun(
+async function lockMatchRun(
   tx: Transaction,
-  searchRunId: string,
+  matchRunId: string,
 ): Promise<boolean> {
   const [run] = await tx
-    .select({ savedSearchId: searchRuns.savedSearchId })
-    .from(searchRuns)
-    .where(eq(searchRuns.id, searchRunId));
-  if (!run) return false;
-  await tx
-    .select({ id: savedSearches.id })
-    .from(savedSearches)
-    .where(eq(savedSearches.id, run.savedSearchId))
+    .select({ id: matchRuns.id })
+    .from(matchRuns)
+    .where(eq(matchRuns.id, matchRunId))
     .for("update");
-  return true;
+  return run !== undefined;
 }
 
 async function findNotificationId(
   tx: Transaction,
-  savedSearchId: string,
+  userId: string,
   digestDate: string,
 ): Promise<string | null> {
   const [found] = await tx
@@ -91,7 +85,7 @@ async function findNotificationId(
     .from(notifications)
     .where(
       and(
-        eq(notifications.savedSearchId, savedSearchId),
+        eq(notifications.userId, userId),
         eq(notifications.digestDate, digestDate),
       ),
     );
@@ -102,8 +96,7 @@ async function insertDigest(
   tx: Transaction,
   row: {
     userId: string;
-    savedSearchId: string;
-    searchRunId: string;
+    matchRunId: string;
     digestDate: string;
     jobIds: string[];
   },
@@ -113,8 +106,7 @@ async function insertDigest(
     .insert(notifications)
     .values({
       userId: row.userId,
-      savedSearchId: row.savedSearchId,
-      searchRunId: row.searchRunId,
+      matchRunId: row.matchRunId,
       digestDate: row.digestDate,
       createdAt: now,
     })
@@ -135,19 +127,20 @@ async function insertDigest(
 
 async function recordDigest(
   db: Database,
-  searchRunId: string,
+  matchRunId: string,
   now: Date,
 ): Promise<RecordedDigest> {
   return db.transaction(async (tx) => {
-    if (!(await lockSavedSearchOfRun(tx, searchRunId))) {
+    if (!(await lockMatchRun(tx, matchRunId))) {
       return { status: "missing" };
     }
-    const context = await loadDigestRunContext(tx, searchRunId);
+    const context = await loadDigestRunContext(tx, matchRunId);
     if (!context) return { status: "missing" };
-    const { runDate } = context.run;
-    const existingId = runDate
-      ? await findNotificationId(tx, context.savedSearchId, runDate)
-      : null;
+    const existingId = await findNotificationId(
+      tx,
+      context.userId,
+      context.run.runDate,
+    );
     if (existingId) return { kind: "recorded", notificationId: existingId };
 
     const plan = planDigest(context, now);
@@ -159,8 +152,7 @@ async function recordDigest(
       tx,
       {
         userId: context.userId,
-        savedSearchId: context.savedSearchId,
-        searchRunId,
+        matchRunId,
         digestDate: plan.digestDate,
         jobIds: plan.jobIds,
       },
@@ -176,8 +168,7 @@ async function lockDelivery(tx: Transaction, notificationId: string) {
       id: notificationDeliveries.id,
       status: notificationDeliveries.status,
       attempts: notificationDeliveries.attempts,
-      searchRunId: notifications.searchRunId,
-      savedSearchId: notifications.savedSearchId,
+      matchRunId: notifications.matchRunId,
       userId: notifications.userId,
     })
     .from(notificationDeliveries)
@@ -209,11 +200,11 @@ async function updateDelivery(
 
 async function ineligibilityOf(
   tx: Transaction,
-  searchRunId: string | null,
+  matchRunId: string | null,
   now: Date,
 ): Promise<string | null> {
-  if (!searchRunId) return RUN_DELETED_REASON;
-  const context = await loadDigestRunContext(tx, searchRunId);
+  if (!matchRunId) return RUN_DELETED_REASON;
+  const context = await loadDigestRunContext(tx, matchRunId);
   if (!context) return RUN_DELETED_REASON;
   return findDigestIneligibility(context, now);
 }
@@ -221,7 +212,7 @@ async function ineligibilityOf(
 async function readDigestJobs(
   tx: Transaction,
   notificationId: string,
-  searchRunId: string,
+  userId: string,
 ) {
   return tx
     .select({
@@ -234,26 +225,21 @@ async function readDigestJobs(
     .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
     .innerJoin(employers, eq(employers.id, employerBoards.employerId))
     .leftJoin(
-      jobMatches,
+      dailyMatches,
       and(
-        eq(jobMatches.jobId, notificationJobs.jobId),
-        eq(jobMatches.searchRunId, searchRunId),
+        eq(dailyMatches.jobId, notificationJobs.jobId),
+        eq(dailyMatches.userId, userId),
       ),
     )
     .where(eq(notificationJobs.notificationId, notificationId))
-    .orderBy(asc(jobMatches.rank), asc(jobs.id));
+    .orderBy(desc(dailyMatches.score), asc(jobs.id));
 }
 
-async function readRecipient(
-  tx: Transaction,
-  userId: string,
-  savedSearchId: string,
-) {
+async function readRecipient(tx: Transaction, userId: string) {
   const [recipient] = await tx
-    .select({ email: users.email, searchName: savedSearches.name })
+    .select({ email: users.email })
     .from(users)
-    .innerJoin(savedSearches, eq(savedSearches.userId, users.id))
-    .where(and(eq(users.id, userId), eq(savedSearches.id, savedSearchId)));
+    .where(eq(users.id, userId));
   return recipient;
 }
 
@@ -263,12 +249,12 @@ function appLink(appUrl: string, path: string): string {
 
 function unsubscribeLink(
   links: DigestDeliveryDeps["links"],
-  savedSearchId: string,
+  userId: string,
 ): string {
   const url = new URL("/api/unsubscribe", links.appUrl);
   url.searchParams.set(
     "token",
-    createUnsubscribeToken(links.unsubscribeSecret, savedSearchId),
+    createUnsubscribeToken(links.unsubscribeSecret, userId),
   );
   return url.toString();
 }
@@ -276,16 +262,11 @@ function unsubscribeLink(
 async function buildMessage(
   tx: Transaction,
   links: DigestDeliveryDeps["links"],
-  delivery: { id: string; userId: string; savedSearchId: string },
+  delivery: { id: string; userId: string },
   notificationId: string,
-  searchRunId: string,
 ): Promise<KeyedEmailMessage> {
-  const recipient = await readRecipient(
-    tx,
-    delivery.userId,
-    delivery.savedSearchId,
-  );
-  const digestJobs = await readDigestJobs(tx, notificationId, searchRunId);
+  const recipient = await readRecipient(tx, delivery.userId);
+  const digestJobs = await readDigestJobs(tx, notificationId, delivery.userId);
   const emailJobs = [];
   for (const job of digestJobs) {
     emailJobs.push({
@@ -294,11 +275,10 @@ async function buildMessage(
       url: appLink(links.appUrl, `/jobs/${job.jobId}`),
     });
   }
-  const unsubscribeUrl = unsubscribeLink(links, delivery.savedSearchId);
+  const unsubscribeUrl = unsubscribeLink(links, delivery.userId);
   const content = digestEmail({
-    searchName: recipient.searchName,
     jobs: emailJobs,
-    searchUrl: appLink(links.appUrl, `/searches/${delivery.savedSearchId}`),
+    jobsUrl: appLink(links.appUrl, "/jobs"),
     settingsUrl: appLink(links.appUrl, "/settings"),
     unsubscribeUrl,
   });
@@ -325,12 +305,12 @@ async function prepareSend(
       return { kind: "done", outcome: { status: "suppressed" } };
     }
 
-    const reason = await ineligibilityOf(tx, delivery.searchRunId, now);
-    if (reason || !delivery.searchRunId) {
+    const reason = await ineligibilityOf(tx, delivery.matchRunId, now);
+    if (reason) {
       await updateDelivery(
         tx,
         delivery.id,
-        { status: "suppressed", lastErrorCode: reason ?? RUN_DELETED_REASON },
+        { status: "suppressed", lastErrorCode: reason },
         now,
       );
       return { kind: "done", outcome: { status: "suppressed" } };
@@ -341,7 +321,6 @@ async function prepareSend(
       deps.links,
       delivery,
       notificationId,
-      delivery.searchRunId,
     );
     await updateDelivery(
       tx,
@@ -385,9 +364,9 @@ async function sendPrepared(
 
 export async function processDigestRequest(
   deps: DigestDeliveryDeps,
-  searchRunId: string,
+  matchRunId: string,
 ): Promise<DigestOutcome> {
-  const recorded = await recordDigest(deps.db, searchRunId, deps.now());
+  const recorded = await recordDigest(deps.db, matchRunId, deps.now());
   if (!("kind" in recorded)) return recorded;
 
   const prepared = await prepareSend(deps, recorded.notificationId);

@@ -27,10 +27,10 @@ type NotificationDeps = {
 
 type BatchResponse = { batchItemFailures: { itemIdentifier: string }[] };
 
-function parseSearchRunId(body: string): string | null {
+function parseMatchRunId(body: string): string | null {
   try {
     const parsed = digestRequestSchema.safeParse(JSON.parse(body));
-    return parsed.success ? parsed.data.searchRunId : null;
+    return parsed.success ? parsed.data.matchRunId : null;
   } catch {
     return null;
   }
@@ -51,22 +51,22 @@ export function createNotificationHandler(deps: NotificationDeps) {
 
     for (const record of records) {
       const { messageId } = record;
-      const searchRunId = parseSearchRunId(record.body);
-      if (!searchRunId) {
+      const matchRunId = parseMatchRunId(record.body);
+      if (!matchRunId) {
         deps.logger.error("digest_record_invalid", { messageId });
         batchItemFailures.push({ itemIdentifier: messageId });
         continue;
       }
       try {
-        const outcome = await deps.processDigestRequest(runtime, searchRunId);
+        const outcome = await deps.processDigestRequest(runtime, matchRunId);
         deps.logger.info("digest_processed", {
-          searchRunId,
+          matchRunId,
           messageId,
           ...outcome,
         });
       } catch (error) {
         deps.logger.error("digest_delivery_failed", {
-          searchRunId,
+          matchRunId,
           messageId,
           ...failureDetails(error),
         });

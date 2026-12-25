@@ -7,35 +7,41 @@ import {
 
 const SECRET = "u".repeat(40);
 const OTHER_SECRET = "v".repeat(40);
-const SAVED_SEARCH_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
+const USER_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
 
 function flipLastCharacter(token: string): string {
   const last = token.at(-1) === "A" ? "B" : "A";
   return `${token.slice(0, -1)}${last}`;
 }
 
-describe("unsubscribe tokens", () => {
-  it("reads back the saved search it was made for", () => {
-    const token = createUnsubscribeToken(SECRET, SAVED_SEARCH_ID);
+const FIRST_VERSION_TOKEN = "AQ" + "A".repeat(58);
 
-    expect(readUnsubscribeToken(SECRET, token)).toBe(SAVED_SEARCH_ID);
+describe("unsubscribe tokens", () => {
+  it("rejects a token of the earlier per-search version", () => {
+    expect(readUnsubscribeToken(SECRET, FIRST_VERSION_TOKEN)).toBeNull();
   });
 
-  it("makes the same token for the same search, so a resent email is identical", () => {
-    expect(createUnsubscribeToken(SECRET, SAVED_SEARCH_ID)).toBe(
-      createUnsubscribeToken(SECRET, SAVED_SEARCH_ID),
+  it("reads back the person it was made for", () => {
+    const token = createUnsubscribeToken(SECRET, USER_ID);
+
+    expect(readUnsubscribeToken(SECRET, token)).toBe(USER_ID);
+  });
+
+  it("makes the same token for the same person, so a resent email is identical", () => {
+    expect(createUnsubscribeToken(SECRET, USER_ID)).toBe(
+      createUnsubscribeToken(SECRET, USER_ID),
     );
   });
 
-  it("never shows the saved search ID in readable form", () => {
-    const token = createUnsubscribeToken(SECRET, SAVED_SEARCH_ID);
-    const hex = SAVED_SEARCH_ID.replaceAll("-", "");
+  it("never shows the person ID in readable form", () => {
+    const token = createUnsubscribeToken(SECRET, USER_ID);
+    const hex = USER_ID.replaceAll("-", "");
     const decoded = Buffer.from(token, "base64url");
 
-    expect(token).not.toContain(SAVED_SEARCH_ID);
+    expect(token).not.toContain(USER_ID);
     expect(token).not.toContain(hex);
     expect(decoded.toString("hex")).not.toContain(hex);
-    expect(decoded.toString("utf8")).not.toContain(SAVED_SEARCH_ID);
+    expect(decoded.toString("utf8")).not.toContain(USER_ID);
   });
 
   it.each([
@@ -44,7 +50,7 @@ describe("unsubscribe tokens", () => {
     ["malformed text", () => "not-a-token", SECRET],
     ["an empty token", () => "", SECRET],
   ])("rejects %s", (_case, change, secret) => {
-    const token = change(createUnsubscribeToken(SECRET, SAVED_SEARCH_ID));
+    const token = change(createUnsubscribeToken(SECRET, USER_ID));
 
     expect(readUnsubscribeToken(secret, token)).toBeNull();
   });

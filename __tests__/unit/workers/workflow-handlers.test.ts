@@ -106,9 +106,17 @@ const CASES: WorkflowHandlerCase[] = [
     event: { userId: USER_ID, runDate: RUN_DATE },
     invalidEvent: { userId: USER_ID, runDate: "tomorrow" },
     withRealTask: (deps) =>
-      createRunDailyMatchHandler({ ...deps, runDailyMatch }),
+      createRunDailyMatchHandler({
+        ...deps,
+        runDailyMatch,
+        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
+      }),
     withTask: (deps, task) =>
-      createRunDailyMatchHandler({ ...deps, runDailyMatch: task }),
+      createRunDailyMatchHandler({
+        ...deps,
+        runDailyMatch: task,
+        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
+      }),
   },
   {
     name: "summarise-daily-run",
@@ -285,22 +293,29 @@ describe("embed-jobs worker", () => {
 describe("run-daily-match worker", () => {
   const MATCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
   const event = { userId: USER_ID, runDate: RUN_DATE };
+  const COMPLETE = { matchRunId: MATCH_RUN_ID, status: "complete" as const };
 
-  function setup(runtime = createFakeRuntime()) {
-    const outcome = { matchRunId: MATCH_RUN_ID, status: "complete" as const };
+  function setup(
+    outcome: Awaited<ReturnType<typeof runDailyMatch>> = COMPLETE,
+    publish: (matchRunId: string) => Promise<void> = async () => undefined,
+    runtime = createFakeRuntime(),
+  ) {
     const task = vi.fn<typeof runDailyMatch>(async () => outcome);
+    const publishDigestRequest = vi.fn(publish);
+    const fake = createFakeLogger();
     const handler = createRunDailyMatchHandler({
       loadRuntime: async () => runtime,
       runDailyMatch: task,
-      logger: createFakeLogger().logger,
+      loadQueue: () => ({ publishDigestRequest }),
+      logger: fake.logger,
     });
-    return { runtime, task, handler, outcome };
+    return { runtime, task, handler, publishDigestRequest, ...fake };
   }
 
   it("passes the payload to runDailyMatch with the runtime's database, matching embedder and clock", async () => {
-    const { runtime, task, handler, outcome } = setup();
+    const { runtime, task, handler } = setup();
 
-    await expect(handler(event)).resolves.toBe(outcome);
+    await expect(handler(event)).resolves.toBe(COMPLETE);
 
     const [deps, input] = task.mock.calls[0];
     expect(deps.db).toBe(runtime.db);
@@ -311,12 +326,42 @@ describe("run-daily-match worker", () => {
 
   it("matches without an embedder when the runtime ranks by rules only", async () => {
     const { task, handler } = setup(
+      COMPLETE,
+      undefined,
       createFakeRuntime({ matchingEmbedder: undefined }),
     );
 
     await handler(event);
 
     expect(task.mock.calls[0][0].embedder).toBeUndefined();
+  });
+
+  it("asks for today's digest only after a complete match", async () => {
+    const complete = setup();
+    const skipped = setup({ matchRunId: null, status: "no_profile" });
+
+    await complete.handler(event);
+    await skipped.handler(event);
+
+    expect(complete.publishDigestRequest.mock.calls).toEqual([[MATCH_RUN_ID]]);
+    expect(skipped.publishDigestRequest).not.toHaveBeenCalled();
+  });
+
+  it("still succeeds and logs the failure when the digest request cannot be published, leaving it to reconciliation", async () => {
+    const { handler, entries, logged } = setup(COMPLETE, async () => {
+      throw new TypeError("queue down marker-41ac-distinctive");
+    });
+
+    await expect(handler(event)).resolves.toBe(COMPLETE);
+
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        level: "error",
+        event: "digest_request_publish_failed",
+      }),
+    );
+    expect(logged()).toContain("TypeError");
+    expect(logged()).not.toContain("41ac-distinctive");
   });
 
   it("rethrows a match still in progress so Step Functions retries it", async () => {
@@ -326,6 +371,7 @@ describe("run-daily-match worker", () => {
       runDailyMatch: async () => {
         throw inProgress;
       },
+      loadQueue: () => ({ publishDigestRequest: async () => undefined }),
       logger: createFakeLogger().logger,
     });
 

@@ -12,9 +12,8 @@ import {
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
 import { deliveryStatusEnum, notificationChannelEnum } from "./enums";
+import { matchRuns } from "./daily-match-schema";
 import { jobs } from "./job-schema";
-import { savedSearches } from "./saved-search-schema";
-import { searchRuns } from "./search-run-schema";
 
 export const notifications = pgTable(
   "notifications",
@@ -23,10 +22,7 @@ export const notifications = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    savedSearchId: uuid("saved_search_id")
-      .notNull()
-      .references(() => savedSearches.id, { onDelete: "cascade" }),
-    searchRunId: uuid("search_run_id").references(() => searchRuns.id, {
+    matchRunId: uuid("match_run_id").references(() => matchRuns.id, {
       onDelete: "set null",
     }),
     digestDate: date("digest_date").notNull(),
@@ -34,12 +30,11 @@ export const notifications = pgTable(
     createdAt: auditFields.createdAt,
   },
   (table) => [
-    unique("notifications_saved_search_id_digest_date_unique").on(
-      table.savedSearchId,
+    unique("notifications_user_id_digest_date_unique").on(
+      table.userId,
       table.digestDate,
     ),
-    index("notifications_user_id_idx").on(table.userId),
-    index("notifications_search_run_id_idx").on(table.searchRunId),
+    index("notifications_match_run_id_idx").on(table.matchRunId),
   ],
 );
 

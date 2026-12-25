@@ -1,6 +1,6 @@
 import { and, eq, notExists } from "drizzle-orm";
 import { z } from "zod";
-import { notifications, savedSearches, searchRuns, users } from "@/db/schema";
+import { matchRuns, notifications, users } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { runDateSchema } from "./workflow-input";
 
@@ -8,7 +8,7 @@ export class NotificationPublishError extends Error {}
 
 export type ReconcileNotificationsDeps = {
   db: Database;
-  publishDigestRequest: (searchRunId: string) => Promise<void>;
+  publishDigestRequest: (matchRunId: string) => Promise<void>;
 };
 
 const inputSchema = z.object({ runDate: runDateSchema });
@@ -18,20 +18,13 @@ async function listUnnotifiedEligibleRuns(
   runDate: string,
 ): Promise<string[]> {
   const rows = await db
-    .select({ id: searchRuns.id })
-    .from(searchRuns)
-    .innerJoin(
-      savedSearches,
-      eq(savedSearches.latestSearchRunId, searchRuns.id),
-    )
-    .innerJoin(users, eq(users.id, savedSearches.userId))
+    .select({ id: matchRuns.id })
+    .from(matchRuns)
+    .innerJoin(users, eq(users.id, matchRuns.userId))
     .where(
       and(
-        eq(searchRuns.trigger, "scheduled"),
-        eq(searchRuns.status, "complete"),
-        eq(searchRuns.runDate, runDate),
-        eq(savedSearches.status, "active"),
-        eq(savedSearches.alertsEnabled, true),
+        eq(matchRuns.status, "complete"),
+        eq(matchRuns.runDate, runDate),
         eq(users.emailDigestsEnabled, true),
         eq(users.emailVerified, true),
         notExists(
@@ -40,7 +33,7 @@ async function listUnnotifiedEligibleRuns(
             .from(notifications)
             .where(
               and(
-                eq(notifications.savedSearchId, savedSearches.id),
+                eq(notifications.userId, matchRuns.userId),
                 eq(notifications.digestDate, runDate),
               ),
             ),
@@ -57,12 +50,12 @@ export async function reconcileNotifications(
   input: unknown,
 ): Promise<{ republished: number }> {
   const { runDate } = inputSchema.parse(input);
-  const searchRunIds = await listUnnotifiedEligibleRuns(deps.db, runDate);
+  const matchRunIds = await listUnnotifiedEligibleRuns(deps.db, runDate);
   let republished = 0;
   let failed = 0;
-  for (const searchRunId of searchRunIds) {
+  for (const matchRunId of matchRunIds) {
     try {
-      await deps.publishDigestRequest(searchRunId);
+      await deps.publishDigestRequest(matchRunId);
       republished += 1;
     } catch {
       failed += 1;

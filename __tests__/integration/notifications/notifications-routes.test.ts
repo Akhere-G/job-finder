@@ -26,12 +26,7 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import { recordNotification } from "../db/digest-fixtures";
-import {
-  NOW,
-  createFreshBoard,
-  createJob,
-  createSavedSearch,
-} from "../db/search-run-fixtures";
+import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
 
 const NOTIFICATIONS_URL = `${BASE_URL}/api/notifications`;
 const MISSING_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
@@ -41,8 +36,6 @@ const listSchema = z.object({
     notifications: z.array(
       z.strictObject({
         id: z.uuid(),
-        savedSearchId: z.uuid(),
-        searchName: z.string(),
         digestDate: z.string(),
         jobCount: z.number(),
         deliveryStatus: z.string().nullable(),
@@ -107,15 +100,10 @@ describe("/api/notifications", () => {
     );
   }
 
-  async function digestFor(userId: string, name: string, digestDate: string) {
-    const search = await createSavedSearch({ userId, name });
+  async function digestFor(userId: string, digestDate: string) {
     const board = await createFreshBoard();
     const job = await createJob(board.id);
-    const notification = await recordNotification(
-      { id: search.id, userId },
-      digestDate,
-      [job.id],
-    );
+    const notification = await recordNotification(userId, digestDate, [job.id]);
     await testDb.insert(notificationDeliveries).values({
       notificationId: notification.id,
       channel: "email",
@@ -125,9 +113,9 @@ describe("/api/notifications", () => {
   }
 
   it("lists only the caller's digests, newest first, and filters unread", async () => {
-    const older = await digestFor(users.userA.id, "Backend", "2026-12-19");
-    const newer = await digestFor(users.userA.id, "Data", "2026-12-20");
-    await digestFor(users.userB.id, "Other", "2026-12-20");
+    const older = await digestFor(users.userA.id, "2026-12-19");
+    const newer = await digestFor(users.userA.id, "2026-12-20");
+    await digestFor(users.userB.id, "2026-12-20");
     await testDb
       .update(notifications)
       .set({ readAt: NOW })
@@ -142,7 +130,6 @@ describe("/api/notifications", () => {
 
     expect(all.map(({ id }) => id)).toEqual([newer.id, older.id]);
     expect(all[0]).toMatchObject({
-      searchName: "Data",
       digestDate: "2026-12-20",
       jobCount: 1,
       deliveryStatus: "sent",
@@ -159,7 +146,7 @@ describe("/api/notifications", () => {
   });
 
   it("marks the caller's own digest read and keeps the first read time", async () => {
-    const digest = await digestFor(users.userA.id, "Backend", "2026-12-20");
+    const digest = await digestFor(users.userA.id, "2026-12-20");
 
     const response = await markRead(users.userA.headers(), digest.id);
     await markRead(users.userA.headers(), digest.id);
@@ -173,7 +160,7 @@ describe("/api/notifications", () => {
   });
 
   it("answers 404 for another user's or a missing digest, 403 cross-site and 422 for a bad body", async () => {
-    const digest = await digestFor(users.userA.id, "Backend", "2026-12-20");
+    const digest = await digestFor(users.userA.id, "2026-12-20");
 
     const foreign = await markRead(users.userB.headers(), digest.id);
     const missing = await markRead(users.userA.headers(), MISSING_ID);
