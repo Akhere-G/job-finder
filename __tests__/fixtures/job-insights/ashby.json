@@ -1,0 +1,87 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "c05a61a4-ae7c-4d93-a920-08d60c7448ad",
+      "title": "Senior Platform Engineer ",
+      "department": "Engineering",
+      "team": "Engineering",
+      "employmentType": "FullTime",
+      "location": "London",
+      "shouldDisplayCompensationOnJobPostings": true,
+      "secondaryLocations": [
+        {
+          "location": "United Kingdom",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "United Kingdom"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-08-27T09:46:57.775+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "England",
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London [Remote]"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/attio/c05a61a4-ae7c-4d93-a920-08d60c7448ad",
+      "applyUrl": "https://jobs.ashbyhq.com/attio/c05a61a4-ae7c-4d93-a920-08d60c7448ad/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\"><strong>Attio is the CRM for agentic revenue.</strong> Designed for the most ambitious go-to-market teams, it gives companies the power to understand every customer, automate at scale, and build their go-to-market motion exactly as they need. We've raised $116M from some of the world's best investors: GV (Google Ventures), Redpoint, Balderton, Point Nine, and 01A.</p><p style=\"min-height:1.5em\">We hire builders who thrive on complex technical challenges, hold themselves to a high bar, and genuinely care about delighting the people who use what they build. The team here brings sharp judgement, real craft, and the drive to do exceptional work. We're obsessed about the details and energized by the frontier.</p><p style=\"min-height:1.5em\">If you want to do the best work of your career, this is the right place.<br /></p><h2><br /><strong>About the role</strong></h2><p style=\"min-height:1.5em\">Our Engineering team tackles the toughest challenges, so our users never have to. Real-time infrastructure, AI-native architecture, and a frontend that feels effortless - all powered by a team that moves fast, thinks rigorously, and holds an exceptionally high bar for quality.</p><p style=\"min-height:1.5em\">We're looking for Platform Engineers who treat the platform as a product, with every engineer at Attio as its customer. You'll own the infrastructure, tooling and pipelines that let the rest of engineering ship quickly and safely, and you'll be accountable for keeping all of it reliable, fast and cost-effective as we scale.</p><p style=\"min-height:1.5em\"></p><h2><strong>What you'll do</strong></h2><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Build and evolve our platform infrastructure as code (Terraform, Kubernetes, GCP), so every environment is reproducible, version-controlled and auditable.</p></li><li><p style=\"min-height:1.5em\">Own our CI/CD pipelines end-to-end, making builds, tests and deploys fast, reliable and secure for every engineer at Attio.</p></li><li><p style=\"min-height:1.5em\">Own our observability stack - metrics, logging and distributed tracing - as the foundation of an exceptional reliability culture.</p></li><li><p style=\"min-height:1.5em\">Define and hold SLOs for latency, availability and error rates, and manage capacity to stay comfortably inside them.</p></li><li><p style=\"min-height:1.5em\">Lead incident response: triage and resolve complex production issues, then run blameless post-mortems and ship the fixes as code.</p></li><li><p style=\"min-height:1.5em\">Partner with product engineering teams to remove manual toil and shorten the path from writing code to running it in production.</p></li></ul><h2><strong>What you'll bring</strong></h2><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Hands-on experience operating production systems with an SRE mindset: SLOs, error budgets, toil reduction and blameless post-mortems.</p></li><li><p style=\"min-height:1.5em\">Excellent knowledge of modern cloud architectures (either GCP or AWS), including networking, IAM and managed services.</p></li><li><p style=\"min-height:1.5em\">Demonstrable deep expertise with Docker and Kubernetes at scale, covering cluster design, networking, storage and security.</p></li><li><p style=\"min-height:1.5em\">Proficiency in a modern language such as Typescript, Go, Python or Rust, and a track record of writing well-tested automation.</p></li><li><p style=\"min-height:1.5em\">Experience owning mission-critical operational tooling, including centralised logging or APM (e.g. Datadog, Splunk).</p></li><li><p style=\"min-height:1.5em\">Ability to communicate technical ideas to the wider team and influence how other engineers build and operate their services.<br /><br /></p></li></ul><h2><strong>What we offer</strong></h2><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Competitive salary of £105,000 to £125,000</p></li><li><p style=\"min-height:1.5em\">Equity in an early-stage tech company on an incredible trajectory</p></li><li><p style=\"min-height:1.5em\">25 days holiday plus local public holidays</p></li><li><p style=\"min-height:1.5em\">Apple hardware</p></li><li><p style=\"min-height:1.5em\">Private medical insurance through AXA</p></li><li><p style=\"min-height:1.5em\">Pension contribution through Hargreaves Lansdown</p></li><li><p style=\"min-height:1.5em\">Enhanced family leave</p></li><li><p style=\"min-height:1.5em\">Team off-site in fun places! (We've been to Barcelona, Lisbon, Malta, and Split so far)</p></li></ul>",
+      "descriptionPlain": "Attio is the CRM for agentic revenue. Designed for the most ambitious go-to-market teams, it gives companies the power to understand every customer, automate at scale, and build their go-to-market motion exactly as they need. We've raised $116M from some of the world's best investors: GV (Google Ventures), Redpoint, Balderton, Point Nine, and 01A.\n\nWe hire builders who thrive on complex technical challenges, hold themselves to a high bar, and genuinely care about delighting the people who use what they build. The team here brings sharp judgement, real craft, and the drive to do exceptional work. We're obsessed about the details and energized by the frontier.\n\nIf you want to do the best work of your career, this is the right place.\n\n\n\n\nABOUT THE ROLE\n\nOur Engineering team tackles the toughest challenges, so our users never have to. Real-time infrastructure, AI-native architecture, and a frontend that feels effortless - all powered by a team that moves fast, thinks rigorously, and holds an exceptionally high bar for quality.\n\nWe're looking for Platform Engineers who treat the platform as a product, with every engineer at Attio as its customer. You'll own the infrastructure, tooling and pipelines that let the rest of engineering ship quickly and safely, and you'll be accountable for keeping all of it reliable, fast and cost-effective as we scale.\n\n\n\n\nWHAT YOU'LL DO\n\n - Build and evolve our platform infrastructure as code (Terraform, Kubernetes, GCP), so every environment is reproducible, version-controlled and auditable.\n\n - Own our CI/CD pipelines end-to-end, making builds, tests and deploys fast, reliable and secure for every engineer at Attio.\n\n - Own our observability stack - metrics, logging and distributed tracing - as the foundation of an exceptional reliability culture.\n\n - Define and hold SLOs for latency, availability and error rates, and manage capacity to stay comfortably inside them.\n\n - Lead incident response: triage and resolve complex production issues, then run blameless post-mortems and ship the fixes as code.\n\n - Partner with product engineering teams to remove manual toil and shorten the path from writing code to running it in production.\n\n\nWHAT YOU'LL BRING\n\n - Hands-on experience operating production systems with an SRE mindset: SLOs, error budgets, toil reduction and blameless post-mortems.\n\n - Excellent knowledge of modern cloud architectures (either GCP or AWS), including networking, IAM and managed services.\n\n - Demonstrable deep expertise with Docker and Kubernetes at scale, covering cluster design, networking, storage and security.\n\n - Proficiency in a modern language such as Typescript, Go, Python or Rust, and a track record of writing well-tested automation.\n\n - Experience owning mission-critical operational tooling, including centralised logging or APM (e.g. Datadog, Splunk).\n\n - Ability to communicate technical ideas to the wider team and influence how other engineers build and operate their services.\n   \n   \n\n\nWHAT WE OFFER\n\n - Competitive salary of £105,000 to £125,000\n\n - Equity in an early-stage tech company on an incredible trajectory\n\n - 25 days holiday plus local public holidays\n\n - Apple hardware\n\n - Private medical insurance through AXA\n\n - Pension contribution through Hargreaves Lansdown\n\n - Enhanced family leave\n\n - Team off-site in fun places! (We've been to Barcelona, Lisbon, Malta, and Split so far)",
+      "compensation": {
+        "compensationTierSummary": "£105K – £125K • Offers Equity",
+        "scrapeableCompensationSalarySummary": "£105K - £125K",
+        "compensationTiers": [
+          {
+            "id": "1b6ae313-f168-4b6c-9895-0926b3c38347",
+            "tierSummary": "Target starting bands, there may be room outside of these decided on a case by case basis £105K – £125K • Offers Equity",
+            "title": "E3",
+            "additionalInformation": null,
+            "components": [
+              {
+                "id": "c54b6c1f-cd2e-401c-8f7e-9a08603c23fe",
+                "summary": "Offers Equity",
+                "compensationType": "EquityPercentage",
+                "interval": "NONE",
+                "currencyCode": null,
+                "minValue": null,
+                "maxValue": null
+              },
+              {
+                "id": "633cf23d-13da-4de2-831f-482763dedf0d",
+                "summary": "Target starting bands, there may be room outside of these decided on a case by case basis £105K – £125K",
+                "compensationType": "Salary",
+                "interval": "1 YEAR",
+                "currencyCode": "GBP",
+                "minValue": 105000,
+                "maxValue": 125000
+              }
+            ]
+          }
+        ],
+        "summaryComponents": [
+          {
+            "compensationType": "EquityPercentage",
+            "interval": "NONE",
+            "currencyCode": null,
+            "minValue": null,
+            "maxValue": null
+          },
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "GBP",
+            "minValue": 105000,
+            "maxValue": 125000
+          }
+        ]
+      }
+    }
+  ]
+}
