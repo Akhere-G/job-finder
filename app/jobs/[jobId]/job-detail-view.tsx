@@ -1,24 +1,22 @@
-import { Laptop, MapPin, Wallet } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
-import { loadJobDetailForSearchAction } from "@/app/actions/job-detail";
-import { SaveToggle } from "@/app/saved/save-toggle";
+import { loadJobDetailAction } from "@/app/actions/job-detail";
+import { loadJobFitDetailsAction } from "@/app/actions/job-fit";
 import { ApplicationStatusBadge } from "@/components/applications/ApplicationStatusBadge";
-import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 import { FitTable } from "@/components/jobs/FitTable";
+import { JobDetailActions } from "@/components/jobs/JobDetailActions";
+import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { Banner } from "@/components/ui/banner";
+import { BulletList } from "@/components/ui/bullet-list";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { DescriptionList } from "@/components/ui/description-list";
-import { SectionRow } from "@/components/ui/section-row";
+import { PageCard, PageCardSection } from "@/components/ui/page-card";
+import { StateBlock } from "@/components/ui/state-block";
+import type { MatchVerdict } from "@/lib/domain/scoring/rules-v3-types";
 import type { SearchCriteria } from "@/lib/search/criteria";
-import type { JobSearchContext } from "@/lib/search/job-detail-for-search";
-import { searchHref } from "@/lib/search/search-query";
+import type { JobFit } from "@/lib/jobs/job-fit";
 import {
-  ApplyLink,
   BackToResults,
   JobTime,
   providerNames,
@@ -26,80 +24,173 @@ import {
   workModeLabels,
 } from "../job-presentation";
 
-const sectionHeading =
-  "text-section leading-tight font-extrabold tracking-[-0.02em]";
+type JobDetail = NonNullable<Awaited<ReturnType<typeof loadJobDetailAction>>>;
 
-function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+const VERDICTS = {
+  strong_match: { label: "Strong match", tone: "sage" },
+  worth_a_look: { label: "Worth a look", tone: "gold" },
+  might_not_be_a_fit: { label: "Might not be a fit", tone: "grey" },
+} as const satisfies Record<
+  MatchVerdict,
+  { label: string; tone: "sage" | "gold" | "grey" }
+>;
+
+function jobFacts(job: JobDetail): string[] {
+  return [
+    job.employerName,
+    job.location || "Location not stated",
+    workModeLabels[job.workMode],
+    salaryLabel(job.salary),
+  ];
+}
+
+function FitBadges({ fit }: { fit: JobFit }) {
+  const verdict = VERDICTS[fit.verdict];
+  const badges = fit.badges.filter((badge) => badge.label !== verdict.label);
+  if (badges.length === 0) return null;
   return (
-    <span className="inline-flex items-center gap-1.5">
-      {icon}
-      {children}
-    </span>
+    <ul role="list" aria-label="Fit" className="mt-3 flex flex-wrap gap-2">
+      {badges.map((badge) => (
+        <li key={badge.label}>
+          <Badge tone={badge.tone}>{badge.label}</Badge>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function HowItFits({ search }: { search: JobSearchContext }) {
-  return (
-    <section aria-labelledby="fit-heading" className="pb-3">
-      <h2 id="fit-heading" className={sectionHeading}>
-        How it fits your search
-      </h2>
-      <p className="mt-1 mb-3.5 text-muted">
-        Compared with what you asked for. Seniority is what the posting implies.
-      </p>
-      <FitTable rows={search.rows} />
-    </section>
-  );
-}
-
-function StartASearch() {
-  return (
-    <Card className="mb-2">
-      <h2 className="text-[1.1875rem] font-extrabold">
-        See how this role fits you
-      </h2>
-      <p className="mt-1 mb-3 text-muted">
-        Start a search to see how this role fits you.
-      </p>
-      <Button asChild>
-        <Link href="/search">Start a search</Link>
-      </Button>
-    </Card>
-  );
-}
-
-function MoreFromResults({
-  search,
-  criteria,
+function JobHeader({
+  job,
+  fit,
+  children,
 }: {
-  search: JobSearchContext;
-  criteria: SearchCriteria;
+  job: JobDetail;
+  fit: JobFit | null;
+  children?: ReactNode;
 }) {
-  if (search.moreFromResults.length === 0) return null;
-
   return (
-    <section aria-labelledby="more-heading">
-      <h2 id="more-heading" className="text-row-title font-extrabold">
-        More from your results
-      </h2>
-      <ul role="list" className="mt-2">
-        {search.moreFromResults.map((other) => (
-          <li key={other.jobId} className="border-t border-divider py-2.5">
-            <Link
-              href={searchHref(`/jobs/${other.jobId}`, criteria)}
-              prefetch={false}
-              className="font-extrabold no-underline hover:underline"
-            >
-              {other.title}
-            </Link>
-            <p className="mt-0.5 text-sm text-muted">
-              {other.company.name} · {other.location || "Location not stated"} ·{" "}
-              {salaryLabel(other.salary)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <header>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em]">
+            {job.title}
+          </h1>
+          <p className="mt-1 text-muted">
+            {jobFacts(job).join(" · ")}
+            {job.postedAt && (
+              <>
+                {" · Posted "}
+                <JobTime value={job.postedAt} dateOnly />
+              </>
+            )}
+          </p>
+        </div>
+        {fit && (
+          <Badge tone={VERDICTS[fit.verdict].tone} className="text-sm">
+            {VERDICTS[fit.verdict].label}
+          </Badge>
+        )}
+      </div>
+      {fit && <FitBadges fit={fit} />}
+      {children}
+    </header>
+  );
+}
+
+function MissingSkillsPrompt({ missing }: { missing: string[] }) {
+  if (missing.length === 0) return null;
+  return (
+    <p className="mt-3 text-sm text-muted">
+      Missing {missing.join(", ")}? If you&apos;ve used{" "}
+      {missing.length === 1 ? "it" : "them"},{" "}
+      <Link href="/profile" className="underline underline-offset-4">
+        add {missing.length === 1 ? "it" : "them"} to your Profile
+      </Link>
+      .
+    </p>
+  );
+}
+
+function HowItFits({ fit }: { fit: JobFit }) {
+  return (
+    <PageCardSection
+      heading="How it fits you"
+      lede="Compared with your Profile. Level is what the listing implies."
+    >
+      <FitTable rows={fit.rows} />
+      <MissingSkillsPrompt missing={fit.required.missing} />
+    </PageCardSection>
+  );
+}
+
+function SetUpProfile() {
+  return (
+    <PageCardSection heading="How it fits you">
+      <p className="mb-3 text-muted">
+        Add your Profile to see how this role fits your level, pay, distance and
+        skills.
+      </p>
+      <Button asChild variant="secondary">
+        <Link href="/profile">Set up my profile</Link>
+      </Button>
+    </PageCardSection>
+  );
+}
+
+function AskingFor({ requirements }: { requirements: string[] }) {
+  return (
+    <PageCardSection heading="What they're asking for">
+      {requirements.length ? (
+        <BulletList items={requirements} />
+      ) : (
+        <p className="text-muted">
+          The listing doesn&apos;t list requirements.
+        </p>
+      )}
+    </PageCardSection>
+  );
+}
+
+function AboutListing({ job }: { job: JobDetail }) {
+  return (
+    <PageCardSection heading="About this listing">
+      <p className="text-muted">
+        From {job.employerName}&apos;s {providerNames[job.source]} board,
+        checked <JobTime value={job.lastCheckedAt} />. First seen{" "}
+        <JobTime value={job.firstSeenAt} />. Apply links go to the
+        employer&apos;s own site; BuzzScout doesn&apos;t send applications.
+      </p>
+      {job.description?.trim() ? (
+        <Accordion
+          title="Full job description"
+          className="mt-3 rounded-[0.8125rem] border border-divider"
+        >
+          <p className="max-w-[68ch] px-4 py-3 leading-relaxed whitespace-pre-wrap sm:px-5">
+            {job.description}
+          </p>
+        </Accordion>
+      ) : (
+        <p className="mt-2 text-muted">Description not listed.</p>
+      )}
+    </PageCardSection>
+  );
+}
+
+function ClosedRole({ job, signedIn }: { job: JobDetail; signedIn: boolean }) {
+  return (
+    <StateBlock
+      title="This role has closed"
+      actions={
+        signedIn ? (
+          <Button asChild variant="secondary">
+            <Link href="/applications">Open Applications</Link>
+          </Button>
+        ) : undefined
+      }
+    >
+      {job.employerName} took this listing down. If you saved or applied, it
+      stays in Applications.
+    </StateBlock>
   );
 }
 
@@ -110,165 +201,52 @@ export default async function JobDetailView({
   jobId: string;
   criteria: SearchCriteria | null;
 }) {
-  const detail = await loadJobDetailForSearchAction(jobId, criteria);
-  if (!detail) notFound();
-  const { job, search } = detail;
   const normalisedJobId = jobId.toLowerCase();
-  const applicationStates = await loadApplicationStatesAction([
-    normalisedJobId,
+  const [job, fitDetails, applicationStates] = await Promise.all([
+    loadJobDetailAction(jobId),
+    loadJobFitDetailsAction(normalisedJobId),
+    loadApplicationStatesAction([normalisedJobId]),
   ]);
+  if (!job) notFound();
   const application = applicationStates?.[normalisedJobId] ?? null;
-  const backLink =
-    criteria && search ? (
-      <BackToResults criteria={criteria} />
-    ) : (
-      <Link
-        href="/search"
-        className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
-      >
-        Start a search
-      </Link>
-    );
+  const signedIn = applicationStates !== null;
+  const fit = job.closed ? null : (fitDetails?.fit ?? null);
 
   return (
     <article className="min-w-0 [overflow-wrap:anywhere]">
-      <nav aria-label="Job details" className="mt-3">
-        {backLink}
+      <nav aria-label="Job details" className="mt-3 mb-2">
+        <BackToResults criteria={criteria} />
       </nav>
-      <div className="relative mb-6 border-b border-divider pt-2 pb-4.5">
-        {job.closed && (
-          <Banner
-            className="mb-4"
-            actions={
-              <Button asChild variant="secondary" size="sm">
-                <Link
-                  href={criteria ? searchHref("/search", criteria) : "/search"}
-                >
-                  Back to results
-                </Link>
-              </Button>
-            }
-          >
-            <p>This role has been removed from the employer&apos;s site.</p>
-          </Banner>
-        )}
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em] sm:text-title">
-            {job.title}
-          </h1>
-          <ApplicationStatusBadge application={application} />
-        </div>
-        <p className="mt-1 text-[1.1875rem] font-semibold">
-          {job.employerName}
-        </p>
-        <p className="mt-1 flex flex-wrap gap-x-3.5 gap-y-0.5">
-          <Fact icon={<MapPin aria-hidden="true" className="size-4" />}>
-            {job.location || "Location not stated"}
-          </Fact>
-          <Fact icon={<Laptop aria-hidden="true" className="size-4" />}>
-            {workModeLabels[job.workMode]}
-          </Fact>
-          <Fact icon={<Wallet aria-hidden="true" className="size-4" />}>
-            {salaryLabel(job.salary)}
-          </Fact>
-        </p>
-        {search && <p className="mt-1.5 text-muted">{search.fitSummary}</p>}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-          <SaveToggle
-            jobId={normalisedJobId}
-            title={job.title}
-            employerName={job.employerName}
-            account={applicationStates ? { application } : undefined}
-          />
-          {!job.closed && job.applyUrl && (
-            <ApplyLink
-              href={job.applyUrl}
-              title={job.title}
-              employerName={job.employerName}
-            />
-          )}
-          {applicationStates && (
-            <ApplicationStatusSelect
+      <PageCard>
+        <JobHeader job={job} fit={fit}>
+          {job.closed ? (
+            <p className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge tone="red">Role closed</Badge>
+              <ApplicationStatusBadge application={application} />
+            </p>
+          ) : (
+            <JobDetailActions
               jobId={normalisedJobId}
               title={job.title}
               employerName={job.employerName}
-              status={application?.status ?? null}
+              applyUrl={job.applyUrl}
+              account={signedIn ? { application } : null}
             />
           )}
-        </div>
-        {!job.closed &&
-          (job.applyUrl ? (
-            <p className="mt-2 text-sm text-muted">
-              Apply opens the employer&apos;s posting in a new tab. BuzzScout
-              doesn&apos;t send applications.
-            </p>
+        </JobHeader>
+        <div className="mt-8">
+          {job.closed ? (
+            <ClosedRole job={job} signedIn={signedIn} />
           ) : (
-            <p className="mt-2 text-sm text-muted">
-              Application link unavailable.
-            </p>
-          ))}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <div className="min-w-0">
-          {search ? <HowItFits search={search} /> : <StartASearch />}
-          <SectionRow heading="Description">
-            <div className="max-w-[68ch]">
-              <p className="mb-2.5 text-sm text-muted">
-                From {job.employerName}&apos;s posting, shown as text.
-              </p>
-              {job.closed ? (
-                <p>The employer&apos;s description is no longer available.</p>
-              ) : job.description?.trim() ? (
-                <p className="leading-relaxed whitespace-pre-wrap">
-                  {job.description}
-                </p>
-              ) : (
-                <p className="text-muted">Description not listed.</p>
-              )}
-            </div>
-          </SectionRow>
-          <SectionRow heading="Source and freshness">
-            <DescriptionList
-              items={[
-                {
-                  term: "Source",
-                  detail: `${providerNames[job.source]} board`,
-                },
-                {
-                  term: "Posted",
-                  detail: job.postedAt ? (
-                    <JobTime value={job.postedAt} dateOnly />
-                  ) : (
-                    "Not listed"
-                  ),
-                },
-                {
-                  term: "First seen",
-                  detail: <JobTime value={job.firstSeenAt} />,
-                },
-                {
-                  term: "Last checked",
-                  detail: <JobTime value={job.lastCheckedAt} />,
-                },
-                ...(job.closed
-                  ? [
-                      {
-                        term: "Status",
-                        detail: <Badge tone="red">Role closed</Badge>,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </SectionRow>
+            <>
+              {fit && <HowItFits fit={fit} />}
+              {signedIn && !fit && <SetUpProfile />}
+              <AskingFor requirements={fitDetails?.requirements ?? []} />
+              <AboutListing job={job} />
+            </>
+          )}
         </div>
-        {search && criteria && (
-          <aside className="content-start lg:border-l lg:border-divider lg:pl-8">
-            <MoreFromResults search={search} criteria={criteria} />
-          </aside>
-        )}
-      </div>
+      </PageCard>
     </article>
   );
 }

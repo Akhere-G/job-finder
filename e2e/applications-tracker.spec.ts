@@ -29,7 +29,7 @@ async function signUpAndSaveJob(page: Page, baseURL: string | undefined) {
     },
   });
   expect(response.ok()).toBe(true);
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
   const save = page.getByRole("button", {
     name: `Save ${bestTitle} at ${employerName}`,
   });
@@ -56,7 +56,7 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
   await expect(
     page.getByRole("heading", { name: "Applications", level: 1 }),
   ).toBeVisible();
-  const table = page.getByRole("table", { name: "Tracked jobs" });
+  const table = page.getByRole("list", { name: "Tracked jobs" });
   await expect(table.getByRole("link", { name: bestTitle })).toBeVisible();
   await expect(statusSelect(page)).toHaveValue("saved");
 
@@ -65,7 +65,7 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
 
   await page
     .getByRole("navigation", { name: "Filter by status" })
-    .getByRole("link", { name: "Applied", exact: true })
+    .getByRole("link", { name: /^Applied \d+$/ })
     .click();
   await expect(page).toHaveURL(/\/applications\?status=applied$/);
   await expect(table.getByRole("link", { name: bestTitle })).toBeVisible();
@@ -84,8 +84,20 @@ test("a signed-in person sets a status, filters by it and undoes a change", asyn
   await expect(statusSelect(page)).toHaveValue("applied");
 
   await page
+    .getByRole("button", {
+      name: `More actions for ${bestTitle} at ${employerName}`,
+    })
+    .press("Enter");
+  await page
+    .getByRole("menuitem", { name: "Remove from Applications" })
+    .press("Enter");
+  await expect(table).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).press("Enter");
+  await expect(table.getByRole("link", { name: bestTitle })).toBeVisible();
+
+  await page
     .getByRole("navigation", { name: "Filter by status" })
-    .getByRole("link", { name: "Withdrew" })
+    .getByRole("link", { name: /^Withdrew \d+$/ })
     .click();
   await expect(page).toHaveURL(/status=withdrew$/);
   await expect(
@@ -130,7 +142,7 @@ test("a person with nothing tracked sees the empty state", async ({
   await page.goto("/applications");
 
   await expect(
-    page.getByRole("heading", { name: "No tracked jobs yet." }),
+    page.getByRole("heading", { name: "Nothing tracked yet" }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Search jobs" })).toBeVisible();
   const accessibility = await new AxeBuilder({ page })

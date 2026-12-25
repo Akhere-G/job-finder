@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -9,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+const AUTOFOCUS_SELECTOR = "[data-autofocus]";
+
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -16,12 +19,21 @@ type ModalDialogProps = {
   title: string;
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  closeLabel?: string;
   children: ReactNode;
 };
 
 function focusableIn(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  );
+}
+
+function initialFocusIn(container: HTMLElement): HTMLElement {
+  return (
+    container.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR) ??
+    focusableIn(container)[0] ??
+    container
   );
 }
 
@@ -44,6 +56,7 @@ export default function ModalDialog({
   title,
   onClose,
   returnFocusRef,
+  closeLabel,
   children,
 }: ModalDialogProps) {
   const titleId = useId();
@@ -52,7 +65,7 @@ export default function ModalDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
     const returnTarget = returnFocusRef?.current ?? document.activeElement;
-    if (dialog) (focusableIn(dialog)[0] ?? dialog).focus();
+    if (dialog) initialFocusIn(dialog).focus();
 
     return () => {
       if (returnTarget instanceof HTMLElement) returnTarget.focus();
@@ -81,9 +94,21 @@ export default function ModalDialog({
         onKeyDown={handleKeyDown}
         className="grid max-h-[calc(100vh-2rem)] w-full max-w-120 gap-4 overflow-auto rounded-[10px] border border-divider bg-surface p-6 [overflow-wrap:anywhere]"
       >
-        <h2 id={titleId} className="m-0 text-section font-extrabold">
-          {title}
-        </h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={titleId} className="m-0 text-section font-extrabold">
+            {title}
+          </h2>
+          {closeLabel ? (
+            <button
+              type="button"
+              aria-label={closeLabel}
+              onClick={onClose}
+              className="-mt-2 -mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-primary-wash hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          ) : null}
+        </div>
         {children}
       </div>
     </div>

@@ -5,7 +5,7 @@ import {
   jobDistanceMiles,
   profileSearchValues,
   searchOrigin,
-  toScoringProfile,
+  toSearchScoringProfile,
 } from "@/lib/search/profile-search";
 import { parseSearchValues } from "@/lib/search/search-query";
 
@@ -73,7 +73,7 @@ describe("profileSearchValues", () => {
   });
 });
 
-describe("toScoringProfile", () => {
+describe("toSearchScoringProfile", () => {
   const criteria = searchCriteriaSchema.parse({
     roles: [{ title: "Platform Engineer" }],
     location: "london",
@@ -84,7 +84,7 @@ describe("toScoringProfile", () => {
   });
 
   it("takes roles, pay and work mode from the search and experience from the profile", () => {
-    expect(toScoringProfile(STORED, criteria)).toEqual({
+    expect(toSearchScoringProfile(STORED, criteria)).toEqual({
       targetRoles: ["Platform Engineer"],
       minimumPay: 400,
       payCurrency: "GBP",
@@ -101,13 +101,13 @@ describe("toScoringProfile", () => {
           skills: ["React", "TypeScript"],
         },
       ],
-      projects: [{ skills: ["Next.js"] }],
+      projects: STORED.projects,
       extraSkills: ["GraphQL"],
     });
   });
 
   it("drops an hourly minimum and treats any work mode as no preference", () => {
-    const scoring = toScoringProfile(
+    const scoring = toSearchScoringProfile(
       STORED,
       searchCriteriaSchema.parse({
         roles: [{ title: "Platform Engineer" }],

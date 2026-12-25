@@ -15,8 +15,8 @@ const resultsQuery = new URLSearchParams({
   location: "london",
   workMode: "hybrid",
 });
-const resultsPath = `/jobs?${resultsQuery}`;
-const pagingPath = `/jobs?${new URLSearchParams({
+const resultsPath = `/search?${resultsQuery}`;
+const pagingPath = `/search?${new URLSearchParams({
   roles: pagingTitle,
   location: "london",
   workMode: "remote",
@@ -47,14 +47,10 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(results.getByText(employerName, { exact: true })).toHaveCount(4);
   await expect(results.getByText("£52,000–£65,000 per year")).toHaveCount(4);
   await expect(
-    results.getByText("Title matches Backend Engineer"),
-  ).toBeVisible();
-  await page.getByText("Your search", { exact: true }).click();
-  await expect(page.getByRole("link", { name: "Edit search" })).toHaveAttribute(
-    "href",
-    /\/search\?roles=Backend\+Engineer/,
-  );
-  expect(await results.locator("time[datetime]").count()).toBe(8);
+    page.getByRole("form", { name: "Search criteria" }).getByLabel("Role 1", {
+      exact: true,
+    }),
+  ).toHaveValue(bestTitle);
   expect(await results.innerText()).not.toContain("%");
   expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
     320,
@@ -79,13 +75,14 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(
     page.getByRole("heading", { level: 1, name: "QA Engineer" }),
   ).toBeVisible();
+  const about = page.getByRole("region", { name: "About this listing" });
+  await expect(about.getByText(/Ashby board/)).toBeVisible();
+  await expect(about.locator("time[datetime]")).toHaveCount(2);
+  await about.getByText("Full job description").click();
   await expect(page.getByText(jobDescription)).toBeVisible();
-  const source = page.getByRole("region", { name: "Source and freshness" });
-  await expect(source.getByText("Ashby")).toBeVisible();
-  await expect(source.locator("time[datetime]")).toHaveCount(3);
 
   const apply = page.getByRole("link", {
-    name: /Apply on the employer's site.*opens in a new tab/,
+    name: /Apply on .*opens in a new tab/,
   });
   await expect(apply).toHaveAttribute("target", "_blank");
   await expect(apply).toHaveAttribute("rel", "noopener noreferrer");
@@ -137,11 +134,9 @@ test("opens a closed role directly and offers a way back to results", async ({
     page.getByRole("heading", { level: 1, name: "Closed Engineer role" }),
   ).toBeVisible();
   await expect(page.getByText("Role closed", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Apply on the employer's site/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Apply on/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Back to results" }).click();
-  await expect(page).toHaveURL(/\/jobs$/);
+  await expect(page).toHaveURL(/\/search$/);
 });
 
 for (const jobId of ["not-a-uuid", "00000000-0000-4000-8000-000000000099"]) {
@@ -156,52 +151,53 @@ for (const jobId of ["not-a-uuid", "00000000-0000-4000-8000-000000000099"]) {
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Back to results" }),
-    ).toHaveAttribute("href", "/jobs");
+    ).toHaveAttribute("href", "/search");
   });
 }
 
-test("shows more results, sorts from the first page and keeps both through reload and back", async ({
+test("pages and sorts from the keyboard and keeps both through reload and back", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
+  const searchWait = { timeout: 15_000 };
   await page.goto(pagingPath);
   const results = page.getByRole("list", { name: "Ranked jobs" });
   const cards = results.getByRole("heading", { level: 3 });
-  const searchWait = { timeout: 15_000 };
-  test.setTimeout(60_000);
+  const status = page.locator("[data-results-status]");
+  const remaining = pagingJobCount - 20;
 
   await expect(cards).toHaveCount(20, searchWait);
-  await expect(
-    page.getByText(`Top 20 of ${pagingJobCount} matches`),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Show more results" }).click();
+  await expect(status).toHaveText(`${pagingJobCount} jobs, page 1 of 2`);
+  const pages = page.getByRole("navigation", { name: "Result pages" });
+  await expect(pages.getByText("Page 1 of 2")).toBeVisible();
+  await pages.getByRole("link", { name: "Next page" }).focus();
+  await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/[?&]page=2/, searchWait);
-  await expect(cards).toHaveCount(pagingJobCount, searchWait);
-  await expect(page.locator("#result-20")).toBeFocused();
-  await expect(page.getByText(`${pagingJobCount} matches`)).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Show more results" }),
-  ).toHaveCount(0);
+  await expect(cards).toHaveCount(remaining, searchWait);
+  await expect(page.locator("#search-results-heading")).toBeFocused();
+  await expect(status).toHaveText(`${pagingJobCount} jobs, page 2 of 2`);
 
-  await page.getByRole("combobox", { name: "Sort by" }).selectOption("salary");
+  const highestPay = page
+    .getByRole("group", { name: "Sort results" })
+    .getByRole("button", { name: "Highest pay" });
+  await highestPay.focus();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/[?&]sort=salary/, searchWait);
   await expect(page).not.toHaveURL(/[?&]page=/);
+  await expect(highestPay).toHaveAttribute("aria-pressed", "true");
+  await expect(highestPay).toBeFocused();
   await expect(cards).toHaveCount(20, searchWait);
   await expect(cards.first()).toHaveText(`${pagingTitle} ${pagingJobCount}`);
 
-  await page.getByRole("link", { name: "Show more results" }).click();
-  await expect(cards).toHaveCount(pagingJobCount, searchWait);
   await page.reload();
-  await expect(page).toHaveURL(/sort=salary.*page=2|page=2.*sort=salary/);
-  await expect(cards).toHaveCount(pagingJobCount, searchWait);
-  await expect(cards.first()).toHaveText(`${pagingTitle} ${pagingJobCount}`);
-
-  await page.goBack();
-  await expect(page).not.toHaveURL(/[?&]page=/);
-  await expect(cards).toHaveCount(20, searchWait);
-  await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveValue(
-    "salary",
+  await expect(cards.first()).toHaveText(
+    `${pagingTitle} ${pagingJobCount}`,
+    searchWait,
   );
+  await page.goBack();
+  await expect(page).toHaveURL(/[?&]page=2/);
+  await expect(cards).toHaveCount(remaining, searchWait);
 
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -213,61 +209,4 @@ test("shows more results, sorts from the first page and keeps both through reloa
       .analyze();
     expect(accessibility.violations).toEqual([]);
   }
-});
-
-test("refines the results from the keyboard and keeps focus on the changed choice", async ({
-  page,
-}) => {
-  test.setTimeout(60_000);
-  const searchWait = { timeout: 15_000 };
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(pagingPath);
-  const refine = page.getByRole("form", { name: "Refine results" });
-  const workMode = refine.getByLabel("Work mode");
-  const status = page.locator("[data-results-status]");
-  await expect(status).toHaveText(
-    `Top 20 of ${pagingJobCount} matches`,
-    searchWait,
-  );
-
-  await workMode.focus();
-  await page.keyboard.press("i");
-
-  await expect(page).toHaveURL(/workMode=in-office/, searchWait);
-  await expect(page).not.toHaveURL(/[?&]page=/);
-  await expect(status).toHaveText(
-    "No roles meet all your criteria yet.",
-    searchWait,
-  );
-  await expect(workMode).toBeFocused();
-  await expect(workMode).toHaveValue("in-office");
-
-  const accessibility = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(accessibility.violations).toEqual([]);
-});
-
-test("refines the results without JavaScript through Update results", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`${pagingPath}&sort=newest&page=2`);
-  const refine = page.getByRole("form", { name: "Refine results" });
-
-  await refine.getByLabel("Work mode").selectOption("in-office");
-  await refine.getByRole("button", { name: "Update results" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: "No roles meet all your criteria yet." }),
-  ).toBeVisible();
-  const query = new URL(page.url()).searchParams;
-  expect(query.getAll("roles")).toEqual([pagingTitle]);
-  expect(query.get("location")).toBe("london");
-  expect(query.get("workMode")).toBe("in-office");
-  expect(query.get("sort")).toBe("newest");
-  expect(query.has("page")).toBe(false);
-  await context.close();
 });

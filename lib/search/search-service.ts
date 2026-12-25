@@ -15,7 +15,7 @@ import { pageResults } from "./page-results";
 import {
   jobDistanceMiles,
   searchOrigin,
-  toScoringProfile,
+  toSearchScoringProfile,
 } from "./profile-search";
 import { readJobInsights } from "./read-job-insights";
 import type { SearchJob, SearchMatch, SearchResponse } from "./response";
@@ -129,7 +129,9 @@ export async function runSearch(
     profile !== null,
     asOf,
   );
-  const scoringProfile = profile ? toScoringProfile(profile, criteria) : null;
+  const scoringProfile = profile
+    ? toSearchScoringProfile(profile, criteria)
+    : null;
   const origin = searchOrigin(profile, criteria);
 
   const candidates = [];

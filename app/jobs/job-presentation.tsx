@@ -1,6 +1,4 @@
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import type { Job } from "@/db/job-schema";
 import type { publishedSalaryRange } from "@/lib/ats/salary";
 import type { ApiWorkMode } from "@/lib/domain/work-mode";
@@ -62,29 +60,6 @@ export function salaryLabel(salary: ReturnType<typeof publishedSalaryRange>) {
       ? format.format(min)
       : `${format.format(min)}–${format.format(max)}`;
   return `${amount} per ${period}`;
-}
-
-export function ApplyLink({
-  href,
-  title,
-  employerName,
-}: {
-  href: string;
-  title: string;
-  employerName: string;
-}) {
-  return (
-    <Button asChild variant="secondary">
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        Apply on the employer&apos;s site
-        <ExternalLink aria-hidden="true" />
-        <span className="sr-only">
-          {" "}
-          for {title} at {employerName} (opens in a new tab)
-        </span>
-      </a>
-    </Button>
-  );
 }
 
 export function BackToResults({

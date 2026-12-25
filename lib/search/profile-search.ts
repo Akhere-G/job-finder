@@ -1,4 +1,5 @@
 import type { StoredProfileDetails } from "@/lib/accounts/read-profile-details";
+import { toScoringProfile } from "@/lib/accounts/scoring-profile";
 import {
   findGazetteerPlace,
   isRemoteFriendly,
@@ -58,7 +59,7 @@ function scoringPayPeriod(
   return period === "year" || period === "day" ? period : null;
 }
 
-export function toScoringProfile(
+export function toSearchScoringProfile(
   stored: StoredProfileDetails,
   criteria: SearchCriteria,
 ): ScoringProfile {
@@ -66,22 +67,12 @@ export function toScoringProfile(
   const hasPay = criteria.minSalary !== undefined && payPeriod !== null;
   const workMode = toDatabaseWorkMode(criteria.workMode);
   return {
+    ...toScoringProfile(stored),
     targetRoles: criteria.roles.map((role) => role.title),
     minimumPay: hasPay ? (criteria.minSalary ?? null) : null,
     payCurrency: hasPay ? (criteria.salaryCurrency ?? null) : null,
     payPeriod: hasPay ? payPeriod : null,
-    homeTownKey: stored.profile.homeTownKey,
-    maxDistanceMiles: stored.profile.maxDistanceMiles,
     workModes: workMode === "unspecified" ? [] : [workMode],
-    experiences: stored.experiences.map((experience) => ({
-      title: experience.title,
-      startMonth: experience.startMonth,
-      endMonth: experience.endMonth,
-      isCurrent: experience.endMonth === null,
-      skills: experience.skills,
-    })),
-    projects: stored.projects.map((project) => ({ skills: project.skills })),
-    extraSkills: stored.profile.extraSkills,
   };
 }
 

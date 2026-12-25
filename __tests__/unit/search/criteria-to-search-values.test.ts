@@ -205,7 +205,9 @@ describe("searchHref", () => {
     });
 
     expect(
-      parseSearchValues(readSearchValues(query(searchHref("/search", criteria)))),
+      parseSearchValues(
+        readSearchValues(query(searchHref("/search", criteria))),
+      ),
     ).toEqual({ success: true, data: criteria });
   });
 });

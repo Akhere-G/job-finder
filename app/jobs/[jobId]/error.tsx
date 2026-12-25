@@ -1,21 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BackToResults } from "../job-presentation";
+import { PageCard } from "@/components/ui/page-card";
+import { StateBlock } from "@/components/ui/state-block";
 
 export default function JobDetailError({ retry }: { retry: () => void }) {
   return (
-    <div className="site-content grid justify-items-start gap-3 py-8 sm:py-12">
-      <h1 className="text-4xl leading-tight font-bold tracking-tight">
-        Job details unavailable
-      </h1>
-      <p>We couldn&apos;t load this role. Try again in a moment.</p>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="button" onClick={retry}>
-          Try again
-        </Button>
-        <BackToResults criteria={null} />
-      </div>
+    <div className="site-content pt-6 pb-8">
+      <PageCard padded={false}>
+        <StateBlock
+          title="We couldn't load this job"
+          mood="worried"
+          headingLevel={1}
+          role="alert"
+          actions={
+            <>
+              <Button type="button" onClick={retry}>
+                Try again
+              </Button>
+              <Button asChild variant="quiet">
+                <Link href="/search">Back to results</Link>
+              </Button>
+            </>
+          }
+        >
+          Something went wrong on our side. Try again, or go back to your
+          results.
+        </StateBlock>
+      </PageCard>
     </div>
   );
 }

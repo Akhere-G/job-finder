@@ -17,7 +17,7 @@ test("saves a result, keeps it after reload and lets the user remove and restore
     "Requires the isolated Playwright database.",
   );
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto(`/jobs?${resultsQuery}`);
+  await page.goto(`/search?${resultsQuery}`);
 
   const saveName = `Save ${bestTitle} at ${employerName}`;
   const save = page.getByRole("button", { name: saveName });

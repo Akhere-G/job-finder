@@ -92,6 +92,7 @@ describe("/api/profile edge cases", () => {
       db,
       now: () => NOW,
       dispatchSearchRun: recordingDispatcher().dispatchSearchRun,
+      runTodaysMatch: async () => null,
       authenticate,
       trustedOrigin: BASE_URL,
     });
