@@ -31,6 +31,7 @@ const INGEST_MAX_CONCURRENCY = 4;
 const EMBED_MAX_CONCURRENCY = 1;
 const MATCH_MAX_CONCURRENCY = 10;
 const OVERALL_TIMEOUT_SECONDS = 14400;
+const LAMBDA_MAX_TIMEOUT_SECONDS = 900;
 const MIN_BACKOFF_RATE = 2;
 const MAX_RETRY_ATTEMPTS = 3;
 const ITERATION_RETRY_ATTEMPTS = 2;
@@ -67,6 +68,7 @@ const EXPECTED_STAGES = [
   "PrepareDailyRun",
   "Parallel",
   "EvaluateIngestion",
+  "ExtractJobInsights",
   "ListEmbeddingBatches",
   "Map:EmbedJobs",
   "Map:RunScheduledSearch",
@@ -186,7 +188,7 @@ describe("daily workflow definition", () => {
     expect(result.isValid, result.errorsText("\n")).toBe(true);
   });
 
-  it("uses each of the eight Lambda function placeholders and no other placeholder", () => {
+  it("uses each of the nine Lambda function placeholders and no other placeholder", () => {
     const text = readDefinitionText();
 
     for (const workflowFunction of WORKFLOW_FUNCTIONS) {
@@ -195,7 +197,7 @@ describe("daily workflow definition", () => {
     expect(substitutedDefinitionText()).not.toContain("${");
   });
 
-  it("runs prepare, ingest, evaluate, embed, match, reconcile and summarise in that order and ends at summarise", () => {
+  it("runs prepare, ingest, evaluate, extract insights, embed, match, reconcile and summarise in that order and ends at summarise", () => {
     const definition = loadDefinition();
 
     const path = stages(definition);
@@ -258,6 +260,21 @@ describe("daily workflow definition", () => {
         expect(ALLOWED_ITEM_KEYS).toContain(key);
       }
     }
+  });
+
+  it("extracts job insights in one bounded call that keeps the state as it was", () => {
+    const definition = loadDefinition();
+
+    const { state } = stageByKind(definition, "ExtractJobInsights");
+
+    expect(state.ResultPath).toBeNull();
+    expect(state.Parameters?.Payload).toEqual({});
+    expect(state.Catch?.every(({ ResultPath }) => ResultPath === null)).toBe(
+      true,
+    );
+    expect(state.TimeoutSeconds).toBeLessThanOrEqual(
+      LAMBDA_MAX_TIMEOUT_SECONDS,
+    );
   });
 
   it("does not collect the results of the saved search iterations in the state", () => {
@@ -328,6 +345,7 @@ describe("daily workflow definition", () => {
       const kind = stageKind(entry);
       return (
         kind === "EvaluateIngestion" ||
+        kind === "ExtractJobInsights" ||
         kind === "ListEmbeddingBatches" ||
         kind === "Map:EmbedJobs" ||
         kind === "ReconcileNotifications"
@@ -335,7 +353,7 @@ describe("daily workflow definition", () => {
     });
     const pathNames = path.map(({ name }) => name);
 
-    expect(continuing).toHaveLength(4);
+    expect(continuing).toHaveLength(5);
     for (const { name, state } of continuing) {
       const catcher = state.Catch?.find(({ ErrorEquals }) =>
         ErrorEquals.includes("States.ALL"),
