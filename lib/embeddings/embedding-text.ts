@@ -125,3 +125,64 @@ export function buildSearchEmbeddingText(
     listLine("Skills", redactedItems(criteria.skills, redaction)),
   ]);
 }
+
+export type MatchProfileEmbeddingInput = {
+  summary: string | null;
+  experiences: readonly {
+    title: string;
+    description: string;
+    skills: readonly string[];
+  }[];
+  projects: readonly {
+    name: string;
+    description: string;
+    skills: readonly string[];
+  }[];
+  extraSkills: readonly string[];
+};
+
+const PROJECT_SHARE_OF_TEXT = 0.25;
+const PROJECT_TO_REST_RATIO =
+  PROJECT_SHARE_OF_TEXT / (1 - PROJECT_SHARE_OF_TEXT);
+
+function sectionText(
+  entries: readonly {
+    heading: string;
+    description: string;
+    skills: readonly string[];
+  }[],
+  redaction: RedactionOptions,
+): string {
+  const lines: (string | null)[] = [];
+  for (const entry of entries) {
+    lines.push(redactContactDetails(entry.heading, redaction).trim());
+    lines.push(redactContactDetails(entry.description, redaction).trim());
+    lines.push(listLine("Skills", redactedItems(entry.skills, redaction)));
+  }
+  return joinLines(lines);
+}
+
+export function buildMatchProfileEmbeddingText(
+  profile: MatchProfileEmbeddingInput,
+  redaction: RedactionOptions,
+): string {
+  const experienceEntries = [];
+  for (const experience of profile.experiences) {
+    experienceEntries.push({ heading: experience.title, ...experience });
+  }
+  const projectEntries = [];
+  for (const project of profile.projects) {
+    projectEntries.push({ heading: project.name, ...project });
+  }
+  const rest = joinLines([
+    sectionText(experienceEntries, redaction),
+    listLine("Other skills", redactedItems(profile.extraSkills, redaction)),
+    redactContactDetails(profile.summary ?? "", redaction).trim(),
+  ]);
+  const projectBudget = Math.floor(rest.length * PROJECT_TO_REST_RATIO);
+  const projects = sectionText(projectEntries, redaction).slice(
+    0,
+    projectBudget,
+  );
+  return joinLines([rest, projects]);
+}
