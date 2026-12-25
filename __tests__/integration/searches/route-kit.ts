@@ -28,13 +28,13 @@ type CriteriaInput = z.input<typeof searchCriteriaSchema>;
 
 export const SEARCHES_URL = `${BASE_URL}/api/saved-searches`;
 export const SEARCH_CRITERIA_INPUT: CriteriaInput = {
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "remote",
   skills: ["TypeScript"],
 };
 export const OTHER_CRITERIA_INPUT: CriteriaInput = {
-  roles: ["Data Engineer"],
+  roles: [{ title: "Data Engineer" }],
   location: "london",
   workMode: "remote",
   skills: ["Python"],

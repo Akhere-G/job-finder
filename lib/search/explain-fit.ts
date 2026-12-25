@@ -3,7 +3,7 @@ import { escapeRegExp } from "@/lib/domain/escape-regexp";
 import { normaliseText } from "@/lib/domain/normalise-text";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
-import type { SearchCriteria } from "./criteria";
+import type { SearchCriteria, SearchRole } from "./criteria";
 import { seniorityLabels, workModeLabels } from "./search-field-options";
 
 export { normaliseText };
@@ -97,13 +97,29 @@ function fitRow(
   return { criterion, verdict, detail, weight };
 }
 
-function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
+function matchedRole(
+  job: FitJob,
+  roles: readonly SearchRole[],
+): SearchRole | undefined {
   const title = normaliseText(job.title);
-  const role = criteria.roles.find((role) =>
-    containsPhrase(title, normaliseText(role)),
-  );
+  let best: { role: SearchRole; length: number } | undefined;
+  for (const role of roles) {
+    const phrase = normaliseText(role.title);
+    if (best && phrase.length <= best.length) continue;
+    if (containsPhrase(title, phrase)) best = { role, length: phrase.length };
+  }
+  return best?.role;
+}
+
+function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
+  const role = matchedRole(job, criteria.roles);
   if (role) {
-    return fitRow("role", "matches", `Title matches ${role}`, ROLE_WEIGHT);
+    return fitRow(
+      "role",
+      "matches",
+      `Title matches ${role.title}`,
+      ROLE_WEIGHT,
+    );
   }
   return fitRow(
     "role",
@@ -226,9 +242,10 @@ function experienceRow(
   if (job.seniority === "unknown") {
     return fitRow("experience", "not_stated", "Job seniority unknown");
   }
-  if (criteria.yearsExperience === undefined) return;
+  const years = matchedRole(job, criteria.roles)?.yearsExperience;
+  if (years === undefined) return;
   const [min, max] = EXPERIENCE_BY_SENIORITY[job.seniority];
-  if (criteria.yearsExperience >= min && criteria.yearsExperience <= max) {
+  if (years >= min && years <= max) {
     return fitRow(
       "experience",
       "matches",

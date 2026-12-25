@@ -16,7 +16,7 @@ vi.mock("@/app/actions/application-states", () => ({
 
 const JOB_ID = "10000000-0000-4000-8000-000000000001";
 const criteria = searchCriteriaSchema.parse({
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "hybrid",
 });

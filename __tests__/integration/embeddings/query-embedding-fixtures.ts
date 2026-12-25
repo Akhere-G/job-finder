@@ -7,6 +7,7 @@ import {
   buildProfileEmbeddingText,
   buildSearchEmbeddingText,
   hashEmbeddingText,
+  type SearchEmbeddingInput,
 } from "../../../lib/embeddings/embedding-text";
 import { hasValidEmbedding } from "../../../lib/embeddings/valid-embedding";
 import { accountFactories } from "../db/account-factories";
@@ -28,15 +29,14 @@ const KNOWN_NAMES = [USER_NAME, ...NAME_PARTS, USER_EMAIL, EMAIL_LOCAL_PART];
 const CURRENT_VERSION = 1;
 
 export const SEARCH_CRITERIA = canonicaliseCriteria({
-  roles: ["backend engineer"],
+  roles: [{ title: "backend engineer", yearsExperience: 4 }],
   location: "london",
   workMode: "remote",
   skills: [EMAIL_LOCAL_PART, "typescript"],
-  yearsExperience: 4,
 });
 
 export const EDITED_SEARCH_CRITERIA = canonicaliseCriteria({
-  roles: ["platform engineer"],
+  roles: [{ title: "platform engineer" }],
   location: "london",
   workMode: "remote",
   skills: ["go"],
@@ -59,11 +59,7 @@ export function profileTextOf(input: {
   return buildProfileEmbeddingText(input, { knownNames: KNOWN_NAMES });
 }
 
-export function searchTextOf(criteria: {
-  roles: readonly string[];
-  skills: readonly string[];
-  yearsExperience: number | null;
-}): string {
+export function searchTextOf(criteria: SearchEmbeddingInput): string {
   return buildSearchEmbeddingText(criteria, { knownNames: KNOWN_NAMES });
 }
 

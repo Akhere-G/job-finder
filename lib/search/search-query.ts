@@ -1,12 +1,19 @@
+import type { ZodSafeParseResult } from "zod";
+import { mergeRoles } from "@/lib/domain/merge-roles";
 import { searchCriteriaSchema, type SearchCriteria } from "./criteria";
 
 type SearchQuery = Record<string, string | string[] | undefined>;
 
+export type SearchRoleValues = { title: string; years: string };
+
+function emptyRoles(): SearchRoleValues[] {
+  return [{ title: "", years: "" }];
+}
+
 export const defaultSearchValues = {
-  roles: [] as string[],
+  roles: emptyRoles(),
   location: "uk",
   workMode: "unspecified",
-  yearsExperience: "",
   seniority: "",
   minSalary: "",
   salaryPeriod: "year",
@@ -24,17 +31,32 @@ function all(value: string | string[] | undefined) {
   return typeof value === "string" ? [value] : (value ?? []);
 }
 
+function readRoles(
+  titles: string[],
+  roleYears: string[],
+  legacyYears: string | undefined,
+): SearchRoleValues[] {
+  if (!titles.length) return emptyRoles();
+  return titles.map((title, index) => ({
+    title,
+    years: roleYears.length ? (roleYears[index] ?? "") : (legacyYears ?? ""),
+  }));
+}
+
 export function readSearchValues(
   query: SearchQuery | URLSearchParams,
 ): SearchValues {
-  const value = (key: keyof SearchValues) =>
+  const value = (key: string) =>
     query instanceof URLSearchParams ? query.getAll(key) : query[key];
 
   return {
-    roles: all(value("roles")),
+    roles: readRoles(
+      all(value("roles")),
+      all(value("roleYears")),
+      first(value("yearsExperience")),
+    ),
     location: first(value("location")) ?? defaultSearchValues.location,
     workMode: first(value("workMode")) ?? defaultSearchValues.workMode,
-    yearsExperience: first(value("yearsExperience")) ?? "",
     seniority: first(value("seniority")) ?? "",
     minSalary: first(value("minSalary")) ?? "",
     salaryPeriod:
@@ -51,17 +73,66 @@ function readWholeNumber(value: string) {
   return /^-?\d+$/.test(trimmed) ? Number(trimmed) : NaN;
 }
 
-export function parseSearchValues(values: SearchValues) {
+function isBlankRole(role: SearchRoleValues) {
+  return !role.title.trim() && !role.years.trim();
+}
+
+function readRoleValues(roles: SearchRoleValues[]) {
+  return roles
+    .filter((role) => !isBlankRole(role))
+    .map((role) => {
+      const yearsExperience = readWholeNumber(role.years);
+      return {
+        title: role.title,
+        ...(yearsExperience !== undefined && { yearsExperience }),
+      };
+    });
+}
+
+export type SearchRoleErrorKey = `roles.${number}.${keyof SearchRoleValues}`;
+
+function roleField(field: PropertyKey): keyof SearchRoleValues | undefined {
+  if (field === "title") return "title";
+  if (field === "yearsExperience") return "years";
+  return undefined;
+}
+
+export function roleErrorKey(
+  roles: readonly SearchRoleValues[],
+  path: readonly PropertyKey[],
+): SearchRoleErrorKey | undefined {
+  const [, filteredIndex, field] = path;
+  if (typeof filteredIndex !== "number" || field === undefined) return;
+  const rows = roles.flatMap((role, index) =>
+    isBlankRole(role) ? [] : [index],
+  );
+  const row = rows[filteredIndex];
+  const name = roleField(field);
+  if (row === undefined || !name) return;
+  return `roles.${row}.${name}`;
+}
+
+export function parseSearchValues(
+  values: SearchValues,
+): ZodSafeParseResult<SearchCriteria> {
+  const result = validateSearchValues(values);
+  if (!result.success) return result;
+  return {
+    success: true,
+    data: { ...result.data, roles: mergeRoles(result.data.roles) },
+  };
+}
+
+function validateSearchValues(values: SearchValues) {
   const minSalary = readWholeNumber(values.minSalary);
   const skills = [
     ...new Set(values.skills.map((skill) => skill.trim().toLowerCase())),
   ];
 
   return searchCriteriaSchema.safeParse({
-    roles: values.roles,
+    roles: readRoleValues(values.roles),
     location: values.location,
     workMode: values.workMode,
-    yearsExperience: readWholeNumber(values.yearsExperience),
     ...(values.seniority && { seniority: values.seniority }),
     ...(minSalary !== undefined && {
       minSalary,
@@ -77,12 +148,17 @@ export function searchHref(
   criteria: SearchCriteria,
 ) {
   const query = new URLSearchParams();
-  for (const role of criteria.roles) query.append("roles", role);
+  const anyRoleYears = criteria.roles.some(
+    (role) => role.yearsExperience !== undefined,
+  );
+  for (const role of criteria.roles) {
+    query.append("roles", role.title);
+    if (anyRoleYears) {
+      query.append("roleYears", String(role.yearsExperience ?? ""));
+    }
+  }
   query.set("location", criteria.location);
   query.set("workMode", criteria.workMode);
-  if (criteria.yearsExperience !== undefined) {
-    query.set("yearsExperience", String(criteria.yearsExperience));
-  }
   if (criteria.seniority) query.set("seniority", criteria.seniority);
   if (criteria.minSalary !== undefined) {
     query.set("minSalary", String(criteria.minSalary));
@@ -96,10 +172,12 @@ export function searchHref(
 
 export function criteriaToSearchValues(criteria: SearchCriteria): SearchValues {
   return {
-    roles: criteria.roles,
+    roles: criteria.roles.map((role) => ({
+      title: role.title,
+      years: String(role.yearsExperience ?? ""),
+    })),
     location: criteria.location,
     workMode: criteria.workMode,
-    yearsExperience: String(criteria.yearsExperience ?? ""),
     seniority: criteria.seniority ?? "",
     minSalary: String(criteria.minSalary ?? ""),
     salaryPeriod: criteria.salaryPeriod ?? defaultSearchValues.salaryPeriod,

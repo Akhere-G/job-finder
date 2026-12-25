@@ -43,7 +43,10 @@ import {
 const KEY = "create-search-key-1";
 const OTHER_KEY = "create-search-key-2";
 const CUSTOM_NAME = "Remote TypeScript roles";
-const OTHER_CRITERIA = { ...CRITERIA_INPUT, roles: ["Data Engineer"] };
+const OTHER_CRITERIA = {
+  ...CRITERIA_INPUT,
+  roles: [{ title: "Data Engineer" }],
+};
 
 const createdSchema = z.object({
   data: z.object({

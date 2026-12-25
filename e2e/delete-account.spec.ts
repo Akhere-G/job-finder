@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 const password = "correct-horse-battery";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MOBILE_WIDTH = 320;
-const draftKey = "buzzscout:onboarding:v1";
+const draftKey = "buzzscout:onboarding:v2";
 
 test.beforeEach(() => {
   test.skip(

@@ -5,11 +5,15 @@
       "id": "backend-engineer-london-typescript",
       "description": "Backend engineer in London with TypeScript and PostgreSQL",
       "criteria": {
-        "roles": ["backend engineer"],
+        "roles": [
+          {
+            "title": "backend engineer",
+            "yearsExperience": 4
+          }
+        ],
         "location": "london",
         "workMode": "unspecified",
-        "skills": ["typescript", "postgresql"],
-        "yearsExperience": 4
+        "skills": ["typescript", "postgresql"]
       },
       "labels": [
         {
@@ -63,7 +67,11 @@
       "id": "node-developer-uk-remote",
       "description": "Remote Node developer anywhere in the UK",
       "criteria": {
-        "roles": ["node developer"],
+        "roles": [
+          {
+            "title": "node developer"
+          }
+        ],
         "location": "uk",
         "workMode": "remote",
         "skills": ["node", "typescript"]
@@ -110,11 +118,15 @@
       "id": "frontend-engineer-london-react",
       "description": "Frontend engineer in London using React",
       "criteria": {
-        "roles": ["frontend engineer"],
+        "roles": [
+          {
+            "title": "frontend engineer",
+            "yearsExperience": 3
+          }
+        ],
         "location": "london",
         "workMode": "hybrid",
-        "skills": ["react", "typescript"],
-        "yearsExperience": 3
+        "skills": ["react", "typescript"]
       },
       "labels": [
         {
@@ -163,7 +175,11 @@
       "id": "react-developer-remote",
       "description": "Remote React developer",
       "criteria": {
-        "roles": ["react developer"],
+        "roles": [
+          {
+            "title": "react developer"
+          }
+        ],
         "location": "uk",
         "workMode": "remote"
       },
@@ -214,7 +230,11 @@
       "id": "ui-engineer-uk",
       "description": "UI engineer building component libraries",
       "criteria": {
-        "roles": ["ui engineer"],
+        "roles": [
+          {
+            "title": "ui engineer"
+          }
+        ],
         "location": "uk",
         "workMode": "unspecified"
       },
@@ -260,7 +280,11 @@
       "id": "data-engineer-london-pipelines",
       "description": "Data engineer in London working on pipelines",
       "criteria": {
-        "roles": ["data engineer"],
+        "roles": [
+          {
+            "title": "data engineer"
+          }
+        ],
         "location": "london",
         "workMode": "unspecified",
         "skills": ["python", "sql", "airflow"]
@@ -312,7 +336,11 @@
       "id": "data-analyst-manchester-sql",
       "description": "Data analyst in Manchester using SQL",
       "criteria": {
-        "roles": ["data analyst"],
+        "roles": [
+          {
+            "title": "data analyst"
+          }
+        ],
         "location": "manchester",
         "workMode": "unspecified",
         "skills": ["sql"]
@@ -369,7 +397,11 @@
       "id": "machine-learning-engineer-uk-python",
       "description": "Machine learning engineer working in Python",
       "criteria": {
-        "roles": ["machine learning engineer"],
+        "roles": [
+          {
+            "title": "machine learning engineer"
+          }
+        ],
         "location": "uk",
         "workMode": "unspecified",
         "skills": ["python", "pytorch"]
@@ -416,7 +448,11 @@
       "id": "devops-engineer-london-cloud",
       "description": "DevOps engineer in London with Terraform and Kubernetes",
       "criteria": {
-        "roles": ["devops engineer"],
+        "roles": [
+          {
+            "title": "devops engineer"
+          }
+        ],
         "location": "london",
         "workMode": "unspecified",
         "skills": ["terraform", "aws", "kubernetes"]
@@ -468,7 +504,11 @@
       "id": "site-reliability-engineer-remote",
       "description": "Remote site reliability engineer",
       "criteria": {
-        "roles": ["site reliability engineer"],
+        "roles": [
+          {
+            "title": "site reliability engineer"
+          }
+        ],
         "location": "uk",
         "workMode": "remote",
         "skills": ["kubernetes", "observability"]
@@ -515,7 +555,11 @@
       "id": "platform-engineer-edinburgh",
       "description": "Platform engineer in Edinburgh",
       "criteria": {
-        "roles": ["platform engineer"],
+        "roles": [
+          {
+            "title": "platform engineer"
+          }
+        ],
         "location": "edinburgh",
         "workMode": "hybrid"
       },
@@ -566,7 +610,11 @@
       "id": "qa-engineer-london-automation",
       "description": "QA engineer in London writing automated tests",
       "criteria": {
-        "roles": ["qa engineer"],
+        "roles": [
+          {
+            "title": "qa engineer"
+          }
+        ],
         "location": "london",
         "workMode": "hybrid",
         "skills": ["playwright", "automation"]
@@ -618,7 +666,11 @@
       "id": "test-automation-engineer-remote",
       "description": "Remote test automation engineer",
       "criteria": {
-        "roles": ["test automation engineer"],
+        "roles": [
+          {
+            "title": "test automation engineer"
+          }
+        ],
         "location": "uk",
         "workMode": "remote",
         "skills": ["cypress"]
@@ -660,10 +712,14 @@
       "id": "product-manager-london",
       "description": "Product manager in London",
       "criteria": {
-        "roles": ["product manager"],
+        "roles": [
+          {
+            "title": "product manager",
+            "yearsExperience": 7
+          }
+        ],
         "location": "london",
-        "workMode": "hybrid",
-        "yearsExperience": 7
+        "workMode": "hybrid"
       },
       "labels": [
         {
@@ -712,7 +768,11 @@
       "id": "product-owner-uk",
       "description": "Product owner managing a backlog",
       "criteria": {
-        "roles": ["product owner"],
+        "roles": [
+          {
+            "title": "product owner"
+          }
+        ],
         "location": "uk",
         "workMode": "unspecified"
       },
@@ -763,7 +823,11 @@
       "id": "ux-designer-manchester-remote",
       "description": "Remote UX designer",
       "criteria": {
-        "roles": ["ux designer"],
+        "roles": [
+          {
+            "title": "ux designer"
+          }
+        ],
         "location": "manchester",
         "workMode": "remote"
       },
@@ -804,7 +868,11 @@
       "id": "user-researcher-bristol",
       "description": "User researcher in Bristol",
       "criteria": {
-        "roles": ["user researcher"],
+        "roles": [
+          {
+            "title": "user researcher"
+          }
+        ],
         "location": "bristol",
         "workMode": "hybrid"
       },
@@ -850,7 +918,11 @@
       "id": "product-designer-uk",
       "description": "Product designer anywhere in the UK",
       "criteria": {
-        "roles": ["product designer"],
+        "roles": [
+          {
+            "title": "product designer"
+          }
+        ],
         "location": "uk",
         "workMode": "unspecified"
       },
@@ -906,10 +978,14 @@
       "id": "junior-developer-birmingham-office",
       "description": "Junior developer working from an office in Birmingham",
       "criteria": {
-        "roles": ["junior developer"],
+        "roles": [
+          {
+            "title": "junior developer",
+            "yearsExperience": 1
+          }
+        ],
         "location": "birmingham",
-        "workMode": "in-office",
-        "yearsExperience": 1
+        "workMode": "in-office"
       },
       "labels": [
         {
@@ -948,7 +1024,11 @@
       "id": "full-stack-developer-edinburgh",
       "description": "Full stack developer in Edinburgh with React and Node",
       "criteria": {
-        "roles": ["full stack developer"],
+        "roles": [
+          {
+            "title": "full stack developer"
+          }
+        ],
         "location": "edinburgh",
         "workMode": "hybrid",
         "skills": ["react", "node"]
@@ -1000,7 +1080,11 @@
       "id": "data-scientist-cambridge",
       "description": "Data scientist in Cambridge",
       "criteria": {
-        "roles": ["data scientist"],
+        "roles": [
+          {
+            "title": "data scientist"
+          }
+        ],
         "location": "cambridge",
         "workMode": "unspecified"
       },
@@ -1051,7 +1135,11 @@
       "id": "java-developer-leeds-spring",
       "description": "Java developer in Leeds using Spring",
       "criteria": {
-        "roles": ["java developer"],
+        "roles": [
+          {
+            "title": "java developer"
+          }
+        ],
         "location": "leeds",
         "workMode": "hybrid",
         "skills": ["java", "spring"]
@@ -1093,7 +1181,11 @@
       "id": "security-engineer-london",
       "description": "Security engineer in London",
       "criteria": {
-        "roles": ["security engineer"],
+        "roles": [
+          {
+            "title": "security engineer"
+          }
+        ],
         "location": "london",
         "workMode": "hybrid"
       },
@@ -1134,7 +1226,11 @@
       "id": "cloud-engineer-remote-aws",
       "description": "Remote cloud engineer working with AWS",
       "criteria": {
-        "roles": ["cloud engineer"],
+        "roles": [
+          {
+            "title": "cloud engineer"
+          }
+        ],
         "location": "uk",
         "workMode": "remote",
         "skills": ["aws", "terraform"]

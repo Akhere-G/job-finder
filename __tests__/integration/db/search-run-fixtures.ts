@@ -17,7 +17,7 @@ const MINUTE_MS = 60 * 1000;
 const RICH_LOCATION = "London, UK";
 
 export const CRITERIA = canonicaliseCriteria({
-  roles: ["backend engineer"],
+  roles: [{ title: "backend engineer" }],
   location: "london",
   workMode: "remote",
   skills: ["typescript"],

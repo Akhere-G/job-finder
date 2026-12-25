@@ -9,6 +9,7 @@ import {
   ErrorSummary,
   type FieldProblem,
 } from "@/components/search/ErrorSummary";
+import { roleProblems } from "@/components/search/RoleRows";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
   resolveSearchForm,
@@ -26,7 +27,6 @@ const FIELD_LABELS = {
   roles: "Roles",
   location: "Location",
   workMode: "Work mode",
-  yearsExperience: "Years of experience",
   seniority: "Level",
   minSalary: "Minimum salary",
   salaryPeriod: "Salary period",
@@ -38,7 +38,6 @@ const FIELD_ORDER: (keyof SearchFormValues)[] = [
   "roles",
   "location",
   "workMode",
-  "yearsExperience",
   "seniority",
   "minSalary",
   "salaryPeriod",
@@ -66,6 +65,10 @@ export default function SearchForm({
   } = form;
   const problems: FieldProblem[] = [];
   for (const field of FIELD_ORDER) {
+    if (field === "roles") {
+      problems.push(...roleProblems(errors.roles));
+      continue;
+    }
     const message = errors[field]?.message;
     if (message) {
       problems.push({ id: field, label: FIELD_LABELS[field], message });

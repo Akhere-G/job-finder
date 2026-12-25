@@ -16,11 +16,11 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   clearOnboardingDraft,
   readOnboardingDraft,
-  type OnboardingDraft,
 } from "@/lib/accounts/onboarding-draft";
 import { profileInputSchema } from "@/lib/accounts/profile-input";
 import type { FieldDetail } from "@/lib/api/respond";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import { profileYearsPrefill } from "@/lib/accounts/profile-years-prefill";
 import { tokensWithDraft } from "@/lib/search/search-field-options";
 import { parseSearchValues } from "@/lib/search/search-query";
 import { useIsBrowser } from "./useIsBrowser";
@@ -98,13 +98,7 @@ function UsableDraftMissing() {
   );
 }
 
-function CompleteOnboarding({
-  draft,
-  criteria,
-}: {
-  draft: OnboardingDraft;
-  criteria: SearchCriteria;
-}) {
+function CompleteOnboarding({ criteria }: { criteria: SearchCriteria }) {
   const router = useRouter();
   const [choice, setChoice] = useState<Choice>("career");
   const [isBusy, setIsBusy] = useState(false);
@@ -125,7 +119,7 @@ function CompleteOnboarding({
     defaultValues: {
       summary: "",
       skills: { tokens: criteria.skills ?? [], draft: "" },
-      yearsExperience: draft.values.yearsExperience,
+      yearsExperience: profileYearsPrefill(criteria.roles),
     },
   });
   const { errors } = formState;
@@ -304,5 +298,5 @@ export default function CompleteOnboardingForm() {
   const parsed = draft && parseSearchValues(draft.values);
   if (!draft || !parsed?.success) return <UsableDraftMissing />;
 
-  return <CompleteOnboarding draft={draft} criteria={parsed.data} />;
+  return <CompleteOnboarding criteria={parsed.data} />;
 }

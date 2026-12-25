@@ -182,7 +182,7 @@ describe("normaliseCvSuggestion", () => {
       if (suggestion.roles.length === 0) continue;
 
       const criteria = searchCriteriaSchema.safeParse({
-        roles: suggestion.roles.map(({ title }) => title),
+        roles: suggestion.roles,
         location: suggestion.location ?? UK_LOCATION_KEYS[0],
         workMode: suggestion.workMode ?? "unspecified",
         skills: suggestion.skills,

@@ -20,7 +20,7 @@ function setWith(search: Record<string, unknown>) {
         id: "backend-london",
         description: "Backend engineer in London",
         criteria: {
-          roles: ["backend engineer"],
+          roles: [{ title: "backend engineer" }],
           location: "london",
           workMode: "hybrid",
         },
@@ -71,11 +71,16 @@ describe("labelledSearchSetSchema", () => {
     ["no roles", { roles: [], location: "london", workMode: "hybrid" }],
     [
       "an unknown location",
-      { roles: ["a"], location: "paris", workMode: "hybrid" },
+      { roles: [{ title: "a" }], location: "paris", workMode: "hybrid" },
     ],
     [
       "an unknown field",
-      { roles: ["a"], location: "london", workMode: "hybrid", colour: "red" },
+      {
+        roles: [{ title: "a" }],
+        location: "london",
+        workMode: "hybrid",
+        colour: "red",
+      },
     ],
   ])("rejects criteria with %s", (_name, criteria) => {
     expect(

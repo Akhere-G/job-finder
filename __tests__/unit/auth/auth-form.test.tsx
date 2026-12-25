@@ -25,7 +25,7 @@ type Mode = "sign-up" | "sign-in";
 
 const EMAIL = "candidate@example.com";
 const PASSWORD = "correct-horse-battery";
-const DRAFT_KEY = "buzzscout:onboarding:v1";
+const DRAFT_KEY = "buzzscout:onboarding:v2";
 
 const EMAIL_REQUIRED = "Enter your email address.";
 const EMAIL_INVALID = "Enter an email address like name@example.com.";

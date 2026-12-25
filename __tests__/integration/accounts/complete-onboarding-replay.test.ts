@@ -35,7 +35,10 @@ import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
 import { executingDispatcher } from "../db/search-run-dispatchers";
 
 const KEY = "onboarding-replay-key";
-const OTHER_CRITERIA = { ...CRITERIA_INPUT, roles: ["Data Engineer"] };
+const OTHER_CRITERIA = {
+  ...CRITERIA_INPUT,
+  roles: [{ title: "Data Engineer" }],
+};
 const EDITED_CRITERIA_VERSION = 2;
 
 const createdSchema = z.object({

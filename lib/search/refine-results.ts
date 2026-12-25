@@ -15,12 +15,15 @@ export function refineFields(
   criteria: SearchCriteria,
   view: ResultView,
 ): [string, string][] {
-  const fields: [string, string][] = criteria.roles.map((role) => [
-    "roles",
-    role,
-  ]);
-  if (criteria.yearsExperience !== undefined) {
-    fields.push(["yearsExperience", String(criteria.yearsExperience)]);
+  const fields: [string, string][] = [];
+  const anyRoleYears = criteria.roles.some(
+    (role) => role.yearsExperience !== undefined,
+  );
+  for (const role of criteria.roles) {
+    fields.push(["roles", role.title]);
+    if (anyRoleYears) {
+      fields.push(["roleYears", String(role.yearsExperience ?? "")]);
+    }
   }
   for (const skill of criteria.skills ?? []) fields.push(["skills", skill]);
   if (view.sort !== DEFAULT_RESULT_VIEW.sort) fields.push(["sort", view.sort]);

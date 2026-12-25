@@ -11,7 +11,7 @@ const STALE = new Date("2026-12-05T11:00:00.000Z");
 const FIRST_SEEN = new Date("2026-12-03T12:00:00.000Z");
 const REQUEST_ID = "10000000-0000-4000-8000-000000000001";
 const CRITERIA = {
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "in-office",
 };

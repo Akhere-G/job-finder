@@ -13,7 +13,7 @@ const HIGH_SIMILARITY = 0.95;
 const LOW_SIMILARITY = SIMILAR_TO_SEARCH_THRESHOLD - 0.1;
 
 const CRITERIA: SearchCriteria = {
-  roles: ["backend engineer"],
+  roles: [{ title: "backend engineer" }],
   location: "london",
   workMode: "hybrid",
   limit: 20,

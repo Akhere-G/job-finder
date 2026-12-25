@@ -26,22 +26,26 @@ const requiredText = (field: string, maxLength: number) =>
 const experienceError = `Enter a whole number from 0 to ${MAX_YEARS_EXPERIENCE}.`;
 const salaryError = "Enter a whole number greater than 0.";
 
+const roleSchema = z.strictObject({
+  title: requiredText("role", MAX_ROLE_LENGTH),
+  yearsExperience: z
+    .number({ error: experienceError })
+    .int(experienceError)
+    .min(0, experienceError)
+    .max(MAX_YEARS_EXPERIENCE, experienceError)
+    .optional(),
+});
+
 export const searchCriteriaSchema = z
   .strictObject({
     roles: z
-      .array(requiredText("role", MAX_ROLE_LENGTH))
+      .array(roleSchema)
       .min(1, "Enter at least one role.")
       .max(MAX_ROLES, `Enter up to ${MAX_ROLES} roles.`),
     location: z.enum(UK_LOCATION_KEYS, { error: "Choose a UK location." }),
     workMode: z.enum(["remote", "hybrid", "in-office", "unspecified"], {
       error: "Choose a work mode.",
     }),
-    yearsExperience: z
-      .number({ error: experienceError })
-      .int(experienceError)
-      .min(0, experienceError)
-      .max(MAX_YEARS_EXPERIENCE, experienceError)
-      .optional(),
     seniority: z
       .enum(SEARCH_SENIORITIES, { error: "Choose a level." })
       .optional(),
@@ -81,3 +85,5 @@ export const searchCriteriaSchema = z
   });
 
 export type SearchCriteria = z.infer<typeof searchCriteriaSchema>;
+
+export type SearchRole = SearchCriteria["roles"][number];

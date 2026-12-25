@@ -41,7 +41,10 @@ export function creationIdempotencyKey(
 function nameFor(criteria: SearchCriteria): string {
   const location =
     criteria.location === "uk" ? "the UK" : locationLabels[criteria.location];
-  return defaultSavedSearchName({ roles: criteria.roles, location });
+  return defaultSavedSearchName({
+    roles: criteria.roles.map((role) => role.title),
+    location,
+  });
 }
 
 async function lockIdempotencyKey(

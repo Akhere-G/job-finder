@@ -8,7 +8,7 @@ import {
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 
 const criteria = searchCriteriaSchema.parse({
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "remote",
 });

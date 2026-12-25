@@ -12,8 +12,17 @@ function withoutNullFields(value: unknown): unknown {
   );
 }
 
+function withoutNullCriteriaFields(value: unknown): unknown {
+  const criteria = withoutNullFields(value);
+  if (typeof criteria !== "object" || criteria === null) return criteria;
+  if (!("roles" in criteria) || !Array.isArray(criteria.roles)) {
+    return criteria;
+  }
+  return { ...criteria, roles: criteria.roles.map(withoutNullFields) };
+}
+
 export const criteriaRequestSchema = z.preprocess(
-  withoutNullFields,
+  withoutNullCriteriaFields,
   searchCriteriaSchema,
 );
 

@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const criteria = searchCriteriaSchema.parse({
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "hybrid",
 });

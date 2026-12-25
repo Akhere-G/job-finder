@@ -18,7 +18,7 @@ function rows(section: HTMLElement) {
 describe("your search", () => {
   it("lists only what was asked for and keeps it when editing", () => {
     const criteria = searchCriteriaSchema.parse({
-      roles: ["Backend Engineer", "Platform Engineer"],
+      roles: [{ title: "Backend Engineer" }, { title: "Platform Engineer" }],
       location: "london",
       workMode: "unspecified",
       skills: ["Go"],
