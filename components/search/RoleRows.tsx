@@ -22,13 +22,14 @@ import type { SearchRoleValues } from "@/lib/search/search-query";
 type RoleRowsValues = { roles: SearchRoleValues[] };
 
 const ROLES_ID = "roles";
-const ROLES_HINT_ID = "roles-hint";
-const ROLES_ERROR_ID = "roles-error";
-const ROLE_LIMIT_ID = "roles-limit";
 const EMPTY_ROLE: SearchRoleValues = { title: "", years: "" };
 
-function roleFieldId(index: number, field: keyof SearchRoleValues) {
-  return `${ROLES_ID}-${index}-${field}`;
+function roleFieldId(
+  index: number,
+  field: keyof SearchRoleValues,
+  idPrefix = ROLES_ID,
+) {
+  return `${idPrefix}-${index}-${field}`;
 }
 
 function roleLabel(index: number) {
@@ -77,7 +78,14 @@ export function roleProblems(
   return problems;
 }
 
-export default function RoleRows() {
+export default function RoleRows({
+  idPrefix = ROLES_ID,
+}: {
+  idPrefix?: string;
+}) {
+  const hintId = `${idPrefix}-hint`;
+  const errorId = `${idPrefix}-error`;
+  const limitId = `${idPrefix}-limit`;
   const {
     control,
     register,
@@ -88,9 +96,7 @@ export default function RoleRows() {
   const [announcement, setAnnouncement] = useState("");
   const message = rolesMessage(errors.roles);
   const atLimit = fields.length >= MAX_ROLES;
-  const describedBy = [ROLES_HINT_ID, message && ROLES_ERROR_ID]
-    .filter(Boolean)
-    .join(" ");
+  const describedBy = [hintId, message && errorId].filter(Boolean).join(" ");
 
   function addRole() {
     const index = fields.length;
@@ -108,18 +114,18 @@ export default function RoleRows() {
 
   return (
     <FieldSet
-      id={ROLES_ID}
+      id={idPrefix}
       aria-describedby={describedBy}
       className="min-w-0 gap-3"
     >
       <FieldLegend variant="label" className="mb-0 font-semibold leading-snug">
         Roles
       </FieldLegend>
-      <FieldDescription id={ROLES_HINT_ID}>
+      <FieldDescription id={hintId}>
         Add up to five roles. Years of experience is optional.
       </FieldDescription>
       {message && (
-        <FieldError id={ROLES_ERROR_ID} role={undefined}>
+        <FieldError id={errorId} role={undefined}>
           {message}
         </FieldError>
       )}
@@ -131,7 +137,7 @@ export default function RoleRows() {
             className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-start"
           >
             <FormField
-              id={roleFieldId(index, "title")}
+              id={roleFieldId(index, "title", idPrefix)}
               label="Role"
               error={rowErrors?.title?.message}
             >
@@ -145,7 +151,7 @@ export default function RoleRows() {
               )}
             </FormField>
             <FormField
-              id={roleFieldId(index, "years")}
+              id={roleFieldId(index, "years", idPrefix)}
               label="Years of experience"
               error={rowErrors?.years?.message}
             >
@@ -177,13 +183,13 @@ export default function RoleRows() {
           type="button"
           variant="secondary"
           disabled={atLimit}
-          aria-describedby={atLimit ? ROLE_LIMIT_ID : undefined}
+          aria-describedby={atLimit ? limitId : undefined}
           onClick={addRole}
         >
           Add another role
         </Button>
         {atLimit && (
-          <p id={ROLE_LIMIT_ID} className="text-sm text-muted">
+          <p id={limitId} className="text-sm text-muted">
             You can add up to five roles.
           </p>
         )}

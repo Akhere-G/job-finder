@@ -12,7 +12,7 @@ const failureSchema = z.object({
   }),
 });
 
-export type JsonResponse = { ok: boolean; json: unknown };
+export type JsonResponse = { ok: boolean; json: unknown; headers: Headers };
 export type ApiFailure = { code: string; details: FieldDetail[] };
 
 export async function requestJson(
@@ -29,7 +29,7 @@ export async function requestJson(
     return null;
   }
   const json: unknown = await response.json().catch(() => null);
-  return { ok: response.ok, json };
+  return { ok: response.ok, json, headers: response.headers };
 }
 
 export function readApiFailure(json: unknown): ApiFailure | null {
