@@ -42,11 +42,50 @@ describe("extractCvSuggestion", () => {
       suggestion: {
         roles: [{ title: "Backend Engineer", yearsExperience: 4 }],
         skills: ["TypeScript", "PostgreSQL"],
+        experiences: [],
+        projects: [],
         location: "london",
         workMode: "hybrid",
       },
       usage: USAGE,
     });
+  });
+
+  it("returns the dated experiences and projects the model found", async () => {
+    const { client } = fakeClient({
+      ...VALID_OUTPUT,
+      experiences: [
+        {
+          title: "Backend Engineer",
+          company: "Example Ltd",
+          startMonth: "2021-03",
+          endMonth: null,
+          isCurrent: true,
+          description: "Built payment APIs.",
+          skills: ["TypeScript"],
+        },
+      ],
+      projects: [
+        { name: "Bus tracker", description: null, skills: ["React"] },
+      ],
+    });
+
+    const { suggestion } = await extractCvSuggestion(CV_TEXT, [], client);
+
+    expect(suggestion.experiences).toEqual([
+      {
+        title: "Backend Engineer",
+        company: "Example Ltd",
+        startMonth: "2021-03",
+        endMonth: null,
+        current: true,
+        description: "Built payment APIs.",
+        skills: ["TypeScript"],
+      },
+    ]);
+    expect(suggestion.projects).toEqual([
+      { name: "Bus tracker", description: "", skills: ["React"] },
+    ]);
   });
 
   it("sends the CV only as delimited data, without contact details or known names", async () => {
@@ -97,7 +136,9 @@ describe("extractCvSuggestion", () => {
     );
 
     expect(Object.keys(suggestion).sort()).toEqual([
+      "experiences",
       "location",
+      "projects",
       "roles",
       "skills",
       "workMode",
