@@ -24,6 +24,7 @@
     "db:prune-activity": "tsx --env-file=.env scripts/prune-activity-days.ts",
     "db:delete-non-tech-jobs": "tsx --env-file=.env scripts/delete-non-tech-jobs.ts",
     "db:reclassify-locations": "tsx --env-file=.env scripts/reclassify-locations.ts",
+    "db:backfill-job-insights": "tsx --env-file=.env scripts/backfill-job-insights.ts",
     "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
     "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts",
     "evaluate:cv": "tsx --conditions=react-server scripts/evaluate-cv-extraction.ts",

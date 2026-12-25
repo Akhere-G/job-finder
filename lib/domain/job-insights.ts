@@ -1,4 +1,10 @@
 import { type Seniority } from "@/lib/domain/classify-seniority";
+import {
+  MAX_INSIGHT_MIN_YEARS,
+  MAX_INSIGHT_NICE_TO_HAVE_SKILLS,
+  MAX_INSIGHT_REQUIRED_SKILLS,
+  MAX_INSIGHT_REQUIREMENTS,
+} from "@/lib/domain/job-insight-limits";
 import { findSkills } from "@/lib/domain/skills-dictionary";
 
 export type SeniorityHint = Exclude<Seniority, "unknown">;
@@ -11,15 +17,12 @@ export type JobInsights = {
   seniorityHint: SeniorityHint | null;
 };
 
-export const JOB_INSIGHTS_EXTRACTOR = "rules-v1";
-export const MAX_INSIGHT_SKILLS = 15;
-export const MAX_INSIGHT_REQUIREMENTS = 8;
+export const JOB_INSIGHTS_EXTRACTOR = "rules";
 export const MAX_INSIGHT_REQUIREMENT_LENGTH = 160;
 
 const MAX_INPUT_CHARACTERS = 30_000;
 const MAX_HEADING_LENGTH = 70;
 const MAX_HEADING_WORDS = 9;
-const MAX_YEARS = 50;
 const ELLIPSIS = "…";
 
 type SectionKind = "intro" | "required" | "nice" | "duties" | "stop" | "other";
@@ -190,7 +193,7 @@ export function parseMinYearsRequired(text: string): number | null {
   let smallest: number | null = null;
   for (const match of withDigits.matchAll(YEARS_PATTERN)) {
     if (!isExperienceRequirement(withDigits, match)) continue;
-    const years = Math.min(Number(match[1]), MAX_YEARS);
+    const years = Math.min(Number(match[1]), MAX_INSIGHT_MIN_YEARS);
     if (smallest === null || years < smallest) smallest = years;
   }
   return smallest;
@@ -241,8 +244,11 @@ export function extractJobInsights(description: string): JobInsights {
     "other",
   ]);
   return {
-    requiredSkills: requiredSkills.slice(0, MAX_INSIGHT_SKILLS),
-    niceToHaveSkills: niceToHaveSkills.slice(0, MAX_INSIGHT_SKILLS),
+    requiredSkills: requiredSkills.slice(0, MAX_INSIGHT_REQUIRED_SKILLS),
+    niceToHaveSkills: niceToHaveSkills.slice(
+      0,
+      MAX_INSIGHT_NICE_TO_HAVE_SKILLS,
+    ),
     requirements: requirementBullets(sections),
     minYearsRequired: parseMinYearsRequired(
       textOf(sections, ["intro", "required", "nice", "duties", "other"]),
