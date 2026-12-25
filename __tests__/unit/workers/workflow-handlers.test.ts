@@ -7,7 +7,7 @@ import {
 import { extractJobInsightsStage } from "@/lib/workflow/extract-job-insights";
 import { ingestBoard } from "@/lib/workflow/ingest-board";
 import { prepareDailyRun } from "@/lib/workflow/prepare-daily-run";
-import { runScheduledSearch } from "@/lib/workflow/run-scheduled-search";
+import { runDailyMatch } from "@/lib/workflow/run-daily-match";
 import { summariseDailyRun } from "@/lib/workflow/summarise-daily-run";
 import type { Logger } from "@/lib/logging/logger";
 import { createEmbedJobsHandler } from "@/workers/embed-jobs";
@@ -15,7 +15,7 @@ import { createExtractJobInsightsHandler } from "@/workers/extract-job-insights"
 import { createIngestBoardHandler } from "@/workers/ingest-board";
 import { createListEmbeddingBatchesHandler } from "@/workers/list-embedding-batches";
 import { createPrepareDailyRunHandler } from "@/workers/prepare-daily-run";
-import { createRunScheduledSearchHandler } from "@/workers/run-scheduled-search";
+import { createRunDailyMatchHandler } from "@/workers/run-daily-match";
 import { createSummariseDailyRunHandler } from "@/workers/summarise-daily-run";
 import type { WorkerRuntime } from "@/workers/runtime/worker-runtime";
 import {
@@ -26,7 +26,7 @@ import {
 
 const RUN_DATE = "2026-12-23";
 const BOARD_ID = "5a1f0c6e-3f0a-4d3e-9a55-8d3b0d1c7a01";
-const SAVED_SEARCH_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
+const USER_ID = "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02";
 const JOB_ID = "9c3f2e80-5b2c-4f50-9c77-0f5d2f3e9c03";
 const CONNECTION_FAILURE_MESSAGE =
   "connect ECONNREFUSED db.internal:5432 marker-8e4a-distinctive";
@@ -102,21 +102,13 @@ const CASES: WorkflowHandlerCase[] = [
       createEmbedJobsHandler({ ...deps, embedJobs: task }),
   },
   {
-    name: "run-scheduled-search",
-    event: { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE },
-    invalidEvent: { savedSearchId: SAVED_SEARCH_ID, runDate: "tomorrow" },
+    name: "run-daily-match",
+    event: { userId: USER_ID, runDate: RUN_DATE },
+    invalidEvent: { userId: USER_ID, runDate: "tomorrow" },
     withRealTask: (deps) =>
-      createRunScheduledSearchHandler({
-        ...deps,
-        runScheduledSearch,
-        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
-      }),
+      createRunDailyMatchHandler({ ...deps, runDailyMatch }),
     withTask: (deps, task) =>
-      createRunScheduledSearchHandler({
-        ...deps,
-        runScheduledSearch: task,
-        loadQueue: () => ({ publishDigestRequest: async () => undefined }),
-      }),
+      createRunDailyMatchHandler({ ...deps, runDailyMatch: task }),
   },
   {
     name: "summarise-daily-run",
@@ -135,7 +127,7 @@ describe("prepare-daily-run worker", () => {
     const prepared = {
       runDate: RUN_DATE,
       boardIdsByProvider: { greenhouse: [BOARD_ID], lever: [], ashby: [] },
-      savedSearchIds: [SAVED_SEARCH_ID],
+      userIds: [USER_ID],
       failedOnDemandRuns: 0,
     };
     const task = vi.fn<typeof prepareDailyRun>(async () => prepared);
@@ -290,55 +282,35 @@ describe("embed-jobs worker", () => {
   });
 });
 
-describe("run-scheduled-search worker", () => {
-  const SEARCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
+describe("run-daily-match worker", () => {
+  const MATCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
+  const event = { userId: USER_ID, runDate: RUN_DATE };
 
-  function setup(
-    outcome: Awaited<ReturnType<typeof runScheduledSearch>>,
-    publish: (searchRunId: string) => Promise<void> = async () => undefined,
-    runtime = createFakeRuntime(),
-  ) {
-    const task = vi.fn<typeof runScheduledSearch>(async () => outcome);
-    const publishDigestRequest = vi.fn(publish);
-    const fake = createFakeLogger();
-    const handler = createRunScheduledSearchHandler({
+  function setup(runtime = createFakeRuntime()) {
+    const outcome = { matchRunId: MATCH_RUN_ID, status: "complete" as const };
+    const task = vi.fn<typeof runDailyMatch>(async () => outcome);
+    const handler = createRunDailyMatchHandler({
       loadRuntime: async () => runtime,
-      runScheduledSearch: task,
-      loadQueue: () => ({ publishDigestRequest }),
-      logger: fake.logger,
+      runDailyMatch: task,
+      logger: createFakeLogger().logger,
     });
-    return { runtime, task, publishDigestRequest, handler, ...fake };
+    return { runtime, task, handler, outcome };
   }
 
-  const event = { savedSearchId: SAVED_SEARCH_ID, runDate: RUN_DATE };
+  it("passes the payload to runDailyMatch with the runtime's database, matching embedder and clock", async () => {
+    const { runtime, task, handler, outcome } = setup();
 
-  it("passes the payload to runScheduledSearch with the runtime's database, embedder and clock", async () => {
-    const outcome = {
-      searchRunId: SEARCH_RUN_ID,
-      status: "complete" as const,
-      notificationEligible: false,
-    };
-    const { runtime, task, handler } = setup(outcome);
+    await expect(handler(event)).resolves.toBe(outcome);
 
-    const result = await handler(event);
-
-    expect(result).toBe(outcome);
     const [deps, input] = task.mock.calls[0];
     expect(deps.db).toBe(runtime.db);
-    expect("adapters" in deps).toBe(false);
     expect(deps.embedder).toBe(runtime.matchingEmbedder);
     expect(deps.now()).toEqual(FIXED_NOW);
     expect(input).toBe(event);
   });
 
-  it("runs the scheduled search without an embedder when the runtime ranks by rules only", async () => {
+  it("matches without an embedder when the runtime ranks by rules only", async () => {
     const { task, handler } = setup(
-      {
-        searchRunId: SEARCH_RUN_ID,
-        status: "complete",
-        notificationEligible: false,
-      },
-      undefined,
       createFakeRuntime({ matchingEmbedder: undefined }),
     );
 
@@ -347,58 +319,14 @@ describe("run-scheduled-search worker", () => {
     expect(task.mock.calls[0][0].embedder).toBeUndefined();
   });
 
-  it("publishes a digest request only for a run eligible for a notification", async () => {
-    const eligible = setup({
-      searchRunId: SEARCH_RUN_ID,
-      status: "complete",
-      notificationEligible: true,
-    });
-    const ineligible = setup({
-      searchRunId: SEARCH_RUN_ID,
-      status: "complete",
-      notificationEligible: false,
-    });
-
-    await eligible.handler(event);
-    await ineligible.handler(event);
-
-    expect(eligible.publishDigestRequest.mock.calls).toEqual([[SEARCH_RUN_ID]]);
-    expect(ineligible.publishDigestRequest).not.toHaveBeenCalled();
-  });
-
-  it("still succeeds and logs the failure when the digest request cannot be published, leaving it to reconciliation", async () => {
-    const outcome = {
-      searchRunId: SEARCH_RUN_ID,
-      status: "complete" as const,
-      notificationEligible: true,
-    };
-    const { handler, entries, logged } = setup(outcome, async () => {
-      throw new TypeError("queue down marker-41ac-distinctive");
-    });
-
-    await expect(handler(event)).resolves.toBe(outcome);
-
-    expect(entries).toContainEqual(
-      expect.objectContaining({
-        level: "error",
-        event: "digest_request_publish_failed",
-      }),
-    );
-    expect(logged()).toContain("TypeError");
-    expect(logged()).not.toContain("41ac-distinctive");
-  });
-
-  it("rethrows a run still in progress so Step Functions retries it", async () => {
-    const runtime = createFakeRuntime();
-    const inProgress = new Error("Search run is still in progress");
-    const { logger } = createFakeLogger();
-    const handler = createRunScheduledSearchHandler({
-      loadRuntime: async () => runtime,
-      runScheduledSearch: async () => {
+  it("rethrows a match still in progress so Step Functions retries it", async () => {
+    const inProgress = new Error("Daily match is still in progress");
+    const handler = createRunDailyMatchHandler({
+      loadRuntime: async () => createFakeRuntime(),
+      runDailyMatch: async () => {
         throw inProgress;
       },
-      loadQueue: () => ({ publishDigestRequest: async () => undefined }),
-      logger,
+      logger: createFakeLogger().logger,
     });
 
     await expect(handler(event)).rejects.toBe(inProgress);
@@ -410,13 +338,7 @@ describe("summarise-daily-run worker", () => {
     const runtime = createFakeRuntime();
     const summary = {
       runDate: RUN_DATE,
-      searches: {
-        pending: 0,
-        running: 0,
-        complete: 3,
-        failed: 0,
-        superseded: 0,
-      },
+      matches: { pending: 0, running: 0, complete: 3, failed: 0 },
     };
     const task = vi.fn<typeof summariseDailyRun>(async () => summary);
     const { logger } = createFakeLogger();

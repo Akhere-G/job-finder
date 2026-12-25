@@ -2,7 +2,7 @@ import { and, asc, eq, lt } from "drizzle-orm";
 import { z } from "zod";
 import { providerEnum } from "@/db/enums";
 import { employerBoards } from "@/db/employer-schema";
-import { savedSearches } from "@/db/saved-search-schema";
+import { profiles } from "@/db/profile-schema";
 import { searchRuns } from "@/db/search-run-schema";
 import type { Database } from "@/db/types";
 import { runDateSchema } from "./workflow-input";
@@ -21,7 +21,7 @@ export type PrepareDailyRunDeps = {
 export type PrepareDailyRunResult = {
   runDate: string;
   boardIdsByProvider: Record<Provider, string[]>;
-  savedSearchIds: string[];
+  userIds: string[];
   failedOnDemandRuns: number;
 };
 
@@ -68,13 +68,12 @@ async function readBoardIdsByProvider(
   return boardIdsByProvider;
 }
 
-async function readActiveSavedSearchIds(db: Database): Promise<string[]> {
-  const searches = await db
-    .select({ id: savedSearches.id })
-    .from(savedSearches)
-    .where(eq(savedSearches.status, "active"))
-    .orderBy(asc(savedSearches.id));
-  return searches.map(({ id }) => id);
+async function readProfileUserIds(db: Database): Promise<string[]> {
+  const rows = await db
+    .select({ userId: profiles.userId })
+    .from(profiles)
+    .orderBy(asc(profiles.userId));
+  return rows.map(({ userId }) => userId);
 }
 
 export async function prepareDailyRun(
@@ -87,7 +86,7 @@ export async function prepareDailyRun(
   return {
     runDate,
     boardIdsByProvider: await readBoardIdsByProvider(db),
-    savedSearchIds: await readActiveSavedSearchIds(db),
+    userIds: await readProfileUserIds(db),
     failedOnDemandRuns,
   };
 }

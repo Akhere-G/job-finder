@@ -310,7 +310,7 @@
       "Type": "Pass",
       "Parameters": {
         "runDate.$": "$.runDate",
-        "savedSearchIds.$": "$.savedSearchIds",
+        "userIds.$": "$.userIds",
         "ingestion.$": "$.ingestion"
       },
       "Next": "ExtractJobInsights"
@@ -319,7 +319,7 @@
       "Type": "Pass",
       "Parameters": {
         "runDate.$": "$.runDate",
-        "savedSearchIds.$": "$.savedSearchIds",
+        "userIds.$": "$.userIds",
         "ingestion": null
       },
       "Next": "ExtractJobInsights"
@@ -454,32 +454,32 @@
       "Type": "Pass",
       "Parameters": {
         "runDate.$": "$.runDate",
-        "savedSearchIds.$": "$.savedSearchIds",
+        "userIds.$": "$.userIds",
         "ingestion.$": "$.ingestion"
       },
-      "Next": "RunScheduledSearches"
+      "Next": "RunDailyMatches"
     },
-    "RunScheduledSearches": {
+    "RunDailyMatches": {
       "Type": "Map",
-      "ItemsPath": "$.savedSearchIds",
+      "ItemsPath": "$.userIds",
       "MaxConcurrency": 10,
       "ItemSelector": {
-        "savedSearchId.$": "$$.Map.Item.Value",
+        "userId.$": "$$.Map.Item.Value",
         "runDate.$": "$.runDate"
       },
       "ItemProcessor": {
         "ProcessorConfig": {
           "Mode": "INLINE"
         },
-        "StartAt": "RunScheduledSearch",
+        "StartAt": "RunDailyMatch",
         "States": {
-          "RunScheduledSearch": {
+          "RunDailyMatch": {
             "Type": "Task",
             "Resource": "arn:aws:states:::lambda:invoke",
             "Parameters": {
-              "FunctionName": "${RunScheduledSearchFunctionArn}",
+              "FunctionName": "${RunDailyMatchFunctionArn}",
               "Payload": {
-                "savedSearchId.$": "$.savedSearchId",
+                "userId.$": "$.userId",
                 "runDate.$": "$.runDate"
               }
             },
@@ -506,14 +506,14 @@
             "Catch": [
               {
                 "ErrorEquals": ["States.ALL"],
-                "Next": "SkipFailedSearch",
+                "Next": "SkipFailedMatch",
                 "ResultPath": "$.error"
               }
             ],
             "End": true,
             "OutputPath": null
           },
-          "SkipFailedSearch": {
+          "SkipFailedMatch": {
             "Type": "Pass",
             "End": true,
             "Parameters": {}
@@ -524,13 +524,13 @@
       "Catch": [
         {
           "ErrorEquals": ["States.ALL"],
-          "Next": "DropSavedSearchIds",
+          "Next": "DropUserIds",
           "ResultPath": null
         }
       ],
-      "Next": "DropSavedSearchIds"
+      "Next": "DropUserIds"
     },
-    "DropSavedSearchIds": {
+    "DropUserIds": {
       "Type": "Pass",
       "Parameters": {
         "runDate.$": "$.runDate",

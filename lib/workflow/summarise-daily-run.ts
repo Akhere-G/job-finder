@@ -1,7 +1,7 @@
-import { and, count, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { z } from "zod";
-import { searchRunStatusEnum } from "@/db/enums";
-import { searchRuns } from "@/db/search-run-schema";
+import { matchRunStatusEnum } from "@/db/enums";
+import { matchRuns } from "@/db/daily-match-schema";
 import type { Database } from "@/db/types";
 import {
   ingestionEvaluationSchema,
@@ -9,7 +9,7 @@ import {
 } from "./evaluate-ingestion";
 import { runDateSchema } from "./workflow-input";
 
-type SearchRunStatus = (typeof searchRunStatusEnum.enumValues)[number];
+type MatchRunStatus = (typeof matchRunStatusEnum.enumValues)[number];
 
 export type SummariseDailyRunDeps = {
   db: Database;
@@ -17,7 +17,7 @@ export type SummariseDailyRunDeps = {
 
 export type DailyRunSummary = {
   runDate: string;
-  searches: Record<SearchRunStatus, number>;
+  matches: Record<MatchRunStatus, number>;
   ingestion?: IngestionEvaluation;
 };
 
@@ -26,29 +26,26 @@ const inputSchema = z.object({
   ingestion: ingestionEvaluationSchema.nullish(),
 });
 
-async function countScheduledRunsByStatus(
+async function countMatchRunsByStatus(
   db: Database,
   runDate: string,
-): Promise<Record<SearchRunStatus, number>> {
+): Promise<Record<MatchRunStatus, number>> {
   const rows = await db
-    .select({ status: searchRuns.status, total: count() })
-    .from(searchRuns)
-    .where(
-      and(eq(searchRuns.trigger, "scheduled"), eq(searchRuns.runDate, runDate)),
-    )
-    .groupBy(searchRuns.status);
+    .select({ status: matchRuns.status, total: count() })
+    .from(matchRuns)
+    .where(eq(matchRuns.runDate, runDate))
+    .groupBy(matchRuns.status);
 
-  const searches: Record<SearchRunStatus, number> = {
+  const matches: Record<MatchRunStatus, number> = {
     pending: 0,
     running: 0,
     complete: 0,
     failed: 0,
-    superseded: 0,
   };
   for (const { status, total } of rows) {
-    searches[status] = total;
+    matches[status] = total;
   }
-  return searches;
+  return matches;
 }
 
 export async function summariseDailyRun(
@@ -59,7 +56,7 @@ export async function summariseDailyRun(
 
   const summary: DailyRunSummary = {
     runDate,
-    searches: await countScheduledRunsByStatus(db, runDate),
+    matches: await countMatchRunsByStatus(db, runDate),
   };
   if (ingestion) summary.ingestion = ingestion;
   console.info(JSON.stringify({ event: "daily_run_summary", ...summary }));
