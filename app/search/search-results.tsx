@@ -76,7 +76,11 @@ function ResultRow({
         salaryLabel(job.salary),
       ]}
       applyUrl={job.applyUrl}
-      verdict={job.match ? <VerdictBadge verdict={job.match.verdict} /> : null}
+      verdict={
+        job.match && job.match.verdict !== "might_not_be_a_fit" ? (
+          <VerdictBadge verdict={job.match.verdict} />
+        ) : null
+      }
       badges={
         <>
           {job.match ? <MatchBadgeList badges={job.match.badges} /> : null}

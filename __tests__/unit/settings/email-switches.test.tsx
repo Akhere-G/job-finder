@@ -8,7 +8,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EmailDigestsSetting from "@/components/settings/EmailDigestsSetting";
 
-
 const fetchMock = vi.fn<typeof fetch>();
 
 function respondWith(status: number, body: unknown) {

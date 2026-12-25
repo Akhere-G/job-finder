@@ -4,19 +4,40 @@ import type {
   MatchVerdict,
 } from "@/lib/domain/scoring/rules-v3-types";
 
-const VERDICT_LABELS = {
-  strong_match: "Strong match",
-  worth_a_look: "Worth a look",
-  might_not_be_a_fit: "Might not be a fit",
-} satisfies Record<MatchVerdict, string>;
+const MATCH_VERDICTS = {
+  strong_match: { label: "Strong match", tone: "sage" },
+  worth_a_look: { label: "Worth a look", tone: "gold" },
+  might_not_be_a_fit: { label: "Might not be a fit", tone: "grey" },
+} as const satisfies Record<
+  MatchVerdict,
+  { label: string; tone: "sage" | "gold" | "grey" }
+>;
 
-export function VerdictBadge({ verdict }: { verdict: MatchVerdict }) {
-  if (verdict === "might_not_be_a_fit") return null;
+export function VerdictBadge({
+  verdict,
+  className,
+}: {
+  verdict: MatchVerdict;
+  className?: string;
+}) {
+  const { label, tone } = MATCH_VERDICTS[verdict];
   return (
-    <Badge tone={verdict === "strong_match" ? "sage" : "gold"}>
-      {VERDICT_LABELS[verdict]}
+    <Badge tone={tone} className={className}>
+      {label}
     </Badge>
   );
+}
+
+export function badgesBesideVerdict(
+  verdict: MatchVerdict,
+  badges: readonly MatchBadge[],
+): MatchBadge[] {
+  const label = MATCH_VERDICTS[verdict].label;
+  const shown: MatchBadge[] = [];
+  for (const badge of badges) {
+    if (badge.label !== label) shown.push(badge);
+  }
+  return shown;
 }
 
 export function MatchBadgeList({ badges }: { badges: readonly MatchBadge[] }) {

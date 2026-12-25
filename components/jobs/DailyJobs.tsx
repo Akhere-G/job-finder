@@ -11,10 +11,10 @@ import { NOT_FOR_ME_LABEL } from "@/components/applications/application-labels";
 import { JobRow } from "@/components/jobs/JobRow";
 import {
   badgesBesideVerdict,
-  MATCH_VERDICTS,
-} from "@/components/jobs/match-verdict";
+  MatchBadgeList,
+  VerdictBadge,
+} from "@/components/jobs/MatchBadges";
 import { Accordion } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageCard } from "@/components/ui/page-card";
 import { RowList } from "@/components/ui/row-list";
@@ -50,7 +50,6 @@ function DailyJobRow({
   job: DailyJob;
   onDismiss: (job: DailyJob) => void;
 }) {
-  const verdict = MATCH_VERDICTS[job.verdict];
   const badges = badgesBesideVerdict(job.verdict, job.badges);
   const applied = isAppliedOrLater(job.application?.status ?? null);
 
@@ -65,15 +64,9 @@ function DailyJobRow({
         salaryLabel(job.salary),
       ]}
       applyUrl={job.applyUrl}
-      verdict={<Badge tone={verdict.tone}>{verdict.label}</Badge>}
+      verdict={<VerdictBadge verdict={job.verdict} />}
       badges={
-        badges.length > 0
-          ? badges.map((badge) => (
-              <Badge key={badge.label} tone={badge.tone}>
-                {badge.label}
-              </Badge>
-            ))
-          : undefined
+        badges.length > 0 ? <MatchBadgeList badges={badges} /> : undefined
       }
       reason={job.reason}
       watchOut={job.watchOut}

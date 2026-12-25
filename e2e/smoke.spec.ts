@@ -123,21 +123,16 @@ test.describe("home page smoke", () => {
     const menu = page.getByRole("banner").getByRole("button", { name: "Menu" });
     const nav = page.getByRole("navigation", { name: "Main" });
     await menu.click();
-    await nav.getByRole("link", { name: "New search" }).click();
+    await nav.getByRole("link", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/\/search$/);
     await menu.click();
-    await expect(nav.getByRole("link", { name: "New search" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(
+      nav.getByRole("link", { name: "Search", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }),
     ).toBeVisible();
 
-    await nav.getByRole("link", { name: "Saved", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Saved jobs" }),
-    ).toBeVisible();
     await page
       .getByRole("contentinfo")
       .getByRole("link", { name: "Privacy" })

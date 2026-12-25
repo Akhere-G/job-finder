@@ -7,20 +7,12 @@ import { profiles, relations } from "../db/schema";
 const password = "correct-horse-battery";
 
 const protectedPages = [
-  { path: "/searches", title: "Saved searches" },
   { path: "/applications", title: "Applications" },
   { path: "/settings", title: "Settings" },
   { path: "/profile", title: "Profile" },
 ];
 
-const memberNavigation = [
-  "Signals",
-  "New search",
-  "Saved searches",
-  "Saved",
-  "Applications",
-  "Notifications",
-];
+const memberNavigation = ["Jobs", "Search", "Applications"];
 const WIDTHS = [1280, 390, 320];
 const HEIGHT = 800;
 const MIN_TARGET = 44;
@@ -173,32 +165,24 @@ test.describe("with the isolated database", () => {
     ).toBe(320);
   });
 
-  test("/searches gives a member an accessible shell that fits at 1280, 390 and 320 px", async ({
+  test("/jobs gives a member an accessible shell that fits at 1280, 390 and 320 px", async ({
     page,
     baseURL,
   }) => {
-    const { email, userId } = await createAccount(page, baseURL);
-    await createProfile(userId);
+    const { email } = await createAccount(page, baseURL);
     await page.goto("/sign-in");
     await signInFromPrompt(page, email);
-    await expect(page).toHaveURL(/\/searches$/);
+    await expect(page).toHaveURL(/\/jobs$/);
 
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: HEIGHT });
-      await page.goto("/searches");
+      await page.goto("/jobs");
 
-      await expect(page).toHaveTitle("Saved searches | BuzzScout");
+      await expect(page).toHaveTitle("Jobs | BuzzScout");
       await expect(
-        page.getByRole("heading", { level: 1, name: "Saved searches" }),
+        page.getByRole("heading", { level: 1, name: "Jobs" }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("main").getByRole("link", { name: "New saved search" }),
-      ).toHaveAttribute("href", "/searches/new");
       await expect(accountMenuButton(page)).toBeVisible();
-      expect(
-        await page.locator("html").evaluate((html) => html.scrollWidth),
-      ).toBe(width);
-      await expectNoAxeViolations(page);
 
       const menu = page
         .getByRole("banner")
@@ -215,26 +199,29 @@ test.describe("with the isolated database", () => {
         expect(box?.height).toBeGreaterThanOrEqual(MIN_TARGET);
       }
       await expect(
-        nav.getByRole("link", { name: "Saved searches", exact: true }),
+        nav.getByRole("link", { name: "Jobs", exact: true }),
       ).toHaveAttribute("aria-current", "page");
-      await expect(
-        nav.getByRole("link", { name: "New search", exact: true }),
-      ).toHaveAttribute("href", "/search");
       expect(
         await page.locator("html").evaluate((html) => html.scrollWidth),
       ).toBe(width);
       await expectNoAxeViolations(page);
     }
+  });
 
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: "New saved search" })
-      .click();
-    await expect(page).toHaveURL(/\/searches\/new$/);
-    await expect(page).toHaveTitle("New saved search | BuzzScout");
-    await expect(
-      page.getByRole("heading", { level: 1, name: "New saved search" }),
-    ).toBeVisible();
+  test("the removed pages send a member to Jobs and Applications", async ({
+    page,
+    baseURL,
+  }) => {
+    const { email } = await createAccount(page, baseURL);
+    await page.goto("/sign-in");
+    await signInFromPrompt(page, email);
+
+    for (const path of ["/signals", "/searches", "/searches/new"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/jobs$/);
+    }
+    await page.goto("/saved");
+    await expect(page).toHaveURL(/\/applications\?status=saved$/);
   });
 
   test("a member opens, walks and closes the account menu with the keyboard", async ({
@@ -254,6 +241,8 @@ test.describe("with the isolated database", () => {
     await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
 
     for (const control of [
+      page.getByRole("banner").getByRole("link", { name: "Notifications" }),
+      page.getByRole("banner").getByRole("link", { name: "Profile" }),
       page.getByRole("banner").getByRole("link", { name: "Settings" }),
       page.getByRole("banner").getByRole("link", { name: "Privacy" }),
       page.getByRole("banner").getByRole("button", { name: "Sign out" }),
@@ -268,14 +257,15 @@ test.describe("with the isolated database", () => {
     await expect(page.getByText(`Signed in as ${email}`)).toHaveCount(0);
 
     await page.keyboard.press("Enter");
-    await page.keyboard.press(tabKey(browserName));
-    await page.keyboard.press(tabKey(browserName));
+    for (let press = 0; press < 4; press += 1) {
+      await page.keyboard.press(tabKey(browserName));
+    }
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByText(`Signed in as ${email}`)).toHaveCount(0);
   });
 
-  test("signing in without a profile sends a person on to onboarding", async ({
+  test("signing in without a profile lands on Jobs, which asks for one", async ({
     page,
     baseURL,
   }) => {
@@ -284,26 +274,13 @@ test.describe("with the isolated database", () => {
     await page.goto("/sign-in");
     await signInFromPrompt(page, email);
 
-    await expect(page).toHaveURL(/\/onboarding$/);
-  });
-
-  test("a person with a profile stays on their searches", async ({
-    page,
-    baseURL,
-  }) => {
-    const { email, userId } = await createAccount(page, baseURL);
-    await createProfile(userId);
-
-    await page.goto("/sign-in");
-    await signInFromPrompt(page, email);
-
-    await expect(page).toHaveURL(/\/searches$/);
+    await expect(page).toHaveURL(/\/jobs$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Saved searches" }),
+      page.getByRole("link", { name: "Set up my profile" }),
     ).toBeVisible();
   });
 
-  test("a person with a profile who opens onboarding is sent to their searches", async ({
+  test("a person with a profile who opens onboarding ends up on Jobs", async ({
     page,
     baseURL,
   }) => {
@@ -311,22 +288,10 @@ test.describe("with the isolated database", () => {
     await createProfile(userId);
     await page.goto("/sign-in");
     await signInFromPrompt(page, email);
-    await expect(page).toHaveURL(/\/searches$/);
+    await expect(page).toHaveURL(/\/jobs$/);
 
     await page.goto("/onboarding");
 
-    await expect(page).toHaveURL(/\/searches$/);
-  });
-
-  test("a signed-in person without a profile can answer the onboarding steps", async ({
-    page,
-    baseURL,
-  }) => {
-    const { email } = await createAccount(page, baseURL);
-    await page.goto("/sign-in");
-    await signInFromPrompt(page, email);
-    await expect(page).toHaveURL(/\/onboarding$/);
-
-    await expect(page.getByText("Step 1 of 4: Role")).toBeVisible();
+    await expect(page).toHaveURL(/\/jobs$/);
   });
 });
