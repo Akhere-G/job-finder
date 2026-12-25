@@ -35,7 +35,7 @@ const LAMBDA_MAX_TIMEOUT_SECONDS = 900;
 const MIN_BACKOFF_RATE = 2;
 const MAX_RETRY_ATTEMPTS = 3;
 const ITERATION_RETRY_ATTEMPTS = 2;
-const ALLOWED_ITEM_KEYS = ["boardId", "savedSearchId", "jobIds", "runDate"];
+const ALLOWED_ITEM_KEYS = ["boardId", "userId", "jobIds", "runDate"];
 
 const HISTORY_EVENT_LIMIT = 25000;
 const ALARM_THRESHOLD_FRACTION = 0.7;
@@ -48,8 +48,8 @@ const EVENTS_PER_BRANCH = 2;
 const EVENTS_PER_OTHER_STATE = 2;
 const BETA_BOARDS_PER_PROVIDER = 100;
 const BETA_EMBEDDING_BATCHES = 40;
-const BETA_SAVED_SEARCHES = 3000;
-const MIN_SEARCH_RETRY_INTERVAL_SECONDS = 60;
+const BETA_PROFILES = 3000;
+const MIN_MATCH_RETRY_INTERVAL_SECONDS = 60;
 const THROTTLE_ERRORS = [
   "Lambda.ServiceException",
   "Lambda.TooManyRequestsException",
@@ -61,7 +61,7 @@ const MAX_THROTTLE_ATTEMPTS = 10;
 const CONCURRENCY_LIMITED_TASKS: [WorkflowFunction, number][] = [
   ["IngestBoard", PROVIDERS.length],
   ["EmbedJobs", 1],
-  ["RunScheduledSearch", 1],
+  ["RunDailyMatch", 1],
 ];
 
 const EXPECTED_STAGES = [
@@ -71,7 +71,7 @@ const EXPECTED_STAGES = [
   "ExtractJobInsights",
   "ListEmbeddingBatches",
   "Map:EmbedJobs",
-  "Map:RunScheduledSearch",
+  "Map:RunDailyMatch",
   "ReconcileNotifications",
   "SummariseDailyRun",
 ];
@@ -155,7 +155,7 @@ function fixedEvents(machine: AslMachine): number {
 function iterationsFor(workflowFunction: WorkflowFunction | null): number {
   if (workflowFunction === "IngestBoard") return BETA_BOARDS_PER_PROVIDER;
   if (workflowFunction === "EmbedJobs") return BETA_EMBEDDING_BATCHES;
-  if (workflowFunction === "RunScheduledSearch") return BETA_SAVED_SEARCHES;
+  if (workflowFunction === "RunDailyMatch") return BETA_PROFILES;
   throw new Error("Unexpected Map iterator");
 }
 
@@ -164,7 +164,7 @@ function worstCaseHistoryEvents(
   stageFunctions: WorkflowFunction[] = [
     "IngestBoard",
     "EmbedJobs",
-    "RunScheduledSearch",
+    "RunDailyMatch",
   ],
 ): number {
   let events = fixedEvents(definition);
@@ -224,15 +224,15 @@ describe("daily workflow definition", () => {
     });
   });
 
-  it("embeds batches one at a time and matches saved searches ten at a time", () => {
+  it("embeds batches one at a time and matches people ten at a time", () => {
     const definition = loadDefinition();
 
     const embed = stageByKind(definition, "Map:EmbedJobs").state;
-    const match = stageByKind(definition, "Map:RunScheduledSearch").state;
+    const match = stageByKind(definition, "Map:RunDailyMatch").state;
 
     expect(embed.ItemsPath).toContain("batches");
     expect(embed.MaxConcurrency).toBe(EMBED_MAX_CONCURRENCY);
-    expect(match.ItemsPath).toContain("savedSearchIds");
+    expect(match.ItemsPath).toContain("userIds");
     expect(match.MaxConcurrency).toBe(MATCH_MAX_CONCURRENCY);
   });
 
@@ -243,7 +243,7 @@ describe("daily workflow definition", () => {
     );
 
     const embed = stageByKind(definition, "Map:EmbedJobs").state;
-    const match = stageByKind(definition, "Map:RunScheduledSearch").state;
+    const match = stageByKind(definition, "Map:RunDailyMatch").state;
 
     expect(ingestPayloads).toEqual([
       ["boardId", "runDate"],
@@ -251,10 +251,7 @@ describe("daily workflow definition", () => {
       ["boardId", "runDate"],
     ]);
     expect(payloadKeys(itemPayloadOf(embed))).toEqual(["jobIds"]);
-    expect(payloadKeys(itemPayloadOf(match))).toEqual([
-      "runDate",
-      "savedSearchId",
-    ]);
+    expect(payloadKeys(itemPayloadOf(match))).toEqual(["runDate", "userId"]);
     for (const { state } of mapStates(definition)) {
       for (const key of payloadKeys(itemPayloadOf(state))) {
         expect(ALLOWED_ITEM_KEYS).toContain(key);
@@ -277,10 +274,10 @@ describe("daily workflow definition", () => {
     );
   });
 
-  it("does not collect the results of the saved search iterations in the state", () => {
+  it("does not collect the results of the daily match iterations in the state", () => {
     const definition = loadDefinition();
 
-    const match = stageByKind(definition, "Map:RunScheduledSearch").state;
+    const match = stageByKind(definition, "Map:RunDailyMatch").state;
 
     expect(match.ResultPath).toBeNull();
   });
@@ -408,10 +405,7 @@ describe("daily workflow definition", () => {
   it("does not mention the board IDs or ingestion results after embedding starts, nor the batches once matching starts", () => {
     const definition = loadDefinition();
     const { name: listName } = stageByKind(definition, "ListEmbeddingBatches");
-    const { name: matchName } = stageByKind(
-      definition,
-      "Map:RunScheduledSearch",
-    );
+    const { name: matchName } = stageByKind(definition, "Map:RunDailyMatch");
 
     const afterIngestion = JSON.stringify(reachableFrom(definition, listName));
     const afterEmbedding = JSON.stringify(reachableFrom(definition, matchName));
@@ -460,7 +454,7 @@ describe("daily workflow definition", () => {
     expect(events).toBeLessThan(ALARM_THRESHOLD_EVENTS);
   });
 
-  it.each(["EmbedJobs", "RunScheduledSearch"] as const)(
+  it.each(["EmbedJobs", "RunDailyMatch"] as const)(
     "returns an empty object from every %s iteration, including a failed one",
     (workflowFunction) => {
       const definition = loadDefinition();
@@ -485,16 +479,16 @@ describe("daily workflow definition", () => {
     },
   );
 
-  it("waits at least as long as the run lease before retrying a saved search", () => {
+  it("waits at least as long as the run lease before retrying a daily match", () => {
     const definition = loadDefinition();
-    const [searchTask] = tasksIn(definition).filter(
-      ({ state }) => functionOf(state) === "RunScheduledSearch",
+    const [matchTask] = tasksIn(definition).filter(
+      ({ state }) => functionOf(state) === "RunDailyMatch",
     );
 
-    expect(genericRetriers(searchTask.state)).toHaveLength(1);
-    for (const retrier of genericRetriers(searchTask.state)) {
+    expect(genericRetriers(matchTask.state)).toHaveLength(1);
+    for (const retrier of genericRetriers(matchTask.state)) {
       expect(retrier.IntervalSeconds).toBeGreaterThanOrEqual(
-        MIN_SEARCH_RETRY_INTERVAL_SECONDS,
+        MIN_MATCH_RETRY_INTERVAL_SECONDS,
       );
     }
   });

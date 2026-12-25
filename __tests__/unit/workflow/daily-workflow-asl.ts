@@ -9,7 +9,7 @@ export const WORKFLOW_FUNCTIONS = [
   "ExtractJobInsights",
   "ListEmbeddingBatches",
   "EmbedJobs",
-  "RunScheduledSearch",
+  "RunDailyMatch",
   "ReconcileNotifications",
   "SummariseDailyRun",
 ] as const;

@@ -7,18 +7,16 @@ import {
   it,
   vi,
 } from "vitest";
-import { searchRuns } from "../../../db/search-run-schema";
+import { matchRuns } from "../../../db/daily-match-schema";
 import { summariseDailyRun } from "../../../lib/workflow/summarise-daily-run";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
-import { createSavedSearch, insertRun } from "../db/search-run-fixtures";
 
 const NOW = new Date("2026-12-22T06:30:00.000Z");
 const RUN_DATE = "2026-12-22";
 const PREVIOUS_RUN_DATE = "2026-12-21";
 
-type RunStatus = typeof searchRuns.$inferInsert.status;
-type RunTrigger = typeof searchRuns.$inferInsert.trigger;
+type RunStatus = typeof matchRuns.$inferInsert.status;
 
 const INGESTION = {
   majorOutage: true,
@@ -29,26 +27,25 @@ const INGESTION = {
   jobsDeleted: 0,
 };
 
-let keySequence = 0;
+const accounts = accountFactories(testDb);
 
 function deps() {
   return { db: testDb, now: () => NOW };
 }
 
-async function insertScheduledRuns(
-  savedSearchId: string,
+async function insertMatchRuns(
   count: number,
   status: RunStatus,
   runDate: string,
-  trigger: RunTrigger = "scheduled",
 ) {
   for (let index = 0; index < count; index += 1) {
-    keySequence += 1;
-    await insertRun(savedSearchId, {
-      trigger,
-      status,
+    const user = await accounts.users.create();
+    await testDb.insert(matchRuns).values({
+      userId: user.id,
       runDate,
-      idempotencyKey: `${trigger}:${savedSearchId}:${runDate}:${keySequence}`,
+      status,
+      profileVersion: 1,
+      requestedAt: NOW,
     });
   }
 }
@@ -57,7 +54,6 @@ describe("summariseDailyRun", () => {
   let infoLog: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
-    keySequence = 0;
     infoLog = vi.spyOn(console, "info").mockImplementation(() => undefined);
     await emptyAuthTables();
     await emptyTables();
@@ -68,48 +64,27 @@ describe("summariseDailyRun", () => {
   });
   afterAll(endConnection);
 
-  it("counts the scheduled runs of the run date by status and ignores other dates and triggers", async () => {
-    const savedSearch = await createSavedSearch();
-    await insertScheduledRuns(savedSearch.id, 2, "complete", RUN_DATE);
-    await insertScheduledRuns(savedSearch.id, 1, "failed", RUN_DATE);
-    await insertScheduledRuns(savedSearch.id, 1, "superseded", RUN_DATE);
-    await insertScheduledRuns(savedSearch.id, 1, "pending", RUN_DATE);
-    await insertScheduledRuns(savedSearch.id, 2, "running", RUN_DATE);
-    await insertScheduledRuns(savedSearch.id, 3, "complete", PREVIOUS_RUN_DATE);
-    await insertScheduledRuns(
-      savedSearch.id,
-      2,
-      "failed",
-      RUN_DATE,
-      "on_demand",
-    );
+  it("counts the daily match runs of the run date by status and ignores other dates", async () => {
+    await insertMatchRuns(2, "complete", RUN_DATE);
+    await insertMatchRuns(1, "failed", RUN_DATE);
+    await insertMatchRuns(1, "pending", RUN_DATE);
+    await insertMatchRuns(2, "running", RUN_DATE);
+    await insertMatchRuns(3, "complete", PREVIOUS_RUN_DATE);
 
     const result = await summariseDailyRun(deps(), { runDate: RUN_DATE });
 
     expect(result).toEqual({
       runDate: RUN_DATE,
-      searches: {
-        complete: 2,
-        failed: 1,
-        superseded: 1,
-        pending: 1,
-        running: 2,
-      },
+      matches: { complete: 2, failed: 1, pending: 1, running: 2 },
     });
   });
 
-  it("reports zero for every status when no scheduled run exists for the date", async () => {
+  it("reports zero for every status when no match ran on the date", async () => {
     const result = await summariseDailyRun(deps(), { runDate: RUN_DATE });
 
     expect(result).toEqual({
       runDate: RUN_DATE,
-      searches: {
-        complete: 0,
-        failed: 0,
-        superseded: 0,
-        pending: 0,
-        running: 0,
-      },
+      matches: { complete: 0, failed: 0, pending: 0, running: 0 },
     });
   });
 
@@ -123,8 +98,7 @@ describe("summariseDailyRun", () => {
   });
 
   it("logs the summary once as a daily_run_summary event", async () => {
-    const savedSearch = await createSavedSearch();
-    await insertScheduledRuns(savedSearch.id, 1, "complete", RUN_DATE);
+    await insertMatchRuns(1, "complete", RUN_DATE);
 
     const result = await summariseDailyRun(deps(), {
       runDate: RUN_DATE,
