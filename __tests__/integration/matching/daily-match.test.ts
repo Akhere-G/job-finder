@@ -25,6 +25,8 @@ const NEXT_DATE = "2026-12-22";
 const LEASE_MS = 60 * 1000;
 const EXTRA_JOBS = 3;
 
+let jobSequence = 0;
+
 const accounts = accountFactories(testDb);
 
 type Deps = Parameters<typeof executeDailyMatch>[0];
@@ -63,7 +65,9 @@ async function createJobs(count: number): Promise<string[]> {
   const board = await createFreshBoard();
   const ids: string[] = [];
   for (let index = 0; index < count; index += 1) {
-    const job = await createJob(board.id, { externalId: `daily-${index}` });
+    const job = await createJob(board.id, {
+      externalId: `daily-${jobSequence++}`,
+    });
     ids.push(job.id);
   }
   return ids;
@@ -181,7 +185,7 @@ describe("executeDailyMatch", () => {
     const userId = await createProfile();
     const [saved, untouched] = await createJobs(2);
     await executeDailyMatch(deps(), userId, RUN_DATE);
-    await track(userId, saved, { reviewState: "saved" });
+    await track(userId, saved, { status: "saved" });
     await testDb
       .update(profiles)
       .set({ version: 2, targetRoles: ["Data Scientist"] })

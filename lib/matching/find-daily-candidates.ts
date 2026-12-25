@@ -38,7 +38,7 @@ export type DailyCandidateQuery = {
 };
 
 function handledByPerson(userId: string): SQL {
-  return sql`EXISTS (SELECT 1 FROM ${applications} WHERE ${applications.userId} = ${userId} AND ${applications.jobId} = ${jobs.id} AND (${applications.reviewState} = 'dismissed' OR ${applications.status} <> 'not_applied'))`;
+  return sql`EXISTS (SELECT 1 FROM ${applications} WHERE ${applications.userId} = ${userId} AND ${applications.jobId} = ${jobs.id} AND (${applications.reviewState} = 'dismissed' OR ${applications.status} IS NOT NULL))`;
 }
 
 function matchedBefore(userId: string, runDate: string): SQL {
