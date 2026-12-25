@@ -36,12 +36,10 @@ export default function NotificationsPage() {
               <h2 id="digests-heading" className={sectionHeading}>
                 Recent digests
               </h2>
-              <p className="text-muted">At most one per search each day.</p>
+              <p className="text-muted">At most one each day.</p>
               <NotificationList
                 notifications={entries.map((entry) => ({
                   id: entry.id,
-                  savedSearchId: entry.savedSearchId,
-                  searchName: entry.searchName,
                   digestDate: entry.digestDate,
                   jobCount: entry.jobCount,
                   deliveryStatus: entry.deliveryStatus,

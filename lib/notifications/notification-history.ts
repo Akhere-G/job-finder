@@ -3,7 +3,6 @@ import {
   notificationDeliveries,
   notificationJobs,
   notifications,
-  savedSearches,
 } from "@/db/schema";
 import type { Database } from "@/db/types";
 import { isUuid } from "@/lib/searches/saved-search-queries";
@@ -12,8 +11,6 @@ export const NOTIFICATION_HISTORY_LIMIT = 100;
 
 export type NotificationEntry = {
   id: string;
-  savedSearchId: string;
-  searchName: string;
   digestDate: string;
   jobCount: number;
   deliveryStatus: string | null;
@@ -30,8 +27,6 @@ export async function listNotifications(
   return db
     .select({
       id: notifications.id,
-      savedSearchId: notifications.savedSearchId,
-      searchName: savedSearches.name,
       digestDate: notifications.digestDate,
       jobCount: count(notificationJobs.jobId),
       deliveryStatus: notificationDeliveries.status,
@@ -39,7 +34,6 @@ export async function listNotifications(
       createdAt: notifications.createdAt,
     })
     .from(notifications)
-    .innerJoin(savedSearches, eq(savedSearches.id, notifications.savedSearchId))
     .leftJoin(
       notificationJobs,
       eq(notificationJobs.notificationId, notifications.id),
@@ -52,11 +46,7 @@ export async function listNotifications(
       ),
     )
     .where(unreadOnly ? and(ownedBy, isNull(notifications.readAt)) : ownedBy)
-    .groupBy(
-      notifications.id,
-      savedSearches.name,
-      notificationDeliveries.status,
-    )
+    .groupBy(notifications.id, notificationDeliveries.status)
     .orderBy(desc(notifications.digestDate), desc(notifications.id))
     .limit(NOTIFICATION_HISTORY_LIMIT);
 }

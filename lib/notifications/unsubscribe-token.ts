@@ -5,7 +5,7 @@ import {
   hkdfSync,
 } from "node:crypto";
 
-const TOKEN_VERSION = 1;
+const TOKEN_VERSION = 2;
 const CIPHER = "aes-256-gcm";
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
@@ -13,8 +13,8 @@ const TAG_BYTES = 16;
 const UUID_BYTES = 16;
 const VERSION_BYTES = 1;
 const TOKEN_BYTES = VERSION_BYTES + IV_BYTES + UUID_BYTES + TAG_BYTES;
-const KEY_PURPOSE = "buzzscout unsubscribe token v1";
-const IV_PURPOSE = "buzzscout unsubscribe iv v1";
+const KEY_PURPOSE = "buzzscout unsubscribe token v2";
+const IV_PURPOSE = "buzzscout unsubscribe iv v2";
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -52,11 +52,8 @@ function bytesToUuid(bytes: Buffer): string {
   ].join("-");
 }
 
-export function createUnsubscribeToken(
-  secret: string,
-  savedSearchId: string,
-): string {
-  const plaintext = uuidToBytes(savedSearchId);
+export function createUnsubscribeToken(secret: string, userId: string): string {
+  const plaintext = uuidToBytes(userId);
   const iv = syntheticIv(secret, plaintext);
   const cipher = createCipheriv(CIPHER, tokenKey(secret), iv);
   const version = Buffer.from([TOKEN_VERSION]);

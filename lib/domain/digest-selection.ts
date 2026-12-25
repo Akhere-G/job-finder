@@ -8,11 +8,7 @@ export const DIGEST_BOARD_FRESHNESS_HOURS = 48;
 const HOUR_MS = 60 * 60 * 1000;
 
 export type DigestIneligibleReason =
-  | "not_scheduled"
   | "run_not_complete"
-  | "search_not_active"
-  | "alerts_off"
-  | "run_not_latest"
   | "digests_off"
   | "email_not_verified"
   | "digest_date_passed";
@@ -29,17 +25,8 @@ export type DigestMatch = {
 };
 
 export type DigestEligibility = {
-  searchRunId: string;
-  run: {
-    trigger: string;
-    status: string;
-    runDate: string | null;
-  };
-  savedSearch: {
-    status: string;
-    alertsEnabled: boolean;
-    latestSearchRunId: string | null;
-  };
+  matchRunId: string;
+  run: { status: string; runDate: string };
   user: { emailDigestsEnabled: boolean; emailVerified: boolean };
 };
 
@@ -51,14 +38,10 @@ export type DigestPlan =
   | { kind: "digest"; digestDate: string; jobIds: string[] };
 
 export function findDigestIneligibility(
-  { searchRunId, run, savedSearch, user }: DigestEligibility,
+  { run, user }: DigestEligibility,
   now: Date,
 ): DigestIneligibleReason | null {
-  if (run.trigger !== "scheduled" || !run.runDate) return "not_scheduled";
   if (run.status !== "complete") return "run_not_complete";
-  if (savedSearch.status !== "active") return "search_not_active";
-  if (!savedSearch.alertsEnabled) return "alerts_off";
-  if (savedSearch.latestSearchRunId !== searchRunId) return "run_not_latest";
   if (!user.emailDigestsEnabled) return "digests_off";
   if (!user.emailVerified) return "email_not_verified";
   if (run.runDate < londonDate(now)) return "digest_date_passed";
@@ -105,11 +88,8 @@ export function selectNewDigestJobIds(
 
 export function planDigest(candidate: DigestCandidate, now: Date): DigestPlan {
   const reason = findDigestIneligibility(candidate, now);
-  const digestDate = candidate.run.runDate;
-  if (reason || !digestDate) {
-    return { kind: "ineligible", reason: reason ?? "not_scheduled" };
-  }
+  if (reason) return { kind: "ineligible", reason };
   const jobIds = selectNewDigestJobIds(candidate.matches, now);
   if (jobIds.length === 0) return { kind: "empty" };
-  return { kind: "digest", digestDate, jobIds };
+  return { kind: "digest", digestDate: candidate.run.runDate, jobIds };
 }

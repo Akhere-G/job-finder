@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Controller,
   useFieldArray,
@@ -65,7 +65,10 @@ function ProjectFieldsFor({ index }: { index: number }) {
   );
 }
 
-export default function ProjectList() {
+const PROJECTS_LEDE =
+  "Side projects, open source or course work. Their skills help a match but don't add years or raise your level.";
+
+export default function ProjectList({ lede }: { lede?: ReactNode } = {}) {
   const {
     control,
     formState: { errors },
@@ -87,7 +90,12 @@ export default function ProjectList() {
   return (
     <PageCardSection
       heading="Projects"
-      lede="Side projects, open source or course work. Their skills help a match but don't add years or raise your level."
+      lede={
+        <>
+          {lede ? <>{lede} </> : null}
+          {PROJECTS_LEDE}
+        </>
+      }
       action={
         <Button
           type="button"

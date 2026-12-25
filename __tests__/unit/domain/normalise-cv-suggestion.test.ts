@@ -197,3 +197,123 @@ describe("normaliseCvSuggestion", () => {
     }
   });
 });
+
+function experience(
+  overrides: Partial<NonNullable<CvExtractionInput["experiences"]>[number]>,
+) {
+  return {
+    title: "Frontend Engineer",
+    company: "Ocado Technology",
+    startMonth: "2023-03",
+    endMonth: null,
+    isCurrent: true,
+    description: "Built the checkout pages.",
+    skills: ["React", "TypeScript"],
+    ...overrides,
+  };
+}
+
+describe("normaliseCvSuggestion experience and projects", () => {
+  it("keeps dated experiences with their skills and projects", () => {
+    const suggestion = normaliseCvSuggestion(
+      extraction({
+        experiences: [
+          experience({}),
+          experience({
+            title: "Junior Web Developer",
+            company: null,
+            startMonth: "2021-01",
+            endMonth: "2023-02",
+            isCurrent: false,
+            description: null,
+            skills: ["JavaScript", "javascript"],
+          }),
+        ],
+        projects: [
+          {
+            name: " Budget tracker ",
+            description: "A Next.js app.",
+            skills: ["Next.js", "PostgreSQL"],
+          },
+        ],
+      }),
+    );
+
+    expect(suggestion.experiences).toEqual([
+      {
+        title: "Frontend Engineer",
+        company: "Ocado Technology",
+        startMonth: "2023-03",
+        endMonth: null,
+        current: true,
+        description: "Built the checkout pages.",
+        skills: ["React", "TypeScript"],
+      },
+      {
+        title: "Junior Web Developer",
+        company: null,
+        startMonth: "2021-01",
+        endMonth: "2023-02",
+        current: false,
+        description: "",
+        skills: ["JavaScript"],
+      },
+    ]);
+    expect(suggestion.projects).toEqual([
+      {
+        name: "Budget tracker",
+        description: "A Next.js app.",
+        skills: ["Next.js", "PostgreSQL"],
+      },
+    ]);
+  });
+
+  it("drops months that are not real months or that end before they start", () => {
+    const suggestion = normaliseCvSuggestion(
+      extraction({
+        experiences: [
+          experience({ startMonth: "2023-13", endMonth: "March 2024" }),
+          experience({
+            title: "Analyst",
+            startMonth: "2022-05",
+            endMonth: "2021-01",
+            isCurrent: false,
+          }),
+        ],
+      }),
+    );
+
+    expect(suggestion.experiences[0]).toMatchObject({
+      startMonth: null,
+      endMonth: null,
+    });
+    expect(suggestion.experiences[1]).toMatchObject({
+      startMonth: "2022-05",
+      endMonth: null,
+      current: false,
+    });
+  });
+
+  it("drops entries without a title or name and contact details in descriptions", () => {
+    const suggestion = normaliseCvSuggestion(
+      extraction({
+        experiences: [
+          experience({ title: " " }),
+          experience({ description: "Email me at alex@example.com" }),
+        ],
+        projects: [{ name: "none", description: "", skills: [] }],
+      }),
+    );
+
+    expect(suggestion.experiences).toHaveLength(1);
+    expect(suggestion.experiences[0].description).toBe("");
+    expect(suggestion.projects).toEqual([]);
+  });
+
+  it("gives empty lists when the model sent no experience or projects", () => {
+    const suggestion = normaliseCvSuggestion(extraction({}));
+
+    expect(suggestion.experiences).toEqual([]);
+    expect(suggestion.projects).toEqual([]);
+  });
+});

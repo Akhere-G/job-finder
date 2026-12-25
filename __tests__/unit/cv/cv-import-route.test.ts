@@ -29,6 +29,8 @@ const SESSION_USER = { id: USER_ID, knownNames: KNOWN_NAMES };
 const SUGGESTION = {
   roles: [{ title: "Backend Engineer", yearsExperience: 4 }],
   skills: ["TypeScript", "PostgreSQL"],
+  experiences: [],
+  projects: [],
   location: "london" as const,
   workMode: "hybrid" as const,
 };
@@ -569,6 +571,8 @@ describe("POST /api/cv-imports", () => {
       truncated: false,
       roleCount: 1,
       skillCount: 2,
+      experienceCount: 0,
+      projectCount: 0,
       durationMs: expect.any(Number),
     });
     info.mockRestore();

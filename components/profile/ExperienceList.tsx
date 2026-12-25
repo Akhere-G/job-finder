@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Controller,
   useFieldArray,
@@ -125,7 +125,7 @@ function ExperienceFieldsFor({ index }: { index: number }) {
   );
 }
 
-export default function ExperienceList() {
+export default function ExperienceList({ lede }: { lede?: ReactNode } = {}) {
   const {
     control,
     formState: { errors },
@@ -151,6 +151,7 @@ export default function ExperienceList() {
   return (
     <PageCardSection
       heading="Experience"
+      lede={lede}
       action={
         <Button type="button" size="sm" variant="secondary" onClick={addRole}>
           Add experience

@@ -78,7 +78,7 @@ function capturedOutput(): string {
     .join("\n");
 }
 
-const SUGGESTION = { roles: [], skills: ["Go"] };
+const SUGGESTION = { roles: [], skills: ["Go"], experiences: [], projects: [] };
 
 function buildHandler(userId: string | null = null): Handler {
   return createCvImportHandler({

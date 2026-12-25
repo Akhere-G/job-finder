@@ -201,6 +201,8 @@ async function importCv(
       truncated: result.truncated,
       roleCount: suggestion.roles.length,
       skillCount: suggestion.skills.length,
+      experienceCount: suggestion.experiences.length,
+      projectCount: suggestion.projects.length,
       durationMs: Math.round(performance.now() - startedAt),
     }),
   );

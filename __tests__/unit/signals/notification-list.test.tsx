@@ -16,8 +16,6 @@ const fetchMock = vi.fn<typeof fetch>();
 function item(overrides: Partial<NotificationItem> = {}): NotificationItem {
   return {
     id: NOTIFICATION_ID,
-    savedSearchId: "7b2e1d7f-4a1b-4e4f-8b66-9e4c1e2d8b02",
-    searchName: "Backend roles",
     digestDate: "2026-12-20",
     jobCount: 2,
     deliveryStatus: "sent",
@@ -45,13 +43,15 @@ describe("notification list", () => {
     );
     render(<NotificationList notifications={[item()]} />);
 
-    expect(screen.getByText("Backend roles")).toBeTruthy();
-    expect(screen.getByText("2 new roles")).toBeTruthy();
+    expect(screen.getByText("Daily matches")).toBeTruthy();
+    expect(screen.getByText("2 new matches")).toBeTruthy();
     expect(screen.getByText("Emailed")).toBeTruthy();
     expect(screen.getByText("Unread")).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Mark Backend roles digest as read" }),
+      screen.getByRole("button", {
+        name: "Mark the 2026-12-20 digest as read",
+      }),
     );
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
