@@ -9,7 +9,7 @@ locals {
   matching_queue_max_concurrency = 5
   notification_batch_size        = 5
   notification_max_concurrency   = 2
-  search_run_ranking_functions   = toset(["matching", "run-scheduled-search"])
+  search_run_ranking_functions   = toset(["matching", "run-daily-match"])
   search_run_ranking_environment = { MATCHING_SCORING_METHOD = var.matching_scoring_method }
 
   workers = {

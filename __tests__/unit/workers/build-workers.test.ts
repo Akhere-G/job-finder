@@ -29,7 +29,7 @@ const WORKER_NAMES = [
   "prepare-daily-run",
   "reconcile-notifications",
   "retention",
-  "run-scheduled-search",
+  "run-daily-match",
   "start-daily-workflow",
   "summarise-daily-run",
 ];

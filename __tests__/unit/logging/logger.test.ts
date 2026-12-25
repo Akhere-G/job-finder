@@ -178,7 +178,7 @@ describe("parseLogContext", () => {
     const context = parseLogContext({
       runDate: RUN_DATE,
       email: "person@example.com",
-      savedSearchIds: ["a", "b"],
+      userIds: ["a", "b"],
     });
 
     expect(context).toEqual({ runDate: RUN_DATE });

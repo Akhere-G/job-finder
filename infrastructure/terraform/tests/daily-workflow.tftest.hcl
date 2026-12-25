@@ -90,10 +90,10 @@ override_resource {
 }
 
 override_resource {
-  target          = aws_lambda_function.workflow["run-scheduled-search"]
+  target          = aws_lambda_function.workflow["run-daily-match"]
   override_during = plan
   values = {
-    arn = "arn:aws:lambda:eu-west-2:123456789012:function:buzzscout-production-run-scheduled-search"
+    arn = "arn:aws:lambda:eu-west-2:123456789012:function:buzzscout-production-run-daily-match"
   }
 }
 
@@ -169,7 +169,7 @@ run "there_is_one_function_per_task_and_one_starter_with_production_names" {
       "extract-job-insights",
       "list-embedding-batches",
       "embed-jobs",
-      "run-scheduled-search",
+      "run-daily-match",
       "reconcile-notifications",
       "summarise-daily-run",
     ])
@@ -241,7 +241,7 @@ run "task_timeouts_fit_inside_the_state_machine_task_timeouts" {
         ExtractJobInsights     = "extract-job-insights"
         ListEmbeddingBatches   = "list-embedding-batches"
         EmbedJobs              = "embed-jobs"
-        RunScheduledSearch     = "run-scheduled-search"
+        RunDailyMatch          = "run-daily-match"
         ReconcileNotifications = "reconcile-notifications"
         SummariseDailyRun      = "summarise-daily-run"
         } : (
@@ -302,26 +302,26 @@ run "environment_holds_only_non_secret_settings" {
     condition = toset([
       for task, fn in aws_lambda_function.workflow : task
       if contains(keys(try(fn.environment[0].variables, {})), "MATCHING_SCORING_METHOD")
-      ]) == toset(["run-scheduled-search"]) && (
-      aws_lambda_function.workflow["run-scheduled-search"].environment[0].variables["MATCHING_SCORING_METHOD"] == "hybrid"
+      ]) == toset(["run-daily-match"]) && (
+      aws_lambda_function.workflow["run-daily-match"].environment[0].variables["MATCHING_SCORING_METHOD"] == "hybrid"
     )
-    error_message = "Only run-scheduled-search is told how to rank search runs, hybrid by default; embed-jobs keeps embedding either way."
+    error_message = "Only run-daily-match is told how to rank search runs, hybrid by default; embed-jobs keeps embedding either way."
   }
 
   assert {
     condition = toset([
       for task, fn in aws_lambda_function.workflow : task
       if contains(keys(try(fn.environment[0].variables, {})), "NOTIFICATIONS_QUEUE_URL")
-      ]) == toset(["run-scheduled-search", "reconcile-notifications"]) && alltrue([
-      for task in ["run-scheduled-search", "reconcile-notifications"] :
+      ]) == toset(["run-daily-match", "reconcile-notifications"]) && alltrue([
+      for task in ["run-daily-match", "reconcile-notifications"] :
       aws_lambda_function.workflow[task].environment[0].variables["NOTIFICATIONS_QUEUE_URL"] == "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-notifications"
     ])
-    error_message = "Only run-scheduled-search and reconcile-notifications publish digest requests, to the notifications queue."
+    error_message = "Only run-daily-match and reconcile-notifications publish digest requests, to the notifications queue."
   }
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] :
+      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-daily-match", "reconcile-notifications", "summarise-daily-run"] :
       aws_lambda_function.workflow[task].environment[0].variables["SSM_PARAMETER_PREFIX"] == "/buzzscout/production/workflow"
     ])
     error_message = "Database tasks must read /buzzscout/production/workflow."
@@ -460,7 +460,7 @@ run "database_tasks_read_only_the_workflow_parameters_and_the_pure_tasks_read_no
 
   assert {
     condition = alltrue([
-      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-scheduled-search", "reconcile-notifications", "summarise-daily-run"] : (
+      for task in ["prepare-daily-run", "ingest-board", "extract-job-insights", "list-embedding-batches", "embed-jobs", "run-daily-match", "reconcile-notifications", "summarise-daily-run"] : (
         toset(flatten([
           for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
           flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "ssm:")])
@@ -495,13 +495,13 @@ run "only_the_digest_publishers_may_send_to_the_notifications_queue" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in flatten([statement.Action]) : startswith(action, "sqs:")]
       ]))
-    ]) == toset(["run-scheduled-search", "reconcile-notifications"])
-    error_message = "Only run-scheduled-search and reconcile-notifications may use SQS."
+    ]) == toset(["run-daily-match", "reconcile-notifications"])
+    error_message = "Only run-daily-match and reconcile-notifications may use SQS."
   }
 
   assert {
     condition = alltrue([
-      for task in ["run-scheduled-search", "reconcile-notifications"] : (
+      for task in ["run-daily-match", "reconcile-notifications"] : (
         toset(flatten([
           for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
           flatten([statement.Action]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "sqs:")])
@@ -560,13 +560,13 @@ run "bedrock_access_is_limited_to_each_task_s_own_model" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in flatten([statement.Action]) : startswith(action, "bedrock:")]
       ]))
-    ]) == toset(["embed-jobs", "run-scheduled-search", "extract-job-insights"])
-    error_message = "Only embed-jobs, run-scheduled-search and extract-job-insights may use Bedrock."
+    ]) == toset(["embed-jobs", "run-daily-match", "extract-job-insights"])
+    error_message = "Only embed-jobs, run-daily-match and extract-job-insights may use Bedrock."
   }
 
   assert {
     condition = alltrue([
-      for task in ["embed-jobs", "run-scheduled-search"] : (
+      for task in ["embed-jobs", "run-daily-match"] : (
         toset(flatten([
           for statement in jsondecode(aws_iam_role_policy.workflow[task].policy).Statement :
           flatten([statement.Resource]) if anytrue([for action in flatten([statement.Action]) : startswith(action, "bedrock:")])
@@ -628,9 +628,9 @@ run "reserved_concurrency_is_applied_only_when_the_variable_is_true" {
     condition = (
       aws_lambda_function.workflow["ingest-board"].reserved_concurrent_executions == 4 &&
       aws_lambda_function.workflow["embed-jobs"].reserved_concurrent_executions == 2 &&
-      aws_lambda_function.workflow["run-scheduled-search"].reserved_concurrent_executions == 4
+      aws_lambda_function.workflow["run-daily-match"].reserved_concurrent_executions == 4
     )
-    error_message = "With reservations on, ingest-board must reserve 4, embed-jobs 2 and run-scheduled-search 4."
+    error_message = "With reservations on, ingest-board must reserve 4, embed-jobs 2 and run-daily-match 4."
   }
 
   assert {
