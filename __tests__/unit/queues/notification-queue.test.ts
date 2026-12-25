@@ -21,8 +21,8 @@ describe("notification queue", () => {
     const { input } = send.mock.calls[0][0];
     expect(input.QueueUrl).toBe(QUEUE_URL);
     expect(JSON.parse(input.MessageBody ?? "")).toEqual({
-      schemaVersion: 1,
-      searchRunId: SEARCH_RUN_ID,
+      schemaVersion: 2,
+      matchRunId: SEARCH_RUN_ID,
     });
   });
 });

@@ -8,7 +8,7 @@ const QUEUE_MAX_ATTEMPTS = 3;
 type QueueClient = { send(command: SendMessageCommand): Promise<unknown> };
 
 export type NotificationQueue = {
-  publishDigestRequest(searchRunId: string): Promise<void>;
+  publishDigestRequest(matchRunId: string): Promise<void>;
 };
 
 export function createNotificationQueue({
@@ -19,11 +19,11 @@ export function createNotificationQueue({
   client: QueueClient;
 }): NotificationQueue {
   return {
-    async publishDigestRequest(searchRunId) {
+    async publishDigestRequest(matchRunId) {
       await client.send(
         new SendMessageCommand({
           QueueUrl: queueUrl,
-          MessageBody: JSON.stringify(digestRequest(searchRunId)),
+          MessageBody: JSON.stringify(digestRequest(matchRunId)),
         }),
       );
     },

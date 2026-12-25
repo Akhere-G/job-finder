@@ -5,9 +5,8 @@ export type DigestEmailJob = {
 };
 
 export type DigestEmailInput = {
-  searchName: string;
   jobs: DigestEmailJob[];
-  searchUrl: string;
+  jobsUrl: string;
   settingsUrl: string;
   unsubscribeUrl: string;
 };
@@ -30,8 +29,8 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
 }
 
-function roleCount(count: number): string {
-  return count === 1 ? "1 new role" : `${count} new roles`;
+function matchCount(count: number): string {
+  return count === 1 ? "1 new match" : `${count} new matches`;
 }
 
 function textBody(input: DigestEmailInput, heading: string): string {
@@ -40,10 +39,10 @@ function textBody(input: DigestEmailInput, heading: string): string {
     lines.push(`${job.title} at ${job.employerName}`, job.url, "");
   }
   lines.push(
-    `See this search on BuzzScout: ${input.searchUrl}`,
+    `See today's jobs on BuzzScout: ${input.jobsUrl}`,
     "",
-    "You get this email because you turned on email alerts for this search.",
-    `Stop emails for this search: ${input.unsubscribeUrl}`,
+    "You get this email because daily emails are on in your BuzzScout settings.",
+    `Stop these emails: ${input.unsubscribeUrl}`,
     `Manage email settings: ${input.settingsUrl}`,
   );
   return lines.join("\n");
@@ -60,16 +59,16 @@ function htmlBody(input: DigestEmailInput, heading: string): string {
     '<!doctype html><html lang="en"><body>',
     `<h1>${escapeHtml(heading)}</h1>`,
     `<ul>${items.join("")}</ul>`,
-    `<p><a href="${escapeHtml(input.searchUrl)}">See this search on BuzzScout</a></p>`,
-    "<p>You get this email because you turned on email alerts for this search.</p>",
-    `<p><a href="${escapeHtml(input.unsubscribeUrl)}">Stop emails for this search</a> · <a href="${escapeHtml(input.settingsUrl)}">Manage email settings</a></p>`,
+    `<p><a href="${escapeHtml(input.jobsUrl)}">See today's jobs on BuzzScout</a></p>`,
+    "<p>You get this email because daily emails are on in your BuzzScout settings.</p>",
+    `<p><a href="${escapeHtml(input.unsubscribeUrl)}">Stop these emails</a> · <a href="${escapeHtml(input.settingsUrl)}">Manage email settings</a></p>`,
     "</body></html>",
   ].join("");
 }
 
 export function digestEmail(input: DigestEmailInput): DigestEmailContent {
-  const subject = `${roleCount(input.jobs.length)} for ${input.searchName}`;
-  const heading = `${roleCount(input.jobs.length)} for your search “${input.searchName}”`;
+  const subject = `${matchCount(input.jobs.length)} for you today`;
+  const heading = `${matchCount(input.jobs.length)} for you today`;
   return {
     subject,
     text: textBody(input, heading),

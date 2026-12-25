@@ -4,9 +4,8 @@ import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 import {
   createBoardFetchedAt,
-  createDigestSearch,
   createDigestUser,
-  insertScheduledRun,
+  insertDailyMatchRun,
   recordApplication,
   recordNotification,
 } from "../db/digest-fixtures";
@@ -18,11 +17,14 @@ const FIRST_MORNING = new Date("2026-12-22T06:00:00.000Z");
 const SECOND_MORNING = new Date("2026-12-23T06:00:00.000Z");
 const FETCHED_BEFORE_SECOND_RUN = new Date("2026-12-23T05:10:00.000Z");
 
-async function twoJobs() {
+async function jobs(count: number) {
   const board = await createBoardFetchedAt(FETCHED_BEFORE_SECOND_RUN);
-  const first = await createJob(board.id, { externalId: "first" });
-  const second = await createJob(board.id, { externalId: "second" });
-  return { board, first, second };
+  const ids: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const job = await createJob(board.id, { externalId: `plan-${index}` });
+    ids.push(job.id);
+  }
+  return ids;
 }
 
 describe("planDigestForRun", () => {
@@ -33,94 +35,96 @@ describe("planDigestForRun", () => {
   });
   afterAll(endConnection);
 
-  it("sends only jobs not in an earlier digest for the same search across two days", async () => {
-    const search = await createDigestSearch();
-    const { board, first, second } = await twoJobs();
-    const firstRun = await insertScheduledRun(
-      search.id,
-      FIRST_DAY,
-      [first.id, second.id],
-      FIRST_MORNING,
-    );
-    await recordNotification(
-      search,
-      FIRST_DAY,
-      [first.id, second.id],
-      firstRun.id,
-    );
-    const third = await createJob(board.id, { externalId: "third" });
-    const secondRun = await insertScheduledRun(
-      search.id,
+  it("plans today's matches only, in score order, leaving out earlier days", async () => {
+    const user = await createDigestUser();
+    const [yesterdays, best, second] = await jobs(3);
+    await insertDailyMatchRun(user.id, FIRST_DAY, [yesterdays], FIRST_MORNING);
+    const run = await insertDailyMatchRun(
+      user.id,
       SECOND_DAY,
-      [second.id, third.id, first.id],
+      [best, second],
       SECOND_MORNING,
     );
 
-    expect(
-      await planDigestForRun(testDb, secondRun.id, SECOND_MORNING),
-    ).toEqual({
+    expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
       kind: "digest",
       digestDate: SECOND_DAY,
-      jobIds: [third.id],
+      jobIds: [best, second],
     });
   });
 
-  it("plans no digest when the second day has no new jobs", async () => {
-    const search = await createDigestSearch();
-    const { first, second } = await twoJobs();
-    await recordNotification(search, FIRST_DAY, [first.id, second.id]);
-    const secondRun = await insertScheduledRun(
-      search.id,
+  it("plans no digest when every match of the day was already sent", async () => {
+    const user = await createDigestUser();
+    const [first] = await jobs(1);
+    await recordNotification(user.id, FIRST_DAY, [first]);
+    const run = await insertDailyMatchRun(
+      user.id,
       SECOND_DAY,
-      [first.id, second.id],
+      [first],
       SECOND_MORNING,
     );
 
-    expect(
-      await planDigestForRun(testDb, secondRun.id, SECOND_MORNING),
-    ).toEqual({
+    expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
       kind: "empty",
     });
   });
 
-  it("excludes only the owner's own dismissed and applied jobs", async () => {
-    const search = await createDigestSearch();
-    const otherUser = await createDigestUser();
-    const { first, second } = await twoJobs();
-    await recordApplication(search.userId, first.id, {
-      reviewState: "dismissed",
-    });
-    await recordApplication(otherUser.id, second.id, { status: "applied" });
-    const run = await insertScheduledRun(
-      search.id,
+  it("plans no digest when the day has no matches", async () => {
+    const user = await createDigestUser();
+    const run = await insertDailyMatchRun(
+      user.id,
       SECOND_DAY,
-      [first.id, second.id],
+      [],
+      SECOND_MORNING,
+    );
+
+    expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
+      kind: "empty",
+    });
+  });
+
+  it("leaves out the person's own dismissed and applied jobs only", async () => {
+    const user = await createDigestUser();
+    const otherUser = await createDigestUser();
+    const [dismissed, applied, kept] = await jobs(3);
+    await recordApplication(user.id, dismissed, { reviewState: "dismissed" });
+    await recordApplication(user.id, applied, { status: "applied" });
+    await recordApplication(otherUser.id, kept, { status: "applied" });
+    const run = await insertDailyMatchRun(
+      user.id,
+      SECOND_DAY,
+      [dismissed, applied, kept],
       SECOND_MORNING,
     );
 
     expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
       kind: "digest",
       digestDate: SECOND_DAY,
-      jobIds: [second.id],
+      jobIds: [kept],
     });
   });
 
-  it("reads the account settings when checking eligibility", async () => {
-    const user = await createDigestUser({ emailVerified: false });
-    const search = await createDigestSearch({ userId: user.id });
-    const { first } = await twoJobs();
-    const run = await insertScheduledRun(
-      search.id,
-      SECOND_DAY,
-      [first.id],
-      SECOND_MORNING,
-    );
+  it.each([
+    ["digests_off", { emailDigestsEnabled: false }],
+    ["email_not_verified", { emailVerified: false }],
+  ] as const)(
+    "reads the account settings when checking eligibility (%s)",
+    async (reason, overrides) => {
+      const user = await createDigestUser(overrides);
+      const [first] = await jobs(1);
+      const run = await insertDailyMatchRun(
+        user.id,
+        SECOND_DAY,
+        [first],
+        SECOND_MORNING,
+      );
 
-    expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
-      kind: "ineligible",
-      reason: "email_not_verified",
-    });
-  });
+      expect(await planDigestForRun(testDb, run.id, SECOND_MORNING)).toEqual({
+        kind: "ineligible",
+        reason,
+      });
+    },
+  );
 
   it("returns null for an unknown run", async () => {
     expect(

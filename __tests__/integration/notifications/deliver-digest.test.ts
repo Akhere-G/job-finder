@@ -6,7 +6,6 @@ import {
   notificationJobs,
   notifications,
 } from "../../../db/notification-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
 import {
   EmailSendError,
   type KeyedEmailMessage,
@@ -20,8 +19,8 @@ import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 import {
   createBoardFetchedAt,
-  createDigestSearch,
-  insertScheduledRun,
+  createDigestUser,
+  insertDailyMatchRun,
 } from "../db/digest-fixtures";
 import { createJob, MISSING_ID } from "../db/search-run-fixtures";
 
@@ -50,14 +49,14 @@ function accepted() {
 }
 
 async function eligibleRun() {
-  const search = await createDigestSearch({ name: "Backend roles" });
+  const user = await createDigestUser();
   const board = await createBoardFetchedAt(FETCHED_AT);
   const job = await createJob(board.id, { title: "Backend Engineer" });
-  const run = await insertScheduledRun(search.id, RUN_DATE, [job.id], NOW);
-  return { search, job, run };
+  const run = await insertDailyMatchRun(user.id, RUN_DATE, [job.id], NOW);
+  return { user, job, run };
 }
 
-async function deliveriesOf(savedSearchId: string) {
+async function deliveriesOf(userId: string) {
   return testDb
     .select({
       status: notificationDeliveries.status,
@@ -72,7 +71,7 @@ async function deliveriesOf(savedSearchId: string) {
       notifications,
       eq(notifications.id, notificationDeliveries.notificationId),
     )
-    .where(eq(notifications.savedSearchId, savedSearchId));
+    .where(eq(notifications.userId, userId));
 }
 
 async function failureOf(promise: Promise<unknown>) {
@@ -93,7 +92,7 @@ describe("processDigestRequest", () => {
   afterAll(endConnection);
 
   it("records the digest, its jobs and the delivery, then sends one keyed email", async () => {
-    const { search, job, run } = await eligibleRun();
+    const { user, job, run } = await eligibleRun();
     const deps = accepted();
 
     expect(await processDigestRequest(deps, run.id)).toEqual({
@@ -103,10 +102,10 @@ describe("processDigestRequest", () => {
     const [notification] = await testDb
       .select()
       .from(notifications)
-      .where(eq(notifications.savedSearchId, search.id));
+      .where(eq(notifications.userId, user.id));
     expect(notification).toMatchObject({
-      userId: search.userId,
-      searchRunId: run.id,
+      userId: user.id,
+      matchRunId: run.id,
       digestDate: RUN_DATE,
     });
     expect(
@@ -114,7 +113,7 @@ describe("processDigestRequest", () => {
         .select({ jobId: notificationJobs.jobId })
         .from(notificationJobs),
     ).toEqual([{ jobId: job.id }]);
-    const [delivery] = await deliveriesOf(search.id);
+    const [delivery] = await deliveriesOf(user.id);
     expect(delivery).toMatchObject({
       status: "sent",
       attempts: 1,
@@ -126,12 +125,13 @@ describe("processDigestRequest", () => {
     const [recipient] = await testDb
       .select({ email: users.email })
       .from(users)
-      .where(eq(users.id, search.userId));
+      .where(eq(users.id, user.id));
     expect(message.to).toBe(recipient.email);
     expect(message.idempotencyKey).toBe(`digest/${delivery.id}`);
-    expect(message.subject).toBe("1 new role for Backend roles");
+    expect(message.subject).toBe("1 new match for you today");
     expect(message.text).toContain("Backend Engineer");
     expect(message.text).toContain(`${APP_URL}/jobs/${job.id}`);
+    expect(message.text).toContain(`${APP_URL}/jobs\n`);
     const unsubscribeUrl = new URL(
       message.headers["List-Unsubscribe"].slice(1, -1),
     );
@@ -143,11 +143,11 @@ describe("processDigestRequest", () => {
         UNSUBSCRIBE_SECRET,
         unsubscribeUrl.searchParams.get("token") ?? "",
       ),
-    ).toBe(search.id);
+    ).toBe(user.id);
   });
 
   it("sends one email when the same message is delivered twice", async () => {
-    const { search, run } = await eligibleRun();
+    const { user, run } = await eligibleRun();
     const deps = accepted();
 
     await processDigestRequest(deps, run.id);
@@ -156,12 +156,12 @@ describe("processDigestRequest", () => {
     });
 
     expect(deps.emailSender.deliver).toHaveBeenCalledTimes(1);
-    expect(await deliveriesOf(search.id)).toHaveLength(1);
+    expect(await deliveriesOf(user.id)).toHaveLength(1);
   });
 
   it("creates nothing and sends nothing when there are no new jobs", async () => {
-    const search = await createDigestSearch();
-    const run = await insertScheduledRun(search.id, RUN_DATE, [], NOW);
+    const user = await createDigestUser();
+    const run = await insertDailyMatchRun(user.id, RUN_DATE, [], NOW);
     const deps = accepted();
 
     expect(await processDigestRequest(deps, run.id)).toEqual({
@@ -172,24 +172,24 @@ describe("processDigestRequest", () => {
     expect(await testDb.select().from(notifications)).toEqual([]);
   });
 
-  it("creates nothing for a search that opted out before the message was handled", async () => {
-    const { search, run } = await eligibleRun();
+  it("creates nothing for a person who turned daily emails off before the message was handled", async () => {
+    const { user, run } = await eligibleRun();
     await testDb
-      .update(savedSearches)
-      .set({ alertsEnabled: false })
-      .where(eq(savedSearches.id, search.id));
+      .update(users)
+      .set({ emailDigestsEnabled: false })
+      .where(eq(users.id, user.id));
     const deps = accepted();
 
     expect(await processDigestRequest(deps, run.id)).toEqual({
       status: "ineligible",
-      reason: "alerts_off",
+      reason: "digests_off",
     });
     expect(deps.emailSender.deliver).not.toHaveBeenCalled();
     expect(await testDb.select().from(notifications)).toEqual([]);
   });
 
   it("suppresses a recorded delivery when the user opts out between queueing and sending", async () => {
-    const { search, run } = await eligibleRun();
+    const { user, run } = await eligibleRun();
     const failing = depsWith(async () => {
       throw new EmailSendError(
         "Email provider responded with status 503",
@@ -200,14 +200,14 @@ describe("processDigestRequest", () => {
     await testDb
       .update(users)
       .set({ emailDigestsEnabled: false })
-      .where(eq(users.id, search.userId));
+      .where(eq(users.id, user.id));
     const deps = accepted();
 
     expect(await processDigestRequest(deps, run.id)).toEqual({
       status: "suppressed",
     });
     expect(deps.emailSender.deliver).not.toHaveBeenCalled();
-    expect(await deliveriesOf(search.id)).toEqual([
+    expect(await deliveriesOf(user.id)).toEqual([
       expect.objectContaining({
         status: "suppressed",
         lastErrorCode: "digests_off",
@@ -216,7 +216,7 @@ describe("processDigestRequest", () => {
   });
 
   it("retries a provider timeout after acceptance with the same key and body", async () => {
-    const { search, run } = await eligibleRun();
+    const { user, run } = await eligibleRun();
     const deliver = vi
       .fn<
         (
@@ -231,7 +231,7 @@ describe("processDigestRequest", () => {
 
     const error = await failureOf(processDigestRequest(deps, run.id));
     expect(error).toBeInstanceOf(DigestDeliveryFailedError);
-    expect(await deliveriesOf(search.id)).toEqual([
+    expect(await deliveriesOf(user.id)).toEqual([
       expect.objectContaining({
         status: "failed",
         lastErrorCode: "timeout",
@@ -245,7 +245,7 @@ describe("processDigestRequest", () => {
 
     expect(deliver).toHaveBeenCalledTimes(2);
     expect(deliver.mock.calls[1][0]).toEqual(deliver.mock.calls[0][0]);
-    expect(await deliveriesOf(search.id)).toEqual([
+    expect(await deliveriesOf(user.id)).toEqual([
       expect.objectContaining({
         status: "sent",
         attempts: 2,
@@ -256,7 +256,7 @@ describe("processDigestRequest", () => {
   });
 
   it("records a provider error and fails so the queue retries", async () => {
-    const { search, run } = await eligibleRun();
+    const { user, run } = await eligibleRun();
     const deps = depsWith(async () => {
       throw new EmailSendError(
         "Email provider responded with status 422",
@@ -267,7 +267,7 @@ describe("processDigestRequest", () => {
     const error = await failureOf(processDigestRequest(deps, run.id));
 
     expect(error).toMatchObject({ code: "http_422" });
-    expect(await deliveriesOf(search.id)).toEqual([
+    expect(await deliveriesOf(user.id)).toEqual([
       expect.objectContaining({ status: "failed", lastErrorCode: "http_422" }),
     ]);
   });
