@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageCard } from "@/components/ui/page-card";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 import JobDetailView from "./job-detail-view";
 
@@ -25,9 +27,9 @@ export default function JobDetailPage(props: PageProps<"/jobs/[jobId]">) {
     <div className="site-content pb-8">
       <Suspense
         fallback={
-          <p role="status" className="mt-6 text-muted">
-            Loading job details…
-          </p>
+          <PageCard className="mt-14">
+            <SkeletonRows rows={5} label="Loading job details" />
+          </PageCard>
         }
       >
         <JobDetail {...props} />

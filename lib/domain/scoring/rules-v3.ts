@@ -1,6 +1,5 @@
 import { classifySeniority } from "../classify-seniority";
 import { roleYears, totalYears } from "../profile-years";
-import { matchRoleTitle } from "../role-families";
 import { MAX_SCORE, MIN_SCORE } from "../score-range";
 import type {
   FeatureResult,
@@ -23,6 +22,7 @@ import { pickBadges, warningBadge } from "./v3-badges";
 import { payV3 } from "./v3-pay";
 import { placeV3 } from "./v3-place";
 import { jobSeniority, seniorityV3, yearsAskedV3 } from "./v3-seniority";
+import { matchRole } from "./v3-role";
 import { skillsV3 } from "./v3-skills";
 
 export type { JobAssessment, JobInsightsForScoring, ScoringProfile };
@@ -30,33 +30,6 @@ export type { JobAssessment, JobInsightsForScoring, ScoringProfile };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIGHT_NOT_BE_A_FIT = warningBadge("Might not be a fit");
 const MAX_WARNINGS_FOR_A_LOOK = 1;
-
-type RoleMatch = { role: string | null; points: number; reason?: string };
-
-function matchRole(
-  targetRoles: readonly string[],
-  jobTitle: string,
-): RoleMatch {
-  let family: RoleMatch | null = null;
-  for (const role of targetRoles) {
-    const match = matchRoleTitle(role, jobTitle);
-    if (match.kind === "exact") {
-      return {
-        role,
-        points: RULES_V3_WEIGHTS.exactTitle,
-        reason: `Title matches ${role}`,
-      };
-    }
-    if (match.kind === "family" && !family) {
-      family = {
-        role,
-        points: RULES_V3_WEIGHTS.familyTitle,
-        reason: `Related ${match.family.label} role`,
-      };
-    }
-  }
-  return family ?? { role: null, points: 0 };
-}
 
 function recencyV3(
   job: Pick<ScorableJobV3, "postedAt" | "firstSeenAt">,
