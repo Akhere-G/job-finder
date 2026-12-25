@@ -95,6 +95,7 @@ jobs:
       GOOGLE_CLIENT_SECRET: ci-placeholder-google-client-secret
       RESEND_API_KEY: ci-placeholder-resend-api-key
       EMAIL_FROM: BuzzScout <noreply@ci-placeholder.invalid>
+      CHECK_INS_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

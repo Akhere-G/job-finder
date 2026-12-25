@@ -293,7 +293,11 @@ describe("embed-jobs worker", () => {
 describe("run-daily-match worker", () => {
   const MATCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
   const event = { userId: USER_ID, runDate: RUN_DATE };
-  const COMPLETE = { matchRunId: MATCH_RUN_ID, status: "complete" as const };
+  const COMPLETE = {
+    matchRunId: MATCH_RUN_ID,
+    status: "complete" as const,
+    notificationEligible: true,
+  };
 
   function setup(
     outcome: Awaited<ReturnType<typeof runDailyMatch>> = COMPLETE,
@@ -336,14 +340,21 @@ describe("run-daily-match worker", () => {
     expect(task.mock.calls[0][0].embedder).toBeUndefined();
   });
 
-  it("asks for today's digest only after a complete match", async () => {
+  it("asks for today's digest only after a complete match for someone who gets digests", async () => {
     const complete = setup();
-    const skipped = setup({ matchRunId: null, status: "no_profile" });
+    const digestsOff = setup({ ...COMPLETE, notificationEligible: false });
+    const skipped = setup({
+      matchRunId: null,
+      status: "no_profile",
+      notificationEligible: false,
+    });
 
     await complete.handler(event);
+    await digestsOff.handler(event);
     await skipped.handler(event);
 
     expect(complete.publishDigestRequest.mock.calls).toEqual([[MATCH_RUN_ID]]);
+    expect(digestsOff.publishDigestRequest).not.toHaveBeenCalled();
     expect(skipped.publishDigestRequest).not.toHaveBeenCalled();
   });
 
