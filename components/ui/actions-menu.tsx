@@ -10,6 +10,7 @@ type ActionsMenuLink = {
   label: string;
   href: string;
   external?: boolean;
+  onSelect?: () => void;
 };
 
 type ActionsMenuButton = {
@@ -34,6 +35,11 @@ const ITEM_CLASS =
 
 function wrapIndex(index: number, length: number): number {
   return (index + length) % length;
+}
+
+function selectLink(item: ActionsMenuLink, close: () => void) {
+  close();
+  item.onSelect?.();
 }
 
 function ActionsMenu({ label, items, className }: ActionsMenuProps) {
@@ -134,7 +140,7 @@ function ActionsMenu({ label, items, className }: ActionsMenuProps) {
         aria-controls={open ? menuId : undefined}
         onClick={() => (open ? setOpen(false) : openMenu("first"))}
         onKeyDown={onTriggerKeyDown}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:border-border-strong hover:bg-primary-wash aria-expanded:bg-primary-wash"
+        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-transparent text-muted hover:border-divider hover:bg-primary-wash hover:text-foreground aria-expanded:border-divider aria-expanded:bg-primary-wash aria-expanded:text-foreground"
       >
         <MoreHorizontal aria-hidden="true" className="size-5" />
       </button>
@@ -179,7 +185,7 @@ function ActionsMenu({ label, items, className }: ActionsMenuProps) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
+                  onClick={() => selectLink(item, () => setOpen(false))}
                   className={ITEM_CLASS}
                 >
                   {item.label}
@@ -196,7 +202,7 @@ function ActionsMenu({ label, items, className }: ActionsMenuProps) {
                 tabIndex={tabIndex}
                 href={item.href}
                 prefetch={false}
-                onClick={() => setOpen(false)}
+                onClick={() => selectLink(item, () => setOpen(false))}
                 className={ITEM_CLASS}
               >
                 {item.label}
