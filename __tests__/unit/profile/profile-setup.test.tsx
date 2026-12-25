@@ -176,6 +176,11 @@ describe("ProfileSetup", () => {
     expect(
       await screen.findByRole("heading", { name: "Your profile is saved" }),
     ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "See today's jobs" })
+        .getAttribute("href"),
+    ).toBe("/jobs");
     expect(sentBody(fetchMock, 0)).toMatchObject({
       targetRoles: ["Backend Engineer"],
       expectedVersion: 0,
