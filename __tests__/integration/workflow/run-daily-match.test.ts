@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { users } from "../../../db/auth-schema";
 import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
 import { profileExperiences, profiles } from "../../../db/profile-schema";
 import {
@@ -24,8 +25,11 @@ function deps() {
   return { db: testDb, now: () => NOW };
 }
 
-async function createProfile(): Promise<string> {
-  const user = await accounts.users.create();
+async function createProfile(
+  overrides: Partial<typeof users.$inferInsert> = {},
+): Promise<string> {
+  const user = await accounts.users.create(overrides);
+  if (!user.id) throw new Error("User was not created");
   await testDb.insert(profiles).values({
     userId: user.id,
     targetRoles: ["Backend Engineer"],
@@ -63,12 +67,39 @@ describe("runDailyMatch", () => {
       .select()
       .from(matchRuns)
       .where(eq(matchRuns.userId, userId));
-    expect(result).toEqual({ matchRunId: run.id, status: "complete" });
+    expect(result).toEqual({
+      matchRunId: run.id,
+      status: "complete",
+      notificationEligible: false,
+    });
     const matches = await testDb
       .select({ jobId: dailyMatches.jobId, matchedOn: dailyMatches.matchedOn })
       .from(dailyMatches)
       .where(eq(dailyMatches.userId, userId));
     expect(matches).toEqual([{ jobId: job.id, matchedOn: RUN_DATE }]);
+  });
+
+  it("marks the match eligible for a digest only when daily emails are on and the email is verified", async () => {
+    const eligible = await createProfile({
+      emailDigestsEnabled: true,
+      emailVerified: true,
+    });
+    const unverified = await createProfile({
+      emailDigestsEnabled: true,
+      emailVerified: false,
+    });
+
+    const yes = await runDailyMatch(deps(), {
+      userId: eligible,
+      runDate: RUN_DATE,
+    });
+    const no = await runDailyMatch(deps(), {
+      userId: unverified,
+      runDate: RUN_DATE,
+    });
+
+    expect(yes.notificationEligible).toBe(true);
+    expect(no.notificationEligible).toBe(false);
   });
 
   it("skips a person whose Profile was deleted since the run was prepared", async () => {
@@ -79,7 +110,11 @@ describe("runDailyMatch", () => {
       runDate: RUN_DATE,
     });
 
-    expect(result).toEqual({ matchRunId: null, status: "no_profile" });
+    expect(result).toEqual({
+      matchRunId: null,
+      status: "no_profile",
+      notificationEligible: false,
+    });
   });
 
   it("rejects with DailyMatchInProgressError while another invocation holds the lease", async () => {
