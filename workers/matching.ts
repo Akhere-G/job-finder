@@ -57,7 +57,7 @@ export function createMatchingHandler(deps: MatchingDeps) {
           {
             db: runtime.db,
             now: runtime.now,
-            embedder: runtime.embedder,
+            embedder: runtime.matchingEmbedder,
           },
           searchRunId,
         );

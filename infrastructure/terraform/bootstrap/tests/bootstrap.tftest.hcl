@@ -362,3 +362,29 @@ run "apply_role_can_validate_state_machine_definitions_before_creating_them" {
     error_message = "Validation must allow only states:ValidateStateMachineDefinition, on every resource, because the action cannot be scoped."
   }
 }
+
+run "apply_role_can_manage_event_source_mappings_only_for_named_functions" {
+  command = plan
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
+      if s.Sid == "ManageEventSourceMappingsForNamedFunctions" &&
+      s.Effect == "Allow" &&
+      contains(flatten([s.Action]), "lambda:CreateEventSourceMapping") &&
+      alltrue([for r in flatten([s.Resource]) : r != "*" && strcontains(r, ":event-source-mapping:")]) &&
+      length(try(s.Condition.ArnLike["lambda:FunctionArn"], [])) > 0
+    ]) == 1
+    error_message = "The apply role must create event source mappings, only for the project's named functions."
+  }
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
+      if s.Sid == "ReadEventSourceMappings" &&
+      alltrue([for a in flatten([s.Action]) : contains(["lambda:GetEventSourceMapping", "lambda:ListTags"], a)]) &&
+      alltrue([for r in flatten([s.Resource]) : r != "*" && strcontains(r, ":event-source-mapping:")])
+    ]) == 1
+    error_message = "Reading event source mappings must stay limited to this account's mapping ARNs."
+  }
+}

@@ -174,9 +174,9 @@ run "function_environment_holds_only_non_secret_settings" {
   assert {
     condition = alltrue([
       for worker, fn in aws_lambda_function.worker :
-      alltrue([for key, value in fn.environment[0].variables : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS"], key)])
+      alltrue([for key, value in fn.environment[0].variables : contains(["SSM_PARAMETER_PREFIX", "NODE_OPTIONS", "MATCHING_SCORING_METHOD"], key)])
     ])
-    error_message = "Only SSM_PARAMETER_PREFIX and NODE_OPTIONS may be set as environment variables."
+    error_message = "Only SSM_PARAMETER_PREFIX, NODE_OPTIONS and MATCHING_SCORING_METHOD may be set as environment variables."
   }
 
   assert {
@@ -614,4 +614,44 @@ run "workers_run_unreserved_until_the_account_quota_allows_reservations" {
     condition     = aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency == 5
     error_message = "The queue mapping must still cap matching at five concurrent runs."
   }
+}
+
+run "only_the_matching_worker_is_told_how_to_rank_search_runs_defaulting_to_hybrid" {
+  command = plan
+
+  assert {
+    condition = toset([
+      for worker, fn in aws_lambda_function.worker : worker
+      if contains(keys(fn.environment[0].variables), "MATCHING_SCORING_METHOD")
+    ]) == toset(["matching"])
+    error_message = "Only the matching worker may set MATCHING_SCORING_METHOD."
+  }
+
+  assert {
+    condition     = aws_lambda_function.worker["matching"].environment[0].variables["MATCHING_SCORING_METHOD"] == "hybrid"
+    error_message = "Search runs must rank with hybrid by default."
+  }
+}
+
+run "the_matching_worker_can_be_switched_to_rules_only" {
+  command = plan
+
+  variables {
+    matching_scoring_method = "rules"
+  }
+
+  assert {
+    condition     = aws_lambda_function.worker["matching"].environment[0].variables["MATCHING_SCORING_METHOD"] == "rules"
+    error_message = "The matching worker must carry the chosen scoring method."
+  }
+}
+
+run "an_unknown_scoring_method_is_refused" {
+  command = plan
+
+  variables {
+    matching_scoring_method = "semantic"
+  }
+
+  expect_failures = [var.matching_scoring_method]
 }

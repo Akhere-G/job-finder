@@ -9,6 +9,8 @@ locals {
   matching_queue_max_concurrency = 5
   notification_batch_size        = 5
   notification_max_concurrency   = 2
+  search_run_ranking_functions   = toset(["matching", "run-scheduled-search"])
+  search_run_ranking_environment = { MATCHING_SCORING_METHOD = var.matching_scoring_method }
 
   workers = {
     ingestion = {
@@ -137,9 +139,10 @@ resource "aws_lambda_function" "worker" {
   reserved_concurrent_executions = var.reserve_worker_concurrency ? each.value.reserved_concurrency : null
 
   environment {
-    variables = {
-      SSM_PARAMETER_PREFIX = "/buzzscout/${var.environment}/${each.key}"
-    }
+    variables = merge(
+      { SSM_PARAMETER_PREFIX = "/buzzscout/${var.environment}/${each.key}" },
+      contains(local.search_run_ranking_functions, each.key) ? local.search_run_ranking_environment : {},
+    )
   }
 
   logging_config {

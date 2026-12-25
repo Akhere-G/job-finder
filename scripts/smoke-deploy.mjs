@@ -41,22 +41,24 @@ try {
   check(shell.ok()).toBe(true);
   check(shell.headers()["content-type"]).toContain("text/x-component");
   await check(
-    page.getByRole("heading", { name: "Stop job hunting. Start matching." }),
+    page.getByRole("heading", { name: /^Spend less time searching\./ }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Start a search" }).click();
   await check(
-    page.getByRole("heading", { name: "Find UK jobs" }),
+    page.getByRole("heading", { name: "Find your next role" }),
   ).toBeVisible();
-  await page.getByRole("textbox", { name: /roles/i }).fill("Backend Engineer");
+  await page
+    .getByRole("textbox", { name: "Role 1", exact: true })
+    .fill("Backend Engineer");
   await page.getByRole("button", { name: "Show jobs" }).click();
 
   await check(page).toHaveURL(/\/jobs\?roles=Backend\+Engineer/);
   await check(
-    page.getByRole("heading", { name: "Search results" }),
+    page.getByRole("heading", { name: "Results for Backend Engineer" }),
   ).toBeVisible();
   await check(
-    page.getByRole("status").getByText(/^\d+ results?$/),
+    page.getByRole("status").getByText(/^(Top \d+ of )?\d+ match(es)?$/),
   ).toBeVisible();
   console.log("Passed landing, partial prefetch, and database-backed search.");
 } finally {

@@ -5,6 +5,7 @@ locals {
   policy_arns        = "arn:aws:iam::${local.account_id}:policy/${local.resource_name}"
   budget_arns        = "arn:aws:budgets::${local.account_id}:budget/${local.resource_name}"
   function_arns      = "arn:aws:lambda:${var.region}:${local.account_id}:function:${local.resource_name}"
+  event_mapping_arns = "arn:aws:lambda:${var.region}:${local.account_id}:event-source-mapping:*"
   state_machine_arns = "arn:aws:states:${var.region}:${local.account_id}:stateMachine:${local.resource_name}"
   execution_arns     = "arn:aws:states:${var.region}:${local.account_id}:execution:${local.resource_name}:*"
   queue_arns         = "arn:aws:sqs:${var.region}:${local.account_id}:${local.resource_name}"
@@ -117,6 +118,27 @@ resource "aws_iam_role_policy" "apply" {
         Effect   = "Allow"
         Action   = "lambda:*"
         Resource = local.function_arns
+      },
+      {
+        Sid    = "ManageEventSourceMappingsForNamedFunctions"
+        Effect = "Allow"
+        Action = [
+          "lambda:CreateEventSourceMapping",
+          "lambda:UpdateEventSourceMapping",
+          "lambda:DeleteEventSourceMapping",
+          "lambda:TagResource",
+          "lambda:UntagResource",
+        ]
+        Resource = local.event_mapping_arns
+        Condition = {
+          ArnLike = { "lambda:FunctionArn" = [local.function_arns] }
+        }
+      },
+      {
+        Sid      = "ReadEventSourceMappings"
+        Effect   = "Allow"
+        Action   = ["lambda:GetEventSourceMapping", "lambda:ListTags"]
+        Resource = local.event_mapping_arns
       },
       {
         Sid      = "ManageNamedStateMachines"

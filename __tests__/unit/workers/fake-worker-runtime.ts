@@ -8,7 +8,9 @@ export const FIXED_NOW = new Date("2026-12-23T03:00:00.000Z");
 const UNUSED_DATABASE_URL =
   "postgresql://fake:fake@localhost:5432/buzzscout_test";
 
-export function createFakeRuntime(): WorkerRuntime {
+export function createFakeRuntime(
+  overrides: Partial<WorkerRuntime> = {},
+): WorkerRuntime {
   return {
     db: drizzle({
       connection: { connectionString: UNUSED_DATABASE_URL },
@@ -16,7 +18,9 @@ export function createFakeRuntime(): WorkerRuntime {
     }),
     adapters: boardAdapters,
     embedder: { embed: async () => [] },
+    matchingEmbedder: { embed: async () => [] },
     now: () => FIXED_NOW,
+    ...overrides,
   };
 }
 
