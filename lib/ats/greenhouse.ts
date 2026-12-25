@@ -1,6 +1,11 @@
 import { convert, type HtmlToTextOptions } from "html-to-text";
 import * as z from "zod";
-import { optionalIsoDate, parseBoardJobs } from "./adapter-utils";
+import {
+  optionalIsoDate,
+  optionalText,
+  parseBoardJobs,
+  toLocationHints,
+} from "./adapter-utils";
 import type { BoardReference, BoardSnapshot, JobApi } from "./job-api";
 import { fetchJson } from "./http";
 import type { NormalisedJob } from "./job-schema";
@@ -20,6 +25,12 @@ function getUrl(boardToken: string): string {
   return `${GREENHOUSE_BOARDS_URL}/${encodeURIComponent(boardToken)}/jobs?content=true`;
 }
 
+const NO_OFFICE = { name: null, location: null };
+
+const greenhouseOfficeSchema = z
+  .object({ name: optionalText, location: optionalText })
+  .catch(NO_OFFICE);
+
 const greenhouseJobSchema = z.object({
   id: z.number(),
   title: z.string(),
@@ -27,6 +38,7 @@ const greenhouseJobSchema = z.object({
   location: z.object({ name: z.string() }).nullable().catch(null),
   first_published: optionalIsoDate,
   content: z.string().nullable().catch(null),
+  offices: z.array(greenhouseOfficeSchema).catch([]),
 });
 
 type GreenhouseJob = z.infer<typeof greenhouseJobSchema>;
@@ -54,6 +66,9 @@ function toNormalisedJob(job: GreenhouseJob): NormalisedJob {
     description: toDescription(job.content),
     externalId: String(job.id),
     externalSource: "greenhouse",
+    locationHints: toLocationHints(
+      job.offices.flatMap(({ name, location }) => [name, location]),
+    ),
     locationPlaces: [],
     locationScope: "unknown",
     locationText: job.location?.name ?? null,

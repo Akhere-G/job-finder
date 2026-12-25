@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/page-hero";
 import { getUser } from "@/lib/auth/session";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
 import { readResultView } from "@/lib/search/result-view";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 import JobResults, { ResultsLoading } from "./job-results";
@@ -46,7 +47,7 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
   );
 
   return (
-    <>
+    <ResultsStatusProvider>
       <PageHero title={resultsTitle(criteria.data)} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <section aria-labelledby="matches-heading" className="min-w-0">
@@ -56,7 +57,8 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
           <details className="group mb-4 rounded-lg border border-divider bg-surface lg:hidden">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2.5 py-1 pr-1 pl-3 text-sm [&::-webkit-details-marker]:hidden">
               <span className="min-w-0">
-                <b>Your search</b> · {criteria.data.roles.join(", ")}
+                <b>Your search</b> ·{" "}
+                {criteria.data.roles.map((role) => role.title).join(", ")}
               </span>
               <span className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 font-semibold group-open:hidden">
                 Edit
@@ -68,8 +70,10 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
             <div className="border-t border-divider p-4">
               <YourSearch
                 criteria={criteria.data}
+                view={view}
                 saveAction={saveAction}
                 headingId="your-search-heading-narrow"
+                refineId="refine-narrow"
               />
             </div>
           </details>
@@ -78,10 +82,14 @@ async function JobsFromUrl({ searchParams }: PageProps<"/jobs">) {
           </Suspense>
         </section>
         <aside className="hidden content-start border-l border-divider pl-8 lg:grid">
-          <YourSearch criteria={criteria.data} saveAction={saveAction} />
+          <YourSearch
+            criteria={criteria.data}
+            view={view}
+            saveAction={saveAction}
+          />
         </aside>
       </div>
-    </>
+    </ResultsStatusProvider>
   );
 }
 

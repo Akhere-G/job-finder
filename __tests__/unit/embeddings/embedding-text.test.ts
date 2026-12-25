@@ -24,6 +24,7 @@ function buildJob(overrides: Partial<NormalisedJob> = {}): NormalisedJob {
     locationText: "London, UK",
     locationScope: "uk",
     locationPlaces: ["london"],
+    locationHints: [],
     workMode: "hybrid",
     salaryMin: 55000,
     salaryMax: 65000,
@@ -86,6 +87,14 @@ describe("job embedding text", () => {
     });
 
     expect(jobHash(changed)).toBe(original);
+  });
+
+  it("keeps the text when only the location hints change", () => {
+    const withHints = buildJob({ locationHints: ["United Kingdom", "GB"] });
+
+    expect(buildJobEmbeddingText(withHints)).toBe(
+      buildJobEmbeddingText(buildJob()),
+    );
   });
 
   it("keeps the hash when a salary is added to a job without one", () => {
@@ -276,9 +285,11 @@ describe("profile embedding text", () => {
 
 describe("search embedding text", () => {
   const criteria = {
-    roles: ["backend engineer", "platform engineer"],
+    roles: [
+      { title: "backend engineer", yearsExperience: 3 },
+      { title: "platform engineer" },
+    ],
     skills: ["postgresql", "typescript"],
-    yearsExperience: 3,
   };
 
   function searchHash(input: Parameters<typeof buildSearchEmbeddingText>[0]) {
@@ -293,42 +304,46 @@ describe("search embedding text", () => {
     expect(hashEmbeddingText(second)).toBe(hashEmbeddingText(first));
   });
 
-  it("contains the roles, skills and years of experience", () => {
-    const text = buildSearchEmbeddingText(criteria, NO_KNOWN_NAMES);
+  it("writes each role with its own years on one line and no separate years line", () => {
+    const text = buildSearchEmbeddingText(
+      {
+        roles: [
+          { title: "Backend Engineer", yearsExperience: 5 },
+          { title: "Data Engineer", yearsExperience: null },
+          { title: "Intern", yearsExperience: 1 },
+        ],
+        skills: ["typescript"],
+      },
+      NO_KNOWN_NAMES,
+    );
 
-    expect(text).toContain("backend engineer");
-    expect(text).toContain("platform engineer");
-    expect(text).toContain("postgresql");
-    expect(text).toContain("typescript");
-    expect(text).toContain("3");
+    expect(text).toBe(
+      "Roles: Backend Engineer (5 years), Data Engineer, Intern (1 year)\nSkills: typescript",
+    );
   });
 
   it.each([
-    ["roles", { roles: ["data engineer"] }],
+    ["roles", { roles: [{ title: "data engineer", yearsExperience: 3 }] }],
     ["skills", { skills: ["go"] }],
-    ["years of experience", { yearsExperience: 8 }],
-    ["years of experience being removed", { yearsExperience: null }],
+    [
+      "a role's years of experience",
+      {
+        roles: [
+          { title: "backend engineer", yearsExperience: 8 },
+          { title: "platform engineer" },
+        ],
+      },
+    ],
   ])("changes the hash when the %s change", (_field, change) => {
     expect(searchHash({ ...criteria, ...change })).not.toBe(
       searchHash(criteria),
     );
   });
 
-  it("builds text without placeholder words when optional criteria are missing", () => {
-    const text = buildSearchEmbeddingText(
-      { roles: ["backend engineer"], skills: [], yearsExperience: null },
-      NO_KNOWN_NAMES,
-    );
-
-    expect(text).toContain("backend engineer");
-    expect(text).not.toMatch(/null|undefined/);
-  });
-
   it("ignores location, work mode and salary filters", () => {
     const base = {
-      roles: ["Backend Engineer"],
+      roles: [{ title: "Backend Engineer", yearsExperience: 3 }],
       skills: ["TypeScript"],
-      yearsExperience: 3,
     };
     const filtered = canonicaliseCriteria({
       ...base,
@@ -352,13 +367,19 @@ describe("search embedding text", () => {
 
   it("gives the same hash for criteria that canonicalise to the same terms", () => {
     const first = canonicaliseCriteria({
-      roles: ["Platform Engineer", "backend engineer"],
+      roles: [
+        { title: "Platform Engineer" },
+        { title: "backend engineer", yearsExperience: 2 },
+      ],
       skills: ["TypeScript", "postgresql"],
       location: "london",
       workMode: "remote",
     });
     const second = canonicaliseCriteria({
-      roles: ["Backend Engineer ", "platform engineer"],
+      roles: [
+        { title: "Backend Engineer ", yearsExperience: 2 },
+        { title: "platform engineer" },
+      ],
       skills: ["PostgreSQL", "typescript"],
       location: "london",
       workMode: "remote",
@@ -367,27 +388,29 @@ describe("search embedding text", () => {
     expect(searchHash(second)).toBe(searchHash(first));
   });
 
-  it("removes contact details and known names typed into roles and skills", () => {
+  it("removes contact details and known names typed into role titles and skills", () => {
     const text = buildSearchEmbeddingText(
       {
-        roles: ["backend engineer", "jane.doe@example.com", "Jane Doe"],
+        roles: [
+          { title: "backend engineer", yearsExperience: 3 },
+          { title: "jane.doe@example.com", yearsExperience: 2 },
+          { title: "Jane Doe" },
+        ],
         skills: ["typescript", "call 07700 900123", "https://janedoe.dev"],
-        yearsExperience: 3,
       },
       { knownNames: ["Jane Doe"] },
     );
 
     expect(text).not.toMatch(/@|example|900123|janedoe|jane/i);
-    expect(text).toMatch(/^Roles: backend engineer$/m);
+    expect(text).toMatch(/^Roles: backend engineer \(3 years\)$/m);
     expect(text).toContain("typescript");
   });
 
   it("leaves out a list whose every item was only contact details", () => {
     const text = buildSearchEmbeddingText(
       {
-        roles: ["backend engineer"],
+        roles: [{ title: "backend engineer" }],
         skills: ["jane.doe@example.com"],
-        yearsExperience: null,
       },
       NO_KNOWN_NAMES,
     );

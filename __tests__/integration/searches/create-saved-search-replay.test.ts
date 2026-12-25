@@ -36,7 +36,10 @@ import { executingDispatcher } from "../db/search-run-dispatchers";
 const KEY = "create-search-replay-key";
 const FIRST_NAME = "Remote TypeScript roles";
 const OTHER_NAME = "Something else entirely";
-const OTHER_CRITERIA = { ...CRITERIA_INPUT, roles: ["Data Engineer"] };
+const OTHER_CRITERIA = {
+  ...CRITERIA_INPUT,
+  roles: [{ title: "Data Engineer" }],
+};
 const EDITED_CRITERIA_VERSION = 2;
 
 const createdSchema = z.object({

@@ -78,7 +78,6 @@ function buildSearchText({ criteria }: LabelledSearch): string {
     {
       roles: criteria.roles,
       skills: criteria.skills ?? [],
-      yearsExperience: criteria.yearsExperience ?? null,
     },
     { knownNames: NO_KNOWN_NAMES },
   );

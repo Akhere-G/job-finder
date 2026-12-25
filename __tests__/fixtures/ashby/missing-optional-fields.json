@@ -8,27 +8,8 @@
       "team": "EMEA Engineering",
       "employmentType": "FullTime",
       "shouldDisplayCompensationOnJobPostings": true,
-      "secondaryLocations": [
-        {
-          "location": "London",
-          "address": {
-            "postalAddress": {
-              "addressRegion": "",
-              "addressCountry": "United Kingdom",
-              "addressLocality": "London"
-            }
-          }
-        }
-      ],
       "isListed": true,
       "isRemote": true,
-      "address": {
-        "postalAddress": {
-          "addressRegion": "",
-          "addressCountry": "United Kingdom",
-          "addressLocality": ""
-        }
-      },
       "jobUrl": "https://jobs.ashbyhq.com/Ashby/0020099f-9bb3-4da9-9808-4556564f5301",
       "applyUrl": "https://jobs.ashbyhq.com/Ashby/0020099f-9bb3-4da9-9808-4556564f5301/application"
     },
@@ -40,30 +21,12 @@
       "employmentType": "FullTime",
       "location": null,
       "shouldDisplayCompensationOnJobPostings": true,
-      "secondaryLocations": [
-        {
-          "location": "Spain",
-          "address": {
-            "postalAddress": {
-              "addressRegion": "Spain",
-              "addressCountry": "Spain",
-              "addressLocality": "Spain"
-            }
-          }
-        }
-      ],
+      "secondaryLocations": [],
       "publishedAt": null,
       "isListed": true,
       "isRemote": true,
       "workplaceType": null,
-      "address": {
-        "postalAddress": {
-          "postalCode": "",
-          "addressRegion": "",
-          "addressCountry": "European Union",
-          "addressLocality": ""
-        }
-      },
+      "address": null,
       "jobUrl": "https://jobs.ashbyhq.com/Ashby/7458d4e9-da2e-47bd-98cb-adfda43d42b2",
       "applyUrl": "https://jobs.ashbyhq.com/Ashby/7458d4e9-da2e-47bd-98cb-adfda43d42b2/application",
       "descriptionHtml": "",

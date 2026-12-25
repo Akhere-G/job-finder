@@ -7,10 +7,12 @@ import type { SearchCriteria } from "@/lib/search/criteria";
 const SHA_256_HEX = /^[0-9a-f]{64}$/;
 
 const CRITERIA: SearchCriteria = {
-  roles: ["backend engineer", "platform engineer"],
+  roles: [
+    { title: "backend engineer", yearsExperience: 4 },
+    { title: "platform engineer" },
+  ],
   location: "london",
   workMode: "hybrid",
-  yearsExperience: 4,
   minSalary: 60000,
   salaryPeriod: "year",
   salaryCurrency: "GBP",
@@ -38,7 +40,6 @@ describe("criteriaHash", () => {
       salaryCurrency: canonical.salaryCurrency,
       salaryPeriod: canonical.salaryPeriod,
       minSalary: canonical.minSalary,
-      yearsExperience: canonical.yearsExperience,
       workMode: canonical.workMode,
       location: canonical.location,
       roles: canonical.roles,
@@ -63,7 +64,6 @@ describe("criteriaHash", () => {
       schemaVersion: canonical.schemaVersion,
       skills: canonical.skills,
       workMode: canonical.workMode,
-      yearsExperience: canonical.yearsExperience,
     });
 
     expect(criteriaHash(withMixedCaseKeys)).toBe(
@@ -74,7 +74,11 @@ describe("criteriaHash", () => {
   it("gives one hash to reordered, differently cased and duplicated criteria", () => {
     const scrambled: SearchCriteria = {
       ...CRITERIA,
-      roles: [" Platform Engineer", "BACKEND ENGINEER", "backend engineer"],
+      roles: [
+        { title: " Platform Engineer" },
+        { title: "BACKEND ENGINEER", yearsExperience: 4 },
+        { title: "backend engineer" },
+      ],
       skills: ["TypeScript", "React", "react "],
     };
 
@@ -86,10 +90,30 @@ describe("criteriaHash", () => {
   });
 
   it.each([
-    { field: "a role", change: { roles: ["data engineer"] } },
+    {
+      field: "a role",
+      change: { roles: [{ title: "data engineer", yearsExperience: 4 }] },
+    },
     { field: "the location", change: { location: "leeds" } },
     { field: "the work mode", change: { workMode: "remote" } },
-    { field: "the years of experience", change: { yearsExperience: 5 } },
+    {
+      field: "a role's years of experience",
+      change: {
+        roles: [
+          { title: "backend engineer", yearsExperience: 5 },
+          { title: "platform engineer" },
+        ],
+      },
+    },
+    {
+      field: "which role has the years",
+      change: {
+        roles: [
+          { title: "backend engineer" },
+          { title: "platform engineer", yearsExperience: 4 },
+        ],
+      },
+    },
     { field: "the minimum salary", change: { minSalary: 65000 } },
     { field: "a skill", change: { skills: ["react"] } },
   ] satisfies { field: string; change: Partial<SearchCriteria> }[])(
@@ -99,9 +123,9 @@ describe("criteriaHash", () => {
     },
   );
 
-  it("keeps the hash of criteria saved before levels existed and changes it when a level is set", () => {
+  it("keeps the hash of criteria without a level and changes it when a level is set", () => {
     expect(hashOf(CRITERIA)).toBe(
-      "540a46edc65f5f38dcd8c8fe576e65e415dbedbcff405ef737fd59fa118ef192",
+      "77639b94dadf3da4b1a43dad419bc9936c876ba6c9e045c978c44d5e44f02c93",
     );
     expect(hashOf({ ...CRITERIA, seniority: "senior" })).not.toBe(
       hashOf(CRITERIA),

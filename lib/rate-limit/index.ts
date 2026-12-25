@@ -47,6 +47,21 @@ const runNowHour = new Ratelimit({
   limiter: Ratelimit.fixedWindow(config.RUN_NOW_RATE_LIMIT_PER_HOUR, "1 h"),
 });
 
+const cvImportIpHour = new Ratelimit({
+  ...settings,
+  prefix: "buzzscout:cv:ip:hour",
+  limiter: Ratelimit.fixedWindow(config.CV_IMPORT_RATE_LIMIT_PER_HOUR, "1 h"),
+});
+
+const cvImportUserDay = new Ratelimit({
+  ...settings,
+  prefix: "buzzscout:cv:user:day",
+  limiter: Ratelimit.fixedWindow(
+    config.CV_IMPORT_USER_RATE_LIMIT_PER_DAY,
+    "1 d",
+  ),
+});
+
 type Allowance =
   { status: "allowed" } | { status: "limited"; retryAfterSeconds: number };
 
@@ -158,5 +173,38 @@ export async function checkRunNowLimit(
   if (check.status !== "failed") return check;
 
   logServiceFailure("RATE_LIMIT_FAIL_OPEN", check.reason, requestId);
+  return { status: "allowed" };
+}
+
+export type CvImportAllowance = AuthRateLimit;
+
+export async function checkCvImportLimit(
+  forwardedFor: string | null,
+  userId: string | null,
+  requestId: string,
+): Promise<CvImportAllowance> {
+  const clientId = identifyClient(forwardedFor);
+  if (!clientId) return { status: "invalid-client" };
+
+  const checks = [checkLimits(clientId, [cvImportIpHour])];
+  if (userId)
+    checks.push(checkLimits(hashIdentifier(userId), [cvImportUserDay]));
+  const results = await Promise.all(checks);
+
+  const failed = results.find((result) => result.status === "failed");
+  if (failed?.status === "failed") {
+    logServiceFailure("RATE_LIMIT_FAIL_CLOSED", failed.reason, requestId);
+    return { status: "unavailable" };
+  }
+
+  let longestWait = 0;
+  for (const result of results) {
+    if (result.status === "limited") {
+      longestWait = Math.max(longestWait, result.retryAfterSeconds);
+    }
+  }
+  if (longestWait > 0) {
+    return { status: "limited", retryAfterSeconds: longestWait };
+  }
   return { status: "allowed" };
 }

@@ -20,7 +20,7 @@ const SEARCH_AXIS = 0;
 const OFF_AXIS = 1;
 
 const CRITERIA: SearchCriteria = {
-  roles: ["backend engineer"],
+  roles: [{ title: "backend engineer" }],
   location: "london",
   workMode: "remote",
   limit: 20,
@@ -258,7 +258,11 @@ describe("findHybridCandidates", () => {
 
     const candidates = await candidatesFor(GENEROUS_LIMITS, null, {
       ...CRITERIA,
-      roles: ["c++ developer", "node.js developer", "a|b"],
+      roles: [
+        { title: "c++ developer" },
+        { title: "node.js developer" },
+        { title: "a|b" },
+      ],
     });
 
     expect(new Set(idsOf(candidates))).toEqual(

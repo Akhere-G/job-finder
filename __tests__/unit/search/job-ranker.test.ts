@@ -8,7 +8,7 @@ const EXACT_OVER_FAMILY_POINTS = 12;
 
 function criteria(overrides: Partial<SearchCriteria> = {}): SearchCriteria {
   return searchCriteriaSchema.parse({
-    roles: ["Backend Engineer"],
+    roles: [{ title: "Backend Engineer" }],
     location: "london",
     workMode: "unspecified",
     ...overrides,
@@ -17,7 +17,9 @@ function criteria(overrides: Partial<SearchCriteria> = {}): SearchCriteria {
 
 describe("rankJob", () => {
   it("gives credit for a requested role in the job title independently of location", () => {
-    const search = criteria({ roles: ["Data Engineer", "backend engineer"] });
+    const search = criteria({
+      roles: [{ title: "Data Engineer" }, { title: "backend engineer" }],
+    });
     const backend = rankJob(search, jobFixture());
     const designer = rankJob(
       search,
@@ -29,7 +31,7 @@ describe("rankJob", () => {
   });
 
   it("ranks a related title from the role's family below an exact title and says which", () => {
-    const search = criteria({ roles: ["Software Engineer"] });
+    const search = criteria({ roles: [{ title: "Software Engineer" }] });
     const exact = rankJob(search, jobFixture({ title: "Software Engineer" }));
     const related = rankJob(search, jobFixture({ title: "Backend Developer" }));
     const unrelated = rankJob(search, jobFixture({ title: "Data Scientist" }));
@@ -45,7 +47,7 @@ describe("rankJob", () => {
 
   it("prefers an exact match for any role to a family match for another", () => {
     const search = criteria({
-      roles: ["Software Engineer", "Backend Engineer"],
+      roles: [{ title: "Software Engineer" }, { title: "Backend Engineer" }],
     });
     const rank = rankJob(search, jobFixture({ title: "Backend Engineer" }));
 
@@ -107,12 +109,94 @@ describe("rankJob", () => {
   });
 
   it("compares a valid zero years of experience with junior seniority", () => {
-    const search = criteria({ yearsExperience: 0 });
+    const search = criteria({
+      roles: [{ title: "Backend Engineer", yearsExperience: 0 }],
+    });
     const junior = rankJob(search, jobFixture());
     const senior = rankJob(search, jobFixture({ seniority: "senior" }));
 
     expect(junior.score).toBeGreaterThan(senior.score);
     expect(junior.reasons.join(" ")).toMatch(/experience|junior/i);
+  });
+
+  it("names the longest role that appears in the job title", () => {
+    const rank = rankJob(
+      criteria({
+        roles: [
+          { title: "Engineer" },
+          { title: "Backend Engineer" },
+          { title: "Data Engineer" },
+        ],
+      }),
+      jobFixture({ title: "Junior Backend Engineer" }),
+    );
+
+    expect(rank.reasons).toContain("Title matches Backend Engineer");
+  });
+
+  it("names the first of equally long matching roles in criteria order", () => {
+    const rank = rankJob(
+      criteria({
+        roles: [{ title: "Go" }, { title: "Go Lead" }, { title: "Backend" }],
+      }),
+      jobFixture({ title: "Backend Go Lead" }),
+    );
+
+    expect(rank.reasons).toContain("Title matches Go Lead");
+  });
+
+  it("uses the years of the matched role, not another role's years", () => {
+    const listing = jobFixture({
+      title: "Senior Backend Engineer",
+      seniority: "senior",
+    });
+    const matchedRoleSenior = rankJob(
+      criteria({
+        roles: [
+          { title: "Data Engineer", yearsExperience: 1 },
+          { title: "Backend Engineer", yearsExperience: 6 },
+        ],
+      }),
+      listing,
+    );
+    const otherRoleSenior = rankJob(
+      criteria({
+        roles: [
+          { title: "Data Engineer", yearsExperience: 6 },
+          { title: "Backend Engineer", yearsExperience: 1 },
+        ],
+      }),
+      listing,
+    );
+
+    expect(matchedRoleSenior.reasons).toContain(
+      "Title seniority aligns with your years of experience",
+    );
+    expect(otherRoleSenior.reasons.join(" ")).not.toMatch(/experience/i);
+    expect(matchedRoleSenior.score).toBeGreaterThan(otherRoleSenior.score);
+  });
+
+  it("gives no experience reason when the matched role has no years", () => {
+    const rank = rankJob(
+      criteria({
+        roles: [
+          { title: "Engineer", yearsExperience: 1 },
+          { title: "Backend Engineer" },
+        ],
+      }),
+      jobFixture(),
+    );
+
+    expect(rank.reasons.join(" ")).not.toMatch(/experience/i);
+  });
+
+  it("gives no experience reason when no role appears in the job title", () => {
+    const rank = rankJob(
+      criteria({ roles: [{ title: "Data Engineer", yearsExperience: 1 }] }),
+      jobFixture(),
+    );
+
+    expect(rank.reasons.join(" ")).not.toMatch(/experience/i);
   });
 
   it("ranks a job at the chosen level above one whose level is unknown", () => {
@@ -127,7 +211,10 @@ describe("rankJob", () => {
 
   it("reports unknown seniority without claiming an experience match", () => {
     const listing = jobFixture({ seniority: "unknown" });
-    const withExperience = rankJob(criteria({ yearsExperience: 4 }), listing);
+    const withExperience = rankJob(
+      criteria({ roles: [{ title: "Backend Engineer", yearsExperience: 4 }] }),
+      listing,
+    );
     const withoutExperience = rankJob(criteria(), listing);
 
     expect(withExperience.score).toBe(withoutExperience.score);
@@ -230,7 +317,7 @@ describe("rankJob", () => {
       minSalary: 55000,
       salaryPeriod: "year",
       salaryCurrency: "GBP",
-      yearsExperience: 1,
+      roles: [{ title: "Backend Engineer", yearsExperience: 1 }],
       skills: ["TypeScript", "Node.js", "AWS", "PostgreSQL"],
     });
     const listing = jobFixture();

@@ -1,12 +1,8 @@
 import { createHash } from "node:crypto";
-import type { CanonicalCriteria } from "@/lib/domain/canonicalise-criteria";
-
-function compareCodeUnits(left: string, right: string): number {
-  if (left < right) {
-    return -1;
-  }
-  return left > right ? 1 : 0;
-}
+import {
+  type CanonicalCriteria,
+  compareCodeUnits,
+} from "@/lib/domain/canonicalise-criteria";
 
 function stableJson(value: unknown): string {
   if (Array.isArray(value)) {

@@ -17,8 +17,8 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     page.getByRole("heading", { name: "Find your next role" }),
   ).toBeVisible();
 
-  const roles = page.getByRole("textbox", { name: "Roles" });
-  await expect(roles).toBeVisible();
+  const firstRole = page.getByLabel("Role 1", { exact: true });
+  await expect(firstRole).toBeVisible();
   await tab();
   await expect(
     page.getByRole("link", { name: "Skip to main content" }),
@@ -26,14 +26,26 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   await tab();
-  await expect(roles).toBeFocused();
+  await expect(firstRole).toBeFocused();
   await page.keyboard.type("Backend Engineer");
+  await tab();
+  await expect(page.getByLabel("Years of experience for role 1")).toBeFocused();
+  await page.keyboard.type("5");
+  await tab();
+  await expect(
+    page.getByRole("button", { name: "Add another role" }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Role 2", { exact: true })).toBeFocused();
   await page.keyboard.type("Platform Engineer");
-  await page.keyboard.press("Enter");
+  await tab();
+  await tab();
+  await expect(
+    page.getByRole("button", { name: "Remove role 2" }),
+  ).toBeFocused();
+  await tab();
 
   const location = page.getByLabel("Location");
-  await tab();
   await tab();
   await expect(location).toBeFocused();
   await page.keyboard.press("l");
@@ -46,8 +58,6 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   await tab();
   await expect(page.getByLabel("Level (optional)")).toBeFocused();
   await expect(page.getByLabel("Level (optional)")).toHaveValue("");
-  await tab();
-  await page.keyboard.type("0");
   await tab();
   await page.keyboard.type("65000");
   await tab();
@@ -68,10 +78,11 @@ test("submits with the keyboard and restores the criteria on edit", async ({
     "Backend Engineer",
     "Platform Engineer",
   ]);
+  expect(query.getAll("roleYears")).toEqual(["5", ""]);
+  expect(query.has("yearsExperience")).toBe(false);
   expect(Object.fromEntries(query)).toMatchObject({
     location: "london",
     workMode: "hybrid",
-    yearsExperience: "0",
     minSalary: "65000",
     salaryPeriod: "year",
     salaryCurrency: "GBP",
@@ -87,21 +98,44 @@ test("submits with the keyboard and restores the criteria on edit", async ({
   );
   await editSearch.press("Enter");
   await expect(page).toHaveURL(/\/search\?/);
-  for (const token of ["Backend Engineer", "Platform Engineer", "typescript"]) {
-    await expect(
-      page.getByRole("button", { name: `Remove ${token}` }),
-    ).toBeVisible();
-  }
-  await expect(page.getByLabel("Location")).toHaveValue("london");
-  await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
-  await expect(page.getByLabel("Years of experience (optional)")).toHaveValue(
-    "0",
+  const searchForm = page.getByRole("form", { name: "Search criteria" });
+  await expect(searchForm.getByLabel("Role 1", { exact: true })).toHaveValue(
+    "Backend Engineer",
   );
-  await expect(page.getByLabel("Minimum salary (optional)")).toHaveValue(
+  await expect(
+    searchForm.getByLabel("Years of experience for role 1"),
+  ).toHaveValue("5");
+  await expect(searchForm.getByLabel("Role 2", { exact: true })).toHaveValue(
+    "Platform Engineer",
+  );
+  await expect(
+    searchForm.getByLabel("Years of experience for role 2"),
+  ).toHaveValue("");
+  await expect(
+    searchForm.getByRole("button", { name: "Remove typescript" }),
+  ).toBeVisible();
+  await expect(searchForm.getByLabel("Location")).toHaveValue("london");
+  await expect(searchForm.getByLabel("Work mode")).toHaveValue("hybrid");
+  await expect(searchForm.getByLabel("Minimum salary (optional)")).toHaveValue(
     "65000",
   );
-  await expect(page.getByLabel("Salary period")).toHaveValue("year");
-  await expect(page.getByLabel("Currency")).toHaveValue("GBP");
+  await expect(searchForm.getByLabel("Salary period")).toHaveValue("year");
+  await expect(searchForm.getByLabel("Currency")).toHaveValue("GBP");
+});
+
+test("copies the years from an old search link to every role", async ({
+  page,
+}) => {
+  await page.goto(
+    "/search?roles=Backend+Engineer&roles=Data+Engineer&yearsExperience=3",
+  );
+
+  await expect(page.getByLabel("Years of experience for role 1")).toHaveValue(
+    "3",
+  );
+  await expect(page.getByLabel("Years of experience for role 2")).toHaveValue(
+    "3",
+  );
 });
 
 test("validation has no WCAG AA violations or horizontal overflow at 320 px", async ({

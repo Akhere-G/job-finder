@@ -37,6 +37,7 @@ const expectedFirstJob: NormalisedJob = {
   locationText: "New York, NY",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["US", "New York, NY"],
   workMode: "hybrid",
   salaryMin: 75645,
   salaryMax: 94556,
@@ -57,6 +58,7 @@ const expectedSecondJob: NormalisedJob = {
   locationText: "London",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["GB", "London", "Stockholm"],
   workMode: "hybrid",
   ...NO_SALARY,
   description:
@@ -113,6 +115,7 @@ describe("LeverAdapter.fetchBoard", () => {
 
     const missingValues = {
       locationText: null,
+      locationHints: [],
       postedAt: null,
       workMode: "unspecified",
       ...NO_SALARY,
@@ -214,6 +217,46 @@ describe("LeverAdapter.fetchBoard", () => {
 
       expect(snapshot.complete).toBe(true);
       expect(salaryOf(snapshot.jobs[0])).toEqual(expectedSalary);
+    },
+  );
+
+  it("takes location hints from the country and all locations, trimmed, without blanks or duplicates", async () => {
+    const snapshot = await fetchBoardWith([
+      {
+        ...firstNormalPosting,
+        country: " GB ",
+        categories: {
+          location: "London",
+          allLocations: ["London", " London ", "", "GB", "Manchester"],
+        },
+      },
+    ]);
+
+    expect(snapshot.jobs[0].locationHints).toEqual([
+      "GB",
+      "London",
+      "Manchester",
+    ]);
+  });
+
+  it.each([
+    [
+      "a numeric country",
+      { country: 826, categories: { location: "New York, NY" } },
+    ],
+    [
+      "all locations that is not an array",
+      { categories: { location: "London", allLocations: "London" } },
+    ],
+  ])(
+    "ignores %s in location hints and keeps the snapshot complete",
+    async (_case, override) => {
+      const snapshot = await fetchBoardWith([
+        { ...firstNormalPosting, country: null, ...override },
+      ]);
+
+      expect(snapshot.complete).toBe(true);
+      expect(snapshot.jobs[0].locationHints).toEqual([]);
     },
   );
 

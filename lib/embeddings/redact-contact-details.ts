@@ -32,6 +32,23 @@ const NAME_BOUNDARY_AFTER = "(?![\\p{L}\\p{N}_])";
 
 export type RedactionOptions = { knownNames: readonly string[] };
 
+const EMAIL_SEPARATOR = "@";
+const NAME_SEPARATOR = /\s+/;
+
+export function knownNamesFor({
+  name,
+  email,
+}: {
+  name: string;
+  email: string;
+}): string[] {
+  const fullName = name.trim();
+  const nameParts =
+    fullName === "" ? [] : [fullName, ...fullName.split(NAME_SEPARATOR)];
+  const localPart = email.split(EMAIL_SEPARATOR)[0];
+  return [...nameParts, email, localPart];
+}
+
 function escapeForPattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

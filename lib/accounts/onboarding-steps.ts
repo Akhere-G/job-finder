@@ -1,6 +1,7 @@
-import { flattenError } from "zod";
 import {
   parseSearchValues,
+  roleErrorKey,
+  type SearchRoleErrorKey,
   type SearchValues,
 } from "@/lib/search/search-query";
 
@@ -9,7 +10,7 @@ export const ONBOARDING_STEPS = [
     number: 1,
     label: "Role",
     title: "What roles are you looking for?",
-    fields: ["roles", "yearsExperience", "seniority"],
+    fields: ["roles", "seniority"],
   },
   {
     number: 2,
@@ -40,7 +41,16 @@ export type OnboardingStepNumber = (typeof ONBOARDING_STEPS)[number]["number"];
 
 export const LAST_ONBOARDING_STEP: OnboardingStepNumber = 4;
 
-export type StepErrors = Partial<Record<keyof SearchValues, string>>;
+export type StepErrorKey = keyof SearchValues | SearchRoleErrorKey;
+
+export type StepErrors = Partial<Record<StepErrorKey, string>>;
+
+function isStepField(
+  fields: readonly (keyof SearchValues)[],
+  field: PropertyKey | undefined,
+): field is keyof SearchValues {
+  return fields.some((name) => name === field);
+}
 
 export function validateOnboardingStep(
   step: OnboardingStepNumber,
@@ -49,12 +59,23 @@ export function validateOnboardingStep(
   const result = parseSearchValues(values);
   if (result.success) return {};
 
-  const { fieldErrors } = flattenError(result.error);
-  const errors: StepErrors = {};
-  for (const field of ONBOARDING_STEPS[step - 1].fields) {
-    const messages: readonly string[] = fieldErrors[field] ?? [];
-    if (messages.length) errors[field] = [...new Set(messages)].join(" ");
+  const fields: readonly (keyof SearchValues)[] =
+    ONBOARDING_STEPS[step - 1].fields;
+  const messages = new Map<StepErrorKey, Set<string>>();
+  for (const issue of result.error.issues) {
+    const [field] = issue.path;
+    if (!isStepField(fields, field)) continue;
+    const name =
+      field === "roles"
+        ? (roleErrorKey(values.roles, issue.path) ?? field)
+        : field;
+    const named = messages.get(name) ?? new Set<string>();
+    named.add(issue.message);
+    messages.set(name, named);
   }
+
+  const errors: StepErrors = {};
+  for (const [name, named] of messages) errors[name] = [...named].join(" ");
   return errors;
 }
 

@@ -4,7 +4,7 @@ import { summariseCriteria } from "@/lib/searches/criteria-summary";
 
 function criteria(input: Record<string, unknown>) {
   return searchCriteriaSchema.parse({
-    roles: ["Backend Engineer"],
+    roles: [{ title: "Backend Engineer" }],
     location: "london",
     workMode: "unspecified",
     ...input,
@@ -14,16 +14,23 @@ function criteria(input: Record<string, unknown>) {
 describe("summariseCriteria", () => {
   it("lists roles and the location without a work mode when there is no preference", () => {
     expect(
-      summariseCriteria(criteria({ roles: ["Backend Engineer", "Platform"] })),
+      summariseCriteria(
+        criteria({
+          roles: [{ title: "Backend Engineer" }, { title: "Platform" }],
+        }),
+      ),
     ).toEqual(["Backend Engineer, Platform", "London"]);
   });
 
-  it("names the work mode, experience, salary floor and skills when they were set", () => {
+  it("names each role's years, the work mode, salary floor and skills when they were set", () => {
     const summary = summariseCriteria(
       criteria({
+        roles: [
+          { title: "Backend Engineer", yearsExperience: 5 },
+          { title: "Data Engineer" },
+        ],
         location: "uk",
         workMode: "hybrid",
-        yearsExperience: 3,
         minSalary: 50000,
         salaryPeriod: "year",
         salaryCurrency: "GBP",
@@ -32,19 +39,20 @@ describe("summariseCriteria", () => {
     );
 
     expect(summary).toEqual([
-      "Backend Engineer",
+      "Backend Engineer (5 years), Data Engineer",
       "Anywhere in the UK",
       "Hybrid",
-      "3 years of experience",
       "From £50,000 per year",
       "Skills: typescript, postgres",
     ]);
   });
 
   it("says one year in the singular", () => {
-    expect(summariseCriteria(criteria({ yearsExperience: 1 }))).toContain(
-      "1 year of experience",
-    );
+    expect(
+      summariseCriteria(
+        criteria({ roles: [{ title: "Intern", yearsExperience: 1 }] }),
+      )[0],
+    ).toBe("Intern (1 year)");
   });
 
   it("names the chosen level", () => {

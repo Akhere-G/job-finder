@@ -1,13 +1,10 @@
 import type { JobWithoutEmbedding } from "@/db/job-schema";
 import { normaliseText } from "@/lib/domain/normalise-text";
-import {
-  matchRoleTitle,
-  type RoleTitleMatch,
-} from "@/lib/domain/role-families";
+import { matchRoleTitle } from "@/lib/domain/role-families";
 import { containsPhrase } from "@/lib/domain/text-match";
 import { matchesUkLocation } from "@/lib/domain/uk-locations";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
-import type { SearchCriteria } from "./criteria";
+import type { SearchCriteria, SearchRole } from "./criteria";
 import { seniorityLabels, workModeLabels } from "./search-field-options";
 
 export { normaliseText };
@@ -94,36 +91,46 @@ function fitRow(
   return { criterion, verdict, detail, weight };
 }
 
-type RoleMatch = { role: string; match: RoleTitleMatch };
-
-function bestRoleMatch(
-  roles: readonly string[],
-  jobTitle: string,
-): RoleMatch | undefined {
-  let familyMatch: RoleMatch | undefined;
+function matchedRole(
+  job: FitJob,
+  roles: readonly SearchRole[],
+): SearchRole | undefined {
+  const title = normaliseText(job.title);
+  let best: { role: SearchRole; length: number } | undefined;
   for (const role of roles) {
-    const match = matchRoleTitle(role, jobTitle);
-    if (match.kind === "exact") return { role, match };
-    if (match.kind === "family" && !familyMatch) familyMatch = { role, match };
+    const phrase = normaliseText(role.title);
+    if (best && phrase.length <= best.length) continue;
+    if (containsPhrase(title, phrase)) best = { role, length: phrase.length };
   }
-  return familyMatch;
+  return best?.role;
+}
+
+function familyMatch(
+  job: FitJob,
+  roles: readonly SearchRole[],
+): { role: SearchRole; label: string } | undefined {
+  for (const role of roles) {
+    const match = matchRoleTitle(role.title, job.title);
+    if (match.kind === "family") return { role, label: match.family.label };
+  }
 }
 
 function roleRow(criteria: SearchCriteria, job: FitJob): WeightedFitRow {
-  const roleMatch = bestRoleMatch(criteria.roles, job.title);
-  if (roleMatch?.match.kind === "exact") {
+  const role = matchedRole(job, criteria.roles);
+  if (role) {
     return fitRow(
       "role",
       "matches",
-      `Title matches ${roleMatch.role}`,
+      `Title matches ${role.title}`,
       ROLE_WEIGHT,
     );
   }
-  if (roleMatch?.match.kind === "family") {
+  const related = familyMatch(job, criteria.roles);
+  if (related) {
     return fitRow(
       "role",
       "partial",
-      `Related ${roleMatch.match.family.label} role to ${roleMatch.role}`,
+      `Related ${related.label} role to ${related.role.title}`,
       FAMILY_ROLE_WEIGHT,
     );
   }
@@ -248,9 +255,10 @@ function experienceRow(
   if (job.seniority === "unknown") {
     return fitRow("experience", "not_stated", "Job seniority unknown");
   }
-  if (criteria.yearsExperience === undefined) return;
+  const years = matchedRole(job, criteria.roles)?.yearsExperience;
+  if (years === undefined) return;
   const [min, max] = EXPERIENCE_BY_SENIORITY[job.seniority];
-  if (criteria.yearsExperience >= min && criteria.yearsExperience <= max) {
+  if (years >= min && years <= max) {
     return fitRow(
       "experience",
       "matches",

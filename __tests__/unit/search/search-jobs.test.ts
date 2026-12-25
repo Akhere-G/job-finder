@@ -19,7 +19,7 @@ describe("searchJobs", () => {
     "returns eligible jobs for %s",
     async (workMode, allowedModes) => {
       const criteria = searchCriteriaSchema.parse({
-        roles: ["Backend Engineer"],
+        roles: [{ title: "Backend Engineer" }],
         location: "london",
         workMode,
         minSalary: 55000,
@@ -52,7 +52,7 @@ describe("searchJobs", () => {
 
 describe("searchAndRankJobs", () => {
   const criteria = searchCriteriaSchema.parse({
-    roles: ["Backend Engineer"],
+    roles: [{ title: "Backend Engineer" }],
     location: "london",
     workMode: "hybrid",
   });

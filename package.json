@@ -22,8 +22,11 @@
     "db:seed:validate": "tsx scripts/validate-seed.ts",
     "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts",
     "db:prune-activity": "tsx --env-file=.env scripts/prune-activity-days.ts",
+    "db:delete-non-tech-jobs": "tsx --env-file=.env scripts/delete-non-tech-jobs.ts",
+    "db:reclassify-locations": "tsx --env-file=.env scripts/reclassify-locations.ts",
     "metrics": "tsx --env-file=.env scripts/beta-metrics.ts",
     "eval:ranking": "tsx --env-file=.env scripts/evaluate-ranking.ts",
+    "evaluate:cv": "tsx --conditions=react-server scripts/evaluate-cv-extraction.ts",
     "build:workers": "tsx scripts/build-workers.ts"
   },
   "dependencies": {
@@ -45,11 +48,13 @@
     "html-to-text": "^10.0.1",
     "ky": "^2.2.0",
     "lucide-react": "^1.91.0",
+    "mammoth": "1.13.1",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.93.0",
+    "unpdf": "3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

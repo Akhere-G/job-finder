@@ -34,6 +34,7 @@ function buildJob(externalId: string): NormalisedJob {
     locationText: "London, UK",
     locationScope: "unknown",
     locationPlaces: [],
+    locationHints: [],
     workMode: "unspecified",
     salaryMin: null,
     salaryMax: null,

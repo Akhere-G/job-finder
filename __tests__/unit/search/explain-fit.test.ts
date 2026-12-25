@@ -6,7 +6,7 @@ import { jobFixture } from "./search-test-fixtures";
 
 function criteria(overrides: Partial<SearchCriteria> = {}): SearchCriteria {
   return searchCriteriaSchema.parse({
-    roles: ["Backend Engineer"],
+    roles: [{ title: "Backend Engineer" }],
     location: "london",
     workMode: "hybrid",
     ...overrides,
@@ -21,7 +21,7 @@ describe("explainFit", () => {
   it("marks each requested criterion the job meets as matching", () => {
     const { rows } = explainFit(
       criteria({
-        yearsExperience: 1,
+        roles: [{ title: "Backend Engineer", yearsExperience: 1 }],
         minSalary: 50000,
         salaryPeriod: "year",
         salaryCurrency: "GBP",
@@ -67,9 +67,8 @@ describe("explainFit", () => {
   it("says in words which requested criteria the job does not meet", () => {
     const { rows, fitSummary } = explainFit(
       criteria({
-        roles: ["Data Scientist"],
+        roles: [{ title: "Data Scientist", yearsExperience: 10 }],
         workMode: "remote",
-        yearsExperience: 10,
         minSalary: 90000,
         salaryPeriod: "year",
         salaryCurrency: "GBP",
@@ -83,7 +82,7 @@ describe("explainFit", () => {
       verdict: "doesnt_match",
       detail: "Listed as hybrid",
     });
-    expect(row(rows, "experience")?.verdict).toBe("doesnt_match");
+    expect(row(rows, "experience")).toBeUndefined();
     expect(row(rows, "salary")).toMatchObject({
       verdict: "doesnt_match",
       detail: "Listed salary is below your minimum",
@@ -93,6 +92,18 @@ describe("explainFit", () => {
       detail: "Description doesn't mention your skills",
     });
     expect(fitSummary).not.toMatch(/^Matches/);
+  });
+
+  it("says when the matched role's years don't fit the title's seniority", () => {
+    const { rows } = explainFit(
+      criteria({ roles: [{ title: "Backend Engineer", yearsExperience: 10 }] }),
+      jobFixture(),
+    );
+
+    expect(row(rows, "experience")).toMatchObject({
+      verdict: "doesnt_match",
+      detail: "Title seniority doesn't align with your years of experience",
+    });
   });
 
   it("marks a job outside the UK as not matching the location", () => {

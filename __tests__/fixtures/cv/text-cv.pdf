@@ -1,0 +1,42 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 533 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Alex Example - Backend Engineer) Tj T*
+(Reference CANARY-7f3c) Tj T*
+(Summary: synthetic test CV for BuzzScout fixtures only.) Tj T*
+(Experience: Backend Engineer at Example Ltd, London, 2021 to 2025.) Tj T*
+(Built TypeScript and Node.js services backed by PostgreSQL.) Tj T*
+(Designed REST APIs, background workers and observability dashboards.) Tj T*
+(Skills: TypeScript, Node.js, PostgreSQL, Docker, AWS, Terraform.) Tj T*
+(Education: BSc Computer Science, Example University, 2017 to 2020.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000802 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+928
+%%EOF

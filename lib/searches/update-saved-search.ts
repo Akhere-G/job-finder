@@ -5,6 +5,7 @@ import type { SavedSearch } from "@/db/saved-search-schema";
 import type { SearchRun } from "@/db/search-run-schema";
 import type { Transaction } from "@/db/types";
 import { canonicaliseCriteria } from "@/lib/domain/canonicalise-criteria";
+import { toSearchCriteria } from "@/lib/domain/to-search-criteria";
 import {
   createSearchRun,
   SavedSearchNotFoundError,
@@ -52,7 +53,10 @@ function planCriteriaChange(
 
   const canonical = canonicaliseCriteria(criteria);
   const hash = criteriaHash(canonical);
-  if (hash === current.criteriaHash) return;
+  const storedHash = criteriaHash(
+    canonicaliseCriteria(toSearchCriteria(current.criteria)),
+  );
+  if (hash === storedHash) return;
   return {
     criteria: canonical,
     criteriaHash: hash,

@@ -39,7 +39,7 @@ function storedDraft() {
 }
 
 async function completeRoleStep() {
-  change("Roles", "Data Engineer");
+  change("Role 1", "Data Engineer");
   press("Continue");
   await expectStep("Step 2 of 4: Location");
 }
@@ -94,9 +94,11 @@ describe("OnboardingSteps", () => {
     render(<OnboardingSteps />);
     press("Continue");
 
-    const role = screen.getByRole("textbox", { name: "Roles" });
-    await waitFor(() => expect(role.getAttribute("aria-invalid")).toBe("true"));
-    expect(role.getAttribute("aria-describedby")).toContain("roles-error");
+    const roles = screen.getByRole("group", { name: "Roles" });
+    await waitFor(() =>
+      expect(roles.getAttribute("aria-describedby")).toContain("roles-error"),
+    );
+    expect(document.activeElement).toBe(screen.getByLabelText("Role 1"));
     expect(screen.getByRole("alert").textContent).toContain(
       "Enter at least one role.",
     );
@@ -104,23 +106,31 @@ describe("OnboardingSteps", () => {
     expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
   });
 
-  it("keeps a typed but not yet added role when continuing", async () => {
+  it("links an error in a role row to that row and focuses it", async () => {
     render(<OnboardingSteps />);
-    change("Roles", "Platform Engineer");
+    change("Role 1", "Platform Engineer");
+    press("Add another role");
+    change("Years of experience for role 2", "3");
     press("Continue");
 
-    await expectStep("Step 2 of 4: Location");
-    press("Back");
-    await expectStep("Step 1 of 4: Role");
-    expect(
-      screen.getByRole("button", { name: "Remove Platform Engineer" }),
-    ).toBeTruthy();
+    const title = screen.getByLabelText("Role 2");
+    await waitFor(() =>
+      expect(title.getAttribute("aria-invalid")).toBe("true"),
+    );
+    expect(document.getElementById("roles-1-title-error")?.textContent).toBe(
+      "Enter a role.",
+    );
+    expect(document.activeElement).toBe(title);
+    expect(screen.getByRole("alert").textContent).toContain("Enter a role.");
+    expect(screen.getByText("Step 1 of 4: Role")).toBeTruthy();
   });
 
   it("keeps the entered values when going back and forward", async () => {
     render(<OnboardingSteps />);
-    addToken("Roles", "Data Engineer");
-    change("Years of experience (optional)", "4");
+    change("Role 1", "Data Engineer");
+    change("Years of experience for role 1", "4");
+    press("Add another role");
+    change("Role 2", "Analytics Engineer");
     press("Continue");
     await expectStep("Step 2 of 4: Location");
     change("Location", "bristol");
@@ -128,13 +138,16 @@ describe("OnboardingSteps", () => {
 
     press("Back");
     await expectStep("Step 1 of 4: Role");
+    expect(screen.getByLabelText<HTMLInputElement>("Role 1").value).toBe(
+      "Data Engineer",
+    );
     expect(
-      screen.getByRole("button", { name: "Remove Data Engineer" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByLabelText<HTMLInputElement>("Years of experience (optional)")
+      screen.getByLabelText<HTMLInputElement>("Years of experience for role 1")
         .value,
     ).toBe("4");
+    expect(screen.getByLabelText<HTMLInputElement>("Role 2").value).toBe(
+      "Analytics Engineer",
+    );
 
     press("Continue");
     await expectStep("Step 2 of 4: Location");
@@ -197,7 +210,7 @@ describe("OnboardingSteps", () => {
 
   it("builds the jobs link from every answer given", async () => {
     render(<OnboardingSteps />);
-    addToken("Roles", "Data Engineer");
+    change("Role 1", "Data Engineer");
     change("Level (optional)", "mid");
     press("Continue");
     await expectStep("Step 2 of 4: Location");
@@ -230,11 +243,11 @@ describe("OnboardingSteps", () => {
       expect(push).toHaveBeenCalledWith("/sign-up?next=/onboarding/complete"),
     );
     expect(storedDraft()).toEqual({
-      version: 1,
+      version: 2,
       step: 4,
       values: {
         ...defaultSearchValues,
-        roles: ["Data Engineer"],
+        roles: [{ title: "Data Engineer", years: "" }],
         skills: ["typescript"],
       },
     });
@@ -242,17 +255,16 @@ describe("OnboardingSteps", () => {
 
   it("saves only criteria after each completed step and resumes at the saved step after a remount", async () => {
     const { unmount } = render(<OnboardingSteps />);
-    change("Roles", "Data Engineer");
-    change("Years of experience (optional)", "3");
+    change("Role 1", "Data Engineer");
+    change("Years of experience for role 1", "3");
     press("Continue");
     await expectStep("Step 2 of 4: Location");
     expect(storedDraft()).toEqual({
-      version: 1,
+      version: 2,
       step: 2,
       values: {
         ...defaultSearchValues,
-        roles: ["Data Engineer"],
-        yearsExperience: "3",
+        roles: [{ title: "Data Engineer", years: "3" }],
       },
     });
     change("Location", "bristol");
@@ -276,9 +288,9 @@ describe("OnboardingSteps", () => {
     expect(screen.getByDisplayValue("Bristol")).toBeTruthy();
     press("Back");
     await expectStep("Step 1 of 4: Role");
-    expect(
-      screen.getByRole("button", { name: "Remove Data Engineer" }),
-    ).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>("Role 1").value).toBe(
+      "Data Engineer",
+    );
     expect(screen.getByDisplayValue("3")).toBeTruthy();
   });
 
@@ -286,11 +298,11 @@ describe("OnboardingSteps", () => {
     localStorage.setItem(
       ONBOARDING_DRAFT_KEY,
       JSON.stringify({
-        version: 1,
+        version: 2,
         step: 3,
         values: {
           ...defaultSearchValues,
-          roles: ["Data Engineer"],
+          roles: [{ title: "Data Engineer", years: "" }],
           email: "ada@example.com",
         },
       }),
@@ -299,7 +311,7 @@ describe("OnboardingSteps", () => {
     render(<OnboardingSteps />);
 
     await expectStep("Step 1 of 4: Role");
-    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>("Role 1").value).toBe("");
     expect(screen.queryByText(/ada@example.com/)).toBeNull();
   });
 

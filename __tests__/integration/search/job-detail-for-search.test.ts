@@ -8,7 +8,7 @@ const factory = testFactories(testDb);
 const NOW = new Date("2026-12-06T12:00:00.000Z");
 const FRESH = new Date("2026-12-06T11:00:00.000Z");
 const CRITERIA = searchCriteriaSchema.parse({
-  roles: ["Backend Engineer"],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "hybrid",
 });

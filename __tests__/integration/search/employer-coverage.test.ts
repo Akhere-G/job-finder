@@ -104,7 +104,7 @@ describe("employer coverage", () => {
   it("counts the same open UK jobs that search can return", async () => {
     await seedCatalogue();
     const criteria = searchCriteriaSchema.parse({
-      roles: ["Engineer"],
+      roles: [{ title: "Engineer" }],
       location: "uk",
       workMode: "unspecified",
     });

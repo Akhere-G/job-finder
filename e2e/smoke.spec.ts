@@ -193,3 +193,14 @@ test("shows a readable privacy notice with no WCAG 2.2 AA violations at 320 px",
     .analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("the privacy notice has a CV import section that links can target", async ({
+  page,
+}) => {
+  await page.goto("/privacy#cv-import");
+
+  const entry = page.locator("#cv-import");
+  await expect(entry).toBeVisible();
+  await expect(entry).toContainText("CV import");
+  await expect(entry).toContainText(/not store or log your CV/);
+});

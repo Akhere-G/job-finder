@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canonicaliseCriteria } from "@/lib/domain/canonicalise-criteria";
+import {
+  canonicaliseCriteria,
+  CRITERIA_SCHEMA_VERSION,
+} from "@/lib/domain/canonicalise-criteria";
 import type { SearchCriteria } from "@/lib/search/criteria";
 
 const MINIMAL_CRITERIA: SearchCriteria = {
-  roles: ["backend engineer"],
+  roles: [{ title: "backend engineer" }],
   location: "london",
   workMode: "hybrid",
   limit: 20,
@@ -14,18 +17,27 @@ function criteriaWith(overrides: Partial<SearchCriteria>): SearchCriteria {
 }
 
 describe("canonicaliseCriteria", () => {
-  it("lowercases, trims, deduplicates and sorts roles", () => {
+  it("is schema version 2", () => {
+    expect(CRITERIA_SCHEMA_VERSION).toBe(2);
+  });
+
+  it("lowercases, trims, merges and sorts roles, keeping each role's years", () => {
     const canonical = canonicaliseCriteria(
       criteriaWith({
         roles: [
-          "  Frontend Engineer ",
-          "backend engineer",
-          "FRONTEND engineer",
+          { title: "  Frontend Engineer ", yearsExperience: 2 },
+          { title: "backend engineer" },
+          { title: "FRONTEND engineer", yearsExperience: 5 },
+          { title: "Data Engineer", yearsExperience: 0 },
         ],
       }),
     );
 
-    expect(canonical.roles).toEqual(["backend engineer", "frontend engineer"]);
+    expect(canonical.roles).toEqual([
+      { title: "backend engineer", yearsExperience: null },
+      { title: "data engineer", yearsExperience: 0 },
+      { title: "frontend engineer", yearsExperience: 5 },
+    ]);
   });
 
   it("lowercases, trims, deduplicates and sorts skills", () => {
@@ -38,11 +50,10 @@ describe("canonicaliseCriteria", () => {
 
   it("returns the canonical shape with null and empty defaults for absent fields", () => {
     expect(canonicaliseCriteria(MINIMAL_CRITERIA)).toEqual({
-      schemaVersion: 1,
-      roles: ["backend engineer"],
+      schemaVersion: 2,
+      roles: [{ title: "backend engineer", yearsExperience: null }],
       location: "london",
       workMode: "hybrid",
-      yearsExperience: null,
       minSalary: null,
       salaryPeriod: null,
       salaryCurrency: null,
@@ -53,7 +64,6 @@ describe("canonicaliseCriteria", () => {
   it("keeps the optional fields that were given", () => {
     const canonical = canonicaliseCriteria(
       criteriaWith({
-        yearsExperience: 0,
         minSalary: 55000,
         salaryPeriod: "year",
         salaryCurrency: "GBP",
@@ -61,7 +71,6 @@ describe("canonicaliseCriteria", () => {
     );
 
     expect(canonical).toMatchObject({
-      yearsExperience: 0,
       minSalary: 55000,
       salaryPeriod: "year",
       salaryCurrency: "GBP",
@@ -76,17 +85,33 @@ describe("canonicaliseCriteria", () => {
 
   it("gives the same result when canonicalised twice", () => {
     const once = canonicaliseCriteria(
-      criteriaWith({ roles: ["B Role", "a role"], skills: ["Go", "go"] }),
+      criteriaWith({
+        roles: [{ title: "B Role", yearsExperience: 3 }, { title: "a role" }],
+        skills: ["Go", "go"],
+      }),
     );
+    const again = canonicaliseCriteria({
+      ...once,
+      roles: once.roles.map(({ title, yearsExperience }) => ({
+        title,
+        ...(yearsExperience !== null && { yearsExperience }),
+      })),
+      limit: 20,
+    });
 
-    expect(canonicaliseCriteria({ ...once, limit: 20 })).toEqual(once);
+    expect(again).toEqual(once);
   });
 
   it("does not change the input", () => {
-    const input = criteriaWith({ roles: ["Zebra", "apple"] });
+    const input = criteriaWith({
+      roles: [{ title: "Zebra" }, { title: "apple", yearsExperience: 1 }],
+    });
 
     canonicaliseCriteria(input);
 
-    expect(input.roles).toEqual(["Zebra", "apple"]);
+    expect(input.roles).toEqual([
+      { title: "Zebra" },
+      { title: "apple", yearsExperience: 1 },
+    ]);
   });
 });

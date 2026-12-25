@@ -1,12 +1,15 @@
-import type { SearchCriteria } from "@/lib/search/criteria";
+import { pluralYears } from "@/lib/domain/plural-years";
+import type { SearchCriteria, SearchRole } from "@/lib/search/criteria";
 import {
   locationLabels,
   seniorityLabels,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 
-function pluralYears(years: number): string {
-  return `${years} ${years === 1 ? "year" : "years"} of experience`;
+function roleLabel(role: SearchRole): string {
+  return role.yearsExperience === undefined
+    ? role.title
+    : `${role.title} (${pluralYears(role.yearsExperience)})`;
 }
 
 function salaryFloor({
@@ -25,14 +28,11 @@ function salaryFloor({
 
 export function summariseCriteria(criteria: SearchCriteria): string[] {
   const parts = [
-    criteria.roles.join(", "),
+    criteria.roles.map(roleLabel).join(", "),
     locationLabels[criteria.location] ?? criteria.location,
   ];
   if (criteria.workMode !== "unspecified") {
     parts.push(workModeLabels[criteria.workMode]);
-  }
-  if (criteria.yearsExperience !== undefined) {
-    parts.push(pluralYears(criteria.yearsExperience));
   }
   if (criteria.seniority) parts.push(seniorityLabels[criteria.seniority]);
   const salary = salaryFloor(criteria);
@@ -47,7 +47,7 @@ export type CriteriaRow = { term: string; detail: string };
 
 export function describeCriteria(criteria: SearchCriteria): CriteriaRow[] {
   const rows: CriteriaRow[] = [
-    { term: "Roles", detail: criteria.roles.join(", ") },
+    { term: "Roles", detail: criteria.roles.map(roleLabel).join(", ") },
     {
       term: "Location",
       detail: locationLabels[criteria.location] ?? criteria.location,
@@ -55,12 +55,6 @@ export function describeCriteria(criteria: SearchCriteria): CriteriaRow[] {
   ];
   if (criteria.workMode !== "unspecified") {
     rows.push({ term: "Work mode", detail: workModeLabels[criteria.workMode] });
-  }
-  if (criteria.yearsExperience !== undefined) {
-    rows.push({
-      term: "Experience",
-      detail: pluralYears(criteria.yearsExperience),
-    });
   }
   if (criteria.seniority) {
     rows.push({ term: "Level", detail: seniorityLabels[criteria.seniority] });

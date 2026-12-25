@@ -1,5 +1,7 @@
 import validateStateMachine from "asl-validator";
 import { describe, expect, it } from "vitest";
+import seedData from "@/lib/employers/seed-data.json";
+import { parseSeedData } from "@/lib/employers/seed";
 import {
   WORKFLOW_FUNCTIONS,
   endStateNames,
@@ -313,6 +315,8 @@ describe("daily workflow definition", () => {
         outcome: "failed",
         jobsUpserted: 0,
         jobsClosed: 0,
+        jobsFiltered: 0,
+        jobsDeleted: 0,
       });
     }
   });
@@ -408,6 +412,23 @@ describe("daily workflow definition", () => {
       events,
       `${events} events against a limit of ${HISTORY_EVENT_LIMIT} and an alarm at ${ALARM_THRESHOLD_EVENTS}`,
     ).toBeLessThanOrEqual(HISTORY_EVENT_LIMIT);
+  });
+
+  it("estimates history for at least as many boards per provider as the catalogue seeds", () => {
+    const boardsPerProvider = new Map<string, number>();
+    for (const employer of parseSeedData(seedData)) {
+      for (const board of employer.boards) {
+        if (board.disabledReason) continue;
+        boardsPerProvider.set(
+          board.provider,
+          (boardsPerProvider.get(board.provider) ?? 0) + 1,
+        );
+      }
+    }
+
+    for (const [provider, count] of boardsPerProvider) {
+      expect(count, provider).toBeLessThanOrEqual(BETA_BOARDS_PER_PROVIDER);
+    }
   });
 
   it("keeps the ingest and embed stages alone below the history alarm threshold", () => {

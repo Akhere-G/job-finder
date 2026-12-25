@@ -75,7 +75,7 @@ test("a signed-in person creates, runs, edits, pauses and archives a search", as
   ).toBeVisible();
 
   await page.getByText("Edit criteria").click();
-  await page.getByLabel("Years of experience (optional)").fill("3");
+  await page.getByLabel("Years of experience for role 1").fill("3");
   await expect(page.getByText("You have unsaved changes.")).toBeVisible();
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("main").getByText(/^Saved/)).toBeVisible();

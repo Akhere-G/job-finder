@@ -52,7 +52,17 @@ const greenhouseJobs = [
   },
 ];
 
-function mockBoards(greenhouseTotal: number) {
+const ukSalesJob = {
+  id: 5,
+  title: "Account Executive",
+  location: { name: "London, United Kingdom" },
+  absolute_url: "https://job-boards.greenhouse.io/example/jobs/5",
+};
+
+function mockBoards(
+  greenhouseTotal: number,
+  listedJobs: unknown[] = greenhouseJobs,
+) {
   const responses = new Map([
     [
       "https://api.ashbyhq.com/posting-api/job-board/missing?includeCompensation=true",
@@ -60,7 +70,7 @@ function mockBoards(greenhouseTotal: number) {
     ],
     [
       "https://boards-api.greenhouse.io/v1/boards/example/jobs?content=true",
-      jsonResponse({ jobs: greenhouseJobs, meta: { total: greenhouseTotal } }),
+      jsonResponse({ jobs: listedJobs, meta: { total: greenhouseTotal } }),
     ],
     ["https://api.eu.lever.co/v0/postings/empty?mode=json", jsonResponse([])],
   ]);
@@ -168,4 +178,40 @@ it("reports that an incomplete snapshot failed validation even with searchable U
   ).toMatchObject({
     status: "incomplete",
   });
+});
+
+it("counts searchable UK postings with tech titles separately from a UK sales posting", async () => {
+  const { validateSeedBoards } = await import("@/lib/employers/validate-seed");
+  const listedJobs = [...greenhouseJobs, ukSalesJob];
+  mockBoards(listedJobs.length, listedJobs);
+
+  const results = await validateSeedBoards(employers, adapters);
+
+  expect(
+    results.find(({ provider }) => provider === "greenhouse"),
+  ).toMatchObject({
+    status: "ok",
+    jobCount: 5,
+    ukJobCount: 3,
+    techUkJobCount: 2,
+  });
+});
+
+it("counts a posting as UK when only its office hints place it in the UK", async () => {
+  const { validateSeedBoards } = await import("@/lib/employers/validate-seed");
+  const hintOnlyUkJob = {
+    id: 6,
+    title: "Platform Engineer",
+    location: { name: "N/A" },
+    offices: [{ id: 7, name: "London", location: null }],
+    absolute_url: "https://job-boards.greenhouse.io/example/jobs/6",
+  };
+  const listedJobs = [...greenhouseJobs, hintOnlyUkJob];
+  mockBoards(listedJobs.length, listedJobs);
+
+  const results = await validateSeedBoards(employers, adapters);
+
+  expect(
+    results.find(({ provider }) => provider === "greenhouse"),
+  ).toMatchObject({ ukJobCount: 3, techUkJobCount: 3 });
 });

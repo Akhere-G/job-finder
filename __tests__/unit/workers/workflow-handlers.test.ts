@@ -152,6 +152,8 @@ describe("ingest-board worker", () => {
       outcome: "refreshed" as const,
       jobsUpserted: 12,
       jobsClosed: 1,
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     };
     const task = vi.fn<typeof ingestBoard>(async () => ingested);
     const { logger } = createFakeLogger();
@@ -180,6 +182,8 @@ describe("ingest-board worker", () => {
       outcome: "failed" as const,
       jobsUpserted: 0,
       jobsClosed: 0,
+      jobsFiltered: 0,
+      jobsDeleted: 0,
     };
     const { logger } = createFakeLogger();
     const handler = createIngestBoardHandler({

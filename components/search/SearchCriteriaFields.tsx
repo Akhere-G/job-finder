@@ -1,5 +1,6 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import FormField from "@/components/FormField";
+import RoleRows from "@/components/search/RoleRows";
 import SearchSelect from "@/components/search/SearchSelect";
 import TokenInput from "@/components/search/TokenInput";
 import { Input } from "@/components/ui/input";
@@ -22,22 +23,7 @@ export default function SearchCriteriaFields() {
 
   return (
     <>
-      <Controller
-        name="roles"
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormField
-            id={field.name}
-            label="Roles"
-            description="Enter a job title, then press Enter or choose Add role. Add up to five roles."
-            error={fieldState.error?.message}
-          >
-            {(props) => (
-              <TokenInput {...field} {...props} aria-required="true" />
-            )}
-          </FormField>
-        )}
-      />
+      <RoleRows />
       <SearchSelect
         registration={register("location")}
         label="Location"
@@ -57,19 +43,6 @@ export default function SearchCriteriaFields() {
         error={errors.seniority?.message}
         required={false}
       />
-      <FormField
-        id="yearsExperience"
-        label="Years of experience (optional)"
-        error={errors.yearsExperience?.message}
-      >
-        {(props) => (
-          <Input
-            {...register("yearsExperience")}
-            {...props}
-            inputMode="numeric"
-          />
-        )}
-      </FormField>
       <FormField
         id="minSalary"
         label="Minimum salary (optional)"

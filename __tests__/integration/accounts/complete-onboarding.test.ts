@@ -295,7 +295,6 @@ describe("POST /api/onboarding", () => {
       yearsExperience: null,
     });
     expect(body.data.savedSearch.criteria).toMatchObject({
-      yearsExperience: null,
       minSalary: null,
       salaryPeriod: null,
       salaryCurrency: null,
@@ -308,7 +307,7 @@ describe("POST /api/onboarding", () => {
 
     const body = await created(
       await onboard(users.userA, {
-        criteria: { ...CRITERIA_INPUT, roles: [role] },
+        criteria: { ...CRITERIA_INPUT, roles: [{ title: role }] },
         profile: { ...PROFILE_INPUT, summary: role },
       }),
     );
@@ -369,7 +368,7 @@ describe("POST /api/onboarding", () => {
     const response = await onboard(
       userA,
       {
-        criteria: { ...CRITERIA_INPUT, roles: ["Data Engineer"] },
+        criteria: { ...CRITERIA_INPUT, roles: [{ title: "Data Engineer" }] },
         profile: { ...PROFILE_INPUT, summary: "A different summary" },
       },
       { key: OTHER_KEY },
@@ -404,7 +403,7 @@ describe("POST /api/onboarding", () => {
     const first = await created(await onboard(userA));
 
     const reuse = await onboard(userA, {
-      criteria: { ...CRITERIA_INPUT, roles: ["Data Engineer"] },
+      criteria: { ...CRITERIA_INPUT, roles: [{ title: "Data Engineer" }] },
       profile: PROFILE_INPUT,
     });
 

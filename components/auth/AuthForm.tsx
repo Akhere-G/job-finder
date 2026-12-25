@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ONBOARDING_DRAFT_KEY } from "@/lib/accounts/onboarding-draft";
+import { hasOnboardingDraft } from "@/lib/accounts/onboarding-draft";
 import { authClient } from "@/lib/auth/client";
 import { authRedirectPath } from "@/lib/domain/auth-redirect";
 import {
@@ -65,14 +65,6 @@ const screens = {
 
 function withNext(path: string, next: string | null) {
   return next ? `${path}?${new URLSearchParams({ next })}` : path;
-}
-
-function hasOnboardingDraft() {
-  try {
-    return localStorage.getItem(ONBOARDING_DRAFT_KEY) !== null;
-  } catch {
-    return false;
-  }
 }
 
 function SentenceLink({

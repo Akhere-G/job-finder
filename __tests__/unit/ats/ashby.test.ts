@@ -60,6 +60,7 @@ const expectedFirstJob: NormalisedJob = {
   locationText: "United Kingdom",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["United Kingdom", "London"],
   workMode: "remote",
   salaryMin: 151000,
   salaryMax: 246000,
@@ -80,6 +81,7 @@ const expectedSecondJob: NormalisedJob = {
   locationText: "Remote - European Union",
   locationScope: "unknown",
   locationPlaces: [],
+  locationHints: ["European Union", "Spain"],
   workMode: "remote",
   salaryMin: 150000,
   salaryMax: 250000,
@@ -135,6 +137,7 @@ describe("AshbyAdapter.fetchBoard", () => {
 
     const missingValues = {
       locationText: null,
+      locationHints: [],
       postedAt: null,
       workMode: "unspecified",
       ...NO_SALARY,
@@ -242,6 +245,46 @@ describe("AshbyAdapter.fetchBoard", () => {
 
       expect(snapshot.complete).toBe(true);
       expect(salaryOf(snapshot.jobs[0])).toEqual(expectedSalary);
+    },
+  );
+
+  it("drops an empty address country from location hints", async () => {
+    const snapshot = await fetchBoardWith(
+      boardWithJobs([
+        {
+          ...firstNormalJob,
+          address: { postalAddress: { addressCountry: "" } },
+          secondaryLocations: [
+            {
+              location: " Manchester ",
+              address: { postalAddress: { addressCountry: " " } },
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(snapshot.jobs[0].locationHints).toEqual(["Manchester"]);
+  });
+
+  it.each([
+    [
+      "an address that is a string",
+      { address: "London", secondaryLocations: [] },
+    ],
+    [
+      "secondary locations that is not an array",
+      { address: null, secondaryLocations: "London" },
+    ],
+  ])(
+    "ignores %s in location hints and keeps the snapshot complete",
+    async (_case, override) => {
+      const snapshot = await fetchBoardWith(
+        boardWithJobs([{ ...firstNormalJob, ...override }]),
+      );
+
+      expect(snapshot.complete).toBe(true);
+      expect(snapshot.jobs[0].locationHints).toEqual([]);
     },
   );
 

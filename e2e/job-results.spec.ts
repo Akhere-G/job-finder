@@ -213,3 +213,60 @@ test("shows more results, sorts from the first page and keeps both through reloa
     expect(accessibility.violations).toEqual([]);
   }
 });
+
+test("refines the results from the keyboard and keeps focus on the changed choice", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const searchWait = { timeout: 15_000 };
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(pagingPath);
+  const refine = page.getByRole("form", { name: "Refine results" });
+  const workMode = refine.getByLabel("Work mode");
+  const status = page.locator("[data-results-status]");
+  await expect(status).toHaveText(
+    `Top 20 of ${pagingJobCount} matches`,
+    searchWait,
+  );
+
+  await workMode.focus();
+  await page.keyboard.press("i");
+
+  await expect(page).toHaveURL(/workMode=in-office/, searchWait);
+  await expect(page).not.toHaveURL(/[?&]page=/);
+  await expect(status).toHaveText(
+    "No roles meet all your criteria yet.",
+    searchWait,
+  );
+  await expect(workMode).toBeFocused();
+  await expect(workMode).toHaveValue("in-office");
+
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("refines the results without JavaScript through Update results", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${pagingPath}&sort=newest&page=2`);
+  const refine = page.getByRole("form", { name: "Refine results" });
+
+  await refine.getByLabel("Work mode").selectOption("in-office");
+  await refine.getByRole("button", { name: "Update results" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "No roles meet all your criteria yet." }),
+  ).toBeVisible();
+  const query = new URL(page.url()).searchParams;
+  expect(query.getAll("roles")).toEqual([pagingTitle]);
+  expect(query.get("location")).toBe("london");
+  expect(query.get("workMode")).toBe("in-office");
+  expect(query.get("sort")).toBe("newest");
+  expect(query.has("page")).toBe(false);
+  await context.close();
+});
