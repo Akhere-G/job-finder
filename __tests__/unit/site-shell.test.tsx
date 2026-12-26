@@ -95,7 +95,9 @@ test("a guest sees Search, marked current on a job page, plus Sign in and Get st
   expect(nav.queryByRole("link", { name: "Applications" })).toBeNull();
 
   expect(new Set(hrefsOf("Sign in"))).toEqual(new Set(["/sign-in"]));
-  expect(new Set(hrefsOf("Get started"))).toEqual(new Set(["/sign-up?next=/profile/setup"]));
+  expect(new Set(hrefsOf("Get started"))).toEqual(
+    new Set(["/sign-up?next=/profile/setup"]),
+  );
   expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
 });
 
