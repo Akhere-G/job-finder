@@ -75,7 +75,6 @@ export function LookingForSection({
             <FormField
               id={field.name}
               label="Target roles"
-              description="Up to 5 job titles. Choose from the list or type your own, then press Enter."
               error={fieldState.error?.message}
             >
               {(props) => (
@@ -90,35 +89,42 @@ export function LookingForSection({
           )}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-            <FormField
-              id="minimumPay"
-              label="Minimum pay"
-              description="In pounds. Leave blank for any pay."
-              error={errors.minimumPay?.message}
-            >
-              {(props) => (
-                <Input
-                  {...register("minimumPay")}
-                  {...props}
-                  inputMode="numeric"
-                  autoComplete="off"
-                />
-              )}
-            </FormField>
-            <FormField id="payPeriod" label="Per">
-              {(props) => (
-                <NativeSelect {...register("payPeriod")} {...props}>
-                  <NativeSelectOption value="year">year</NativeSelectOption>
-                  <NativeSelectOption value="day">day</NativeSelectOption>
+          <FormField
+            id="minimumPay"
+            label="Minimum pay"
+            error={errors.minimumPay?.message}
+          >
+            {(props) => (
+              <div className="flex gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-muted"
+                  >
+                    £
+                  </span>
+                  <Input
+                    {...register("minimumPay")}
+                    {...props}
+                    className="ps-7"
+                    inputMode="numeric"
+                    autoComplete="off"
+                  />
+                </div>
+                <NativeSelect
+                  {...register("payPeriod")}
+                  id="payPeriod"
+                  aria-label="Pay period"
+                >
+                  <NativeSelectOption value="year">per year</NativeSelectOption>
+                  <NativeSelectOption value="day">per day</NativeSelectOption>
                 </NativeSelect>
-              )}
-            </FormField>
-          </div>
+              </div>
+            )}
+          </FormField>
           <FormField
             id="homeTown"
             label="Home town"
-            description="Choose a town from our UK list."
             error={errors.homeTown?.message}
           >
             {(props) => (
@@ -138,7 +144,6 @@ export function LookingForSection({
           <FormField
             id="maxDistance"
             label="Max distance"
-            description="From your home town. Remote jobs are never too far."
             error={errors.maxDistance?.message}
           >
             {(props) => (
