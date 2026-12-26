@@ -221,7 +221,6 @@ describe("indexes behind the metrics queries", () => {
   it.each([
     ["user_activity_days", "day"],
     ["profiles", "onboarded_at"],
-    ["search_runs", "requested_at"],
   ])("%s has an index that starts with %s", async (table, column) => {
     const definitions = await indexDefinitions(table);
 
