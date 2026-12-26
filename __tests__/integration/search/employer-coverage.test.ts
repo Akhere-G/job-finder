@@ -5,6 +5,7 @@ import {
 } from "@/lib/search/employer-coverage";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import { searchJobs } from "@/lib/search/search-jobs";
+import { jobInsights } from "@/db/schema";
 import { emptyTables, endConnection, testDb } from "../db";
 import { testFactories } from "../db/factories";
 
@@ -74,22 +75,72 @@ describe("employer coverage", () => {
   it("lists active employers with open UK job counts and last checked times", async () => {
     const { alpha, beta } = await seedCatalogue();
 
-    await expect(readEmployerDirectory(testDb)).resolves.toEqual([
+    const directory = await readEmployerDirectory(testDb);
+
+    expect(directory).toMatchObject([
       {
         employerId: alpha.id,
         name: "Alpha",
         websiteUrl: null,
-        openUkJobCount: 0,
         lastCheckedAt: null,
+        jobs: [],
       },
       {
         employerId: beta.id,
         name: "beta",
         websiteUrl: "https://beta.example",
-        openUkJobCount: 3,
-        lastCheckedAt: OLDER,
+        lastCheckedAt: OLDER.toISOString(),
       },
     ]);
+    expect(directory[1].jobs).toHaveLength(3);
+  });
+
+  it("reads each open role's facts and its insight skills once each", async () => {
+    const employer = await factory.employers.create({ name: "Acme" });
+    const board = await factory.employerBoards.create({
+      employerId: employer.id,
+    });
+    const role = await factory.jobs.create({
+      boardId: board.id,
+      title: "Data Engineer",
+      workMode: "hybrid",
+      locationScope: "uk",
+      jobLocationKeys: ["manchester"],
+      seniority: "senior",
+      salaryMin: 70_000,
+      salaryMax: 90_000,
+      salaryCurrency: "GBP",
+      salaryPeriod: "year",
+      firstSeenAt: NEWER,
+    });
+    await testDb.insert(jobInsights).values({
+      jobId: role.id,
+      requiredSkills: ["Python", "SQL"],
+      niceToHaveSkills: ["SQL", "dbt"],
+      inputHash: "a".repeat(64),
+      extractor: "rules",
+      extractedAt: NEWER,
+    });
+    await factory.jobs.create({ boardId: board.id, title: "No insights" });
+
+    const [entry] = await readEmployerDirectory(testDb);
+
+    expect(entry.jobs).toContainEqual({
+      title: "Data Engineer",
+      workMode: "hybrid",
+      locationScope: "uk",
+      jobLocationKeys: ["manchester"],
+      seniority: "senior",
+      salaryMin: 70_000,
+      salaryMax: 90_000,
+      salaryCurrency: "GBP",
+      salaryPeriod: "year",
+      firstSeenAt: NEWER.toISOString(),
+      skills: ["Python", "SQL", "dbt"],
+    });
+    expect(entry.jobs).toContainEqual(
+      expect.objectContaining({ title: "No insights", skills: [] }),
+    );
   });
 
   it("summarises active employers and the oldest board check", async () => {
@@ -119,9 +170,7 @@ describe("employer coverage", () => {
       searchCounts.set(employerId, (searchCounts.get(employerId) ?? 0) + 1);
     }
     for (const entry of directory) {
-      expect(searchCounts.get(entry.employerId) ?? 0).toBe(
-        entry.openUkJobCount,
-      );
+      expect(searchCounts.get(entry.employerId) ?? 0).toBe(entry.jobs.length);
     }
   });
 });

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { JobTime } from "@/app/jobs/job-presentation";
-
-export const EMPLOYERS_PATH = "/employers";
+import { EMPLOYERS_PATH } from "@/lib/search/employer-directory-query";
 
 export function CoverageLink({ employerCount }: { employerCount: number }) {
   const noun = employerCount === 1 ? "employer" : "employers";

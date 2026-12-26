@@ -48,3 +48,46 @@ test("an empty search names the coverage and links to the employer directory", a
   await expect(row.locator("time[datetime]")).toHaveCount(1);
   await expectAccessibleAt320(page);
 });
+
+test("a keyboard user filters, sorts and pages the employer directory", async ({
+  page,
+}) => {
+  await page.goto("/employers");
+
+  await page.getByText("Filters", { exact: true }).focus();
+  await page.keyboard.press("Enter");
+  const form = page.getByRole("search", { name: "Filter employers" });
+  await form.getByRole("checkbox", { name: "Remote roles" }).focus();
+  await page.keyboard.press("Space");
+  await form.getByRole("button", { name: "Apply filters" }).focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL((url) => url.searchParams.get("remote") === "1");
+  await expect(page.getByRole("status")).toContainText("employers match");
+  const row = page
+    .getByRole("list", { name: "Employers" })
+    .getByRole("listitem")
+    .filter({ hasText: employerName });
+  await expect(row).toContainText("open UK roles match");
+
+  const sorts = page.getByRole("navigation", { name: "Sort employers" });
+  await sorts.getByRole("link", { name: "Most remote roles" }).focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get("sort") === "remote" &&
+      url.searchParams.get("remote") === "1",
+  );
+  await expect(
+    sorts.getByRole("link", { name: "Most remote roles" }),
+  ).toHaveAttribute("aria-current", "true");
+  await expect(
+    page
+      .getByRole("search", { name: "Filter employers" })
+      .getByRole("checkbox", {
+        name: "Remote roles",
+      }),
+  ).toBeChecked();
+  await expectAccessibleAt320(page);
+});
