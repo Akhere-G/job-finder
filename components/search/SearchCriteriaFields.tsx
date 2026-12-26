@@ -5,7 +5,6 @@ import SearchSelect from "@/components/search/SearchSelect";
 import TokenInput from "@/components/search/TokenInput";
 import { Input } from "@/components/ui/input";
 import { suggestRoles } from "@/lib/domain/role-suggestions";
-import { MAX_ROLES } from "@/lib/search/criteria";
 import {
   locationLabels,
   salaryCurrencyLabels,
@@ -13,8 +12,6 @@ import {
   workModeLabels,
 } from "@/lib/search/search-field-options";
 import type { SearchFormValues } from "./search-form-values";
-
-const ROLES_HINT = `Choose from the list or type your own, then press Enter. Add up to ${MAX_ROLES} roles.`;
 
 export default function SearchCriteriaFields({
   experienceNote = null,
@@ -38,7 +35,6 @@ export default function SearchCriteriaFields({
             <FormField
               id={field.name}
               label="Roles you're looking for"
-              description={ROLES_HINT}
               error={fieldState.error?.message}
             >
               {(props) => (
@@ -109,7 +105,6 @@ export default function SearchCriteriaFields({
           <FormField
             id={field.name}
             label="Skills (optional)"
-            description="Enter a skill, then press Enter or choose Add skill. Add up to 15 skills."
             error={fieldState.error?.message}
           >
             {(props) => <TokenInput {...field} {...props} />}
