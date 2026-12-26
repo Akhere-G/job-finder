@@ -184,6 +184,7 @@ describe("ProfileSetup", () => {
     expect(sentBody(fetchMock, 0)).toMatchObject({
       targetRoles: ["Backend Engineer"],
       expectedVersion: 0,
+      completeOnboarding: true,
     });
   });
 

@@ -20,6 +20,7 @@ const PROFILE_MAX_BODY_BYTES = 128 * 1024;
 
 const saveProfileSchema = profileDetailsSchema.extend({
   expectedVersion: z.number().int().min(0),
+  completeOnboarding: z.literal(true).optional(),
 });
 
 export type ProfileRouteDeps = {
@@ -68,7 +69,7 @@ export function createProfileHandlers({
     const {
       requestId,
       userId,
-      body: { expectedVersion, ...details },
+      body: { expectedVersion, completeOnboarding, ...details },
     } = read.mutation;
 
     try {
@@ -79,6 +80,7 @@ export function createProfileHandlers({
         details,
         expectedVersion,
         savedAt,
+        { completeOnboarding: completeOnboarding === true },
       );
       await runTodaysMatch(userId);
       return dataResponse(
