@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const DEPLOY_WORKFLOW = ".github/workflows/deploy.yml";
 const STEP_INDENT = "      - ";
 const MIGRATION_STEP = "Apply database migrations";
+const GRANTS_STEP = "Grant the runtime database role";
 const INSTALL_STEP = "Install the browser smoke check";
 const IMAGE_STEP = "Build and publish the image";
 const CANDIDATE_STEP = "Deploy the candidate without traffic";
@@ -49,5 +50,30 @@ describe("Deploy workflow applies database migrations", () => {
     expect(migrate).toBeGreaterThan(install);
     expect(migrate).toBeLessThan(image);
     expect(migrate).toBeLessThan(candidate);
+  });
+});
+
+describe("Deploy workflow grants the runtime database role", () => {
+  const workflow = readWorkflow();
+  const grants = stepBlock(workflow, GRANTS_STEP);
+
+  it("grants with the migration credential to the runtime role, only for the current main commit", () => {
+    expect(grants).toContain("run: npm run db:grants");
+    expect(grants).toContain(
+      "DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}",
+    );
+    expect(grants).toContain("RUNTIME_DATABASE_ROLE: buzzscout_runtime");
+    expect(grants).toContain("steps.main.outputs.current == 'true'");
+  });
+
+  it("grants after the migrations and before any image or revision is created", () => {
+    const migrate = workflow.indexOf(`name: ${MIGRATION_STEP}`);
+    const grant = workflow.indexOf(`name: ${GRANTS_STEP}`);
+    const image = workflow.indexOf(`name: ${IMAGE_STEP}`);
+    const candidate = workflow.indexOf(`name: ${CANDIDATE_STEP}`);
+
+    expect(grant).toBeGreaterThan(migrate);
+    expect(grant).toBeLessThan(image);
+    expect(grant).toBeLessThan(candidate);
   });
 });
