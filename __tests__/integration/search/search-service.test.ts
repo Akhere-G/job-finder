@@ -371,30 +371,24 @@ describe("search with seeded data", () => {
     });
   });
 
-  it("keeps jobs at the chosen level or with an unknown level", async () => {
+  it("keeps jobs at every level, because a search has no level", async () => {
     const board = await factory.employerBoards.create({
       lastSuccessfulFetchAt: FRESH,
     });
-    const senior = await factory.jobs.create({
-      boardId: board.id,
-      seniority: "senior",
-    });
-    const unknown = await factory.jobs.create({ boardId: board.id });
+    await factory.jobs.create({ boardId: board.id, seniority: "senior" });
+    await factory.jobs.create({ boardId: board.id });
     await factory.jobs.create({ boardId: board.id, seniority: "junior" });
     await factory.jobs.create({ boardId: board.id, seniority: "lead" });
     const { runSearch } = await import("@/lib/search/search-service");
 
     const result = await runSearch(
       testDb,
-      searchCriteriaSchema.parse({ ...CRITERIA, seniority: "senior" }),
+      searchCriteriaSchema.parse(CRITERIA),
       DEFAULT_RESULT_VIEW,
       { now: () => NOW },
     );
 
-    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([
-      senior.id,
-      unknown.id,
-    ]);
+    expect(result.meta.totalCount).toBe(4);
   });
 
   it("assesses each job against the profile, hides roles that might not be a fit and sorts by distance", async () => {

@@ -41,10 +41,6 @@ export type Contribution = {
 export type RulesV2Weights = {
   exactTitle: number;
   familyTitle: number;
-  seniorityFit: number;
-  seniorityNear: number;
-  seniorityFarBelowPenalty: number;
-  seniorityAbovePenalty: number;
   skillInTitle: number;
   skillInRequirements: number;
   skillInDescription: number;

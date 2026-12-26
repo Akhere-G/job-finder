@@ -21,7 +21,7 @@ describe("explainFit", () => {
   it("marks each requested criterion the job meets as matching", () => {
     const { rows } = explainFit(
       criteria({
-        roles: [{ title: "Backend Engineer", yearsExperience: 1 }],
+        roles: [{ title: "Backend Engineer" }],
         minSalary: 50000,
         salaryPeriod: "year",
         salaryCurrency: "GBP",
@@ -47,11 +47,6 @@ describe("explainFit", () => {
         detail: "Matches your preferred work mode",
       },
       {
-        criterion: "experience",
-        verdict: "matches",
-        detail: "Title seniority aligns with your years of experience",
-      },
-      {
         criterion: "salary",
         verdict: "matches",
         detail: "Listed salary meets your minimum",
@@ -67,7 +62,7 @@ describe("explainFit", () => {
   it("says in words which requested criteria the job does not meet", () => {
     const { rows, fitSummary } = explainFit(
       criteria({
-        roles: [{ title: "Data Scientist", yearsExperience: 10 }],
+        roles: [{ title: "Data Scientist" }],
         workMode: "remote",
         minSalary: 90000,
         salaryPeriod: "year",
@@ -94,15 +89,26 @@ describe("explainFit", () => {
     expect(fitSummary).not.toMatch(/^Matches/);
   });
 
-  it("says when the matched role's years don't fit the title's seniority", () => {
+  it("never judges experience, because a search carries no years", () => {
     const { rows } = explainFit(
-      criteria({ roles: [{ title: "Backend Engineer", yearsExperience: 10 }] }),
-      jobFixture(),
+      criteria({ roles: [{ title: "Backend Engineer" }] }),
+      jobFixture({ seniority: "lead" }),
     );
 
-    expect(row(rows, "experience")).toMatchObject({
-      verdict: "doesnt_match",
-      detail: "Title seniority doesn't align with your years of experience",
+    expect(row(rows, "experience")).toBeUndefined();
+    expect(row(rows, "level")).toBeUndefined();
+  });
+
+  it("notes when the job's seniority is unknown", () => {
+    const { rows } = explainFit(
+      criteria({ roles: [{ title: "Backend Engineer" }] }),
+      jobFixture({ seniority: "unknown" }),
+    );
+
+    expect(row(rows, "experience")).toEqual({
+      criterion: "experience",
+      verdict: "not_stated",
+      detail: "Job seniority unknown",
     });
   });
 

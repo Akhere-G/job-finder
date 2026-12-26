@@ -21,22 +21,22 @@ describe("canonicaliseCriteria", () => {
     expect(CRITERIA_SCHEMA_VERSION).toBe(2);
   });
 
-  it("lowercases, trims, merges and sorts roles, keeping each role's years", () => {
+  it("lowercases, trims, merges and sorts roles", () => {
     const canonical = canonicaliseCriteria(
       criteriaWith({
         roles: [
-          { title: "  Frontend Engineer ", yearsExperience: 2 },
+          { title: "  Frontend Engineer " },
           { title: "backend engineer" },
-          { title: "FRONTEND engineer", yearsExperience: 5 },
-          { title: "Data Engineer", yearsExperience: 0 },
+          { title: "FRONTEND engineer" },
+          { title: "Data Engineer" },
         ],
       }),
     );
 
     expect(canonical.roles).toEqual([
-      { title: "backend engineer", yearsExperience: null },
-      { title: "data engineer", yearsExperience: 0 },
-      { title: "frontend engineer", yearsExperience: 5 },
+      { title: "backend engineer" },
+      { title: "data engineer" },
+      { title: "frontend engineer" },
     ]);
   });
 
@@ -51,7 +51,7 @@ describe("canonicaliseCriteria", () => {
   it("returns the canonical shape with null and empty defaults for absent fields", () => {
     expect(canonicaliseCriteria(MINIMAL_CRITERIA)).toEqual({
       schemaVersion: 2,
-      roles: [{ title: "backend engineer", yearsExperience: null }],
+      roles: [{ title: "backend engineer" }],
       location: "london",
       workMode: "hybrid",
       minSalary: null,
@@ -86,16 +86,13 @@ describe("canonicaliseCriteria", () => {
   it("gives the same result when canonicalised twice", () => {
     const once = canonicaliseCriteria(
       criteriaWith({
-        roles: [{ title: "B Role", yearsExperience: 3 }, { title: "a role" }],
+        roles: [{ title: "B Role" }, { title: "a role" }],
         skills: ["Go", "go"],
       }),
     );
     const again = canonicaliseCriteria({
       ...once,
-      roles: once.roles.map(({ title, yearsExperience }) => ({
-        title,
-        ...(yearsExperience !== null && { yearsExperience }),
-      })),
+      roles: once.roles,
       limit: 20,
     });
 
@@ -104,14 +101,11 @@ describe("canonicaliseCriteria", () => {
 
   it("does not change the input", () => {
     const input = criteriaWith({
-      roles: [{ title: "Zebra" }, { title: "apple", yearsExperience: 1 }],
+      roles: [{ title: "Zebra" }, { title: "apple" }],
     });
 
     canonicaliseCriteria(input);
 
-    expect(input.roles).toEqual([
-      { title: "Zebra" },
-      { title: "apple", yearsExperience: 1 },
-    ]);
+    expect(input.roles).toEqual([{ title: "Zebra" }, { title: "apple" }]);
   });
 });

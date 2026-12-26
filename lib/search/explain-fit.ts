@@ -5,7 +5,7 @@ import { containsPhrase } from "@/lib/domain/text-match";
 import { locationFit } from "@/lib/domain/scoring/location-fit";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import type { SearchCriteria, SearchRole } from "./criteria";
-import { seniorityLabels, workModeLabels } from "./search-field-options";
+import { workModeLabels } from "./search-field-options";
 
 export { normaliseText };
 
@@ -14,22 +14,11 @@ const FAMILY_ROLE_WEIGHT = 18;
 const LOCATION_WEIGHT = 20;
 const PARTIAL_LOCATION_WEIGHT = 10;
 const WORK_MODE_WEIGHT = 10;
-const EXPERIENCE_WEIGHT = 10;
-const LEVEL_WEIGHT = 10;
 const SALARY_WEIGHT = 10;
 const SKILL_WEIGHT = 5;
 const MAX_SKILL_WEIGHT = 20;
 const NO_WEIGHT = 0;
 export const MAX_REASONS = 3;
-const NO_MAX_EXPERIENCE = Number.POSITIVE_INFINITY;
-
-const EXPERIENCE_BY_SENIORITY = {
-  intern: [0, 1],
-  junior: [0, 2],
-  mid: [2, 5],
-  senior: [5, 8],
-  lead: [8, NO_MAX_EXPERIENCE],
-} as const;
 
 const SUMMARY_LABELS = {
   role: "role",
@@ -177,49 +166,9 @@ function workModeRow(
   );
 }
 
-function levelRow(
-  criteria: SearchCriteria,
-  job: FitJob,
-): WeightedFitRow | undefined {
-  if (!criteria.seniority || job.seniority === "unknown") return;
-  if (job.seniority === criteria.seniority) {
-    return fitRow(
-      "level",
-      "matches",
-      "Title seniority matches your level",
-      LEVEL_WEIGHT,
-    );
-  }
-  return fitRow(
-    "level",
-    "doesnt_match",
-    `Title reads as ${seniorityLabels[job.seniority].toLowerCase()}`,
-  );
-}
-
-function experienceRow(
-  criteria: SearchCriteria,
-  job: FitJob,
-): WeightedFitRow | undefined {
-  if (job.seniority === "unknown") {
-    return fitRow("experience", "not_stated", "Job seniority unknown");
-  }
-  const years = matchedRole(job, criteria.roles)?.yearsExperience;
-  if (years === undefined) return;
-  const [min, max] = EXPERIENCE_BY_SENIORITY[job.seniority];
-  if (years >= min && years <= max) {
-    return fitRow(
-      "experience",
-      "matches",
-      "Title seniority aligns with your years of experience",
-      EXPERIENCE_WEIGHT,
-    );
-  }
-  return fitRow(
-    "experience",
-    "doesnt_match",
-    "Title seniority doesn't align with your years of experience",
-  );
+function seniorityNote(job: FitJob): WeightedFitRow | undefined {
+  if (job.seniority !== "unknown") return;
+  return fitRow("experience", "not_stated", "Job seniority unknown");
 }
 
 function salaryRow(
@@ -309,8 +258,7 @@ export function assessFit(
     roleRow(criteria, job),
     locationRow(criteria, job),
     workModeRow(criteria, job),
-    levelRow(criteria, job),
-    experienceRow(criteria, job),
+    seniorityNote(job),
     salaryRow(criteria, job),
     skillsRow(criteria, job),
   ]) {

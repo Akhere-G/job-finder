@@ -8,7 +8,7 @@ import { jobFixture } from "./search-test-fixtures";
 
 const NOW = new Date("2026-12-24T09:00:00Z");
 const CRITERIA = searchCriteriaSchema.parse({
-  roles: [{ title: "Backend Engineer", yearsExperience: 3 }],
+  roles: [{ title: "Backend Engineer" }],
   location: "london",
   workMode: "hybrid",
   skills: ["TypeScript"],

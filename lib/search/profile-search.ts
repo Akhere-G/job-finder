@@ -27,11 +27,6 @@ function workModeOf(stored: StoredProfileDetails): string {
   return toApiWorkMode(only);
 }
 
-function profileRoles(targetRoles: readonly string[]): SearchValues["roles"] {
-  if (targetRoles.length === 0) return defaultSearchValues.roles;
-  return targetRoles.slice(0, MAX_ROLES).map((title) => ({ title, years: "" }));
-}
-
 export function profileSearchValues(
   stored: StoredProfileDetails,
 ): SearchValues {
@@ -42,7 +37,7 @@ export function profileSearchValues(
     profile.payCurrency !== null;
   return {
     ...defaultSearchValues,
-    roles: profileRoles(profile.targetRoles),
+    roles: profile.targetRoles.slice(0, MAX_ROLES),
     location: locationKeyOf(profile.homeTownKey),
     workMode: workModeOf(stored),
     minSalary: hasPay ? String(profile.minimumPay) : "",
