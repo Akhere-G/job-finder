@@ -1,24 +1,44 @@
+const MONOGRAM = "M24 16H56a17 17 0 0 1 8 32a19 19 0 0 1-6 38H24Z";
+
 function BeeMark({ size = 34 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <svg
+      data-slot="bee-mark"
+      width={size}
+      height={size}
+      viewBox="7 0 90 90"
+      aria-hidden="true"
+    >
       <path
-        d="M17 9c-2-4-5-5-6-4M31 9c2-4 5-5 6-4"
+        d="M36 16q-3-8-8-11M48 16q3-8 8-11"
         className="stroke-foreground"
-        strokeWidth="2.4"
-        fill="none"
+        strokeWidth="3.4"
         strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="27" cy="5" r="3.4" className="fill-foreground" />
+      <circle cx="57" cy="5" r="3.4" className="fill-foreground" />
+      <path d={MONOGRAM} className="fill-primary" />
+      <path
+        d="M24 58H78A19.24 19.24 0 0 1 80.1 65H24ZM24 71H79.8A19.24 19.24 0 0 1 76.8 78H24Z"
+        className="fill-foreground"
       />
       <path
-        d="M24 44c-9-5-13-12-13-20a13 13 0 0 1 26 0c0 8-4 15-13 20Z"
-        className="fill-primary stroke-foreground"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M12.5 21h23M11.8 28h24.4"
+        d={MONOGRAM}
         className="stroke-foreground"
         strokeWidth="4.4"
+        strokeLinejoin="round"
+        fill="none"
       />
-      <path d="M15 34.5h18" className="stroke-foreground" strokeWidth="3.6" />
+      <circle cx="43" cy="31" r="3.6" className="fill-foreground" />
+      <circle cx="56" cy="31" r="3.6" className="fill-foreground" />
+      <path
+        d="M45 39q5 4 10 0"
+        className="stroke-foreground"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
     </svg>
   );
 }

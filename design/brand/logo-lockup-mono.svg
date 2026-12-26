@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="100" viewBox="0 0 420 100"><rect width="420" height="100" rx="14" fill="#211b12"/><g transform="translate(4 4) scale(0.92)"><g transform="translate(6 5)"><path d="M36 16 q-3 -8 -8 -11 M48 16 q3 -8 8 -11" fill="none" stroke="#fffcf5" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="27" cy="5" r="3.4" fill="#fffcf5"/><circle cx="57" cy="5" r="3.4" fill="#fffcf5"/>
+    <defs><clipPath id="l3"><path d="M24 16 H56 a17 17 0 0 1 8 32 a19 19 0 0 1 -6 38 H24 Z"/></clipPath></defs>
+    <path d="M24 16 H56 a17 17 0 0 1 8 32 a19 19 0 0 1 -6 38 H24 Z" fill="#211b12"/>
+    <g clip-path="url(#l3)"><rect x="0" y="58" width="100" height="7" fill="#fffcf5"/><rect x="0" y="71" width="100" height="7" fill="#fffcf5"/></g>
+    <path d="M24 16 H56 a17 17 0 0 1 8 32 a19 19 0 0 1 -6 38 H24 Z" fill="none" stroke="#fffcf5" stroke-width="4.4" stroke-linejoin="round"/><circle cx="43" cy="31" r="3.6" fill="#fffcf5"/><circle cx="56" cy="31" r="3.6" fill="#fffcf5"/><path d="M45 39 q5 4 10 0" fill="none" stroke="#fffcf5" stroke-width="3" stroke-linecap="round"/></g></g><text x="108" y="66" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="40" letter-spacing="3.2" fill="#fffcf5">BUZZSCOUT</text></svg>
