@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useId, useState, type ReactNode } from "react";
 import { cn } from "cn";
-import { SavedJobsImport } from "@/components/applications/SavedJobsImport";
 import { CheckInPopup } from "@/components/check-ins/CheckInPopup";
 import { BeeMark } from "@/components/ui/bee-mark";
 import { Button } from "@/components/ui/button";
@@ -176,12 +175,7 @@ function FullHeader({ pathname }: { pathname: string }) {
           <span>Menu</span>
         </Button>
       </div>
-      {visitor === "member" && (
-        <>
-          <SavedJobsImport autoOpen />
-          <CheckInPopup />
-        </>
-      )}
+      {visitor === "member" && <CheckInPopup />}
     </HeaderFrame>
   );
 }

@@ -1,6 +1,5 @@
 import type { SavedSearch } from "@/db/saved-search-schema";
 import type { SearchRun } from "@/db/search-run-schema";
-import type { SavedSearchWithLatestRun } from "./saved-search-queries";
 
 export function toSavedSearchResponse(savedSearch: SavedSearch) {
   return {
@@ -16,23 +15,7 @@ export function toSavedSearchResponse(savedSearch: SavedSearch) {
   };
 }
 
-export function toSavedSearchWithLatestRunResponse({
-  savedSearch,
-  latestRun,
-}: SavedSearchWithLatestRun) {
-  return {
-    ...toSavedSearchResponse(savedSearch),
-    latestRun: latestRun && {
-      id: latestRun.id,
-      status: latestRun.status,
-      completedAt: latestRun.completedAt?.toISOString() ?? null,
-      resultCount: latestRun.resultCount,
-      partialCoverage: latestRun.partialCoverage,
-    },
-  };
-}
-
-function toRunSummary(searchRun: SearchRun) {
+export function toSearchRunResponse(searchRun: SearchRun) {
   return {
     id: searchRun.id,
     status: searchRun.status,
@@ -42,16 +25,6 @@ function toRunSummary(searchRun: SearchRun) {
     completedAt: searchRun.completedAt?.toISOString() ?? null,
     resultCount: searchRun.resultCount,
     partialCoverage: searchRun.partialCoverage,
+    errorCode: searchRun.errorCode,
   };
-}
-
-export function toSearchRunResponse(searchRun: SearchRun) {
-  return { ...toRunSummary(searchRun), errorCode: searchRun.errorCode };
-}
-
-export function toRunHistoryItemResponse(
-  searchRun: SearchRun,
-  isLatest: boolean,
-) {
-  return { ...toRunSummary(searchRun), isLatest };
 }

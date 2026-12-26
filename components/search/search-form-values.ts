@@ -63,7 +63,7 @@ function criteriaErrors(
   return errors;
 }
 
-export function validateCriteriaValues({
+function validateCriteriaValues({
   skills,
   ...values
 }: SearchFormValues): CriteriaValidation {

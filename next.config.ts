@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
 
+const REMOVED_PAGE_REDIRECTS = [
+  { source: "/signals", destination: "/jobs", permanent: true },
+  { source: "/searches", destination: "/jobs", permanent: true },
+  { source: "/searches/:path*", destination: "/jobs", permanent: true },
+  {
+    source: "/saved",
+    destination: "/applications?status=saved",
+    permanent: true,
+  },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return REMOVED_PAGE_REDIRECTS;
+  },
   logging: {
     incomingRequests: {
       ignore: [

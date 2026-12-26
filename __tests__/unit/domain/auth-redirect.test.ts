@@ -6,7 +6,7 @@ describe("authRedirectPath", () => {
     ["/saved", true, "/saved"],
     ["/jobs?roles=QA", false, "/jobs?roles=QA"],
     [null, true, "/onboarding/complete"],
-    [null, false, "/searches"],
+    [null, false, "/jobs"],
   ])("with next %s and draft %s goes to %s", (next, hasDraft, expected) => {
     expect(authRedirectPath(next, hasDraft)).toBe(expected);
   });

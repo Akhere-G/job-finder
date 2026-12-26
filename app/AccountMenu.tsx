@@ -75,6 +75,13 @@ export default function AccountMenu({ email }: { email: string }) {
             Signed in as {email}
           </p>
           <Link
+            href="/notifications"
+            className={itemClass}
+            onClick={() => setIsOpen(false)}
+          >
+            Notifications
+          </Link>
+          <Link
             href="/profile"
             className={itemClass}
             onClick={() => setIsOpen(false)}

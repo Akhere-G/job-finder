@@ -34,16 +34,14 @@ async function UnsubscribedMessage({
   return (
     <EmptyState
       headingLevel={1}
-      title="You’ve turned off emails for this search."
+      title="You’ve turned off the daily email."
       actions={
         <Button asChild>
-          <Link href="/searches">Manage saved searches</Link>
+          <Link href="/settings">Email settings</Link>
         </Button>
       }
     >
-      <p className="text-muted">
-        Other searches are unchanged. New matches still appear in Signals.
-      </p>
+      <p className="text-muted">Your daily matches still appear on Jobs.</p>
     </EmptyState>
   );
 }
