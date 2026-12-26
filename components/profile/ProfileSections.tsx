@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import FormField from "@/components/FormField";
 import TokenInput from "@/components/search/TokenInput";
+import { suggestSkills } from "@/lib/domain/skill-suggestions";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
@@ -202,7 +203,13 @@ export function OtherSkillsSection() {
             error={fieldState.error?.message}
           >
             {(props) => (
-              <TokenInput {...field} {...props} item="skill" preserveCase />
+              <TokenInput
+                {...field}
+                {...props}
+                item="skill"
+                preserveCase
+                suggest={suggestSkills}
+              />
             )}
           </FormField>
         )}
