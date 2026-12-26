@@ -1,15 +1,10 @@
-import { and, asc, eq, lt } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { providerEnum } from "@/db/enums";
 import { employerBoards } from "@/db/employer-schema";
 import { profiles } from "@/db/profile-schema";
-import { searchRuns } from "@/db/search-run-schema";
 import type { Database } from "@/db/types";
 import { runDateSchema } from "./workflow-input";
-
-const DISPATCH_TIMEOUT_MINUTES = 60;
-const MINUTE_MS = 60 * 1000;
-export const DISPATCH_TIMEOUT_ERROR_CODE = "dispatch_timeout";
 
 type Provider = (typeof providerEnum.enumValues)[number];
 
@@ -22,31 +17,9 @@ export type PrepareDailyRunResult = {
   runDate: string;
   boardIdsByProvider: Record<Provider, string[]>;
   userIds: string[];
-  failedOnDemandRuns: number;
 };
 
 const inputSchema = z.object({ runDate: runDateSchema });
-
-async function failStaleOnDemandRuns(db: Database, now: Date): Promise<number> {
-  const cutoff = new Date(now.getTime() - DISPATCH_TIMEOUT_MINUTES * MINUTE_MS);
-  const failed = await db
-    .update(searchRuns)
-    .set({
-      status: "failed",
-      errorCode: DISPATCH_TIMEOUT_ERROR_CODE,
-      completedAt: now,
-      leaseExpiresAt: null,
-    })
-    .where(
-      and(
-        eq(searchRuns.trigger, "on_demand"),
-        eq(searchRuns.status, "pending"),
-        lt(searchRuns.requestedAt, cutoff),
-      ),
-    )
-    .returning({ id: searchRuns.id });
-  return failed.length;
-}
 
 async function readBoardIdsByProvider(
   db: Database,
@@ -77,16 +50,14 @@ async function readProfileUserIds(db: Database): Promise<string[]> {
 }
 
 export async function prepareDailyRun(
-  { db, now }: PrepareDailyRunDeps,
+  { db }: PrepareDailyRunDeps,
   input: unknown,
 ): Promise<PrepareDailyRunResult> {
   const { runDate } = inputSchema.parse(input);
 
-  const failedOnDemandRuns = await failStaleOnDemandRuns(db, now());
   return {
     runDate,
     boardIdsByProvider: await readBoardIdsByProvider(db),
     userIds: await readProfileUserIds(db),
-    failedOnDemandRuns,
   };
 }

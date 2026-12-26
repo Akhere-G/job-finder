@@ -95,7 +95,9 @@ test("a guest sees Search, marked current on a job page, plus Sign in and Get st
   expect(nav.queryByRole("link", { name: "Applications" })).toBeNull();
 
   expect(new Set(hrefsOf("Sign in"))).toEqual(new Set(["/sign-in"]));
-  expect(new Set(hrefsOf("Get started"))).toEqual(new Set(["/onboarding"]));
+  expect(new Set(hrefsOf("Get started"))).toEqual(
+    new Set(["/sign-up?next=/profile/setup"]),
+  );
   expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
 });
 
@@ -149,9 +151,7 @@ test("opening the account menu shows who is signed in, Notifications, Profile, S
 
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(popup.getByText("Signed in as candidate@example.com")).toBeDefined();
-  expect(
-    popup.getByRole("link", { name: "Notifications" }).getAttribute("href"),
-  ).toBe("/notifications");
+  expect(popup.getByRole("heading", { name: "Notifications" })).toBeDefined();
   expect(
     popup.getByRole("link", { name: "Profile" }).getAttribute("href"),
   ).toBe("/profile");
@@ -254,7 +254,7 @@ test("the expanded guest navigation holds Sign in and Get started", () => {
   );
   expect(
     nav.getByRole("link", { name: "Get started" }).getAttribute("href"),
-  ).toBe("/onboarding");
+  ).toBe("/sign-up?next=/profile/setup");
 });
 
 test("the expanded navigation closes when the page changes", () => {
@@ -276,25 +276,14 @@ test("the expanded navigation closes when the page changes", () => {
   ).toBe("false");
 });
 
-test.each(["/onboarding", "/onboarding/complete"])(
-  "onboarding at %s shows only the brand and Exit setup",
-  (pathname) => {
-    useSession.mockReturnValue(SIGNED_IN);
-    usePathname.mockReturnValue(pathname);
-    render(<SiteHeader />);
+test("an old onboarding address keeps the full header", () => {
+  useSession.mockReturnValue(SIGNED_IN);
+  usePathname.mockReturnValue("/onboarding");
+  render(<SiteHeader />);
 
-    expect(
-      header().getByRole("link", { name: "BuzzScout" }).getAttribute("href"),
-    ).toBe("/");
-    expect(
-      header().getByRole("link", { name: "Exit setup" }).getAttribute("href"),
-    ).toBe("/");
-    expect(header().getAllByRole("link")).toHaveLength(2);
-    expect(header().queryByRole("navigation")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
-  },
-);
+  expect(screen.getByRole("button", { name: "Account menu" })).toBeTruthy();
+  expect(header().queryByRole("link", { name: "Exit setup" })).toBeNull();
+});
 
 test("the footer describes BuzzScout and links to Privacy, How it works and Employers we cover", () => {
   render(<SiteFooter />);

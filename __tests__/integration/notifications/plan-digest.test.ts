@@ -9,7 +9,7 @@ import {
   recordApplication,
   recordNotification,
 } from "../db/digest-fixtures";
-import { createJob, MISSING_ID } from "../db/search-run-fixtures";
+import { createJob, MISSING_ID } from "../db/job-fixtures";
 
 const FIRST_DAY = "2026-12-22";
 const SECOND_DAY = "2026-12-23";

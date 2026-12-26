@@ -10,9 +10,8 @@ import {
 import * as z from "zod";
 import { users } from "../../../db/auth-schema";
 import { eq } from "drizzle-orm";
-import { createOnboardingHandler } from "../../../lib/accounts/onboarding-route";
 import { createApplicationHandlers } from "../../../lib/applications/applications-routes";
-import { BASE_URL, createAuthHarness } from "../auth/auth-harness";
+import { createAuthHarness } from "../auth/auth-harness";
 import {
   applicationContext,
   applicationDeps,
@@ -21,9 +20,7 @@ import {
   stopRouteKit,
   type RouteKit,
 } from "../applications/route-kit";
-import { routeDeps } from "../searches/route-kit";
 import { emptyTables, endConnection, testDb } from "../db";
-import { CRITERIA_INPUT, PROFILE_INPUT } from "../db/onboarding-fixtures";
 
 const eventSchema = z.strictObject({ event: z.string(), userId: z.uuid() });
 
@@ -85,25 +82,6 @@ describe("product events", () => {
       );
     }
 
-    function post(
-      handler: (request: Request) => Promise<Response>,
-      path: string,
-      body: unknown,
-      key: string,
-    ) {
-      return handler(
-        new Request(`${BASE_URL}${path}`, {
-          method: "POST",
-          headers: {
-            origin: BASE_URL,
-            "content-type": "application/json",
-            "idempotency-key": key,
-          },
-          body: JSON.stringify(body),
-        }),
-      );
-    }
-
     it("logs a status change once, and not a repeat or a review-state change", async () => {
       const events = recordEvents();
 
@@ -118,21 +96,6 @@ describe("product events", () => {
 
       await saveApplication({ status: "withdrew" });
       expect(events("application_status_changed")).toHaveLength(2);
-    });
-
-    it("logs onboarding completed once, and not again when the same request is replayed", async () => {
-      const events = recordEvents();
-      const handler = createOnboardingHandler(
-        routeDeps(kit, kit.users.userA.headers()),
-      );
-      const body = { criteria: CRITERIA_INPUT, profile: PROFILE_INPUT };
-
-      await post(handler, "/api/onboarding", body, "onboarding-key-1");
-      await post(handler, "/api/onboarding", body, "onboarding-key-1");
-
-      expect(events("onboarding_completed")).toEqual([
-        { event: "onboarding_completed", userId: kit.users.userA.id },
-      ]);
     });
   });
 });

@@ -5,11 +5,9 @@ locals {
 
   titan_embedding_model_arn      = "arn:aws:bedrock:${var.region}::foundation-model/amazon.titan-embed-text-v2:0"
   worker_log_retention_days      = 14
-  matching_batch_size            = 5
-  matching_queue_max_concurrency = 5
   notification_batch_size        = 5
   notification_max_concurrency   = 2
-  search_run_ranking_functions   = toset(["matching", "run-daily-match"])
+  search_run_ranking_functions   = toset(["run-daily-match"])
   search_run_ranking_environment = { MATCHING_SCORING_METHOD = var.matching_scoring_method }
 
   workers = {
@@ -23,12 +21,6 @@ locals {
       timeout_seconds      = 900
       memory_mb            = 512
       reserved_concurrency = 1
-      uses_bedrock         = true
-    }
-    matching = {
-      timeout_seconds      = 120
-      memory_mb            = 512
-      reserved_concurrency = 5
       uses_bedrock         = true
     }
     notification = {
@@ -46,7 +38,6 @@ locals {
   }
 
   worker_queue_arns = {
-    matching     = aws_sqs_queue.search_run_requests.arn
     notification = aws_sqs_queue.notifications.arn
   }
 
@@ -151,17 +142,6 @@ resource "aws_lambda_function" "worker" {
   }
 
   depends_on = [aws_iam_role_policy.worker]
-}
-
-resource "aws_lambda_event_source_mapping" "matching" {
-  event_source_arn        = aws_sqs_queue.search_run_requests.arn
-  function_name           = aws_lambda_function.worker["matching"].arn
-  batch_size              = local.matching_batch_size
-  function_response_types = ["ReportBatchItemFailures"]
-
-  scaling_config {
-    maximum_concurrency = local.matching_queue_max_concurrency
-  }
 }
 
 resource "aws_lambda_event_source_mapping" "notification" {

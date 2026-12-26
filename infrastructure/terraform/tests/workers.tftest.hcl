@@ -43,22 +43,6 @@ mock_provider "aws" {
 }
 
 override_resource {
-  target          = aws_sqs_queue.search_run_requests
-  override_during = plan
-  values = {
-    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
-  }
-}
-
-override_resource {
-  target          = aws_sqs_queue.search_run_requests_dead_letter
-  override_during = plan
-  values = {
-    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests-dlq"
-  }
-}
-
-override_resource {
   target          = aws_sqs_queue.notifications
   override_during = plan
   values = {
@@ -88,10 +72,6 @@ variables {
       filename         = "dist/workers/embedding.zip"
       source_code_hash = "ZW1iZWRkaW5nLWhhc2g="
     }
-    matching = {
-      filename         = "dist/workers/matching.zip"
-      source_code_hash = "bWF0Y2hpbmctaGFzaA=="
-    }
     notification = {
       filename         = "dist/workers/notification.zip"
       source_code_hash = "bm90aWZpY2F0aW9uLWhhc2g="
@@ -107,8 +87,8 @@ run "there_is_one_function_per_worker_on_nodejs24_arm64" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_lambda_function.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
-    error_message = "There must be exactly the ingestion, embedding, matching, notification and retention functions."
+    condition     = toset(keys(aws_lambda_function.worker)) == toset(["ingestion", "embedding", "notification", "retention"])
+    error_message = "There must be exactly the ingestion, embedding, notification and retention functions."
   }
 
   assert {
@@ -155,11 +135,6 @@ run "timeouts_memory_and_concurrency_are_bounded" {
   assert {
     condition     = aws_lambda_function.worker["ingestion"].reserved_concurrent_executions == 1 && aws_lambda_function.worker["embedding"].reserved_concurrent_executions == 1
     error_message = "Ingestion and embedding must each run one at a time."
-  }
-
-  assert {
-    condition     = aws_lambda_function.worker["matching"].reserved_concurrent_executions >= 5
-    error_message = "The SQS-triggered matching worker needs at least five reserved executions so the queue poller is not throttled."
   }
 
   assert {
@@ -230,7 +205,7 @@ run "roles_can_only_be_assumed_by_lambda" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_iam_role.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
+    condition     = toset(keys(aws_iam_role.worker)) == toset(["ingestion", "embedding", "notification", "retention"])
     error_message = "Each worker must have its own role."
   }
 
@@ -354,7 +329,7 @@ run "log_groups_are_per_function_with_fourteen_day_retention" {
   command = plan
 
   assert {
-    condition     = toset(keys(aws_cloudwatch_log_group.worker)) == toset(["ingestion", "embedding", "matching", "notification", "retention"])
+    condition     = toset(keys(aws_cloudwatch_log_group.worker)) == toset(["ingestion", "embedding", "notification", "retention"])
     error_message = "Each worker must have its own log group."
   }
 
@@ -375,7 +350,7 @@ run "log_groups_are_per_function_with_fourteen_day_retention" {
   }
 }
 
-run "only_the_embedding_and_matching_workers_may_invoke_the_titan_model" {
+run "only_the_embedding_worker_may_invoke_the_titan_model" {
   command = plan
 
   assert {
@@ -385,8 +360,8 @@ run "only_the_embedding_and_matching_workers_may_invoke_the_titan_model" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in statement.Action : startswith(action, "bedrock:")]
       ]))
-    ]) == toset(["embedding", "matching"])
-    error_message = "Only the embedding and matching roles may use Bedrock; ingestion and notification have no model access."
+    ]) == toset(["embedding"])
+    error_message = "Only the embedding role may use Bedrock; ingestion, notification and retention have no model access."
   }
 
   assert {
@@ -423,55 +398,10 @@ run "only_the_queue_consumers_read_queues" {
         for statement in jsondecode(policy.policy).Statement :
         [for action in statement.Action : startswith(action, "sqs:")]
       ]))
-    ]) == toset(["matching", "notification"])
-    error_message = "Only the matching and notification roles may have SQS permissions."
+    ]) == toset(["notification"])
+    error_message = "Only the notification role may have SQS permissions."
   }
 
-  assert {
-    condition = (
-      toset(flatten([
-        for statement in jsondecode(aws_iam_role_policy.worker["matching"].policy).Statement :
-        statement.Action if anytrue([for action in statement.Action : startswith(action, "sqs:")])
-      ])) == toset(["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]) &&
-      toset(flatten([
-        for statement in jsondecode(aws_iam_role_policy.worker["matching"].policy).Statement :
-        statement.Resource if anytrue([for action in statement.Action : startswith(action, "sqs:")])
-      ])) == toset([aws_sqs_queue.search_run_requests.arn])
-    )
-    error_message = "The matching role must receive, delete and read attributes on exactly the search run requests queue."
-  }
-}
-
-run "the_queue_triggers_matching_with_partial_batch_failures_and_bounded_fan_out" {
-  command = plan
-
-  assert {
-    condition     = aws_lambda_event_source_mapping.matching.event_source_arn == aws_sqs_queue.search_run_requests.arn
-    error_message = "The mapping must read the search run requests queue."
-  }
-
-  assert {
-    condition     = toset(aws_lambda_event_source_mapping.matching.function_response_types) == toset(["ReportBatchItemFailures"])
-    error_message = "The mapping must report batch item failures."
-  }
-
-  assert {
-    condition     = aws_lambda_event_source_mapping.matching.batch_size >= 1 && aws_lambda_event_source_mapping.matching.batch_size <= 10
-    error_message = "The batch size must be small, between 1 and 10."
-  }
-
-  assert {
-    condition     = aws_lambda_function.worker["matching"].timeout >= aws_lambda_event_source_mapping.matching.batch_size * 15
-    error_message = "The matching timeout must cover a full batch at 15 seconds per run."
-  }
-
-  assert {
-    condition = (
-      aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency >= 2 &&
-      aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency <= aws_lambda_function.worker["matching"].reserved_concurrent_executions
-    )
-    error_message = "The mapping's maximum concurrency must be at least 2 and within the reserved concurrency."
-  }
 }
 
 run "names_and_paths_follow_the_environment" {
@@ -499,16 +429,8 @@ run "names_and_paths_follow_the_environment" {
   }
 }
 
-run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
+run "each_function_runs_as_its_own_role" {
   command = apply
-
-  override_resource {
-    target          = aws_sqs_queue.search_run_requests
-    override_during = apply
-    values = {
-      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
-    }
-  }
 
   override_resource {
     target          = aws_sqs_queue.notifications
@@ -527,14 +449,6 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
   }
 
   override_resource {
-    target          = aws_sqs_queue.search_run_requests_dead_letter
-    override_during = apply
-    values = {
-      arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests-dlq"
-    }
-  }
-
-  override_resource {
     target = aws_iam_role.worker["ingestion"]
     values = {
       arn = "arn:aws:iam::123456789012:role/buzzscout-production-ingestion-role"
@@ -545,13 +459,6 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
     target = aws_iam_role.worker["embedding"]
     values = {
       arn = "arn:aws:iam::123456789012:role/buzzscout-production-embedding-role"
-    }
-  }
-
-  override_resource {
-    target = aws_iam_role.worker["matching"]
-    values = {
-      arn = "arn:aws:iam::123456789012:role/buzzscout-production-matching-role"
     }
   }
 
@@ -569,13 +476,6 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
     }
   }
 
-  override_resource {
-    target = aws_lambda_function.worker["matching"]
-    values = {
-      arn = "arn:aws:lambda:eu-west-2:123456789012:function:buzzscout-production-matching"
-    }
-  }
-
   assert {
     condition = alltrue([
       for worker, fn in aws_lambda_function.worker :
@@ -589,10 +489,6 @@ run "each_function_runs_as_its_own_role_and_the_queue_feeds_matching" {
     error_message = "The functions must not share a role."
   }
 
-  assert {
-    condition     = contains([aws_lambda_function.worker["matching"].function_name, aws_lambda_function.worker["matching"].arn], aws_lambda_event_source_mapping.matching.function_name)
-    error_message = "The queue mapping must invoke the matching function."
-  }
 }
 
 run "workers_run_unreserved_until_the_account_quota_allows_reservations" {
@@ -610,40 +506,19 @@ run "workers_run_unreserved_until_the_account_quota_allows_reservations" {
     error_message = "Without reservations no worker may reserve concurrency, because a new account's quota of 10 leaves no room to reserve."
   }
 
-  assert {
-    condition     = aws_lambda_event_source_mapping.matching.scaling_config[0].maximum_concurrency == 5
-    error_message = "The queue mapping must still cap matching at five concurrent runs."
-  }
 }
 
-run "only_the_matching_worker_is_told_how_to_rank_search_runs_defaulting_to_hybrid" {
+run "no_worker_is_told_how_to_rank" {
   command = plan
 
   assert {
     condition = toset([
       for worker, fn in aws_lambda_function.worker : worker
       if contains(keys(fn.environment[0].variables), "MATCHING_SCORING_METHOD")
-    ]) == toset(["matching"])
-    error_message = "Only the matching worker may set MATCHING_SCORING_METHOD."
+    ]) == toset([])
+    error_message = "No worker sets MATCHING_SCORING_METHOD; the run-daily-match task does."
   }
 
-  assert {
-    condition     = aws_lambda_function.worker["matching"].environment[0].variables["MATCHING_SCORING_METHOD"] == "hybrid"
-    error_message = "Search runs must rank with hybrid by default."
-  }
-}
-
-run "the_matching_worker_can_be_switched_to_rules_only" {
-  command = plan
-
-  variables {
-    matching_scoring_method = "rules"
-  }
-
-  assert {
-    condition     = aws_lambda_function.worker["matching"].environment[0].variables["MATCHING_SCORING_METHOD"] == "rules"
-    error_message = "The matching worker must carry the chosen scoring method."
-  }
 }
 
 run "an_unknown_scoring_method_is_refused" {

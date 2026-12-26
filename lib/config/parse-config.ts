@@ -43,7 +43,6 @@ const RATE_LIMIT_TIMEOUT_MS = 1000;
 const SEARCH_RATE_LIMIT_PER_MINUTE = 20;
 const SEARCH_RATE_LIMIT_PER_DAY = 200;
 const AUTH_RATE_LIMIT_PER_MINUTE = 60;
-const RUN_NOW_RATE_LIMIT_PER_HOUR = 10;
 const CV_IMPORT_RATE_LIMIT_PER_HOUR = 5;
 const CV_IMPORT_USER_RATE_LIMIT_PER_DAY = 20;
 const SECRET_MIN_LENGTH = 32;
@@ -51,11 +50,7 @@ const DEFAULT_RATE_LIMIT_TRUSTED_HOPS = 1;
 const POSTGRES_PROTOCOL = /^postgres(ql)?$/;
 const HTTPS_PROTOCOL = /^https$/;
 const HTTP_OR_HTTPS_PROTOCOL = /^https?$/;
-const SQS_QUEUE_URL =
-  /^https:\/\/sqs\.[a-z0-9-]+\.amazonaws\.com\/\d{12}\/[A-Za-z0-9_-]+$/;
 const IAM_ROLE_ARN = /^arn:aws:iam::\d{12}:role\/[A-Za-z0-9+=,.@_\/-]+$/;
-const QUEUE_SETTINGS_TOGETHER =
-  "Set SEARCH_RUN_QUEUE_URL and SEARCH_RUN_DISPATCH_ROLE_ARN together, or neither.";
 
 const FIXED_SETTINGS = {
   BOARD_FRESHNESS_HOURS,
@@ -64,7 +59,6 @@ const FIXED_SETTINGS = {
   SEARCH_RATE_LIMIT_PER_MINUTE,
   SEARCH_RATE_LIMIT_PER_DAY,
   AUTH_RATE_LIMIT_PER_MINUTE,
-  RUN_NOW_RATE_LIMIT_PER_HOUR,
   CV_IMPORT_RATE_LIMIT_PER_HOUR,
   CV_IMPORT_USER_RATE_LIMIT_PER_DAY,
   EMBEDDING_DAILY_JOB_LIMIT,
@@ -76,54 +70,35 @@ const FIXED_SETTINGS = {
   RULES_V2_WEIGHTS,
 };
 
-const configSchema = z
-  .object({
-    DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
-    RATE_LIMIT_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
-    RATE_LIMIT_TRUSTED_HOPS: z
-      .string()
-      .trim()
-      .regex(/^\d+$/)
-      .transform(Number)
-      .pipe(z.int().positive())
-      .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
-    UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
-    UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
-    BETTER_AUTH_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
-    BETTER_AUTH_URL: z.url({ protocol: HTTP_OR_HTTPS_PROTOCOL }),
-    GOOGLE_CLIENT_ID: z.string().trim().min(1),
-    GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
-    RESEND_API_KEY: z.string().trim().min(1),
-    EMAIL_FROM: z.string().trim().min(1),
-    UNSUBSCRIBE_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
-    SEARCH_RUN_QUEUE_URL: z.string().trim().regex(SQS_QUEUE_URL).optional(),
-    SEARCH_RUN_DISPATCH_ROLE_ARN: z
-      .string()
-      .trim()
-      .regex(IAM_ROLE_ARN)
-      .optional(),
-    CV_BEDROCK_ROLE_ARN: z.string().trim().regex(IAM_ROLE_ARN).optional(),
-    CV_IMPORT_ENABLED: z
-      .enum(["true", "false"])
-      .default("false")
-      .transform((value) => value === "true"),
-    CHECK_INS_ENABLED: z
-      .enum(["true", "false"])
-      .default("true")
-      .transform((value) => value === "true"),
-  })
-  .superRefine((config, context) => {
-    const hasQueue = config.SEARCH_RUN_QUEUE_URL !== undefined;
-    const hasRole = config.SEARCH_RUN_DISPATCH_ROLE_ARN !== undefined;
-    if (hasQueue === hasRole) return;
-    context.addIssue({
-      code: "custom",
-      path: [
-        hasQueue ? "SEARCH_RUN_DISPATCH_ROLE_ARN" : "SEARCH_RUN_QUEUE_URL",
-      ],
-      message: QUEUE_SETTINGS_TOGETHER,
-    });
-  });
+const configSchema = z.object({
+  DATABASE_URL: z.url({ protocol: POSTGRES_PROTOCOL }),
+  RATE_LIMIT_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+  RATE_LIMIT_TRUSTED_HOPS: z
+    .string()
+    .trim()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.int().positive())
+    .default(DEFAULT_RATE_LIMIT_TRUSTED_HOPS),
+  UPSTASH_REDIS_REST_URL: z.url({ protocol: HTTPS_PROTOCOL }),
+  UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
+  BETTER_AUTH_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+  BETTER_AUTH_URL: z.url({ protocol: HTTP_OR_HTTPS_PROTOCOL }),
+  GOOGLE_CLIENT_ID: z.string().trim().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().trim().min(1),
+  RESEND_API_KEY: z.string().trim().min(1),
+  EMAIL_FROM: z.string().trim().min(1),
+  UNSUBSCRIBE_SECRET: z.string().trim().min(SECRET_MIN_LENGTH),
+  CV_BEDROCK_ROLE_ARN: z.string().trim().regex(IAM_ROLE_ARN).optional(),
+  CV_IMPORT_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+  CHECK_INS_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+});
 
 export type Config = z.infer<typeof configSchema> & typeof FIXED_SETTINGS;
 

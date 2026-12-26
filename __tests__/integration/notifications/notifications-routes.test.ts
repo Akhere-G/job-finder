@@ -26,7 +26,7 @@ import {
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
 import { recordNotification } from "../db/digest-fixtures";
-import { NOW, createFreshBoard, createJob } from "../db/search-run-fixtures";
+import { NOW, createFreshBoard, createJob } from "../db/job-fixtures";
 
 const NOTIFICATIONS_URL = `${BASE_URL}/api/notifications`;
 const MISSING_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";

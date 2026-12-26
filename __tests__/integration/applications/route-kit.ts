@@ -7,8 +7,8 @@ import {
 } from "../../../lib/domain/application-transitions";
 import { BASE_URL } from "../auth/auth-harness";
 import { testDb } from "../db";
-import { NOW, createJob } from "../db/search-run-fixtures";
-import type { RouteKit } from "../searches/route-kit";
+import { NOW, createJob } from "../db/job-fixtures";
+import type { RouteKit } from "../auth/route-kit";
 
 export {
   failure,
@@ -16,8 +16,8 @@ export {
   startRouteKit,
   stopRouteKit,
   success,
-} from "../searches/route-kit";
-export type { RouteKit } from "../searches/route-kit";
+} from "../auth/route-kit";
+export type { RouteKit } from "../auth/route-kit";
 
 export const APPLICATIONS_URL = `${BASE_URL}/api/applications`;
 export const NOT_A_UUID = "not-a-uuid";

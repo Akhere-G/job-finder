@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { applications } from "../../../db/application-schema";
 import { users } from "../../../db/auth-schema";
 import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
@@ -6,15 +5,9 @@ import {
   notificationJobs,
   notifications,
 } from "../../../db/notification-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
 import { accountFactories } from "./account-factories";
 import { testDb } from "./index";
-import {
-  createBoard,
-  createSavedSearch,
-  insertMatch,
-  insertRun,
-} from "./search-run-fixtures";
+import { createBoard } from "./job-fixtures";
 
 const accounts = accountFactories(testDb);
 const TOP_SCORE = 90;
@@ -29,43 +22,6 @@ export async function createDigestUser(
   });
   if (!user.id) throw new Error("User was not created");
   return { ...user, id: user.id };
-}
-
-export async function createDigestSearch(
-  overrides: Partial<typeof savedSearches.$inferInsert> = {},
-) {
-  const userId = overrides.userId ?? (await createDigestUser()).id;
-  const search = await createSavedSearch({
-    alertsEnabled: true,
-    ...overrides,
-    userId,
-  });
-  return { ...search, userId };
-}
-
-export async function insertScheduledRun(
-  savedSearchId: string,
-  runDate: string,
-  jobIds: string[],
-  completedAt: Date,
-) {
-  const run = await insertRun(savedSearchId, {
-    trigger: "scheduled",
-    idempotencyKey: `scheduled:${savedSearchId}:${runDate}`,
-    runDate,
-    status: "complete",
-    requestedAt: completedAt,
-    completedAt,
-    resultCount: jobIds.length,
-  });
-  for (let index = 0; index < jobIds.length; index++) {
-    await insertMatch(run.id, jobIds[index], { rank: index + 1 });
-  }
-  await testDb
-    .update(savedSearches)
-    .set({ latestSearchRunId: run.id })
-    .where(eq(savedSearches.id, savedSearchId));
-  return run;
 }
 
 export async function createBoardFetchedAt(fetchedAt: Date) {

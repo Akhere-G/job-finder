@@ -3,11 +3,10 @@ import { authRedirectPath } from "@/lib/domain/auth-redirect";
 
 describe("authRedirectPath", () => {
   it.each([
-    ["/saved", true, "/saved"],
-    ["/jobs?roles=QA", false, "/jobs?roles=QA"],
-    [null, true, "/onboarding/complete"],
-    [null, false, "/jobs"],
-  ])("with next %s and draft %s goes to %s", (next, hasDraft, expected) => {
-    expect(authRedirectPath(next, hasDraft)).toBe(expected);
+    ["/applications", "/applications"],
+    ["/jobs?roles=QA", "/jobs?roles=QA"],
+    [null, "/jobs"],
+  ])("with next %s goes to %s", (next, expected) => {
+    expect(authRedirectPath(next)).toBe(expected);
   });
 });

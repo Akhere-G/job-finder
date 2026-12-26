@@ -25,7 +25,6 @@ type Mode = "sign-up" | "sign-in";
 
 const EMAIL = "candidate@example.com";
 const PASSWORD = "correct-horse-battery";
-const DRAFT_KEY = "buzzscout:onboarding:v2";
 
 const EMAIL_REQUIRED = "Enter your email address.";
 const EMAIL_INVALID = "Enter an email address like name@example.com.";
@@ -404,14 +403,12 @@ describe("AuthForm", () => {
   );
 
   it.each([
-    ["sign-up", null, false, "/jobs"],
-    ["sign-up", null, true, "/onboarding/complete"],
-    ["sign-in", null, false, "/jobs"],
-    ["sign-in", "/saved", true, "/saved"],
+    ["sign-up", null, "/jobs"],
+    ["sign-in", null, "/jobs"],
+    ["sign-in", "/applications", "/applications"],
   ] as const)(
-    "replaces %s with the success panel and redirects (next %s, draft %s) to %s",
-    async (mode, next, hasDraft, destination) => {
-      if (hasDraft) localStorage.setItem(DRAFT_KEY, "{}");
+    "replaces %s with the success panel and redirects (next %s) to %s",
+    async (mode, next, destination) => {
       respondWithSession();
       renderForm(mode, { next });
       fill(mode);
@@ -443,20 +440,6 @@ describe("AuthForm", () => {
       ).toBeNull();
     },
   );
-
-  it("treats unavailable browser storage as having no onboarding draft", async () => {
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new DOMException("Storage is blocked", "SecurityError");
-      },
-    });
-    respondWithSession();
-    renderForm("sign-in");
-    fill("sign-in");
-    submit("sign-in");
-
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/jobs"));
-  });
 
   it("keeps the email, clears and focuses the password after wrong credentials", async () => {
     respond(401, {
@@ -604,14 +587,12 @@ describe("AuthForm", () => {
   });
 
   it.each([
-    ["sign-up", null, false, "/jobs", true],
-    ["sign-up", null, true, "/onboarding/complete", true],
-    ["sign-in", null, false, "/jobs", undefined],
-    ["sign-in", "/saved", true, "/saved", undefined],
+    ["sign-up", null, "/jobs", true],
+    ["sign-in", null, "/jobs", undefined],
+    ["sign-in", "/applications", "/applications", undefined],
   ] as const)(
-    "starts Google from %s (next %s, draft %s) returning to %s",
-    async (mode, next, hasDraft, callbackURL, requestSignUp) => {
-      if (hasDraft) localStorage.setItem(DRAFT_KEY, "{}");
+    "starts Google from %s (next %s) returning to %s",
+    async (mode, next, callbackURL, requestSignUp) => {
       respond(200, {
         url: "https://accounts.google.com/o/oauth2/v2/auth",
         redirect: false,

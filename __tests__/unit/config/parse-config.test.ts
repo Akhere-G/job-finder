@@ -13,10 +13,6 @@ const VALID_GOOGLE_CLIENT_SECRET = "google-client-secret-value";
 const VALID_RESEND_API_KEY = "re_valid_resend_api_key";
 const VALID_EMAIL_FROM = "BuzzScout <hello@buzzscout.example>";
 const VALID_UNSUBSCRIBE_SECRET = "u".repeat(40);
-const VALID_QUEUE_URL =
-  "https://sqs.eu-west-2.amazonaws.com/123456789012/buzzscout-production-search-run-requests";
-const VALID_DISPATCH_ROLE_ARN =
-  "arn:aws:iam::123456789012:role/buzzscout-production-web-dispatch";
 
 const SHORT_DISTINCTIVE_SECRET = "zq7-short-secret";
 const DISTINCTIVE_UPSTASH_TOKEN = "tok-xk93-distinctive-upstash-token";
@@ -125,7 +121,6 @@ describe("parseConfig", () => {
       RATE_LIMIT_TIMEOUT_MS: "1",
       SEARCH_RATE_LIMIT_PER_MINUTE: "100000",
       SEARCH_RATE_LIMIT_PER_DAY: "100000",
-      RUN_NOW_RATE_LIMIT_PER_HOUR: "100000",
       EMBEDDING_DAILY_JOB_LIMIT: "100000",
       EMBEDDING_BATCH_SIZE: "1",
       HYBRID_VECTOR_CANDIDATE_LIMIT: "1",
@@ -140,7 +135,6 @@ describe("parseConfig", () => {
       RATE_LIMIT_TIMEOUT_MS: 1000,
       SEARCH_RATE_LIMIT_PER_MINUTE: 20,
       SEARCH_RATE_LIMIT_PER_DAY: 200,
-      RUN_NOW_RATE_LIMIT_PER_HOUR: 10,
       EMBEDDING_DAILY_JOB_LIMIT: 2000,
       EMBEDDING_BATCH_SIZE: 50,
       HYBRID_VECTOR_CANDIDATE_LIMIT: 80,
@@ -269,46 +263,6 @@ describe("parseConfig", () => {
       CV_IMPORT_RATE_LIMIT_PER_HOUR: 5,
       CV_IMPORT_USER_RATE_LIMIT_PER_DAY: 20,
     });
-  });
-
-  it("reads the search run queue settings when both are set", () => {
-    const config = parseConfig({
-      ...validEnv(),
-      SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
-      SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
-    });
-
-    expect(config).toMatchObject({
-      SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
-      SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
-    });
-    expect(parseConfig(validEnv()).SEARCH_RUN_QUEUE_URL).toBeUndefined();
-  });
-
-  it.each([
-    ["only the queue URL is set", { SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL }],
-    [
-      "only the role is set",
-      { SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN },
-    ],
-    [
-      "the queue URL is not an SQS endpoint",
-      {
-        SEARCH_RUN_QUEUE_URL: "https://example.com/123456789012/queue",
-        SEARCH_RUN_DISPATCH_ROLE_ARN: VALID_DISPATCH_ROLE_ARN,
-      },
-    ],
-    [
-      "the role is not an IAM role ARN",
-      {
-        SEARCH_RUN_QUEUE_URL: VALID_QUEUE_URL,
-        SEARCH_RUN_DISPATCH_ROLE_ARN: "arn:aws:sqs:eu-west-2:123456789012:q",
-      },
-    ],
-  ])("rejects the search run queue settings when %s", (_reason, values) => {
-    expect(configErrorMessage({ ...validEnv(), ...values })).toMatch(
-      /SEARCH_RUN_(QUEUE_URL|DISPATCH_ROLE_ARN)/,
-    );
   });
 
   it("names every invalid key when several are missing or malformed", () => {

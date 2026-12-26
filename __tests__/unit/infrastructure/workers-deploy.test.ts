@@ -158,10 +158,7 @@ describe("Terraform source for the workers", () => {
     expect(sources).toMatch(/resource\s+"aws_iam_role_policy"\s+"worker"/);
     expect(sources).toMatch(/resource\s+"aws_cloudwatch_log_group"\s+"worker"/);
     expect(sources).toMatch(
-      /resource\s+"aws_lambda_event_source_mapping"\s+"matching"/,
-    );
-    expect(sources).toMatch(
-      /resource\s+"aws_sqs_queue"\s+"search_run_requests"/,
+      /resource\s+"aws_lambda_event_source_mapping"\s+"notification"/,
     );
     expect(sources).toMatch(/variable\s+"worker_packages"/);
   });

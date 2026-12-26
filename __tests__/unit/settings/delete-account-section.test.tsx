@@ -19,7 +19,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
-const DRAFT_KEY = "buzzscout:onboarding:v1";
 const PASSWORD = "correct-horse-battery";
 const CONFIRM = "Delete my account";
 
@@ -42,8 +41,6 @@ function fail(code: string) {
 beforeEach(() => {
   deleteUser.mockReset();
   replace.mockReset();
-  localStorage.clear();
-  localStorage.setItem(DRAFT_KEY, "{}");
 });
 afterEach(cleanup);
 
@@ -107,7 +104,7 @@ describe("delete account section", () => {
     expect(deleteUser).not.toHaveBeenCalled();
   });
 
-  it("deletes with the password, clears the local draft and shows the confirmation page", async () => {
+  it("deletes with the password and shows the confirmation page", async () => {
     succeed();
     render(<DeleteAccountSection hasPassword />);
     openDialog();
@@ -122,10 +119,9 @@ describe("delete account section", () => {
     );
     expect(deleteUser).toHaveBeenCalledTimes(1);
     expect(deleteUser).toHaveBeenCalledWith({ password: PASSWORD });
-    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 
-  it("says the password is wrong and deletes and clears nothing", async () => {
+  it("says the password is wrong and deletes nothing", async () => {
     fail("INVALID_PASSWORD");
     render(<DeleteAccountSection hasPassword />);
     openDialog();
@@ -140,7 +136,6 @@ describe("delete account section", () => {
     ).toBeTruthy();
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(replace).not.toHaveBeenCalled();
-    expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
   });
 
   it("does not ask for a password from a Google sign-in and deletes straight away", async () => {
@@ -167,7 +162,6 @@ describe("delete account section", () => {
     const link = await screen.findByRole("link", { name: "Sign in again" });
     expect(link.getAttribute("href")).toMatch(/^\/sign-in\?next=.*settings/);
     expect(replace).not.toHaveBeenCalled();
-    expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
   });
 
   it.each([
@@ -189,7 +183,6 @@ describe("delete account section", () => {
         await screen.findByText("Couldn’t delete your account. Try again."),
       ).toBeTruthy();
       expect(replace).not.toHaveBeenCalled();
-      expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
       expect(
         (screen.getByRole("button", { name: CONFIRM }) as HTMLButtonElement)
           .disabled,

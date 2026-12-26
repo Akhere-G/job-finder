@@ -72,7 +72,7 @@ test("a visitor signs up, signs out and signs back in", async ({ page }) => {
   await fillCredentials(page, email);
   await page.getByRole("checkbox", { name: /16 or over/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page).toHaveURL(/\/jobs$/);
   expect(await sessionEmail(page)).toBe(email);
   await signOut(page);
 
@@ -123,7 +123,7 @@ test("Google creates an account only from sign-up and then signs in", async ({
   await page.goto("/sign-up");
   await page.getByRole("checkbox", { name: /16 or over/ }).check();
   await continueWithGoogle(page, "Allow");
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page).toHaveURL(/\/jobs$/);
   expect(await sessionEmail(page)).toBe(email);
   await signOut(page);
 

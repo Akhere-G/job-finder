@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as z from "zod";
 import { createApplicationsListHandler } from "../../../lib/applications/applications-routes";
 import { endConnection } from "../db";
-import { NOW, minutesFrom } from "../db/search-run-fixtures";
+import { NOW, minutesFrom } from "../db/job-fixtures";
 import {
   applicationDeps,
   applicationRequest,

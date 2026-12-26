@@ -2,7 +2,6 @@ import { and, cosineDistance, isNull } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { jobs } from "../../../db/job-schema";
 import { profiles } from "../../../db/profile-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
 import { EMBEDDING_MODEL_ID } from "../../../lib/embeddings/embedding-model";
 import { hasValidEmbedding } from "../../../lib/embeddings/valid-embedding";
 import { accountFactories } from "../db/account-factories";
@@ -69,7 +68,7 @@ describe("hasValidEmbedding", () => {
     expect(nearest).toEqual([{ id: valid.id }]);
   });
 
-  it("applies the same rule to profiles and saved searches, never matching a missing input hash", async () => {
+  it("applies the same rule to profiles, never matching a missing input hash", async () => {
     const validProfile = await accounts.profiles.create({
       embeddingInputHash: CURRENT_HASH,
       ...embeddingOf(CURRENT_HASH),
@@ -79,25 +78,12 @@ describe("hasValidEmbedding", () => {
       ...embeddingOf(OLD_HASH),
     });
     await accounts.profiles.create({ ...embeddingOf(CURRENT_HASH) });
-    const validSearch = await accounts.savedSearches.create({
-      embeddingInputHash: CURRENT_HASH,
-      ...embeddingOf(CURRENT_HASH),
-    });
-    await accounts.savedSearches.create({
-      embeddingInputHash: CURRENT_HASH,
-      ...embeddingOf(CURRENT_HASH, OTHER_MODEL_ID),
-    });
 
     const profileRows = await testDb
       .select({ userId: profiles.userId })
       .from(profiles)
       .where(hasValidEmbedding(profiles, EMBEDDING_MODEL_ID));
-    const searchRows = await testDb
-      .select({ id: savedSearches.id })
-      .from(savedSearches)
-      .where(hasValidEmbedding(savedSearches, EMBEDDING_MODEL_ID));
 
     expect(profileRows).toEqual([{ userId: validProfile.userId }]);
-    expect(searchRows).toEqual([{ id: validSearch.id }]);
   });
 });

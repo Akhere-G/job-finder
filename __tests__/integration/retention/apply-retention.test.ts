@@ -4,28 +4,16 @@ import {
   applications,
   dailyMatches,
   jobInsights,
-  jobMatches,
   jobs,
   matchRuns,
   notificationDeliveries,
   notifications,
-  searchRuns,
 } from "../../../db/schema";
 import { applyRetention } from "../../../lib/retention/apply-retention";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
-import {
-  createDigestSearch,
-  createDigestUser,
-  recordNotification,
-} from "../db/digest-fixtures";
-import {
-  createFreshBoard,
-  createJob,
-  insertMatch,
-  insertRun,
-} from "../db/search-run-fixtures";
-import { pointToLatestRun } from "../searches/route-kit";
+import { createDigestUser, recordNotification } from "../db/digest-fixtures";
+import { createFreshBoard, createJob } from "../db/job-fixtures";
 
 const NOW = new Date("2026-12-24T03:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -97,11 +85,6 @@ async function jobRow(id: string) {
   return row;
 }
 
-async function runIds() {
-  const rows = await testDb.select({ id: searchRuns.id }).from(searchRuns);
-  return rows.map(({ id }) => id).toSorted();
-}
-
 describe("applyRetention", () => {
   beforeEach(async () => {
     await emptyAuthTables();
@@ -138,40 +121,6 @@ describe("applyRetention", () => {
     expect((await jobRow(recentlyClosed.id))?.embedded).toEqual(OLD);
     expect((await jobRow(open.id))?.embedded).toEqual(OLD);
     expect(result.jobsCleared).toBe(1);
-  });
-
-  it("deletes runs and matches older than 90 days except each search's latest completed run", async () => {
-    const board = await createFreshBoard();
-    const job = await createJob(board.id);
-    const search = await createDigestSearch();
-    const latestButOld = await insertRun(search.id, {
-      status: "complete",
-      requestedAt: OLD,
-      completedAt: OLD,
-    });
-    await pointToLatestRun(search.id, latestButOld.id);
-    await insertMatch(latestButOld.id, job.id);
-    const oldRun = await insertRun(search.id, {
-      status: "complete",
-      requestedAt: new Date(OLD.getTime() - DAY_MS),
-      completedAt: OLD,
-    });
-    await insertMatch(oldRun.id, job.id);
-    const oldFailed = await insertRun(search.id, {
-      status: "failed",
-      requestedAt: OLD,
-    });
-    const recent = await insertRun(search.id, { requestedAt: RECENT });
-
-    const result = await applyRetention({ db: testDb, now: () => NOW });
-
-    expect(await runIds()).toEqual([latestButOld.id, recent.id].toSorted());
-    const matches = await testDb
-      .select({ runId: jobMatches.searchRunId })
-      .from(jobMatches);
-    expect(matches).toEqual([{ runId: latestButOld.id }]);
-    expect(result.searchRunsDeleted).toBe(2);
-    expect([oldRun.id, oldFailed.id]).not.toContain(latestButOld.id);
   });
 
   it("deletes notifications with their jobs and deliveries after 90 days and keeps newer ones", async () => {

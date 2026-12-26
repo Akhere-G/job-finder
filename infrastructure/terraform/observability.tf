@@ -12,7 +12,6 @@ locals {
 
   dead_letter_queue_names = concat(
     [
-      aws_sqs_queue.search_run_requests_dead_letter.name,
       aws_sqs_queue.notifications_dead_letter.name,
     ],
     var.dead_letter_queue_names,
@@ -60,24 +59,6 @@ locals {
         log_group   = local.worker_log_groups["embedding"]
         pattern     = "{ $.message.event = \"embedding_failed\" }"
         metric_name = "EmbeddingFailures"
-        value       = "1"
-      }
-      search_runs_complete = {
-        log_group   = local.worker_log_groups["matching"]
-        pattern     = "{ $.message.event = \"matching_run_finished\" && $.message.status = \"complete\" }"
-        metric_name = "SearchRunsComplete"
-        value       = "1"
-      }
-      search_runs_failed = {
-        log_group   = local.worker_log_groups["matching"]
-        pattern     = "{ $.message.event = \"matching_run_finished\" && $.message.status = \"failed\" }"
-        metric_name = "SearchRunsFailed"
-        value       = "1"
-      }
-      search_runs_superseded = {
-        log_group   = local.worker_log_groups["matching"]
-        pattern     = "{ $.message.event = \"matching_run_finished\" && $.message.status = \"superseded\" }"
-        metric_name = "SearchRunsSuperseded"
         value       = "1"
       }
       major_provider_outage = {
@@ -187,11 +168,6 @@ locals {
         title   = "Embedding progress"
         stat    = "Sum"
         metrics = [for name in ["JobsEmbedded", "EmbeddingFailures"] : [local.pipeline_namespace, name]]
-      },
-      {
-        title   = "Search runs by status"
-        stat    = "Sum"
-        metrics = [for name in ["SearchRunsComplete", "SearchRunsFailed", "SearchRunsSuperseded"] : [local.pipeline_namespace, name]]
       },
     ],
     [

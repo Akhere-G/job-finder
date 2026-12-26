@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const signUpLede =
-  "Save searches and track the roles you apply for. Searching never needs an account.";
+  "Get matched jobs every day and track the roles you apply for. Searching never needs an account.";
 
 const pages = [
   {
@@ -14,12 +14,12 @@ const pages = [
     next: null,
   },
   {
-    path: "/sign-up?next=/onboarding/complete",
+    path: "/sign-up?next=/profile/setup",
     title: "Create your account",
-    lede: "Create an account to keep your answers.",
+    lede: "Create an account to set up your profile.",
     sibling: "Sign in",
     siblingPath: "/sign-in",
-    next: "/onboarding/complete",
+    next: "/profile/setup",
   },
   {
     path: "/sign-in",

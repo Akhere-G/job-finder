@@ -67,13 +67,10 @@ run "log_metrics_come_from_the_log_groups_of_the_functions_that_write_the_events
       "boards_lease_lost",
       "jobs_embedded",
       "embedding_failures",
-      "search_runs_complete",
-      "search_runs_failed",
-      "search_runs_superseded",
       "major_provider_outage",
       "history_events_estimate",
     ])
-    error_message = "The metric filters must cover board results, embedding, runs per status, major outages and the history estimate."
+    error_message = "The metric filters must cover board results, embedding, major outages and the history estimate."
   }
 
   assert {
@@ -95,8 +92,7 @@ run "log_metrics_come_from_the_log_groups_of_the_functions_that_write_the_events
   assert {
     condition = (
       aws_cloudwatch_log_metric_filter.pipeline["boards_refreshed"].log_group_name == "/aws/lambda/buzzscout-production-ingestion" &&
-      aws_cloudwatch_log_metric_filter.pipeline["jobs_embedded"].log_group_name == "/aws/lambda/buzzscout-production-embedding" &&
-      aws_cloudwatch_log_metric_filter.pipeline["search_runs_complete"].log_group_name == "/aws/lambda/buzzscout-production-matching"
+      aws_cloudwatch_log_metric_filter.pipeline["jobs_embedded"].log_group_name == "/aws/lambda/buzzscout-production-embedding"
     )
     error_message = "Each filter must read the log group of the worker that writes the event."
   }
@@ -118,20 +114,11 @@ run "log_metrics_come_from_the_log_groups_of_the_functions_that_write_the_events
   assert {
     condition = (
       aws_cloudwatch_log_metric_filter.pipeline["boards_refreshed"].metric_transformation[0].value == "$.message.refreshed" &&
-      aws_cloudwatch_log_metric_filter.pipeline["jobs_embedded"].metric_transformation[0].value == "$.message.embedded" &&
-      aws_cloudwatch_log_metric_filter.pipeline["search_runs_failed"].metric_transformation[0].value == "1"
+      aws_cloudwatch_log_metric_filter.pipeline["jobs_embedded"].metric_transformation[0].value == "$.message.embedded"
     )
     error_message = "Count metrics must read the logged number and event metrics must count one per line."
   }
 
-  assert {
-    condition = (
-      strcontains(aws_cloudwatch_log_metric_filter.pipeline["search_runs_complete"].pattern, "\"complete\"") &&
-      strcontains(aws_cloudwatch_log_metric_filter.pipeline["search_runs_failed"].pattern, "\"failed\"") &&
-      strcontains(aws_cloudwatch_log_metric_filter.pipeline["search_runs_superseded"].pattern, "\"superseded\"")
-    )
-    error_message = "Run metrics must filter on the run status."
-  }
 }
 
 run "every_alarm_has_a_runbook_link_and_notifies_the_topic" {
@@ -150,7 +137,6 @@ run "every_alarm_has_a_runbook_link_and_notifies_the_topic" {
       "workflow-timed-out",
       "dlq-buzzscout-production-matching-dlq",
       "dlq-buzzscout-production-digest-dlq",
-      "dlq-buzzscout-production-search-run-requests-dlq",
       "dlq-buzzscout-production-notifications-dlq",
       "major-provider-outage",
       "history-budget",
@@ -290,7 +276,6 @@ run "without_any_variables_the_alarms_watch_the_daily_workflow_that_this_configu
       "history-budget",
       "workflow-starter-errors",
       "retention-errors",
-      "dlq-buzzscout-production-search-run-requests-dlq",
       "dlq-buzzscout-production-notifications-dlq",
     ])
     error_message = "With no variables set the alarms must cover the workflow, outage, history budget, starter errors and the search run requests dead-letter queue."
@@ -332,7 +317,7 @@ run "a_state_machine_arn_variable_overrides_the_workflow_alarm_dimension" {
   }
 }
 
-run "the_dashboard_shows_refresh_embedding_runs_and_queue_depth" {
+run "the_dashboard_shows_refresh_embedding_and_queue_depth" {
   command = plan
 
   assert {
@@ -342,10 +327,10 @@ run "the_dashboard_shows_refresh_embedding_runs_and_queue_depth" {
 
   assert {
     condition = alltrue([
-      for title in ["Board refresh results", "Embedding progress", "Search runs by status", "Dead-letter queue depth"] :
+      for title in ["Board refresh results", "Embedding progress", "Dead-letter queue depth"] :
       contains([for widget in jsondecode(aws_cloudwatch_dashboard.pipeline.dashboard_body).widgets : widget.properties.title], title)
     ])
-    error_message = "The dashboard must chart board refresh results, embedding progress, runs per status and DLQ depth."
+    error_message = "The dashboard must chart board refresh results, embedding progress and DLQ depth."
   }
 }
 

@@ -1,0 +1,459 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3a4c84ec-f7cc-4ec3-8d93-72891bb02dae",
+  "prevIds": [
+    "64525d33-93ca-4e8b-a63a-6f1f50650492"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_searches"
+      ],
+      "writes": [
+        "s|fk|public.saved_searches.saved_searches_latest_search_run_id_search_runs_id_fkey",
+        "n|fk|public.saved_searches.saved_searches_latest_search_run_id_search_runs_id_fkey",
+        "e|fk|public.saved_searches.saved_searches_latest_search_run_id_search_runs_id_fkey",
+        "n|con|public.saved_searches.saved_searches_latest_search_run_id_search_runs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.saved_searches",
+        "n|sch|public",
+        "e|col|public.saved_searches.latest_search_run_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_matches"
+      ],
+      "writes": [
+        "s|fk|public.job_matches.job_matches_search_run_id_search_runs_id_fkey",
+        "n|fk|public.job_matches.job_matches_search_run_id_search_runs_id_fkey",
+        "e|fk|public.job_matches.job_matches_search_run_id_search_runs_id_fkey",
+        "n|con|public.job_matches.job_matches_search_run_id_search_runs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.job_matches",
+        "n|sch|public",
+        "e|col|public.job_matches.search_run_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "search_runs"
+      ],
+      "writes": [
+        "s|fk|public.search_runs.search_runs_saved_search_id_saved_searches_id_fkey",
+        "n|fk|public.search_runs.search_runs_saved_search_id_saved_searches_id_fkey",
+        "e|fk|public.search_runs.search_runs_saved_search_id_saved_searches_id_fkey",
+        "n|con|public.search_runs.search_runs_saved_search_id_saved_searches_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.search_runs",
+        "n|sch|public",
+        "e|col|public.search_runs.saved_search_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "saved_searches"
+      ],
+      "writes": [
+        "s|tbl|public.saved_searches",
+        "n|tbl|public.saved_searches",
+        "e|tbl|public.saved_searches",
+        "n|rel|public.saved_searches",
+        "n|type|public.saved_searches"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_matches"
+      ],
+      "writes": [
+        "s|tbl|public.job_matches",
+        "n|tbl|public.job_matches",
+        "e|tbl|public.job_matches",
+        "n|rel|public.job_matches",
+        "n|type|public.job_matches"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "search_runs"
+      ],
+      "writes": [
+        "s|tbl|public.search_runs",
+        "n|tbl|public.search_runs",
+        "e|tbl|public.search_runs",
+        "n|rel|public.search_runs",
+        "n|type|public.search_runs"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "saved_search_status"
+      ],
+      "writes": [
+        "s|enum|public.saved_search_status",
+        "n|enum|public.saved_search_status",
+        "e|enum|public.saved_search_status",
+        "n|type|public.saved_search_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "search_run_status"
+      ],
+      "writes": [
+        "s|enum|public.search_run_status",
+        "n|enum|public.search_run_status",
+        "e|enum|public.search_run_status",
+        "n|type|public.search_run_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "search_run_trigger"
+      ],
+      "writes": [
+        "s|enum|public.search_run_trigger",
+        "n|enum|public.search_run_trigger",
+        "e|enum|public.search_run_trigger",
+        "n|type|public.search_run_trigger"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"saved_searches\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"job_matches\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"search_runs\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"saved_search_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"search_run_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"search_run_trigger\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"criteria\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"criteria_hash\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"criteria_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"alerts_enabled\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"search_run_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"job_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"rank\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"final_score\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"score_breakdown\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"reasons\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"missing_information\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"seen_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"job_matches\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"latest_search_run_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"saved_search_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"trigger\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"idempotency_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"run_date\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"criteria_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"criteria_snapshot\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"profile_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"scoring_method\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"scoring_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"lease_expires_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"candidate_count\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"result_count\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"partial_coverage\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"error_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"requested_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"started_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"search_runs\",\"completed_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"embedding_input_hash\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"embedding\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"embedded_input_hash\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"embedding_model\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"saved_searches\",\"embedded_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"saved_searches_user_id_status_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"saved_searches_active_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"job_matches_job_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"search_runs_saved_search_id_requested_at_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"search_runs_open_lease_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"search_runs_requested_at_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"saved_searches\",\"saved_searches_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"job_matches\",\"job_matches_search_run_id_search_runs_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"job_matches\",\"job_matches_job_id_jobs_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"saved_searches\",\"saved_searches_latest_search_run_id_search_runs_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"search_runs\",\"search_runs_saved_search_id_saved_searches_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"saved_searches\",\"saved_searches_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"job_matches\",\"job_matches_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"search_runs\",\"search_runs_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"job_matches\",\"job_matches_search_run_id_rank_unique\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"search_runs\",\"search_runs_idempotency_key_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"saved_searches\",\"saved_searches_name_length\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"saved_searches\",\"saved_searches_criteria_version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"job_matches\",\"job_matches_rank_positive\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"job_matches\",\"job_matches_final_score_range\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"saved_searches\",\"saved_searches_embedding_all_or_none\"]"
+    }
+  ]
+}

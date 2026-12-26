@@ -5,7 +5,6 @@ import { expect, test } from "@playwright/test";
 const password = "correct-horse-battery";
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MOBILE_WIDTH = 320;
-const draftKey = "buzzscout:onboarding:v2";
 
 test.beforeEach(() => {
   test.skip(
@@ -27,7 +26,6 @@ test("a person deletes their account and can no longer sign in", async ({
   expect(created.ok()).toBe(true);
 
   await page.goto("/settings");
-  await page.evaluate((key) => localStorage.setItem(key, "{}"), draftKey);
   await page.getByRole("button", { name: "Delete account" }).press("Enter");
   const dialog = page.getByRole("dialog", { name: "Delete your account?" });
   await expect(dialog).toBeVisible();
@@ -49,9 +47,6 @@ test("a person deletes their account and can no longer sign in", async ({
   await expect(
     page.getByRole("heading", { name: "Your account has been deleted." }),
   ).toBeVisible();
-  expect(
-    await page.evaluate((key) => localStorage.getItem(key), draftKey),
-  ).toBeNull();
   await expect(
     page.getByRole("main").getByRole("link", { name: "Sign in" }),
   ).toBeVisible();

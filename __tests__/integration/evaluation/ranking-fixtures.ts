@@ -6,7 +6,7 @@ import { embedPendingJobs } from "../../../lib/embeddings/embed-pending-jobs";
 import type { Embedder } from "../../../lib/embeddings/bedrock-embedder";
 import { labelledSearchSetSchema } from "../../../lib/evaluation/labelled-search-schema";
 import { testDb } from "../db";
-import { createFreshBoard, createJob } from "../db/search-run-fixtures";
+import { createFreshBoard, createJob } from "../db/job-fixtures";
 
 export const EVALUATION_NOW = new Date("2026-12-22T12:00:00.000Z");
 

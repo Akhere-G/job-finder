@@ -8,7 +8,7 @@ import {
 } from "../../../lib/check-ins/check-in-routes";
 import { BASE_URL } from "../auth/auth-harness";
 import { testDb } from "../db";
-import { NOW } from "../db/search-run-fixtures";
+import { NOW } from "../db/job-fixtures";
 import {
   createJobs,
   failure,

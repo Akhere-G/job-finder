@@ -18,14 +18,6 @@ mock_provider "aws" {
   }
 }
 
-override_resource {
-  target          = aws_sqs_queue.search_run_requests
-  override_during = plan
-  values = {
-    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
-  }
-}
-
 variables {
   budget_alert_emails           = ["alerts@example.com"]
   web_service_account_unique_id = "112233445566778899001"

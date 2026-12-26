@@ -6,7 +6,6 @@ import { handler as evaluateIngestionHandler } from "@/workers/evaluate-ingestio
 import { handler as ingestBoardHandler } from "@/workers/ingest-board";
 import { handler as ingestionHandler } from "@/workers/ingestion";
 import { handler as listEmbeddingBatchesHandler } from "@/workers/list-embedding-batches";
-import { handler as matchingHandler } from "@/workers/matching";
 import { handler as notificationHandler } from "@/workers/notification";
 import { handler as retentionHandler } from "@/workers/retention";
 import { handler as prepareDailyRunHandler } from "@/workers/prepare-daily-run";
@@ -60,7 +59,6 @@ describe("worker entry points", () => {
   it.each([
     ["ingestion", ingestionHandler, SCHEDULER_EVENT],
     ["embedding", embeddingHandler, SCHEDULER_EVENT],
-    ["matching", matchingHandler, SQS_EVENT],
     ["notification", notificationHandler, SQS_EVENT],
     ["retention", retentionHandler, SCHEDULER_EVENT],
     [

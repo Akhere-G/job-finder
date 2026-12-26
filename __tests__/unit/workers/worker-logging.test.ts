@@ -2,15 +2,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { embedPendingJobs } from "@/lib/embeddings/embed-pending-jobs";
 import type { refreshStaleBoards } from "@/lib/jobs/refresh-board";
-import type { executeSearchRun } from "@/lib/matching/execute-search-run";
 import { createEmbeddingHandler } from "@/workers/embedding";
 import { createIngestionHandler } from "@/workers/ingestion";
-import { createMatchingHandler } from "@/workers/matching";
 import { createFakeLogger, createFakeRuntime } from "./fake-worker-runtime";
 
 const RUN_DATE = "2026-12-23";
 const EXECUTION_ID = "daily-2026-12-23";
-const SEARCH_RUN_ID = "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51";
 const WORKFLOW_EVENT = { runDate: RUN_DATE, executionId: EXECUTION_ID };
 
 function entriesFor(fake: ReturnType<typeof createFakeLogger>, event: string) {
@@ -145,37 +142,5 @@ describe("embedding logs", () => {
         executionId: EXECUTION_ID,
       });
     }
-  });
-});
-
-describe("matching logs", () => {
-  it("logs the search run id and message id on a finished run", async () => {
-    const fake = createFakeLogger();
-    const handler = createMatchingHandler({
-      loadRuntime: async () => createFakeRuntime(),
-      executeSearchRun: vi.fn<typeof executeSearchRun>(async (_deps, id) => ({
-        searchRunId: id,
-        status: "complete",
-      })),
-      logger: fake.logger,
-    });
-
-    await handler({
-      Records: [
-        {
-          messageId: "message-1",
-          body: JSON.stringify({
-            schemaVersion: 1,
-            searchRunId: SEARCH_RUN_ID,
-          }),
-        },
-      ],
-    });
-
-    expect(entriesFor(fake, "matching_run_finished")[0].details).toMatchObject({
-      searchRunId: SEARCH_RUN_ID,
-      messageId: "message-1",
-      status: "complete",
-    });
   });
 });

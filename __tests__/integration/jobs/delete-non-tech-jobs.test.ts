@@ -1,9 +1,12 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { deleteNonTechJobs } from "../../../lib/jobs/delete-non-tech-jobs";
 import { accountFactories } from "../db/account-factories";
-import { createDigestSearch, recordApplication } from "../db/digest-fixtures";
+import {
+  createDigestUser,
+  insertDailyMatchRun,
+  recordApplication,
+} from "../db/digest-fixtures";
 import { testFactories } from "../db/factories";
-import { insertMatch, insertRun } from "../db/search-run-fixtures";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 
 const catalogue = testFactories(testDb);
@@ -11,6 +14,7 @@ const catalogue = testFactories(testDb);
 const NOW = new Date("2026-12-24T09:00:00.000Z");
 const CLOSED_EARLIER = new Date("2026-12-01T09:00:00.000Z");
 const PAGE_SIZE = 2;
+const MATCH_DATE = "2026-12-24";
 const UNREFERENCED_NON_TECH_TITLES = [
   "Account Executive",
   "Thai Chef",
@@ -50,10 +54,9 @@ async function createCatalogue() {
     title: "Talent Partner",
   });
 
-  const search = await createDigestSearch();
-  await recordApplication(search.userId, applied.id ?? "");
-  const run = await insertRun(search.id);
-  await insertMatch(run.id, matched.id ?? "");
+  const user = await createDigestUser();
+  await recordApplication(user.id, applied.id ?? "");
+  await insertDailyMatchRun(user.id, MATCH_DATE, [matched.id ?? ""], NOW);
 
   return { engineer, applied, matched };
 }

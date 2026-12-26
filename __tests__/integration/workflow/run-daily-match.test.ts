@@ -15,7 +15,7 @@ import {
   createFreshBoard,
   createJob,
   minutesFrom,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 
 const RUN_DATE = "2026-12-21";
 
