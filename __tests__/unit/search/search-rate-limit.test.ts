@@ -124,6 +124,40 @@ describe("guest search rate limiting", () => {
     }
   });
 
+  it("gives every address in one IPv6 /64 a single shared quota", async () => {
+    const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
+    for (let index = 0; index < 20; index++) {
+      expect((await search("2001:db8:1:2::10")).status).toBe(200);
+    }
+
+    expect((await search("2001:DB8:1:2:aaaa:bbbb:cccc:1")).status).toBe(429);
+    expect((await search("2001:db8:1:3::10")).status).toBe(200);
+
+    const prefixKey = createHmac("sha256", SECRET)
+      .update("2001:db8:1:2::/64")
+      .digest("hex");
+    expect(
+      [...counters.keys()].filter((key) => key.includes(prefixKey)),
+    ).toHaveLength(2);
+  });
+
+  it("counts an IPv4-mapped IPv6 address as its IPv4 address", async () => {
+    const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
+    for (let index = 0; index < 20; index++) {
+      expect((await search(CLIENT_IP)).status).toBe(200);
+    }
+
+    expect((await search(`::ffff:${CLIENT_IP}`)).status).toBe(429);
+    expect((await search("::ffff:203.0.113.8")).status).toBe(200);
+
+    const ipv4Key = createHmac("sha256", SECRET)
+      .update(CLIENT_IP)
+      .digest("hex");
+    expect(
+      [...counters.keys()].filter((key) => key.includes(ipv4Key)),
+    ).toHaveLength(2);
+  });
+
   it("uses the configured trusted hop and does not fall back to another forwarded address", async () => {
     vi.stubEnv("RATE_LIMIT_TRUSTED_HOPS", "2");
     const counters = mockUpstash(fetchUpstash, UPSTASH_URL);

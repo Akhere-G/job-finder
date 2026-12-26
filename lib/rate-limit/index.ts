@@ -67,7 +67,40 @@ type LimitCheck = Allowance | { status: "failed"; reason: FailureReason };
 
 type AuthRateLimit = RateLimit | { status: "unavailable" };
 
-function readClientIp(forwardedFor: string | null): string | undefined {
+const IPV6_HEXTETS = 8;
+const IPV6_PREFIX_HEXTETS = 4;
+const IPV4_MAPPED_IPV6 = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+const BYTE_BITS = 8;
+const BYTE_MASK = 0xff;
+const HEX_RADIX = 16;
+
+function hextetToOctets(hextet: string): string {
+  const value = Number.parseInt(hextet, HEX_RADIX);
+  return `${value >> BYTE_BITS}.${value & BYTE_MASK}`;
+}
+
+function expandIpv6(ip: string): string[] {
+  const [head, tail] = ip.split("::");
+  const headHextets = head ? head.split(":") : [];
+  const tailHextets = tail ? tail.split(":") : [];
+  const hextets = [...headHextets];
+  const missing = IPV6_HEXTETS - headHextets.length - tailHextets.length;
+  for (let index = 0; index < missing; index++) hextets.push("0");
+  hextets.push(...tailHextets);
+  return hextets;
+}
+
+function toClientKey(ipv6: string): string {
+  const normalised = new URL(`http://[${ipv6}]/`).hostname.slice(1, -1);
+  const mapped = IPV4_MAPPED_IPV6.exec(normalised);
+  if (mapped)
+    return `${hextetToOctets(mapped[1])}.${hextetToOctets(mapped[2])}`;
+
+  const prefix = expandIpv6(normalised).slice(0, IPV6_PREFIX_HEXTETS);
+  return `${prefix.join(":")}::/64`;
+}
+
+function readClientKey(forwardedFor: string | null): string | undefined {
   const ip = forwardedFor
     ?.split(",")
     .at(-config.RATE_LIMIT_TRUSTED_HOPS)
@@ -76,7 +109,7 @@ function readClientIp(forwardedFor: string | null): string | undefined {
 
   const family = isIP(ip);
   if (family === 4) return ip;
-  if (family === 6) return new URL(`http://[${ip}]/`).hostname.slice(1, -1);
+  if (family === 6) return toClientKey(ip);
 }
 
 function hashIdentifier(value: string): string {
@@ -86,8 +119,8 @@ function hashIdentifier(value: string): string {
 }
 
 function identifyClient(forwardedFor: string | null): string | undefined {
-  const ip = readClientIp(forwardedFor);
-  if (ip) return hashIdentifier(ip);
+  const key = readClientKey(forwardedFor);
+  if (key) return hashIdentifier(key);
 }
 
 async function checkLimits(
