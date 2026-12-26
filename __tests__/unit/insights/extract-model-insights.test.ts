@@ -141,6 +141,30 @@ describe("extractModelInsights", () => {
     ]);
   });
 
+  it("keeps named values and drops lines that describe the company", async () => {
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        values: [
+          "Customers first",
+          "Own the outcome: we act like owners",
+          "Wayve is building the leading AI platform for autonomous driving",
+          "We are a pioneering tech firm at the forefront of open source",
+          "We're on a mission to make money simple",
+          "Founded in 2017, we now have offices in five countries",
+          `Be kind, ${"because kindness compounds over time and ".repeat(3)}it matters`,
+        ],
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights.companyValues).toEqual([
+      "Customers first",
+      "Own the outcome: we act like owners",
+    ]);
+  });
+
   it("keeps each line in the first section that has it", async () => {
     const { client } = clientWith(() =>
       toolReply({

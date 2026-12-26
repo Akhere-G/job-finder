@@ -5,6 +5,7 @@ import {
   MAX_INSIGHT_REQUIREMENTS,
   MAX_INSIGHT_SECTION_ITEMS,
 } from "@/lib/domain/job-insight-limits";
+import { namesCompanyValue } from "@/lib/domain/company-values";
 import { namesHiringStep } from "@/lib/domain/hiring-steps";
 import type { JobSections } from "@/lib/domain/job-sections";
 import { redactContactDetails } from "@/lib/embeddings/redact-contact-details";
@@ -79,6 +80,10 @@ function isHiringStepLine(line: string): boolean {
   return text.length <= MAX_INSIGHT_REQUIREMENT_LENGTH && namesHiringStep(text);
 }
 
+function isValueLine(line: string): boolean {
+  return namesCompanyValue(cleanLine(line));
+}
+
 function cleanSection(lines: readonly string[], seen: string[]): string[] {
   return takeLines(lines, seen, MAX_INSIGHT_SECTION_ITEMS, true);
 }
@@ -121,6 +126,6 @@ export function normaliseModelInsights(
       output.applicationProcess.filter(isHiringStepLine),
       seen,
     ),
-    companyValues: cleanSection(output.values, seen),
+    companyValues: cleanSection(output.values.filter(isValueLine), seen),
   };
 }

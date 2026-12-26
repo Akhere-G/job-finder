@@ -17,7 +17,7 @@ export const INSIGHT_SYSTEM_PROMPT = [
   "responsibilities: up to 8 short lines on what the person will do in the role.",
   "benefits: up to 8 short lines on the perks, leave, allowances and benefits it offers.",
   "applicationProcess: up to 8 short lines on the steps of applying and being hired, such as screening calls, interview stages, assessments and timelines. Never pay policy, company description or values. Leave out links and email addresses.",
-  "values: up to 8 short lines on the company's stated values or culture. Never benefits, pay or hiring steps.",
+  "values: up to 8 of the company's named values or principles, each a short phrase such as 'Customers first' or 'Own the outcome'. Never a description of what the company does, builds, sells or how big it is, and never benefits, pay or hiring steps. Use an empty list when the advert names no values.",
   "Put each line in exactly one list and never repeat a line across lists.",
   "Write each line in the advert's own words and use an empty list when the advert says nothing on it.",
 ].join("\n");
