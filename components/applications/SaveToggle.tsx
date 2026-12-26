@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useRef, useState, type Ref } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type {
   ApplicationStatus,
@@ -22,10 +22,8 @@ type SaveControlProps = {
   saved: boolean;
   disabled: boolean;
   message: string;
-  undoLabel: string | null;
-  toggleRef: Ref<HTMLButtonElement>;
+  failed: boolean;
   onToggle: () => void;
-  onUndo: () => void;
 };
 
 function SaveControl({
@@ -34,15 +32,12 @@ function SaveControl({
   saved,
   disabled,
   message,
-  undoLabel,
-  toggleRef,
+  failed,
   onToggle,
-  onUndo,
 }: SaveControlProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="grid justify-items-start gap-1">
       <Button
-        ref={toggleRef}
         type="button"
         variant="secondary"
         className="aria-pressed:border-sage-ink/40 aria-pressed:bg-sage aria-pressed:text-sage-ink"
@@ -52,51 +47,41 @@ function SaveControl({
         onClick={onToggle}
       >
         <Bookmark aria-hidden="true" fill={saved ? "currentColor" : "none"} />
-        Save
+        {saved ? "Saved" : "Save"}
       </Button>
-      <p role="status" className="text-sm text-muted [overflow-wrap:anywhere]">
+      <p
+        role="status"
+        className={
+          failed ? "text-sm text-error [overflow-wrap:anywhere]" : "sr-only"
+        }
+      >
         {message}
       </p>
-      {undoLabel && (
-        <Button
-          type="button"
-          variant="ghost"
-          className="underline underline-offset-4"
-          aria-label={`${undoLabel} ${title} at ${employerName}`}
-          onClick={onUndo}
-        >
-          Undo
-        </Button>
-      )}
     </div>
   );
 }
 
 export function SaveToggle({ application, ...job }: SaveToggleProps) {
-  const toggleRef = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<ApplicationStatus | null>(
     application?.status ?? null,
   );
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [undo, setUndo] = useState<{
-    restore: ApplicationStatus | null;
-    label: "Undo saving" | "Undo removing";
-  } | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  async function changeStatus(
-    next: ApplicationStatus | null,
-  ): Promise<boolean> {
+  async function toggle() {
     const previous = status;
+    const next = previous === null ? "saved" : null;
     setStatus(next);
     setIsSaving(true);
     const saved = await saveApplicationChange(job.jobId, { status: next });
     setIsSaving(false);
+    setFailed(!saved);
     if (saved) {
       setMessage(
         next === null ? `${job.title} removed.` : `${job.title} saved.`,
       );
-      return true;
+      return;
     }
     setStatus(previous);
     setMessage(
@@ -104,27 +89,6 @@ export function SaveToggle({ application, ...job }: SaveToggleProps) {
         ? `Couldn’t remove ${job.title}. Try again.`
         : `Couldn’t save ${job.title}. Try again.`,
     );
-    return false;
-  }
-
-  async function toggle() {
-    const previous = status;
-    const next = previous === null ? "saved" : null;
-    setUndo(null);
-    if (await changeStatus(next)) {
-      setUndo({
-        restore: previous,
-        label: next === null ? "Undo removing" : "Undo saving",
-      });
-    }
-  }
-
-  async function undoChange() {
-    if (!undo) return;
-    if (await changeStatus(undo.restore)) {
-      toggleRef.current?.focus();
-      setUndo(null);
-    }
   }
 
   return (
@@ -134,10 +98,8 @@ export function SaveToggle({ application, ...job }: SaveToggleProps) {
       saved={status !== null}
       disabled={isSaving}
       message={message}
-      undoLabel={undo?.label ?? null}
-      toggleRef={toggleRef}
+      failed={failed}
       onToggle={toggle}
-      onUndo={undoChange}
     />
   );
 }

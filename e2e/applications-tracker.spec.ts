@@ -35,9 +35,10 @@ async function signUpAndSaveJob(page: Page, baseURL: string | undefined) {
   });
   await save.press("Enter");
   await expect(save).toHaveAttribute("aria-pressed", "true");
+  await expect(save).toHaveText("Saved");
   await expect(
     page.getByRole("status").filter({ hasText: `${bestTitle} saved.` }),
-  ).toBeVisible();
+  ).toBeAttached();
 }
 
 function statusSelect(page: Page) {
