@@ -9,6 +9,7 @@ import { namesHiringStep } from "@/lib/domain/hiring-steps";
 import type { JobSections } from "@/lib/domain/job-sections";
 import { redactContactDetails } from "@/lib/embeddings/redact-contact-details";
 import {
+  MAX_INSIGHT_REQUIREMENT_LENGTH,
   truncateRequirement,
   type JobInsights,
   type SeniorityHint,
@@ -73,6 +74,11 @@ function takeLines(
   return taken;
 }
 
+function isHiringStepLine(line: string): boolean {
+  const text = cleanLine(line);
+  return text.length <= MAX_INSIGHT_REQUIREMENT_LENGTH && namesHiringStep(text);
+}
+
 function cleanSection(lines: readonly string[], seen: string[]): string[] {
   return takeLines(lines, seen, MAX_INSIGHT_SECTION_ITEMS, true);
 }
@@ -112,7 +118,7 @@ export function normaliseModelInsights(
     responsibilities,
     benefits: cleanSection(output.benefits, seen),
     applicationProcess: cleanSection(
-      output.applicationProcess.filter(namesHiringStep),
+      output.applicationProcess.filter(isHiringStepLine),
       seen,
     ),
     companyValues: cleanSection(output.values, seen),

@@ -127,6 +127,7 @@ describe("extractModelInsights", () => {
           "The estimated salary range is $85,000 - $140,000/year.",
           "We are proud to be an Equal Opportunity Employer.",
           "Submit your CV and a short cover letter",
+          `We value excellence regardless of background. ${"We are proud of our people. ".repeat(6)}Ask for help with your application.`,
         ],
       }),
     );
