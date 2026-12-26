@@ -15,6 +15,10 @@ import {
   RESULTS_HEADING_ID,
   ResultsFocus,
 } from "@/components/search/ResultsFocus";
+import {
+  ResultsBody,
+  ResultsNavigationProvider,
+} from "@/components/search/ResultsNavigation";
 import { ResultsPagination } from "@/components/search/ResultsPagination";
 import { ResultsCount } from "@/components/search/ResultsStatus";
 import { ResultsToggles } from "@/components/search/ResultsToggles";
@@ -214,70 +218,74 @@ export default async function SearchResults({
       : null;
 
   return (
-    <section aria-labelledby={RESULTS_HEADING_ID} className="grid gap-4">
-      <h2 id={RESULTS_HEADING_ID} tabIndex={-1} className="sr-only">
-        Results
-      </h2>
-      {offline}
-      <ResultsToggles
-        criteria={criteria}
-        view={shownView}
-        personalised={personalised}
-      />
-      {partialCoverage ? (
-        <Banner>
-          <p>
-            Some employers couldn&apos;t be checked just now, so a few jobs may
-            be out of date.
-          </p>
-        </Banner>
-      ) : null}
-      <ResultsFocus page={page} />
-      {results.length > 0 ? (
-        <>
-          <ResultsCount
-            value={`${jobCount(totalCount)}, page ${page} of ${pageCount}`}
-          />
-          <p data-slot="results-status-line" className="text-sm text-muted">
-            <span className="font-bold text-foreground">
-              {jobCount(totalCount)}
-            </span>
-            {employerCount > 0 ? (
-              <>
-                {" · "}
-                <CoverageLine
-                  as="span"
-                  employerCount={employerCount}
-                  checkedAt={oldestCheckAt}
-                />
-              </>
-            ) : null}
-          </p>
-          <PageCard padded={false}>
-            <RowList ordered label="Ranked jobs">
-              {results.map((job) => (
-                <ResultRow
-                  key={job.jobId}
-                  job={job}
-                  criteria={criteria}
-                  applicationStates={applicationStates}
-                />
-              ))}
-            </RowList>
-          </PageCard>
-          <ResultsPagination
-            criteria={criteria}
-            view={shownView}
-            page={page}
-            pageCount={pageCount}
-          />
-        </>
-      ) : (
-        <EmptyResults
-          employerCount={employerCount}
-          hiddenAction={hiddenAction}
+    <ResultsNavigationProvider>
+      <section aria-labelledby={RESULTS_HEADING_ID} className="grid gap-4">
+        <h2 id={RESULTS_HEADING_ID} tabIndex={-1} className="sr-only">
+          Results
+        </h2>
+        {offline}
+        <ResultsToggles
+          criteria={criteria}
+          view={shownView}
+          personalised={personalised}
         />
-      )}
-    </section>
+        {partialCoverage ? (
+          <Banner>
+            <p>
+              Some employers couldn&apos;t be checked just now, so a few jobs
+              may be out of date.
+            </p>
+          </Banner>
+        ) : null}
+        <ResultsFocus page={page} />
+        <ResultsBody>
+          {results.length > 0 ? (
+            <>
+              <ResultsCount
+                value={`${jobCount(totalCount)}, page ${page} of ${pageCount}`}
+              />
+              <p data-slot="results-status-line" className="text-sm text-muted">
+                <span className="font-bold text-foreground">
+                  {jobCount(totalCount)}
+                </span>
+                {employerCount > 0 ? (
+                  <>
+                    {" · "}
+                    <CoverageLine
+                      as="span"
+                      employerCount={employerCount}
+                      checkedAt={oldestCheckAt}
+                    />
+                  </>
+                ) : null}
+              </p>
+              <PageCard padded={false}>
+                <RowList ordered label="Ranked jobs">
+                  {results.map((job) => (
+                    <ResultRow
+                      key={job.jobId}
+                      job={job}
+                      criteria={criteria}
+                      applicationStates={applicationStates}
+                    />
+                  ))}
+                </RowList>
+              </PageCard>
+              <ResultsPagination
+                criteria={criteria}
+                view={shownView}
+                page={page}
+                pageCount={pageCount}
+              />
+            </>
+          ) : (
+            <EmptyResults
+              employerCount={employerCount}
+              hiddenAction={hiddenAction}
+            />
+          )}
+        </ResultsBody>
+      </section>
+    </ResultsNavigationProvider>
   );
 }

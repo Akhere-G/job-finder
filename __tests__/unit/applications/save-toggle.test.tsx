@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SaveToggle } from "@/components/applications/SaveToggle";
 import {
@@ -21,8 +15,6 @@ import {
 } from "./application-test-helpers";
 
 const SAVE_NAME = `Save ${TITLE} at ${EMPLOYER}`;
-const UNDO_SAVING = `Undo saving ${TITLE} at ${EMPLOYER}`;
-const UNDO_REMOVING = `Undo removing ${TITLE} at ${EMPLOYER}`;
 const job = { jobId: JOB_ID, title: TITLE, employerName: EMPLOYER };
 
 function toggle() {
@@ -70,38 +62,33 @@ describe("save toggle for a signed-in user", () => {
     finish(applicationSaved());
     expect(await screen.findByText(`${TITLE} saved.`)).toBeTruthy();
     expect(toggle().getAttribute("aria-pressed")).toBe("true");
+    expect(toggle().textContent).toBe("Saved");
+    expect(screen.queryByRole("button", { name: /undo/i })).toBeNull();
   });
 
-  it("removes a tracked job by clearing its status, and undoes it", async () => {
+  it("keeps the save announcement for screen readers only", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
-    render(
-      <SaveToggle
-        {...job}
-        application={{ status: "applied", reviewState: "opened" }}
-      />,
-    );
+    render(<SaveToggle {...job} application={null} />);
 
     fireEvent.click(toggle());
-    expect(toggle().getAttribute("aria-pressed")).toBe("false");
-    expect(await screen.findByText(`${TITLE} removed.`)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: UNDO_REMOVING }));
-    expect(toggle().getAttribute("aria-pressed")).toBe("true");
-    await waitFor(() => expect(sentBodies().length).toBe(2));
-    expect(sentBodies()).toEqual([{ status: null }, { status: "applied" }]);
+    const status = await screen.findByText(`${TITLE} saved.`);
+    expect(status.className).toContain("sr-only");
   });
 
-  it("undoes a save by clearing the status", async () => {
+  it("removes a tracked job by clearing its status when pressed again", async () => {
     fetchMock.mockImplementation(async () => applicationSaved());
     render(<SaveToggle {...job} application={null} />);
 
     fireEvent.click(toggle());
     await screen.findByText(`${TITLE} saved.`);
-    fireEvent.click(screen.getByRole("button", { name: UNDO_SAVING }));
+    fireEvent.click(toggle());
 
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
-    await waitFor(() => expect(sentBodies().length).toBe(2));
-    expect(sentBodies()[1]).toEqual({ status: null });
+    expect(toggle().textContent).toBe("Save");
+    expect(await screen.findByText(`${TITLE} removed.`)).toBeTruthy();
+    expect(sentBodies()).toEqual([{ status: "saved" }, { status: null }]);
+    expect(screen.queryByRole("button", { name: /undo/i })).toBeNull();
   });
 
   it("rolls back and announces the error when the API refuses the save", async () => {
@@ -113,7 +100,7 @@ describe("save toggle for a signed-in user", () => {
     expect(await screen.findByText(/couldn.t save/i)).toBeTruthy();
     expect(toggle().getAttribute("aria-pressed")).toBe("false");
     expect(screen.getByRole("status").textContent).toMatch(/couldn.t save/i);
-    expect(screen.queryByRole("button", { name: UNDO_SAVING })).toBeNull();
+    expect(screen.getByRole("status").className).not.toContain("sr-only");
   });
 
   it("rolls back and announces the error when the request cannot be sent", async () => {
