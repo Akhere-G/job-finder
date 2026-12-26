@@ -1,15 +1,29 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import {
-  loadEmployerDirectory,
-  type EmployerDirectoryView,
-} from "@/app/actions/coverage";
+import { loadEmployerDirectory } from "@/app/actions/coverage";
 import { JobTime } from "@/app/jobs/job-presentation";
 import { Button } from "@/components/ui/button";
 import { PageCard } from "@/components/ui/page-card";
 import { SectionRow } from "@/components/ui/section-row";
 import { StateBlock } from "@/components/ui/state-block";
-import { EMPLOYERS_PATH } from "./CoverageLine";
+import {
+  browseEmployers,
+  directoryOptions,
+  type DirectoryEmployer,
+  type DirectoryPage,
+  type DirectoryQuery,
+  type DirectoryRow,
+} from "@/lib/domain/employer-browse";
+import { directoryHref } from "@/lib/search/employer-directory-query";
+import { EmployerFilters, clearFiltersHref } from "./EmployerFilters";
+import { EmployerPagination } from "./EmployerPagination";
+import { EmployerSorts } from "./EmployerSorts";
+import {
+  payLabel,
+  rolesLabel,
+  skillsLabel,
+  workModeLabel,
+} from "./employer-row-facts";
 import { logCoverageFailure } from "./log-coverage-failure";
 
 const SEARCH_PATH = "/search";
@@ -20,12 +34,7 @@ function httpsHref(url: string | null): string | null {
   return parsed.protocol === "https:" ? parsed.href : null;
 }
 
-function openRolesLabel(count: number): string {
-  if (count === 0) return "No open UK roles right now";
-  return `${count} open UK ${count === 1 ? "role" : "roles"}`;
-}
-
-function EmployerName({ name, websiteUrl }: EmployerDirectoryView) {
+function EmployerName({ name, websiteUrl }: DirectoryRow) {
   const href = httpsHref(websiteUrl);
   if (!href) return name;
   return (
@@ -39,13 +48,29 @@ function EmployerName({ name, websiteUrl }: EmployerDirectoryView) {
   );
 }
 
-function EmployerRow({ employer }: { employer: EmployerDirectoryView }) {
+function EmployerRow({
+  employer,
+  filtered,
+}: {
+  employer: DirectoryRow;
+  filtered: boolean;
+}) {
+  const facts = [
+    workModeLabel(employer),
+    payLabel(employer),
+    skillsLabel(employer),
+  ];
   return (
     <li>
       <SectionRow heading={<EmployerName {...employer} />}>
-        <p className="font-semibold">
-          {openRolesLabel(employer.openUkJobCount)}
-        </p>
+        <p className="font-semibold">{rolesLabel(employer, filtered)}</p>
+        {facts.map((fact) =>
+          fact ? (
+            <p key={fact} className="text-muted">
+              {fact}
+            </p>
+          ) : null,
+        )}
         <p className="text-muted">
           {employer.lastCheckedAt ? (
             <>
@@ -60,7 +85,59 @@ function EmployerRow({ employer }: { employer: EmployerDirectoryView }) {
   );
 }
 
-async function readDirectory(): Promise<EmployerDirectoryView[] | null> {
+function statusText(result: DirectoryPage): string {
+  if (result.filtered) {
+    return `${result.matchCount} of ${result.employerCount} employers match`;
+  }
+  const noun = result.employerCount === 1 ? "employer" : "employers";
+  return `${result.employerCount} ${noun}`;
+}
+
+function EmployerResults({
+  query,
+  result,
+}: {
+  query: DirectoryQuery;
+  result: DirectoryPage;
+}) {
+  if (result.matchCount === 0) {
+    return (
+      <PageCard padded={false}>
+        <StateBlock
+          title="No employers match these filters"
+          actions={
+            <Button asChild>
+              <Link href={clearFiltersHref(query)}>Clear filters</Link>
+            </Button>
+          }
+        >
+          Try fewer filters, or a nearby town.
+        </StateBlock>
+      </PageCard>
+    );
+  }
+
+  return (
+    <>
+      <ul role="list" aria-label="Employers">
+        {result.rows.map((employer) => (
+          <EmployerRow
+            key={employer.employerId}
+            employer={employer}
+            filtered={result.filtered}
+          />
+        ))}
+      </ul>
+      <EmployerPagination
+        query={query}
+        page={result.page}
+        pageCount={result.pageCount}
+      />
+    </>
+  );
+}
+
+async function readDirectory(): Promise<DirectoryEmployer[] | null> {
   try {
     return await loadEmployerDirectory();
   } catch (error) {
@@ -69,7 +146,11 @@ async function readDirectory(): Promise<EmployerDirectoryView[] | null> {
   }
 }
 
-export default async function EmployerDirectory() {
+export default async function EmployerDirectory({
+  query,
+}: {
+  query: DirectoryQuery;
+}) {
   await connection();
   const employers = await readDirectory();
 
@@ -82,7 +163,7 @@ export default async function EmployerDirectory() {
           title="We couldn't load the employer list"
           actions={
             <Button asChild>
-              <Link href={EMPLOYERS_PATH}>Try again</Link>
+              <Link href={directoryHref(query)}>Try again</Link>
             </Button>
           }
         >
@@ -109,17 +190,23 @@ export default async function EmployerDirectory() {
     );
   }
 
+  const result = browseEmployers(employers, query);
+  const { locations, skills } = directoryOptions(employers);
+
   return (
     <>
       <p className="mb-6 text-muted">
         BuzzScout searches the public job boards of these {employers.length} UK
         tech employers.
       </p>
-      <ul role="list" aria-label="Employers">
-        {employers.map((employer) => (
-          <EmployerRow key={employer.employerId} employer={employer} />
-        ))}
-      </ul>
+      <div className="mb-6 grid gap-4">
+        <EmployerFilters query={query} locations={locations} skills={skills} />
+        <EmployerSorts query={query} />
+        <p role="status" className="font-semibold">
+          {statusText(result)}
+        </p>
+      </div>
+      <EmployerResults query={query} result={result} />
     </>
   );
 }

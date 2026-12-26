@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { db } from "@/db/client";
+import type { DirectoryEmployer } from "@/lib/domain/employer-browse";
 import {
   readCoverageSummary,
   readEmployerDirectory,
@@ -10,14 +11,6 @@ export type CoverageSummaryView = {
   checkedAt: string | null;
 };
 
-export type EmployerDirectoryView = {
-  employerId: string;
-  name: string;
-  websiteUrl: string | null;
-  openUkJobCount: number;
-  lastCheckedAt: string | null;
-};
-
 export async function loadCoverageSummary(): Promise<CoverageSummaryView> {
   "use cache";
   cacheLife("hours");
@@ -25,16 +18,8 @@ export async function loadCoverageSummary(): Promise<CoverageSummaryView> {
   return { employerCount, checkedAt: oldestCheckAt?.toISOString() ?? null };
 }
 
-export async function loadEmployerDirectory(): Promise<
-  EmployerDirectoryView[]
-> {
-  const entries = await readEmployerDirectory(db);
-  const views: EmployerDirectoryView[] = [];
-  for (const entry of entries) {
-    views.push({
-      ...entry,
-      lastCheckedAt: entry.lastCheckedAt?.toISOString() ?? null,
-    });
-  }
-  return views;
+export async function loadEmployerDirectory(): Promise<DirectoryEmployer[]> {
+  "use cache";
+  cacheLife("hours");
+  return readEmployerDirectory(db);
 }
