@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><defs><clipPath id="clip-worried"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#clip-worried)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <path d="M71 88 l14 -5 M129 88 l-14 -5" stroke="#211b12" stroke-width="3.8" stroke-linecap="round"/>
+      <ellipse cx="82" cy="103" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="103" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="100" r="2.2" fill="#fffcf5"/><circle cx="120" cy="100" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M88 121 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M150 74 q-7 10 -7 15 a7 7 0 0 0 14 0 q0 -5 -7 -15z" fill="#fffcf5" stroke="#211b12" stroke-width="3"/>
+      <path d="M52 140 q-6 4 -10 4" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="40.0,130.0 57.3,140.0 57.3,160.0 40.0,170.0 22.7,160.0 22.7,140.0" fill="#fbe7b0" stroke="#211b12" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 130 l-4 10 l7 5 l-5 9 l4 6" fill="none" stroke="#211b12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
