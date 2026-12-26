@@ -215,6 +215,41 @@ describe("/api/profile", () => {
       expect(reloaded.data.profile).toEqual(body.data.profile);
     });
 
+    it("marks onboarding complete on the first save from setup and never moves the date", async () => {
+      const { userA, userB } = users;
+      await seed(userB.id);
+
+      const created = await ok(
+        await update(
+          userA.headers(),
+          putBody({ expectedVersion: 0, completeOnboarding: true }),
+        ),
+        201,
+      );
+      const again = await ok(
+        await update(
+          userB.headers(),
+          putBody({ completeOnboarding: true, workModes: ["in-office"] }),
+        ),
+      );
+
+      expect(created.data.profile.onboardedAt).toBe(NOW.toISOString());
+      expect(again.data.profile.onboardedAt).toBe(ONBOARDED_AT.toISOString());
+    });
+
+    it("answers 422 for a completeOnboarding value other than true", async () => {
+      const { userA } = users;
+
+      await failure(
+        await update(
+          userA.headers(),
+          putBody({ expectedVersion: 0, completeOnboarding: false }),
+        ),
+        422,
+      );
+      expect(await profilesOf(userA.id)).toEqual([]);
+    });
+
     it("runs today's daily match right after the save", async () => {
       const { userA } = users;
 

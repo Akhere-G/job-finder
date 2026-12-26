@@ -167,7 +167,12 @@ export default function ProfileSetup({
   const stepRef = useRef<HTMLDivElement>(null);
   const homeTowns = useHomeTownOptions();
   const form = useForm<ProfileValues>({ defaultValues: toFormValues(null) });
-  const saving = useProfileSave({ form, initial: null, homeTowns });
+  const saving = useProfileSave({
+    form,
+    initial: null,
+    homeTowns,
+    completeOnboarding: true,
+  });
 
   useEffect(() => {
     stepRef.current?.focus();

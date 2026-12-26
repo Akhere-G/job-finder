@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
   profileExperiences,
   profileProjects,
@@ -142,17 +142,32 @@ async function updateProfile(
   return profile;
 }
 
+async function markOnboarded(
+  tx: Transaction,
+  userId: string,
+  now: Date,
+): Promise<void> {
+  await tx
+    .update(profiles)
+    .set({ onboardedAt: now })
+    .where(and(eq(profiles.userId, userId), isNull(profiles.onboardedAt)));
+}
+
+export type SaveProfileOptions = { completeOnboarding: boolean };
+
 export async function saveProfile(
   db: Database,
   userId: string,
   details: ProfileDetails,
   expectedVersion: number,
   now: Date,
+  { completeOnboarding }: SaveProfileOptions = { completeOnboarding: false },
 ): Promise<SavedProfile> {
   return db.transaction(async (tx) => {
     const created = expectedVersion === NO_PROFILE_VERSION;
     if (created) await createProfile(tx, userId, details, now);
     else await updateProfile(tx, userId, details, expectedVersion, now);
+    if (completeOnboarding) await markOnboarded(tx, userId, now);
     const stored = await readProfileDetails(tx, userId);
     if (!stored) throw new ProfileVersionConflictError("The profile is gone");
     return { profile: stored, created };

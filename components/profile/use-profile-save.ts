@@ -32,10 +32,12 @@ export function useProfileSave({
   form,
   initial,
   homeTowns,
+  completeOnboarding = false,
 }: {
   form: UseFormReturn<ProfileValues>;
   initial: StoredProfile | null;
   homeTowns: readonly HomeTownOption[];
+  completeOnboarding?: boolean;
 }) {
   const [version, setVersion] = useState(
     initial?.version ?? NO_PROFILE_VERSION,
@@ -76,12 +78,13 @@ export function useProfileSave({
     setProblems([]);
     form.clearErrors();
 
+    const request = toProfileRequest(form.getValues(), {
+      summary,
+      expectedVersion: version,
+      lookupHomeTown: lookupIn([...savedHomeTown, ...homeTowns]),
+    });
     const outcome = await saveProfile(
-      toProfileRequest(form.getValues(), {
-        summary,
-        expectedVersion: version,
-        lookupHomeTown: lookupIn([...savedHomeTown, ...homeTowns]),
-      }),
+      completeOnboarding ? { ...request, completeOnboarding: true } : request,
     );
     isSaving.current = false;
     setIsBusy(false);
