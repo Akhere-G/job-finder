@@ -234,6 +234,7 @@ resource "aws_iam_role_policy" "apply" {
         Effect = "Allow"
         Action = [
           "lambda:ListFunctions",
+          "lambda:GetEventSourceMapping",
           "sqs:ListQueues",
           "logs:DescribeLogGroups",
           "cloudwatch:DescribeAlarms",

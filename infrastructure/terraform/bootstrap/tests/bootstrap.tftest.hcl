@@ -387,4 +387,15 @@ run "apply_role_can_manage_event_source_mappings_only_for_named_functions" {
     ]) == 1
     error_message = "Reading and tagging event source mappings must stay limited to this account's mapping ARNs; tag requests carry no function ARN to condition on."
   }
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_role_policy.apply.policy).Statement : s
+      if s.Sid == "ListAndDescribeForRefresh" &&
+      s.Effect == "Allow" &&
+      contains(flatten([s.Action]), "lambda:GetEventSourceMapping") &&
+      flatten([s.Resource]) == ["*"]
+    ]) == 1
+    error_message = "The apply role must read event source mappings on every resource, because AWS authorises a read of a deleted mapping against \"*\" and Terraform cannot refresh or finish deleting it otherwise."
+  }
 }
