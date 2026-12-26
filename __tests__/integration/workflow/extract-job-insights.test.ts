@@ -3,7 +3,10 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { jobInsights } from "../../../db/job-insight-schema";
 import { createBedrockInsightClient } from "../../../lib/insights/bedrock-insight-client";
 import { hashDescription } from "../../../lib/jobs/sync-job-insights";
-import { extractJobInsightsStage } from "../../../lib/workflow/extract-job-insights";
+import {
+  countPendingInsights,
+  extractJobInsightsStage,
+} from "../../../lib/workflow/extract-job-insights";
 import {
   createFakeBedrockHttp,
   FAKE_CREDENTIALS,
@@ -32,6 +35,7 @@ type JobOptions = {
   extractor?: "rules" | "nova-micro";
   extractedAt?: Date;
   inputHash?: string;
+  sectionsVersion?: number;
 };
 
 async function jobWithInsight(options: JobOptions = {}): Promise<string> {
@@ -47,6 +51,7 @@ async function jobWithInsight(options: JobOptions = {}): Promise<string> {
     inputHash: options.inputHash ?? hashDescription(description),
     extractor: options.extractor ?? "rules",
     extractedAt: options.extractedAt ?? RULES_EXTRACTED_AT,
+    sectionsVersion: options.sectionsVersion ?? 0,
   });
   return job.id ?? "";
 }
@@ -98,6 +103,24 @@ describe("extractJobInsightsStage", () => {
       inputHash: hashDescription(DESCRIPTION),
       extractor: "nova-micro",
       extractedAt: NOW,
+      responsibilities: ["Build the checkout"],
+      benefits: ["25 days holiday"],
+      applicationProcess: ["Two interviews"],
+      companyValues: ["Customers first"],
+      sectionsVersion: 1,
+    });
+  });
+
+  it("extracts the sections again for a model row written before sections existed", async () => {
+    const jobId = await jobWithInsight({ extractor: "nova-micro" });
+    const { model } = modelWith(() => toolReply());
+
+    const result = await extractJobInsightsStage(stageDeps(model), {});
+
+    expect(result).toMatchObject({ extracted: 1 });
+    expect(await insightOf(jobId)).toMatchObject({
+      benefits: ["25 days holiday"],
+      sectionsVersion: 1,
     });
   });
 
@@ -144,10 +167,19 @@ describe("extractJobInsightsStage", () => {
     expect(await insightOf(valid)).toMatchObject({ extractor: "nova-micro" });
   });
 
+  it("counts the open jobs still waiting for model sections", async () => {
+    await jobWithInsight();
+    await jobWithInsight({ extractor: "nova-micro" });
+    await jobWithInsight({ extractor: "nova-micro", sectionsVersion: 1 });
+    await jobWithInsight({ closedAt: EARLIER_TODAY });
+
+    expect(await countPendingInsights(testDb)).toBe(2);
+  });
+
   it("skips closed, non-UK, model-extracted and stale rows", async () => {
     await jobWithInsight({ closedAt: EARLIER_TODAY });
     await jobWithInsight({ locationScope: "non_uk" });
-    await jobWithInsight({ extractor: "nova-micro" });
+    await jobWithInsight({ extractor: "nova-micro", sectionsVersion: 1 });
     const stale = await jobWithInsight({ inputHash: "0".repeat(64) });
     const { http, model } = modelWith(() => toolReply());
 

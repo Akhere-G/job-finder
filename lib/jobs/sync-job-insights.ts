@@ -66,6 +66,11 @@ async function writeInsights(db: Database, rows: InsightRow[]): Promise<void> {
           inputHash: sql`${excluded("input_hash")}`,
           extractor: sql`${excluded("extractor")}`,
           extractedAt: sql`${excluded("extracted_at")}`,
+          responsibilities: null,
+          benefits: null,
+          applicationProcess: null,
+          companyValues: null,
+          sectionsVersion: 0,
         },
         setWhere: sql`${jobInsights.inputHash} <> ${excluded("input_hash")}`,
       });
