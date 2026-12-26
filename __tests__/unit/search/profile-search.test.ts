@@ -21,6 +21,7 @@ const STORED: StoredProfileDetails = {
     payPeriod: "year",
     homeTownKey: "reading",
     maxDistanceMiles: 50,
+    willingToRelocate: true,
     workModes: ["hybrid"],
     extraSkills: ["GraphQL"],
   },
@@ -92,6 +93,7 @@ describe("toSearchScoringProfile", () => {
       payPeriod: "day",
       homeTownKey: "reading",
       maxDistanceMiles: 50,
+      willingToRelocate: true,
       workModes: ["remote"],
       experiences: [
         {

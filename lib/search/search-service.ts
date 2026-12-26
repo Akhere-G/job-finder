@@ -135,6 +135,7 @@ export async function runSearch(
   const origin = searchOrigin(profile, criteria);
 
   const candidates = [];
+  let tooFarCount = 0;
   for (const item of ranked) {
     const assessment = scoringProfile
       ? assessJobV3(
@@ -144,6 +145,10 @@ export async function runSearch(
           asOf,
         )
       : null;
+    if (assessment?.gates.includes("beyond_distance")) {
+      tooFarCount += 1;
+      continue;
+    }
     const distanceMiles = jobDistanceMiles(origin, item.job);
     const result = toSearchJob(item, assessment, distanceMiles);
     if (!result) continue;
@@ -167,6 +172,7 @@ export async function runSearch(
       pageCount: paged.pageCount,
       sort: view.sort,
       hiddenCount: paged.hiddenCount,
+      tooFarCount,
       personalised: profile !== null,
       boardsChecked: coverage.boardsChecked,
       employerCount: coverage.employerCount,

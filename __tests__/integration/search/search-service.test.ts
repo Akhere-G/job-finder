@@ -18,6 +18,7 @@ const PROFILE: StoredProfileDetails = {
     payPeriod: null,
     homeTownKey: "london",
     maxDistanceMiles: 300,
+    willingToRelocate: true,
     workModes: [],
     extraSkills: [],
   },
@@ -112,6 +113,7 @@ describe("search with seeded data", () => {
       pageCount: 1,
       sort: "best",
       hiddenCount: 0,
+      tooFarCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 1,
@@ -263,6 +265,7 @@ describe("search with seeded data", () => {
       pageCount: 1,
       sort: "best",
       hiddenCount: 0,
+      tooFarCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 2,
@@ -293,6 +296,7 @@ describe("search with seeded data", () => {
         pageCount: 1,
         sort: "best",
         hiddenCount: 0,
+        tooFarCount: 0,
         personalised: false,
         boardsChecked: 1,
         employerCount: 1,
@@ -312,6 +316,7 @@ describe("search with seeded data", () => {
         pageCount: 1,
         sort: "best",
         hiddenCount: 0,
+        tooFarCount: 0,
         personalised: false,
         boardsChecked: 0,
         employerCount: 0,
@@ -461,5 +466,53 @@ describe("search with seeded data", () => {
       everything.data.results.find(({ jobId }) => jobId === unrelated.id)?.match
         ?.verdict,
     ).toBe("might_not_be_a_fit");
+  });
+
+  it("removes jobs beyond the maximum distance when the person will not relocate", async () => {
+    const board = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const london = await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      seniority: "mid",
+      locationText: "London, UK",
+      locationScope: "uk",
+      jobLocationKeys: ["london"],
+      workMode: "in_office",
+    });
+    await factory.jobs.create({
+      boardId: board.id,
+      title: "Backend Engineer",
+      seniority: "mid",
+      locationText: "Leeds, UK",
+      locationScope: "uk",
+      jobLocationKeys: ["leeds"],
+      workMode: "in_office",
+    });
+    const { runSearch } = await import("@/lib/search/search-service");
+    const criteria = searchCriteriaSchema.parse({
+      roles: [{ title: "Backend Engineer" }],
+      location: "uk",
+      workMode: "unspecified",
+    });
+    const staying: StoredProfileDetails = {
+      ...PROFILE,
+      profile: {
+        ...PROFILE.profile,
+        maxDistanceMiles: 50,
+        willingToRelocate: false,
+      },
+    };
+
+    const result = await runSearch(
+      testDb,
+      criteria,
+      { ...DEFAULT_RESULT_VIEW, showAll: true },
+      { now: () => NOW, profile: staying },
+    );
+
+    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([london.id]);
+    expect(result.meta).toMatchObject({ totalCount: 1, tooFarCount: 1 });
   });
 });
