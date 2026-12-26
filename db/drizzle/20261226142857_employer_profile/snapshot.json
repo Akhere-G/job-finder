@@ -1,0 +1,257 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3e38b827-c07f-4e9a-b864-024513f3b985",
+  "prevIds": [
+    "61535976-d47f-40ef-8692-e3faa0c7777f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "employer_sector"
+      ],
+      "writes": [
+        "s|enum|public.employer_sector",
+        "n|enum|public.employer_sector",
+        "e|enum|public.employer_sector",
+        "n|type|public.employer_sector"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employers",
+        "sector"
+      ],
+      "writes": [
+        "s|col|public.employers.sector",
+        "n|col|public.employers.sector",
+        "e|col|public.employers.sector"
+      ],
+      "reads": [
+        "n|tbl|public.employers",
+        "n|sch|public",
+        "n|enum|public.employer_sector"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employers",
+        "size_band"
+      ],
+      "writes": [
+        "s|col|public.employers.size_band",
+        "n|col|public.employers.size_band",
+        "e|col|public.employers.size_band"
+      ],
+      "reads": [
+        "n|tbl|public.employers",
+        "n|sch|public",
+        "n|enum|public.company_size_band"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employers",
+        "visa_sponsor_listed"
+      ],
+      "writes": [
+        "s|col|public.employers.visa_sponsor_listed",
+        "n|col|public.employers.visa_sponsor_listed",
+        "e|col|public.employers.visa_sponsor_listed"
+      ],
+      "reads": [
+        "n|tbl|public.employers",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "employers",
+        "visa_sponsor_checked_on"
+      ],
+      "writes": [
+        "s|col|public.employers.visa_sponsor_checked_on",
+        "n|col|public.employers.visa_sponsor_checked_on",
+        "e|col|public.employers.visa_sponsor_checked_on"
+      ],
+      "reads": [
+        "n|tbl|public.employers",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "company_size_band"
+      ],
+      "writes": [
+        "s|enum|public.company_size_band",
+        "n|enum|public.company_size_band",
+        "e|enum|public.company_size_band",
+        "n|type|public.company_size_band"
+      ],
+      "reads": [
+        "n|sch|public"
+      ],
+      "sqlHash": "1e6a2ad3a0638c20"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "employers"
+      ],
+      "writes": [
+        "s|ck|public.employers.employers_visa_sponsor_check_complete",
+        "n|ck|public.employers.employers_visa_sponsor_check_complete",
+        "e|ck|public.employers.employers_visa_sponsor_check_complete",
+        "n|con|public.employers.employers_visa_sponsor_check_complete"
+      ],
+      "reads": [
+        "n|tbl|public.employers",
+        "n|sch|public",
+        "n|col|public.employers.visa_sponsor_listed",
+        "n|col|public.employers.visa_sponsor_checked_on"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "employer_sector",
+        "values": [
+          "fintech",
+          "insurtech",
+          "trading_investment",
+          "healthtech",
+          "legaltech",
+          "ecommerce_retail",
+          "marketplaces",
+          "travel_mobility",
+          "media_gaming",
+          "enterprise_software",
+          "developer_tools",
+          "cybersecurity",
+          "ai_data",
+          "climate_energy",
+          "edtech",
+          "hardware_robotics",
+          "consultancy",
+          "other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employers",
+        "name": "sector",
+        "type": "employer_sector",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employers",
+        "name": "size_band",
+        "type": "company_size_band",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employers",
+        "name": "visa_sponsor_listed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employers",
+        "name": "visa_sponsor_checked_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "employers",
+        "name": "employers_visa_sponsor_check_complete",
+        "value": "(\"visa_sponsor_listed\" IS NULL) = (\"visa_sponsor_checked_on\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"company_size_band\"]",
+      "set": {
+        "values": [
+          "startup",
+          "scaleup",
+          "midsize",
+          "enterprise",
+          "unknown"
+        ]
+      }
+    }
+  ]
+}

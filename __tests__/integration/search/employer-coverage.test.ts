@@ -83,6 +83,9 @@ describe("employer coverage", () => {
         name: "Alpha",
         websiteUrl: null,
         lastCheckedAt: null,
+        sector: null,
+        sizeBand: "unknown",
+        sponsorRegister: null,
         jobs: [],
       },
       {
@@ -96,7 +99,13 @@ describe("employer coverage", () => {
   });
 
   it("reads each open role's facts and its insight skills once each", async () => {
-    const employer = await factory.employers.create({ name: "Acme" });
+    const employer = await factory.employers.create({
+      name: "Acme",
+      sector: "ai_data",
+      sizeBand: "midsize",
+      visaSponsorListed: true,
+      visaSponsorCheckedOn: "2026-12-20",
+    });
     const board = await factory.employerBoards.create({
       employerId: employer.id,
     });
@@ -125,8 +134,17 @@ describe("employer coverage", () => {
 
     const [entry] = await readEmployerDirectory(testDb);
 
+    expect(entry).toMatchObject({
+      sector: "ai_data",
+      sizeBand: "midsize",
+      sponsorRegister: { listed: true, checkedOn: "2026-12-20" },
+    });
+
     expect(entry.jobs).toContainEqual({
+      jobId: role.id,
       title: "Data Engineer",
+      locationText: role.locationText,
+      applyUrl: role.applyUrl,
       workMode: "hybrid",
       locationScope: "uk",
       jobLocationKeys: ["manchester"],

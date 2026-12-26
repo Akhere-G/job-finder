@@ -11,6 +11,7 @@ const employers: EmployerSeed[] = [
   {
     name: "Example employer",
     websiteUrl: "https://example.com",
+    sizeBand: "unknown",
     boards: [
       { provider: "ashby", region: "global", boardToken: "missing" },
       { provider: "greenhouse", region: "global", boardToken: "example" },

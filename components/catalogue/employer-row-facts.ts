@@ -1,4 +1,5 @@
 import type { DirectoryRow } from "@/lib/domain/employer-browse";
+import { SECTOR_LABELS, SIZE_BAND_LABELS } from "@/lib/domain/employer-profile";
 
 const FACT_SEPARATOR = " · ";
 
@@ -7,6 +8,36 @@ const poundsFormat = new Intl.NumberFormat("en-GB", {
   currency: "GBP",
   maximumFractionDigits: 0,
 });
+
+export function httpsWebsiteHref(url: string | null): string | null {
+  if (!url || !URL.canParse(url)) return null;
+  const parsed = new URL(url);
+  return parsed.protocol === "https:" ? parsed.href : null;
+}
+
+const checkDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+type EmployerProfileFacts = Pick<
+  DirectoryRow,
+  "sector" | "sizeBand" | "sponsorRegister"
+>;
+
+export function profileLabel(row: EmployerProfileFacts): string {
+  const size = SIZE_BAND_LABELS[row.sizeBand];
+  if (!row.sector) return size;
+  return `${SECTOR_LABELS[row.sector]}${FACT_SEPARATOR}${size}`;
+}
+
+export function sponsorLabel(row: EmployerProfileFacts): string | null {
+  if (!row.sponsorRegister?.listed) return null;
+  const checkedOn = new Date(`${row.sponsorRegister.checkedOn}T00:00:00Z`);
+  return `On the UK visa sponsor register (checked ${checkDateFormat.format(checkedOn)})`;
+}
 
 function plural(count: number, singular: string, pluralWord: string) {
   return count === 1 ? singular : pluralWord;

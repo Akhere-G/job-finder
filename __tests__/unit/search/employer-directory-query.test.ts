@@ -3,7 +3,9 @@ import { DEFAULT_DIRECTORY_QUERY } from "@/lib/domain/employer-browse";
 import {
   activeFilterCount,
   directoryHref,
+  employerHref,
   readDirectoryQuery,
+  readPageParam,
 } from "@/lib/search/employer-directory-query";
 
 describe("readDirectoryQuery", () => {
@@ -17,7 +19,10 @@ describe("readDirectoryQuery", () => {
         pay: "1",
         level: "senior",
         skill: "Python",
-        sort: "pay",
+        sector: "fintech",
+        size: "scaleup",
+        sponsor: "1",
+        sort: "size",
         page: "3",
       }),
     ).toEqual({
@@ -28,7 +33,10 @@ describe("readDirectoryQuery", () => {
       showsPay: true,
       level: "senior",
       skill: "Python",
-      sort: "pay",
+      sector: "fintech",
+      size: "scaleup",
+      sponsor: true,
+      sort: "size",
       page: 3,
     });
   });
@@ -43,7 +51,10 @@ describe("readDirectoryQuery", () => {
         remote: "yes",
         level: "intern",
         skill: "x".repeat(41),
-        sort: "size",
+        sector: "space",
+        size: "unknown",
+        sponsor: "true",
+        sort: "biggest",
         page: "0",
       },
     ],
@@ -79,6 +90,9 @@ describe("directoryHref", () => {
       showsPay: true,
       level: "lead" as const,
       skill: "Go",
+      sector: "healthtech" as const,
+      size: "enterprise" as const,
+      sponsor: true,
     };
     const params = new URL(directoryHref(query), "https://example.test")
       .searchParams;
@@ -96,9 +110,28 @@ describe("activeFilterCount", () => {
         role: "SRE",
         remote: true,
         hybrid: true,
+        sector: "edtech",
+        sponsor: true,
         sort: "pay",
         page: 4,
       }),
-    ).toBe(3);
+    ).toBe(5);
+  });
+});
+
+describe("employer page links", () => {
+  it("links to an employer and its later pages", () => {
+    expect(employerHref("abc")).toBe("/employers/abc");
+    expect(employerHref("abc", 1)).toBe("/employers/abc");
+    expect(employerHref("abc", 3)).toBe("/employers/abc?page=3");
+  });
+
+  it.each([
+    [{ page: "4" }, 4],
+    [{ page: "0" }, 1],
+    [{ page: "x" }, 1],
+    [{}, 1],
+  ])("reads the page from %o", (params, expected) => {
+    expect(readPageParam(params)).toBe(expected);
   });
 });

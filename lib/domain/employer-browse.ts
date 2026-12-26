@@ -2,6 +2,13 @@ import type { LocationScope } from "./classify-location";
 import type { Seniority } from "./classify-seniority";
 import { findGazetteerPlace, isRemoteFriendly } from "./distance";
 import { sortEmployersByName } from "./employer-directory";
+import {
+  SIZE_BAND_RANK,
+  type CompanySizeBand,
+  type EmployerSector,
+  type KnownSizeBand,
+  type SponsorRegisterCheck,
+} from "./employer-profile";
 import { matchRoleTitle } from "./role-families";
 import { toApiWorkMode, type DatabaseWorkMode } from "./work-mode";
 
@@ -12,6 +19,7 @@ export const DIRECTORY_SORTS = [
   "recent",
   "pay",
   "remote",
+  "size",
 ] as const;
 export const DIRECTORY_LEVELS = ["junior", "mid", "senior", "lead"] as const;
 
@@ -29,7 +37,10 @@ export type DirectorySort = (typeof DIRECTORY_SORTS)[number];
 export type DirectoryLevel = (typeof DIRECTORY_LEVELS)[number];
 
 export type DirectoryJob = {
+  jobId: string;
   title: string;
+  locationText: string | null;
+  applyUrl: string | null;
   workMode: DatabaseWorkMode;
   locationScope: LocationScope;
   jobLocationKeys: readonly string[];
@@ -47,6 +58,9 @@ export type DirectoryEmployer = {
   name: string;
   websiteUrl: string | null;
   lastCheckedAt: string | null;
+  sector: EmployerSector | null;
+  sizeBand: CompanySizeBand;
+  sponsorRegister: SponsorRegisterCheck | null;
   jobs: readonly DirectoryJob[];
 };
 
@@ -58,6 +72,9 @@ export type DirectoryQuery = {
   showsPay: boolean;
   level: DirectoryLevel | null;
   skill: string | null;
+  sector: EmployerSector | null;
+  size: KnownSizeBand | null;
+  sponsor: boolean;
   sort: DirectorySort;
   page: number;
 };
@@ -78,6 +95,9 @@ export type DirectoryRow = {
   name: string;
   websiteUrl: string | null;
   lastCheckedAt: string | null;
+  sector: EmployerSector | null;
+  sizeBand: CompanySizeBand;
+  sponsorRegister: SponsorRegisterCheck | null;
   totalRoleCount: number;
   summary: RoleSummary;
 };
@@ -89,6 +109,7 @@ export type DirectoryPage = {
   matchCount: number;
   employerCount: number;
   filtered: boolean;
+  rolesFiltered: boolean;
 };
 
 export type DirectoryPlace = { key: string; name: string };
@@ -101,6 +122,9 @@ export const DEFAULT_DIRECTORY_QUERY: DirectoryQuery = {
   showsPay: false,
   level: null,
   skill: null,
+  sector: null,
+  size: null,
+  sponsor: false,
   sort: "name",
   page: 1,
 };
@@ -117,6 +141,19 @@ export function hasRoleFilter(query: DirectoryQuery): boolean {
     query.level !== null ||
     query.skill !== null
   );
+}
+
+export function hasEmployerFilter(query: DirectoryQuery): boolean {
+  return query.sector !== null || query.size !== null || query.sponsor;
+}
+
+function matchesEmployer(
+  employer: DirectoryEmployer,
+  query: DirectoryQuery,
+): boolean {
+  if (query.sector && employer.sector !== query.sector) return false;
+  if (query.size && employer.sizeBand !== query.size) return false;
+  return !query.sponsor || employer.sponsorRegister?.listed === true;
 }
 
 function isRemoteRole(job: DirectoryJob): boolean {
@@ -231,6 +268,7 @@ const SORT_KEYS: Record<
   recent: (row) => row.summary.newestRoleAt,
   pay: (row) => row.summary.topYearlyPay,
   remote: (row) => row.summary.remoteCount,
+  size: (row) => SIZE_BAND_RANK[row.sizeBand],
 };
 
 function sortRows(rows: DirectoryRow[], sort: DirectorySort): DirectoryRow[] {
@@ -249,6 +287,9 @@ function toRow(
     name: employer.name,
     websiteUrl: employer.websiteUrl,
     lastCheckedAt: employer.lastCheckedAt,
+    sector: employer.sector,
+    sizeBand: employer.sizeBand,
+    sponsorRegister: employer.sponsorRegister,
     totalRoleCount: employer.jobs.length,
     summary: summariseRoles(jobs),
   };
@@ -261,6 +302,7 @@ function matchingRows(
   const filtered = hasRoleFilter(query);
   const rows: DirectoryRow[] = [];
   for (const employer of employers) {
+    if (!matchesEmployer(employer, query)) continue;
     const jobs = employer.jobs.filter((job) => matchesRole(job, query));
     if (filtered && jobs.length === 0) continue;
     rows.push(toRow(employer, jobs));
@@ -273,26 +315,56 @@ export function browseEmployers(
   query: DirectoryQuery,
 ): DirectoryPage {
   const rows = sortRows(matchingRows(employers, query), query.sort);
-  const pageCount = Math.max(Math.ceil(rows.length / DIRECTORY_PAGE_SIZE), 1);
+  const pageCount = pageCountFor(rows.length);
   const page = Math.min(query.page, pageCount);
-  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
   return {
-    rows: rows.slice(start, start + DIRECTORY_PAGE_SIZE),
+    rows: pageSlice(rows, page),
     page,
     pageCount,
     matchCount: rows.length,
     employerCount: employers.length,
-    filtered: hasRoleFilter(query),
+    filtered: hasRoleFilter(query) || hasEmployerFilter(query),
+    rolesFiltered: hasRoleFilter(query),
   };
+}
+
+function pageCountFor(itemCount: number): number {
+  return Math.max(Math.ceil(itemCount / DIRECTORY_PAGE_SIZE), 1);
+}
+
+function pageSlice<Item>(items: readonly Item[], page: number): Item[] {
+  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
+  return items.slice(start, start + DIRECTORY_PAGE_SIZE);
+}
+
+function compareNewestRole(a: DirectoryJob, b: DirectoryJob): number {
+  return (
+    compareNullableDescending(a.firstSeenAt, b.firstSeenAt) ||
+    textCollator.compare(a.title, b.title) ||
+    a.jobId.localeCompare(b.jobId)
+  );
+}
+
+export function pageEmployerJobs(
+  jobs: readonly DirectoryJob[],
+  requestedPage: number,
+): { jobs: DirectoryJob[]; page: number; pageCount: number } {
+  const pageCount = pageCountFor(jobs.length);
+  const page = Math.min(requestedPage, pageCount);
+  const sorted = [...jobs].sort(compareNewestRole);
+  return { jobs: pageSlice(sorted, page), page, pageCount };
 }
 
 export function directoryOptions(employers: readonly DirectoryEmployer[]): {
   locations: DirectoryPlace[];
   skills: string[];
+  hasSponsors: boolean;
 } {
   const placeKeys = new Set<string>();
   const skills = new Set<string>();
+  let hasSponsors = false;
   for (const employer of employers) {
+    if (employer.sponsorRegister?.listed) hasSponsors = true;
     for (const job of employer.jobs) {
       for (const key of job.jobLocationKeys) placeKeys.add(key);
       for (const skill of job.skills) skills.add(skill);
@@ -304,5 +376,9 @@ export function directoryOptions(employers: readonly DirectoryEmployer[]): {
     if (place) locations.push({ key, name: place.name });
   }
   locations.sort((a, b) => textCollator.compare(a.name, b.name));
-  return { locations, skills: [...skills].sort(textCollator.compare) };
+  return {
+    locations,
+    skills: [...skills].sort(textCollator.compare),
+    hasSponsors,
+  };
 }

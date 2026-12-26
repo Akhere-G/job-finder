@@ -14,37 +14,34 @@ import {
   type DirectoryQuery,
   type DirectoryRow,
 } from "@/lib/domain/employer-browse";
-import { directoryHref } from "@/lib/search/employer-directory-query";
+import {
+  directoryHref,
+  employerHref,
+} from "@/lib/search/employer-directory-query";
 import { EmployerFilters, clearFiltersHref } from "./EmployerFilters";
 import { EmployerPagination } from "./EmployerPagination";
 import { EmployerSorts } from "./EmployerSorts";
+import { Badge } from "@/components/ui/badge";
 import {
   payLabel,
+  profileLabel,
   rolesLabel,
   skillsLabel,
+  sponsorLabel,
   workModeLabel,
 } from "./employer-row-facts";
 import { logCoverageFailure } from "./log-coverage-failure";
 
 const SEARCH_PATH = "/search";
 
-function httpsHref(url: string | null): string | null {
-  if (!url || !URL.canParse(url)) return null;
-  const parsed = new URL(url);
-  return parsed.protocol === "https:" ? parsed.href : null;
-}
-
-function EmployerName({ name, websiteUrl }: DirectoryRow) {
-  const href = httpsHref(websiteUrl);
-  if (!href) return name;
+function EmployerName({ employerId, name }: DirectoryRow) {
   return (
-    <a
-      href={href}
-      rel="noopener noreferrer"
+    <Link
+      href={employerHref(employerId)}
       className="underline underline-offset-4"
     >
       {name}
-    </a>
+    </Link>
   );
 }
 
@@ -60,9 +57,16 @@ function EmployerRow({
     payLabel(employer),
     skillsLabel(employer),
   ];
+  const sponsor = sponsorLabel(employer);
   return (
     <li>
       <SectionRow heading={<EmployerName {...employer} />}>
+        <p className="text-muted">{profileLabel(employer)}</p>
+        {sponsor ? (
+          <p>
+            <Badge tone="sage">{sponsor}</Badge>
+          </p>
+        ) : null}
         <p className="font-semibold">{rolesLabel(employer, filtered)}</p>
         {facts.map((fact) =>
           fact ? (
@@ -124,14 +128,15 @@ function EmployerResults({
           <EmployerRow
             key={employer.employerId}
             employer={employer}
-            filtered={result.filtered}
+            filtered={result.rolesFiltered}
           />
         ))}
       </ul>
       <EmployerPagination
-        query={query}
+        label="Employer pages"
         page={result.page}
         pageCount={result.pageCount}
+        hrefFor={(page) => directoryHref({ ...query, page })}
       />
     </>
   );
@@ -191,7 +196,7 @@ export default async function EmployerDirectory({
   }
 
   const result = browseEmployers(employers, query);
-  const { locations, skills } = directoryOptions(employers);
+  const { locations, skills, hasSponsors } = directoryOptions(employers);
 
   return (
     <>
@@ -200,7 +205,12 @@ export default async function EmployerDirectory({
         tech employers.
       </p>
       <div className="mb-6 grid gap-4">
-        <EmployerFilters query={query} locations={locations} skills={skills} />
+        <EmployerFilters
+          query={query}
+          locations={locations}
+          skills={skills}
+          hasSponsors={hasSponsors}
+        />
         <EmployerSorts query={query} />
         <p role="status" className="font-semibold">
           {statusText(result)}

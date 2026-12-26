@@ -68,6 +68,37 @@ describe("seedEmployersAndBoards", () => {
     expect(await countRows()).toEqual({ employers: 2, boards: 3 });
   });
 
+  it("writes the sector, size and sponsor check, and updates them on a later run", async () => {
+    const monzo = {
+      ...validSeed[0],
+      sector: "fintech",
+      sizeBand: "enterprise",
+      sponsorRegister: { listed: true, checkedOn: "2026-12-26" },
+    };
+    await seedEmployersAndBoards(testDb, parseSeedData([monzo]));
+
+    const created = await testDb.query.employers.findFirst();
+    expect(created).toMatchObject({
+      sector: "fintech",
+      sizeBand: "enterprise",
+      visaSponsorListed: true,
+      visaSponsorCheckedOn: "2026-12-26",
+    });
+
+    await seedEmployersAndBoards(
+      testDb,
+      parseSeedData([{ ...validSeed[0], sector: "trading_investment" }]),
+    );
+
+    expect(await testDb.query.employers.findFirst()).toMatchObject({
+      id: created?.id,
+      sector: "trading_investment",
+      sizeBand: "unknown",
+      visaSponsorListed: null,
+      visaSponsorCheckedOn: null,
+    });
+  });
+
   it("rejects an unknown provider before writing anything", () => {
     expect(() =>
       parseSeedData([

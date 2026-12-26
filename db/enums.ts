@@ -7,6 +7,10 @@ import {
   MATCH_RUN_STATUSES,
   MATCH_VERDICTS,
 } from "../lib/domain/daily-match-limits";
+import {
+  COMPANY_SIZE_BANDS,
+  EMPLOYER_SECTORS,
+} from "../lib/domain/employer-profile";
 import { JOB_INSIGHT_EXTRACTORS } from "../lib/domain/job-insight-limits";
 
 export const providerEnum = pgEnum("provider", [
@@ -44,13 +48,6 @@ export const employmentTypeEnum = pgEnum("employment_type", [
   "contract",
   "unknown",
 ]);
-export const companySizeBandEnum = pgEnum("company_size_band", [
-  "micro",
-  "small",
-  "medium",
-  "large",
-  "unknown",
-]);
 export const fetchStatusEnum = pgEnum("fetch_status", ["ok", "error"]);
 export const scoringMethodEnum = pgEnum("scoring_method", ["rules", "hybrid"]);
 export const applicationStatusEnum = pgEnum(
@@ -75,4 +72,9 @@ export const matchVerdictEnum = pgEnum("match_verdict", MATCH_VERDICTS);
 export const jobInsightExtractorEnum = pgEnum(
   "job_insight_extractor",
   JOB_INSIGHT_EXTRACTORS,
+);
+export const employerSectorEnum = pgEnum("employer_sector", EMPLOYER_SECTORS);
+export const companySizeBandEnum = pgEnum(
+  "company_size_band",
+  COMPANY_SIZE_BANDS,
 );

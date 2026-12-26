@@ -4,6 +4,7 @@ import {
   DEFAULT_DIRECTORY_QUERY,
   DIRECTORY_PAGE_SIZE,
   directoryOptions,
+  pageEmployerJobs,
   type DirectoryEmployer,
   type DirectoryJob,
   type DirectoryQuery,
@@ -11,7 +12,10 @@ import {
 
 function job(overrides: Partial<DirectoryJob> = {}): DirectoryJob {
   return {
+    jobId: "job-1",
     title: "Software Engineer",
+    locationText: "London",
+    applyUrl: null,
     workMode: "in_office",
     locationScope: "uk",
     jobLocationKeys: ["london"],
@@ -29,14 +33,18 @@ function job(overrides: Partial<DirectoryJob> = {}): DirectoryJob {
 function employer(
   name: string,
   jobs: DirectoryJob[],
-  employerId = name.toLowerCase(),
+  profile: Partial<DirectoryEmployer> = {},
 ): DirectoryEmployer {
   return {
-    employerId,
+    employerId: name.toLowerCase(),
     name,
     websiteUrl: null,
     lastCheckedAt: null,
+    sector: null,
+    sizeBand: "unknown",
+    sponsorRegister: null,
     jobs,
+    ...profile,
   };
 }
 
@@ -201,6 +209,59 @@ describe("browseEmployers sorts", () => {
   });
 });
 
+describe("browseEmployers employer filters and size sort", () => {
+  const employers = [
+    employer("Bank", [job()], {
+      sector: "fintech",
+      sizeBand: "enterprise",
+      sponsorRegister: { listed: true, checkedOn: "2026-12-26" },
+    }),
+    employer("Lab", [], { sector: "ai_data", sizeBand: "startup" }),
+    employer("Pay", [job()], {
+      sector: "fintech",
+      sizeBand: "scaleup",
+      sponsorRegister: { listed: false, checkedOn: "2026-12-26" },
+    }),
+    employer("Mystery", [job()]),
+  ];
+
+  it.each([
+    ["a sector", { sector: "fintech" }, ["Bank", "Pay"]],
+    [
+      "a size band, keeping employers with no open roles",
+      { size: "startup" },
+      ["Lab"],
+    ],
+    ["employers on the sponsor register", { sponsor: true }, ["Bank"]],
+    [
+      "employer and role filters together",
+      { sector: "ai_data", remote: true },
+      [],
+    ],
+  ] as const)("matches %s", (_, filters, expected) => {
+    expect(names(employers, filters)).toEqual(expected);
+  });
+
+  it("counts an employer filter as filtering without changing the role label", () => {
+    const result = browseEmployers(employers, query({ sector: "fintech" }));
+
+    expect(result).toMatchObject({
+      filtered: true,
+      rolesFiltered: false,
+      matchCount: 2,
+    });
+  });
+
+  it("sorts by size, largest first and unknown last", () => {
+    expect(names(employers, { sort: "size" })).toEqual([
+      "Bank",
+      "Pay",
+      "Lab",
+      "Mystery",
+    ]);
+  });
+});
+
 describe("browseEmployers paging", () => {
   const employers: DirectoryEmployer[] = [];
   for (let index = 0; index < DIRECTORY_PAGE_SIZE + 3; index += 1) {
@@ -222,6 +283,7 @@ describe("browseEmployers paging", () => {
       matchCount: DIRECTORY_PAGE_SIZE + 3,
       employerCount: DIRECTORY_PAGE_SIZE + 3,
       filtered: false,
+      rolesFiltered: false,
     });
   });
 
@@ -260,5 +322,55 @@ describe("directoryOptions", () => {
     ]);
     expect(options.locations[0].name).toBe("London");
     expect(options.skills).toEqual(["AWS", "React"]);
+  });
+});
+
+describe("pageEmployerJobs", () => {
+  it("lists the newest roles first, then by title", () => {
+    const result = pageEmployerJobs(
+      [
+        job({
+          jobId: "old",
+          title: "A",
+          firstSeenAt: "2026-12-01T09:00:00.000Z",
+        }),
+        job({
+          jobId: "new-b",
+          title: "B",
+          firstSeenAt: "2026-12-05T09:00:00.000Z",
+        }),
+        job({
+          jobId: "new-a",
+          title: "a",
+          firstSeenAt: "2026-12-05T09:00:00.000Z",
+        }),
+      ],
+      1,
+    );
+
+    expect(result.jobs.map((role) => role.jobId)).toEqual([
+      "new-a",
+      "new-b",
+      "old",
+    ]);
+    expect(result).toMatchObject({ page: 1, pageCount: 1 });
+  });
+
+  it("serves one page of roles, and the last page for a page past the end", () => {
+    const roles: DirectoryJob[] = [];
+    for (let index = 0; index < DIRECTORY_PAGE_SIZE + 2; index += 1) {
+      roles.push(
+        job({
+          jobId: `job-${index}`,
+          title: `Role ${String(index).padStart(2, "0")}`,
+        }),
+      );
+    }
+
+    const result = pageEmployerJobs(roles, 7);
+
+    expect(result.page).toBe(2);
+    expect(result.pageCount).toBe(2);
+    expect(result.jobs.map((role) => role.jobId)).toEqual(["job-20", "job-21"]);
   });
 });
