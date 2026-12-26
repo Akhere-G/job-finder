@@ -38,6 +38,7 @@ test("the gallery shows every primitive", async ({ page }) => {
   await expect(main.locator('[aria-invalid="true"]').first()).toBeVisible();
   await expect(main.locator("input:disabled").first()).toBeAttached();
   await expect(main.getByRole("checkbox").first()).toBeVisible();
+  await expect(main.getByRole("radio", { name: "Remote" })).toBeChecked();
 
   await expect(
     main.getByRole("button", { name: /^Remove / }).first(),
