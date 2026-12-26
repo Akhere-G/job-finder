@@ -26,19 +26,15 @@ const FIELD_LABELS = {
   roles: "Roles",
   location: "Location",
   workMode: "Work mode",
-  minSalary: "Minimum salary",
-  salaryPeriod: "Salary period",
-  salaryCurrency: "Currency",
+  salary: "Minimum salary",
   skills: "Skills",
-} satisfies Record<keyof SearchFormValues, string>;
+} satisfies Partial<Record<keyof SearchFormValues, string>>;
 
-const FIELD_ORDER: (keyof SearchFormValues)[] = [
+const FIELD_ORDER: (keyof typeof FIELD_LABELS)[] = [
   "roles",
   "location",
   "workMode",
-  "minSalary",
-  "salaryPeriod",
-  "salaryCurrency",
+  "salary",
   "skills",
 ];
 

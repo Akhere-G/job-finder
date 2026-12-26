@@ -10,6 +10,7 @@ import {
 } from "react-hook-form";
 import FormField from "@/components/FormField";
 import TokenInput from "@/components/search/TokenInput";
+import { suggestSkills } from "@/lib/domain/skill-suggestions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -116,7 +117,13 @@ function ExperienceFieldsFor({ index }: { index: number }) {
             error={fieldState.error?.message}
           >
             {(props) => (
-              <TokenInput {...field} {...props} item="skill" preserveCase />
+              <TokenInput
+                {...field}
+                {...props}
+                item="skill"
+                preserveCase
+                suggest={suggestSkills}
+              />
             )}
           </FormField>
         )}

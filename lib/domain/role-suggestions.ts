@@ -1,3 +1,5 @@
+import { suggestFrom, type SuggestionEntry } from "./suggestions";
+
 export type RoleSuggestion = { title: string; aliases?: readonly string[] };
 
 export const MAX_ROLE_SUGGESTIONS = 8;
@@ -52,53 +54,16 @@ export const ROLE_SUGGESTIONS: readonly RoleSuggestion[] = [
   { title: "Database Administrator", aliases: ["dba"] },
 ];
 
-function normalise(text: string): string {
-  return text.trim().toLowerCase().replaceAll("-", " ").replace(/\s+/g, " ");
-}
-
-function compact(text: string): string {
-  return text.replaceAll(" ", "");
-}
-
-function matchesFromWord(phrase: string, query: string): number | null {
-  const words = phrase.split(" ");
-  for (let index = 0; index < words.length; index++) {
-    const rest = words.slice(index).join(" ");
-    if (rest.startsWith(query) || compact(rest).startsWith(compact(query))) {
-      return index;
-    }
-  }
-  return null;
-}
-
-function matchPosition(
-  suggestion: RoleSuggestion,
-  query: string,
-): number | null {
-  const fromTitle = matchesFromWord(normalise(suggestion.title), query);
-  if (fromTitle !== null) return fromTitle;
-  for (const alias of suggestion.aliases ?? []) {
-    if (matchesFromWord(normalise(alias), query) !== null) return 1;
-  }
-  return null;
-}
+const ROLE_ENTRIES: readonly SuggestionEntry[] = ROLE_SUGGESTIONS.map(
+  (suggestion) => ({
+    label: suggestion.title,
+    aliases: suggestion.aliases ?? [],
+  }),
+);
 
 export function suggestRoles(
   typed: string,
   chosen: readonly string[],
 ): string[] {
-  const query = normalise(typed);
-  if (!query) return [];
-  const taken = new Set<string>();
-  for (const role of chosen) taken.add(normalise(role));
-
-  const leading: string[] = [];
-  const others: string[] = [];
-  for (const suggestion of ROLE_SUGGESTIONS) {
-    if (taken.has(normalise(suggestion.title))) continue;
-    const position = matchPosition(suggestion, query);
-    if (position === 0) leading.push(suggestion.title);
-    if (position !== null && position > 0) others.push(suggestion.title);
-  }
-  return [...leading, ...others].slice(0, MAX_ROLE_SUGGESTIONS);
+  return suggestFrom(ROLE_ENTRIES, typed, chosen, MAX_ROLE_SUGGESTIONS);
 }

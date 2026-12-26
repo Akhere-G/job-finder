@@ -24,6 +24,7 @@ import { SectionRow } from "@/components/ui/section-row";
 import { Separator } from "@/components/ui/separator";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { StateBlock } from "@/components/ui/state-block";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { Textarea } from "@/components/ui/textarea";
 import { UndoToast } from "@/components/ui/toast";
 import { Token } from "@/components/ui/token";
@@ -121,6 +122,16 @@ function FieldExamples() {
         <Checkbox defaultChecked />
         Visa sponsorship
       </label>
+      <ToggleGroup
+        legend="Work mode"
+        name="gallery-work-mode"
+        defaultValue="remote"
+        options={[
+          { value: "any", label: "Any", hiddenLabel: "work mode" },
+          { value: "remote", label: "Remote" },
+          { value: "hybrid", label: "Hybrid" },
+        ]}
+      />
     </div>
   );
 }

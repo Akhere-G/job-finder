@@ -1,17 +1,44 @@
 import Link from "next/link";
-import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
 import FormField from "@/components/FormField";
 import SearchSelect from "@/components/search/SearchSelect";
 import TokenInput from "@/components/search/TokenInput";
-import { Input } from "@/components/ui/input";
+import { ToggleGroup, type ToggleOption } from "@/components/ui/toggle-group";
 import { suggestRoles } from "@/lib/domain/role-suggestions";
+import { suggestSkills } from "@/lib/domain/skill-suggestions";
 import {
-  locationLabels,
-  salaryCurrencyLabels,
-  salaryPeriodLabels,
-  workModeLabels,
-} from "@/lib/search/search-field-options";
+  CUSTOM_SALARY,
+  SALARY_FLOORS,
+  salaryChoiceLabel,
+  type SalaryValues,
+} from "@/lib/search/salary-floors";
+import { locationLabels } from "@/lib/search/search-field-options";
 import type { SearchFormValues } from "./search-form-values";
+
+const WORK_MODE_OPTIONS: readonly ToggleOption[] = [
+  { value: "unspecified", label: "Any", hiddenLabel: "work mode" },
+  { value: "remote", label: "Remote" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "in-office", label: "In office" },
+];
+
+function salaryOptions(custom: SalaryValues): ToggleOption[] {
+  const options: ToggleOption[] = [
+    { value: "", label: "Any", hiddenLabel: "salary" },
+  ];
+  for (const floor of SALARY_FLOORS) {
+    const values = {
+      minSalary: String(floor),
+      salaryPeriod: "year",
+      salaryCurrency: "GBP",
+    };
+    options.push({ value: String(floor), label: salaryChoiceLabel(values) });
+  }
+  if (custom.minSalary.trim()) {
+    options.push({ value: CUSTOM_SALARY, label: salaryChoiceLabel(custom) });
+  }
+  return options;
+}
 
 export default function SearchCriteriaFields({
   experienceNote = null,
@@ -21,9 +48,15 @@ export default function SearchCriteriaFields({
   const {
     control,
     register,
-    formState: { errors },
+    getValues,
+    formState: { errors, defaultValues },
   } = useFormContext<SearchFormValues>();
-  const salaryEntered = useWatch({ control, name: "minSalary" }).trim() !== "";
+  const showsCustomSalary = defaultValues?.salary === CUSTOM_SALARY;
+  const custom: SalaryValues = {
+    minSalary: showsCustomSalary ? getValues("minSalary") : "",
+    salaryPeriod: getValues("salaryPeriod"),
+    salaryCurrency: getValues("salaryCurrency"),
+  };
 
   return (
     <>
@@ -67,37 +100,20 @@ export default function SearchCriteriaFields({
         options={locationLabels}
         error={errors.location?.message}
       />
-      <SearchSelect
+      <ToggleGroup
+        legend="Work mode"
+        name="workMode"
         registration={register("workMode")}
-        label="Work mode"
-        options={workModeLabels}
+        options={WORK_MODE_OPTIONS}
         error={errors.workMode?.message}
       />
-      <FormField
-        id="minSalary"
-        label="Minimum salary (optional)"
-        error={errors.minSalary?.message}
-      >
-        {(props) => (
-          <Input {...register("minSalary")} {...props} inputMode="numeric" />
-        )}
-      </FormField>
-      {salaryEntered && (
-        <div className="grid gap-3 border-s-2 border-border ps-3 sm:grid-cols-2">
-          <SearchSelect
-            registration={register("salaryPeriod")}
-            label="Salary period"
-            options={salaryPeriodLabels}
-            error={errors.salaryPeriod?.message}
-          />
-          <SearchSelect
-            registration={register("salaryCurrency")}
-            label="Currency"
-            options={salaryCurrencyLabels}
-            error={errors.salaryCurrency?.message}
-          />
-        </div>
-      )}
+      <ToggleGroup
+        legend="Minimum salary"
+        name="salary"
+        registration={register("salary")}
+        options={salaryOptions(custom)}
+        error={errors.salary?.message}
+      />
       <Controller
         name="skills"
         control={control}
@@ -107,7 +123,9 @@ export default function SearchCriteriaFields({
             label="Skills (optional)"
             error={fieldState.error?.message}
           >
-            {(props) => <TokenInput {...field} {...props} />}
+            {(props) => (
+              <TokenInput {...field} {...props} suggest={suggestSkills} />
+            )}
           </FormField>
         )}
       />

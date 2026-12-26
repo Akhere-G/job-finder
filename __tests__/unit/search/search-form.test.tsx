@@ -18,6 +18,14 @@ function change(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
+function choose(name: string) {
+  fireEvent.click(screen.getByRole("radio", { name }));
+}
+
+function isChosen(name: string) {
+  return (screen.getByRole("radio", { name }) as HTMLInputElement).checked;
+}
+
 function press(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
@@ -41,7 +49,7 @@ describe("SearchForm", () => {
   it("announces a missing role, links the summary to the field and keeps other entries", async () => {
     render(<SearchForm />);
     change("Location", "bristol");
-    change("Work mode", "hybrid");
+    choose("Hybrid");
     submit();
 
     const roles = screen.getByRole("combobox", { name: ROLES });
@@ -59,7 +67,7 @@ describe("SearchForm", () => {
         .getAttribute("href"),
     ).toBe("#roles");
     expect(screen.getByDisplayValue("Bristol")).toBeTruthy();
-    expect(screen.getByDisplayValue("Hybrid")).toBeTruthy();
+    expect(isChosen("Hybrid")).toBe(true);
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -86,20 +94,16 @@ describe("SearchForm", () => {
     );
   });
 
-  it("preserves entered values when the role and salary limits fail", async () => {
+  it("preserves the entered role when the role length limit fails", async () => {
     render(<SearchForm />);
     const longRole = "a".repeat(61);
     change(ROLES, longRole);
-    change("Minimum salary (optional)", "12.5");
     submit();
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("60 characters"),
     );
-    expect(screen.getByRole("alert").textContent).toContain("whole number");
-    for (const value of [longRole, "12.5"]) {
-      expect(screen.getByDisplayValue(value)).toBeTruthy();
-    }
+    expect(screen.getByDisplayValue(longRole)).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -117,27 +121,59 @@ describe("SearchForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("shows salary options when needed and drops them when salary is cleared", async () => {
+  it("offers work modes and salary floors as single-choice buttons", () => {
     render(<SearchForm />);
+
+    expect(isChosen("Any work mode")).toBe(true);
+    expect(isChosen("Any salary")).toBe(true);
+    for (const name of ["Remote", "Hybrid", "In office", "£30k+", "£100k+"]) {
+      expect(screen.getByRole("radio", { name })).toBeTruthy();
+    }
     expect(screen.queryByLabelText("Salary period")).toBeNull();
     expect(screen.queryByLabelText("Currency")).toBeNull();
+  });
 
-    change("Minimum salary (optional)", "45000");
-    expect(screen.getByDisplayValue("Per year")).toBeTruthy();
-    expect(screen.getByDisplayValue("GBP (£)")).toBeTruthy();
-    change("Currency", "EUR");
-    change("Minimum salary (optional)", "");
-
-    expect(screen.queryByLabelText("Salary period")).toBeNull();
-    expect(screen.queryByLabelText("Currency")).toBeNull();
+  it("searches a salary floor as a yearly amount in pounds", async () => {
+    render(<SearchForm />);
     addRole("Data Engineer");
+    choose("Remote");
+    choose("£50k+");
     submit();
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
-        "/search?roles=Data+Engineer&location=uk&workMode=unspecified",
+        "/search?roles=Data+Engineer&location=uk&workMode=remote&minSalary=50000&salaryPeriod=year&salaryCurrency=GBP",
       ),
     );
+  });
+
+  it("keeps a salary from a link that matches no floor as its own choice", async () => {
+    render(
+      <SearchForm
+        initialValues={{
+          ...defaultSearchValues,
+          roles: ["Data Engineer"],
+          minSalary: "450",
+          salaryPeriod: "day",
+        }}
+      />,
+    );
+
+    expect(isChosen("£450+ a day")).toBe(true);
+    submit();
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        "/search?roles=Data+Engineer&location=uk&workMode=unspecified&minSalary=450&salaryPeriod=day&salaryCurrency=GBP",
+      ),
+    );
+  });
+
+  it("suggests common skills as the person types", () => {
+    render(<SearchForm />);
+    change("Skills (optional)", "type");
+
+    expect(screen.getByRole("option", { name: "TypeScript" })).toBeTruthy();
   });
 
   it("validates skill limits and submits trimmed, lowercased, deduplicated skills", async () => {
@@ -150,7 +186,7 @@ describe("SearchForm", () => {
     );
     expect(push).not.toHaveBeenCalled();
 
-    const skills = screen.getByRole("textbox", { name: "Skills (optional)" });
+    const skills = screen.getByRole("combobox", { name: "Skills (optional)" });
     change("Skills (optional)", "  TypeScript  ");
     fireEvent.keyDown(skills, { key: "Enter" });
     change("Skills (optional)", "typescript");
@@ -175,7 +211,7 @@ describe("SearchForm", () => {
     );
     addRole("Platform Engineer");
     change("Location", "london");
-    change("Minimum salary (optional)", "45000");
+    choose("£50k+");
 
     press("Reset");
 
@@ -183,7 +219,7 @@ describe("SearchForm", () => {
     expect(added.textContent).toContain("Data Engineer");
     expect(added.textContent).not.toContain("Platform Engineer");
     expect(screen.getByDisplayValue("Bristol")).toBeTruthy();
-    expect(screen.queryByLabelText("Salary period")).toBeNull();
+    expect(isChosen("Any salary")).toBe(true);
   });
 
   it("shows the experience the search will match on, with a link to edit it", () => {

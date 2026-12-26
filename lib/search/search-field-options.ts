@@ -18,18 +18,6 @@ export const workModeLabels = {
   "in-office": "In-office",
 } satisfies Record<SearchCriteria["workMode"], string>;
 
-export const salaryPeriodLabels = {
-  year: "Per year",
-  day: "Per day",
-  hour: "Per hour",
-} satisfies Record<NonNullable<SearchCriteria["salaryPeriod"]>, string>;
-
-export const salaryCurrencyLabels = {
-  GBP: "GBP (£)",
-  EUR: "EUR (€)",
-  USD: "USD ($)",
-} satisfies Record<NonNullable<SearchCriteria["salaryCurrency"]>, string>;
-
 export function tokensWithDraft({
   tokens,
   draft,

@@ -49,15 +49,16 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   await expect(location).toHaveValue("london");
 
   await tab();
-  await expect(page.getByLabel("Work mode")).toBeFocused();
-  await page.keyboard.press("h");
-  await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
+  await expect(
+    page.getByRole("radio", { name: "Any work mode" }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Hybrid" })).toBeChecked();
   await tab();
-  await page.keyboard.type("65000");
-  await tab();
-  await expect(page.getByLabel("Salary period")).toBeFocused();
-  await tab();
-  await expect(page.getByLabel("Currency")).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Any salary" })).toBeFocused();
+  for (let step = 0; step < 4; step++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "£60k+" })).toBeChecked();
   await tab();
   await expect(page.getByLabel("Skills (optional)")).toBeFocused();
   await page.keyboard.type("TypeScript");
@@ -79,7 +80,7 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   expect(Object.fromEntries(query)).toMatchObject({
     location: "london",
     workMode: "hybrid",
-    minSalary: "65000",
+    minSalary: "60000",
     salaryPeriod: "year",
     salaryCurrency: "GBP",
     skills: "typescript",
@@ -95,12 +96,8 @@ test("submits with the keyboard and keeps the criteria in the form above the res
     searchForm.getByRole("button", { name: "Remove typescript" }),
   ).toBeVisible();
   await expect(searchForm.getByLabel("Location")).toHaveValue("london");
-  await expect(searchForm.getByLabel("Work mode")).toHaveValue("hybrid");
-  await expect(searchForm.getByLabel("Minimum salary (optional)")).toHaveValue(
-    "65000",
-  );
-  await expect(searchForm.getByLabel("Salary period")).toHaveValue("year");
-  await expect(searchForm.getByLabel("Currency")).toHaveValue("GBP");
+  await expect(searchForm.getByRole("radio", { name: "Hybrid" })).toBeChecked();
+  await expect(searchForm.getByRole("radio", { name: "£60k+" })).toBeChecked();
 });
 
 test("loads the roles from an old search link and drops its years and level", async ({
