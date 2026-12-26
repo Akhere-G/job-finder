@@ -85,7 +85,7 @@ describe("notification list", () => {
     render(<NotificationList notifications={[]} />);
 
     expect(
-      screen.getByRole("heading", { name: "No notifications yet." }),
+      screen.getByRole("heading", { name: "No notifications yet" }),
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Settings" }).getAttribute("href"),

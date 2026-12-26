@@ -24,6 +24,7 @@ import { toFormValues, type ProfileValues } from "./profile-form-values";
 import { SETUP_STEPS, firstStepWithError } from "./setup-steps";
 import { useProfileSave } from "./use-profile-save";
 
+const JOBS_PATH = "/jobs";
 const FIRST_STEP = 0;
 const LAST_STEP = SETUP_STEPS.length - 1;
 const FILLED_MESSAGE = "We filled in what we found. Check each step.";
@@ -143,7 +144,11 @@ function SavedProfile() {
         mood="happy"
         role="status"
         title="Your profile is saved"
-        actions={<Link href="/profile">Go to my profile</Link>}
+        actions={
+          <Button asChild>
+            <Link href={JOBS_PATH}>See today&apos;s jobs</Link>
+          </Button>
+        }
       >
         We&apos;re finding today&apos;s jobs for you now. You can change your
         profile at any time.

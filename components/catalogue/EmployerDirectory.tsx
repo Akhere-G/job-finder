@@ -5,10 +5,14 @@ import {
   type EmployerDirectoryView,
 } from "@/app/actions/coverage";
 import { JobTime } from "@/app/jobs/job-presentation";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { PageCard } from "@/components/ui/page-card";
 import { SectionRow } from "@/components/ui/section-row";
+import { StateBlock } from "@/components/ui/state-block";
 import { EMPLOYERS_PATH } from "./CoverageLine";
 import { logCoverageFailure } from "./log-coverage-failure";
+
+const SEARCH_PATH = "/search";
 
 function httpsHref(url: string | null): string | null {
   if (!url || !URL.canParse(url)) return null;
@@ -71,20 +75,38 @@ export default async function EmployerDirectory() {
 
   if (!employers) {
     return (
-      <Card>
-        <p role="status">We couldn&apos;t load the employer list. Try again.</p>
-        <Link
-          href={EMPLOYERS_PATH}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
+      <PageCard padded={false}>
+        <StateBlock
+          mood="worried"
+          role="alert"
+          title="We couldn't load the employer list"
+          actions={
+            <Button asChild>
+              <Link href={EMPLOYERS_PATH}>Try again</Link>
+            </Button>
+          }
         >
-          Try again
-        </Link>
-      </Card>
+          Something went wrong on our side. Try again in a moment.
+        </StateBlock>
+      </PageCard>
     );
   }
 
   if (employers.length === 0) {
-    return <Card>No employers are being searched right now.</Card>;
+    return (
+      <PageCard padded={false}>
+        <StateBlock
+          title="No employers are being searched right now"
+          actions={
+            <Button asChild>
+              <Link href={SEARCH_PATH}>Search jobs</Link>
+            </Button>
+          }
+        >
+          We&apos;re adding employers to the catalogue. Check back soon.
+        </StateBlock>
+      </PageCard>
+    );
   }
 
   return (
