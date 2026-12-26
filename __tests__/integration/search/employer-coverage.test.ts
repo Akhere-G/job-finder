@@ -141,7 +141,10 @@ describe("employer coverage", () => {
     });
 
     expect(entry.jobs).toContainEqual({
+      jobId: role.id,
       title: "Data Engineer",
+      locationText: role.locationText,
+      applyUrl: role.applyUrl,
       workMode: "hybrid",
       locationScope: "uk",
       jobLocationKeys: ["manchester"],

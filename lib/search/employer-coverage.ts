@@ -47,7 +47,10 @@ function readDirectoryJobs(tx: Transaction) {
   return tx
     .select({
       employerId: employerBoards.employerId,
+      jobId: jobs.id,
       title: jobs.title,
+      locationText: jobs.locationText,
+      applyUrl: jobs.applyUrl,
       workMode: jobs.workMode,
       locationScope: jobs.locationScope,
       jobLocationKeys: jobs.jobLocationKeys,
@@ -91,7 +94,10 @@ function uniqueSkills(row: DirectoryJobRow): string[] {
 
 function toDirectoryJob(row: DirectoryJobRow): DirectoryJob {
   return {
+    jobId: row.jobId,
     title: row.title,
+    locationText: row.locationText,
+    applyUrl: row.applyUrl,
     workMode: row.workMode,
     locationScope: row.locationScope,
     jobLocationKeys: row.jobLocationKeys,

@@ -14,7 +14,10 @@ import {
   type DirectoryQuery,
   type DirectoryRow,
 } from "@/lib/domain/employer-browse";
-import { directoryHref } from "@/lib/search/employer-directory-query";
+import {
+  directoryHref,
+  employerHref,
+} from "@/lib/search/employer-directory-query";
 import { EmployerFilters, clearFiltersHref } from "./EmployerFilters";
 import { EmployerPagination } from "./EmployerPagination";
 import { EmployerSorts } from "./EmployerSorts";
@@ -31,23 +34,14 @@ import { logCoverageFailure } from "./log-coverage-failure";
 
 const SEARCH_PATH = "/search";
 
-function httpsHref(url: string | null): string | null {
-  if (!url || !URL.canParse(url)) return null;
-  const parsed = new URL(url);
-  return parsed.protocol === "https:" ? parsed.href : null;
-}
-
-function EmployerName({ name, websiteUrl }: DirectoryRow) {
-  const href = httpsHref(websiteUrl);
-  if (!href) return name;
+function EmployerName({ employerId, name }: DirectoryRow) {
   return (
-    <a
-      href={href}
-      rel="noopener noreferrer"
+    <Link
+      href={employerHref(employerId)}
       className="underline underline-offset-4"
     >
       {name}
-    </a>
+    </Link>
   );
 }
 
@@ -139,9 +133,10 @@ function EmployerResults({
         ))}
       </ul>
       <EmployerPagination
-        query={query}
+        label="Employer pages"
         page={result.page}
         pageCount={result.pageCount}
+        hrefFor={(page) => directoryHref({ ...query, page })}
       />
     </>
   );

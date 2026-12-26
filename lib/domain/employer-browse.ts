@@ -37,7 +37,10 @@ export type DirectorySort = (typeof DIRECTORY_SORTS)[number];
 export type DirectoryLevel = (typeof DIRECTORY_LEVELS)[number];
 
 export type DirectoryJob = {
+  jobId: string;
   title: string;
+  locationText: string | null;
+  applyUrl: string | null;
   workMode: DatabaseWorkMode;
   locationScope: LocationScope;
   jobLocationKeys: readonly string[];
@@ -312,11 +315,10 @@ export function browseEmployers(
   query: DirectoryQuery,
 ): DirectoryPage {
   const rows = sortRows(matchingRows(employers, query), query.sort);
-  const pageCount = Math.max(Math.ceil(rows.length / DIRECTORY_PAGE_SIZE), 1);
+  const pageCount = pageCountFor(rows.length);
   const page = Math.min(query.page, pageCount);
-  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
   return {
-    rows: rows.slice(start, start + DIRECTORY_PAGE_SIZE),
+    rows: pageSlice(rows, page),
     page,
     pageCount,
     matchCount: rows.length,
@@ -324,6 +326,33 @@ export function browseEmployers(
     filtered: hasRoleFilter(query) || hasEmployerFilter(query),
     rolesFiltered: hasRoleFilter(query),
   };
+}
+
+function pageCountFor(itemCount: number): number {
+  return Math.max(Math.ceil(itemCount / DIRECTORY_PAGE_SIZE), 1);
+}
+
+function pageSlice<Item>(items: readonly Item[], page: number): Item[] {
+  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
+  return items.slice(start, start + DIRECTORY_PAGE_SIZE);
+}
+
+function compareNewestRole(a: DirectoryJob, b: DirectoryJob): number {
+  return (
+    compareNullableDescending(a.firstSeenAt, b.firstSeenAt) ||
+    textCollator.compare(a.title, b.title) ||
+    a.jobId.localeCompare(b.jobId)
+  );
+}
+
+export function pageEmployerJobs(
+  jobs: readonly DirectoryJob[],
+  requestedPage: number,
+): { jobs: DirectoryJob[]; page: number; pageCount: number } {
+  const pageCount = pageCountFor(jobs.length);
+  const page = Math.min(requestedPage, pageCount);
+  const sorted = [...jobs].sort(compareNewestRole);
+  return { jobs: pageSlice(sorted, page), page, pageCount };
 }
 
 export function directoryOptions(employers: readonly DirectoryEmployer[]): {

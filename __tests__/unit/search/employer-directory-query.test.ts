@@ -3,7 +3,9 @@ import { DEFAULT_DIRECTORY_QUERY } from "@/lib/domain/employer-browse";
 import {
   activeFilterCount,
   directoryHref,
+  employerHref,
   readDirectoryQuery,
+  readPageParam,
 } from "@/lib/search/employer-directory-query";
 
 describe("readDirectoryQuery", () => {
@@ -114,5 +116,22 @@ describe("activeFilterCount", () => {
         page: 4,
       }),
     ).toBe(5);
+  });
+});
+
+describe("employer page links", () => {
+  it("links to an employer and its later pages", () => {
+    expect(employerHref("abc")).toBe("/employers/abc");
+    expect(employerHref("abc", 1)).toBe("/employers/abc");
+    expect(employerHref("abc", 3)).toBe("/employers/abc?page=3");
+  });
+
+  it.each([
+    [{ page: "4" }, 4],
+    [{ page: "0" }, 1],
+    [{ page: "x" }, 1],
+    [{}, 1],
+  ])("reads the page from %o", (params, expected) => {
+    expect(readPageParam(params)).toBe(expected);
   });
 });

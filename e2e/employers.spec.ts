@@ -91,3 +91,22 @@ test("a keyboard user filters, sorts and pages the employer directory", async ({
   ).toBeChecked();
   await expectAccessibleAt320(page);
 });
+
+test("an employer's name opens its page of open roles", async ({ page }) => {
+  await page.goto("/employers");
+
+  await page
+    .getByRole("list", { name: "Employers" })
+    .getByRole("link", { name: employerName })
+    .click();
+
+  await expect(page).toHaveURL((url) => url.pathname.startsWith("/employers/"));
+  await expect(
+    page.getByRole("heading", { level: 1, name: employerName }),
+  ).toBeVisible();
+  const roles = page.getByRole("list", {
+    name: `Open roles at ${employerName}`,
+  });
+  await expect(roles.getByRole("link", { name: bestTitle })).toBeVisible();
+  await expectAccessibleAt320(page);
+});

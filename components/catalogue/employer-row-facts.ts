@@ -9,6 +9,12 @@ const poundsFormat = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 0,
 });
 
+export function httpsWebsiteHref(url: string | null): string | null {
+  if (!url || !URL.canParse(url)) return null;
+  const parsed = new URL(url);
+  return parsed.protocol === "https:" ? parsed.href : null;
+}
+
 const checkDateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -16,13 +22,18 @@ const checkDateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export function profileLabel(row: DirectoryRow): string {
+type EmployerProfileFacts = Pick<
+  DirectoryRow,
+  "sector" | "sizeBand" | "sponsorRegister"
+>;
+
+export function profileLabel(row: EmployerProfileFacts): string {
   const size = SIZE_BAND_LABELS[row.sizeBand];
   if (!row.sector) return size;
   return `${SECTOR_LABELS[row.sector]}${FACT_SEPARATOR}${size}`;
 }
 
-export function sponsorLabel(row: DirectoryRow): string | null {
+export function sponsorLabel(row: EmployerProfileFacts): string | null {
   if (!row.sponsorRegister?.listed) return null;
   const checkedOn = new Date(`${row.sponsorRegister.checkedOn}T00:00:00Z`);
   return `On the UK visa sponsor register (checked ${checkDateFormat.format(checkedOn)})`;

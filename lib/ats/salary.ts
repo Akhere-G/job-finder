@@ -32,7 +32,7 @@ export function toPublishedSalary(candidate: unknown): Salary {
   return result.success ? result.data : NO_SALARY;
 }
 
-export function publishedSalaryRange(candidate: Salary) {
+export function publishedSalaryRange(candidate: unknown) {
   const result = publishedSalarySchema.safeParse(candidate);
   if (!result.success) return null;
 

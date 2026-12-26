@@ -65,6 +65,16 @@ function readEnum<const Values extends readonly [string, ...string[]]>(
   return parsed.success ? parsed.data : null;
 }
 
+export function readPageParam(params: QueryParams): number {
+  return readPage(firstValue(params, PARAMS.page));
+}
+
+export function employerHref(employerId: string, page = 1): string {
+  const path = `${EMPLOYERS_PATH}/${encodeURIComponent(employerId)}`;
+  if (page <= DEFAULT_DIRECTORY_QUERY.page) return path;
+  return `${path}?${new URLSearchParams([[PARAMS.page, String(page)]])}`;
+}
+
 export function readDirectoryQuery(params: QueryParams): DirectoryQuery {
   const read = (key: keyof typeof PARAMS) => firstValue(params, PARAMS[key]);
   return {

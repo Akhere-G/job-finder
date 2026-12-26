@@ -17,7 +17,10 @@ const CHECKED_AT = "2026-12-06T11:00:00.000Z";
 
 function job(overrides: Partial<DirectoryJob> = {}): DirectoryJob {
   return {
+    jobId: "job-1",
     title: "Software Engineer",
+    locationText: "London",
+    applyUrl: null,
     workMode: "in_office",
     locationScope: "uk",
     jobLocationKeys: ["london"],
@@ -101,10 +104,13 @@ describe("EmployerDirectory", () => {
       "GammaSize not providedNo open UK roles right nowChecked 6 Dec 2026, 11:00 GMT",
     ]);
     expect(screen.getByRole("link", { name: "Acme" })).toHaveProperty(
-      "href",
-      "https://acme.example/",
+      "pathname",
+      "/employers/acme",
     );
-    expect(screen.queryByRole("link", { name: "Beta" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Beta" })).toHaveProperty(
+      "pathname",
+      "/employers/beta",
+    );
     expect(
       screen.queryByRole("navigation", { name: "Employer pages" }),
     ).toBeNull();

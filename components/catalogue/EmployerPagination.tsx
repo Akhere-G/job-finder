@@ -1,29 +1,27 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import type { DirectoryQuery } from "@/lib/domain/employer-browse";
-import { directoryHref } from "@/lib/search/employer-directory-query";
 
 export function EmployerPagination({
-  query,
+  label,
   page,
   pageCount,
+  hrefFor,
 }: {
-  query: DirectoryQuery;
+  label: string;
   page: number;
   pageCount: number;
+  hrefFor: (page: number) => string;
 }) {
   if (pageCount <= 1) return null;
 
   return (
     <nav
-      aria-label="Employer pages"
+      aria-label={label}
       className="mt-6 flex flex-wrap items-center justify-between gap-3"
     >
       {page > 1 ? (
         <Button asChild variant="secondary">
-          <Link href={directoryHref({ ...query, page: page - 1 })}>
-            Previous page
-          </Link>
+          <Link href={hrefFor(page - 1)}>Previous page</Link>
         </Button>
       ) : (
         <span />
@@ -33,9 +31,7 @@ export function EmployerPagination({
       </p>
       {page < pageCount ? (
         <Button asChild variant="secondary">
-          <Link href={directoryHref({ ...query, page: page + 1 })}>
-            Next page
-          </Link>
+          <Link href={hrefFor(page + 1)}>Next page</Link>
         </Button>
       ) : (
         <span />
