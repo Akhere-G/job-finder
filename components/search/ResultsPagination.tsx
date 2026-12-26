@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import type { MouseEvent } from "react";
+import { useResultsNavigation } from "@/components/search/ResultsNavigation";
 import { Button } from "@/components/ui/button";
 import type { SearchCriteria } from "@/lib/search/criteria";
 import { type ResultView, resultsHref } from "@/lib/search/result-view";
@@ -14,7 +18,20 @@ export function ResultsPagination({
   page: number;
   pageCount: number;
 }) {
+  const { navigate } = useResultsNavigation();
   if (pageCount <= 1) return null;
+
+  function pageLink(target: number) {
+    const href = resultsHref(criteria, { ...view, page: target });
+    return {
+      href,
+      onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        navigate(href, `Loading page ${target}…`);
+      },
+    };
+  }
 
   return (
     <nav
@@ -23,11 +40,7 @@ export function ResultsPagination({
     >
       {page > 1 ? (
         <Button asChild variant="secondary">
-          <Link
-            href={resultsHref(criteria, { ...view, page: page - 1 })}
-            prefetch={false}
-            scroll={false}
-          >
+          <Link {...pageLink(page - 1)} prefetch={false} scroll={false}>
             Previous page
           </Link>
         </Button>
@@ -39,11 +52,7 @@ export function ResultsPagination({
       </p>
       {page < pageCount ? (
         <Button asChild variant="secondary">
-          <Link
-            href={resultsHref(criteria, { ...view, page: page + 1 })}
-            prefetch={false}
-            scroll={false}
-          >
+          <Link {...pageLink(page + 1)} prefetch={false} scroll={false}>
             Next page
           </Link>
         </Button>
