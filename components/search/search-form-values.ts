@@ -2,6 +2,7 @@ import { set, type FieldErrors, type Resolver } from "react-hook-form";
 import type { ZodError } from "zod";
 import type { TokenValue } from "@/components/search/TokenInput";
 import type { SearchCriteria } from "@/lib/search/criteria";
+import { salaryChoice, salaryFromChoice } from "@/lib/search/salary-floors";
 import { tokensWithDraft } from "@/lib/search/search-field-options";
 import {
   parseSearchValues,
@@ -11,6 +12,7 @@ import {
 export type SearchFormValues = Omit<SearchValues, "roles" | "skills"> & {
   roles: TokenValue;
   skills: TokenValue;
+  salary: string;
 };
 
 type CriteriaValidation =
@@ -18,12 +20,14 @@ type CriteriaValidation =
   | { success: false; errors: FieldErrors<SearchFormValues> };
 
 const IGNORED_ERROR_KEYS = new Set(["ref", "type", "types", "message"]);
+const SALARY_FIELDS = new Set(["minSalary", "salaryPeriod", "salaryCurrency"]);
 
 export function toFormDefaults(values: SearchValues): SearchFormValues {
   return {
     ...values,
     roles: { tokens: values.roles, draft: "" },
     skills: { tokens: values.skills, draft: "" },
+    salary: salaryChoice(values),
   };
 }
 
@@ -40,7 +44,8 @@ export function errorMessages(errors: unknown): string[] {
 }
 
 function fieldName(path: PropertyKey[]): string {
-  return String(path[0]);
+  const name = String(path[0]);
+  return SALARY_FIELDS.has(name) ? "salary" : name;
 }
 
 function criteriaErrors(error: ZodError): FieldErrors<SearchFormValues> {
@@ -61,10 +66,12 @@ function criteriaErrors(error: ZodError): FieldErrors<SearchFormValues> {
 function validateCriteriaValues({
   roles,
   skills,
+  salary,
   ...values
 }: SearchFormValues): CriteriaValidation {
   const searchValues = {
     ...values,
+    ...salaryFromChoice(salary, values),
     roles: tokensWithDraft(roles),
     skills: tokensWithDraft(skills),
   };
