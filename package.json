@@ -80,7 +80,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "prettier": "3.10.3",
     "server-only": "^0.0.1",
     "tailwindcss": "4.3.5",
