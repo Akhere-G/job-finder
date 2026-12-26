@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:grants": "tsx scripts/apply-runtime-grants.ts",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "db:seed:validate": "tsx scripts/validate-seed.ts",
     "db:refresh": "tsx --env-file=.env scripts/refresh-boards.ts",
