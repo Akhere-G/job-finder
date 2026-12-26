@@ -27,6 +27,7 @@ const HTTP_SERVER_ERROR_MIN = 500;
 const HTTP_CLIENT_ERROR_MIN = 400;
 const THROTTLING_ERROR_NAME = "ThrottlingException";
 const MODEL_TIMEOUT_ERROR_NAME = "ModelTimeoutException";
+const MODEL_ERROR_NAME = "ModelErrorException";
 const TOOL_USE_STOP_REASON = "tool_use";
 const TOOL_DESCRIPTION = "Submit what the job advert asks of candidates.";
 const TOOL_INPUT_JSON: ToolInputSchema.JsonMember["json"] = JSON.parse(
@@ -54,6 +55,7 @@ function codeForStatus(
   ) {
     return "throttled";
   }
+  if (errorName === MODEL_ERROR_NAME) return "invalid_output";
   if (
     status === HTTP_REQUEST_TIMEOUT ||
     errorName === MODEL_TIMEOUT_ERROR_NAME

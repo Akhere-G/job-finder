@@ -12,6 +12,7 @@ import {
 import {
   createFakeBedrockHttp,
   FAKE_CREDENTIALS,
+  jsonReply,
   serviceUnavailableReply,
   throttledReply,
   type Responder,
@@ -95,16 +96,62 @@ describe("extractModelInsights", () => {
     });
   });
 
-  it("keeps at most the stored number of items in each section", async () => {
-    const many: string[] = [];
-    for (let index = 0; index < 12; index++) many.push(`Duty ${index}`);
+  it("accepts longer lists than it asked for and keeps the stored number of lines", async () => {
+    const duties: string[] = [];
+    const asks: string[] = [];
+    for (let index = 0; index < 20; index++) {
+      duties.push(`Duty ${index}`);
+      asks.push(`Ask ${index}`);
+    }
     const { client } = clientWith(() =>
-      toolReply({ ...NOVA_TOOL_INPUT, responsibilities: many }),
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        responsibilities: duties,
+        requirements: asks,
+      }),
     );
 
     const insights = await extractModelInsights(client, DESCRIPTION);
 
-    expect(insights.responsibilities).toEqual(many.slice(0, 8));
+    expect(insights.responsibilities).toEqual(duties.slice(0, 8));
+    expect(insights.requirements).toEqual(asks.slice(0, 8));
+  });
+
+  it("keeps each line in the first section that has it", async () => {
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        responsibilities: ["Lead the team"],
+        requirements: ["lead the team", "Five years of Go"],
+        benefits: ["Pension"],
+        applicationProcess: ["Pension", "Two interviews"],
+        values: ["Customers first", "Lead the team"],
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights).toMatchObject({
+      responsibilities: ["Lead the team"],
+      requirements: ["Five years of Go"],
+      benefits: ["Pension"],
+      applicationProcess: ["Two interviews"],
+      companyValues: ["Customers first"],
+    });
+  });
+
+  it("treats a broken tool call for one advert as an invalid answer, not a rejection", async () => {
+    const { client } = clientWith(() =>
+      jsonReply(
+        424,
+        { message: "Model produced invalid sequence as part of ToolUse." },
+        "ModelErrorException",
+      ),
+    );
+
+    const error = await rejectionOf(extractModelInsights(client, DESCRIPTION));
+
+    expect(error).toMatchObject({ code: "invalid_output" });
   });
 
   it("drops years outside the stored range", async () => {
