@@ -1,6 +1,6 @@
 import { classifySeniority } from "../classify-seniority";
 import { normaliseText } from "../normalise-text";
-import { roleYears, totalYears } from "../profile-years";
+import { yearsForRole } from "../profile-years";
 import type {
   FeatureResult,
   JobInsightsForScoring,
@@ -179,9 +179,7 @@ export function explainFitV3(
   now: Date,
 ): FitV3 {
   const role = matchRole(profile.targetRoles, job.title);
-  const years = role.role
-    ? roleYears(profile.experiences, role.role, now)
-    : totalYears(profile.experiences, now);
+  const { years } = yearsForRole(profile.experiences, role.role, now);
   const requiredSkills = insights?.requiredSkills ?? [];
   const niceToHaveSkills = insights?.niceToHaveSkills ?? [];
   const required = splitSkills(requiredSkills, profile);

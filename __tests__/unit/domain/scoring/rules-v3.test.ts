@@ -363,3 +363,67 @@ describe("assessJobV3 scoring and verdict", () => {
     expect(worst.score).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe("assessJobV3 years for a role the person has never held", () => {
+  const SENIOR_BACKEND_EXPERIENCE = {
+    title: "Backend Engineer",
+    startMonth: "2019-01-01",
+    endMonth: null,
+    isCurrent: true,
+    skills: ["Go", "PostgreSQL"],
+  };
+  const managerSearch = profile({
+    targetRoles: ["Engineering Manager"],
+    experiences: [SENIOR_BACKEND_EXPERIENCE],
+  });
+  const seniorManagerJob = job({
+    title: "Senior Engineering Manager",
+    seniority: "senior",
+  });
+
+  it("counts all of the person's years instead of none", () => {
+    const result = assess(managerSearch, seniorManagerJob, insights());
+
+    expect(result.gates).not.toContain("seniority");
+    expect(badgeLabels(result)).not.toContain("Above your current level");
+  });
+
+  it("says the profile has no experience in that role", () => {
+    const result = assess(managerSearch, seniorManagerJob, insights());
+
+    expect(result.watchOut).toContain(
+      "No experience as Engineering Manager on your profile",
+    );
+  });
+
+  it("uses only the years in the role when the person has held it", () => {
+    const result = assess(
+      profile({
+        targetRoles: ["Frontend Engineer"],
+        experiences: [
+          MID_FRONTEND_EXPERIENCE,
+          {
+            ...SENIOR_BACKEND_EXPERIENCE,
+            endMonth: "2022-12-01",
+            isCurrent: false,
+          },
+        ],
+      }),
+      job({ title: "Lead Frontend Engineer", seniority: "lead" }),
+      insights(),
+    );
+
+    expect(badgeLabels(result)).toContain("Above your current level");
+    expect(result.watchOut.join(" ")).not.toMatch(/No experience as/);
+  });
+
+  it("adds no note for a profile with no experience at all", () => {
+    const result = assess(
+      profile({ targetRoles: ["Engineering Manager"], experiences: [] }),
+      seniorManagerJob,
+      insights(),
+    );
+
+    expect(result.watchOut.join(" ")).not.toMatch(/No experience as/);
+  });
+});

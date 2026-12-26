@@ -1,5 +1,5 @@
 import { classifySeniority } from "../classify-seniority";
-import { roleYears, totalYears } from "../profile-years";
+import { yearsForRole } from "../profile-years";
 import { MAX_SCORE, MIN_SCORE } from "../score-range";
 import type {
   FeatureResult,
@@ -76,16 +76,24 @@ export function assessJobV3(
   now: Date,
 ): JobAssessment {
   const role = matchRole(profile.targetRoles, job.title);
-  const years = role.role
-    ? roleYears(profile.experiences, role.role, now)
-    : totalYears(profile.experiences, now);
+  const { years, roleNeverHeld } = yearsForRole(
+    profile.experiences,
+    role.role,
+    now,
+  );
   const seniority = jobSeniority(
     job.seniority === "unknown" ? classifySeniority(job.title) : job.seniority,
     insights?.seniorityHint ?? null,
   );
   const features: FeatureResult[] = [
     seniorityV3(years, seniority),
-    { points: role.points, reason: role.reason },
+    {
+      points: role.points,
+      reason: role.reason,
+      watchOut: roleNeverHeld
+        ? `No experience as ${role.role} on your profile`
+        : undefined,
+    },
     yearsAskedV3(years, insights?.minYearsRequired ?? null),
     skillsV3(profile, insights),
     payV3(profile, job),
