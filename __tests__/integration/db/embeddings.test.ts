@@ -19,7 +19,7 @@ const VECTOR_COLUMN_TYPE = `vector(${TEST_EMBEDDING_DIMENSIONS})`;
 const HASH_COLUMN_TYPE = "character(64)";
 const TIMESTAMP_COLUMN_TYPE = "timestamp with time zone";
 
-type EmbeddingTableName = "jobs" | "profiles" | "saved_searches";
+type EmbeddingTableName = "jobs" | "profiles";
 
 type EmbeddingFields = {
   embedding?: number[];
@@ -56,12 +56,6 @@ const EMBEDDING_TABLES: EmbeddingTable[] = [
     keyColumn: "user_id",
     embeddingInputHashNullable: true,
     createRow: async () => (await accounts.profiles.create()).userId,
-  },
-  {
-    name: "saved_searches",
-    keyColumn: "id",
-    embeddingInputHashNullable: true,
-    createRow: async () => (await accounts.savedSearches.create()).id,
   },
 ];
 
@@ -263,7 +257,6 @@ describe("embedding columns", () => {
     expect(vectorColumns.rows.map((row) => row.table_name)).toEqual([
       "jobs",
       "profiles",
-      "saved_searches",
     ]);
     expect(approximateIndexes.rows).toEqual([]);
   });

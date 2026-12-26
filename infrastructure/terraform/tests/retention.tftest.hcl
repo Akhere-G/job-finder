@@ -43,22 +43,6 @@ mock_provider "aws" {
 }
 
 override_resource {
-  target          = aws_sqs_queue.search_run_requests
-  override_during = plan
-  values = {
-    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests"
-  }
-}
-
-override_resource {
-  target          = aws_sqs_queue.search_run_requests_dead_letter
-  override_during = plan
-  values = {
-    arn = "arn:aws:sqs:eu-west-2:123456789012:buzzscout-production-search-run-requests-dlq"
-  }
-}
-
-override_resource {
   target          = aws_sqs_queue.notifications
   override_during = plan
   values = {

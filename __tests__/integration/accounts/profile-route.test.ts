@@ -24,16 +24,15 @@ import {
   type SignedInUsers,
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
-import { allRuns, profilesOf } from "../db/onboarding-fixtures";
 import {
   PROFILE_DETAILS,
   PROFILE_DETAILS_RESPONSE,
   experiencesOf,
+  profilesOf,
   projectsOf,
   seedProfileDetails,
 } from "../db/profile-fixtures";
-import { recordingDispatcher } from "../db/search-run-dispatchers";
-import { NOW, createSavedSearch } from "../db/job-fixtures";
+import { NOW } from "../db/job-fixtures";
 
 const EVIL_ORIGIN = "https://evil.example";
 const STORED_VERSION = 3;
@@ -45,7 +44,6 @@ const MAX_DESCRIPTION_LENGTH = 2000;
 const profileSchema = z.object({
   data: z.strictObject({
     profile: z.looseObject({ version: z.number() }),
-    searchRunIds: z.array(z.uuid()).optional(),
   }),
   meta: z.object({ requestId: z.string().min(1) }),
 });
@@ -62,8 +60,7 @@ const errorSchema = z.object({
 });
 
 type PutBody = Record<string, unknown>;
-type Dispatcher = ReturnType<typeof recordingDispatcher>;
-type PutOptions = { origin?: string | null; dispatcher?: Dispatcher };
+type PutOptions = { origin?: string | null };
 
 describe("/api/profile", () => {
   let harness: AuthHarness;
@@ -86,14 +83,10 @@ describe("/api/profile", () => {
 
   afterAll(endConnection);
 
-  function handlersFor(
-    headers: Headers,
-    dispatcher: Dispatcher = recordingDispatcher(),
-  ) {
+  function handlersFor(headers: Headers) {
     return createProfileHandlers({
       db: testDb,
       now: () => NOW,
-      dispatchSearchRun: dispatcher.dispatchSearchRun,
       runTodaysMatch: (userId) =>
         runTodaysMatch({ db: testDb, now: () => NOW }, userId),
       authenticate: authenticator.as(headers),
@@ -110,11 +103,11 @@ describe("/api/profile", () => {
   function update(
     headers: Headers,
     body: PutBody,
-    { origin = BASE_URL, dispatcher }: PutOptions = {},
+    { origin = BASE_URL }: PutOptions = {},
   ) {
     const requestHeaders = new Headers({ "content-type": "application/json" });
     if (origin !== null) requestHeaders.set("origin", origin);
-    return handlersFor(headers, dispatcher).PUT(
+    return handlersFor(headers).PUT(
       new Request(`${BASE_URL}/api/profile`, {
         method: "PUT",
         headers: requestHeaders,
@@ -290,47 +283,18 @@ describe("/api/profile", () => {
       });
     });
 
-    it("keeps the version and creates no run when nothing changed", async () => {
+    it("keeps the version when nothing changed", async () => {
       const { userA } = users;
       await seed(userA.id);
-      await createSavedSearch({ userId: userA.id });
-      const dispatcher = recordingDispatcher();
 
       const body = await ok(
         await update(
           userA.headers(),
           putBody({ targetRoles: [" Frontend Engineer ", "UI Engineer"] }),
-          { dispatcher },
         ),
       );
 
       expect(body.data.profile.version).toBe(STORED_VERSION);
-      expect(body.data.searchRunIds).toEqual([]);
-      expect(await allRuns()).toEqual([]);
-    });
-
-    it("creates and sends a profile_changed run for each active search when the version rises", async () => {
-      const { userA } = users;
-      await seed(userA.id);
-      const active = await createSavedSearch({ userId: userA.id });
-      await createSavedSearch({ userId: userA.id, status: "paused" });
-      const dispatcher = recordingDispatcher();
-
-      const body = await ok(
-        await update(userA.headers(), putBody({ extraSkills: ["Figma"] }), {
-          dispatcher,
-        }),
-      );
-
-      const runs = await allRuns();
-      expect(runs).toHaveLength(1);
-      expect(runs[0]).toMatchObject({
-        savedSearchId: active.id,
-        trigger: "profile_changed",
-        profileVersion: STORED_VERSION + 1,
-      });
-      expect(body.data.searchRunIds).toEqual([runs[0].id]);
-      expect(dispatcher.sent).toEqual([runs[0].id]);
     });
 
     it.each([STORED_VERSION - 1, STORED_VERSION + 1, 0])(

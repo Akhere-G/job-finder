@@ -4,9 +4,9 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import {
   applications,
+  dailyMatches,
   employerBoards,
   employers,
-  jobMatches,
   jobs,
   relations,
 } from "../db/schema";
@@ -86,8 +86,8 @@ export default async function seedDatabase() {
           .from(jobs)
           .where(eq(jobs.boardId, boardId));
         await tx
-          .delete(jobMatches)
-          .where(inArray(jobMatches.jobId, boardJobIds));
+          .delete(dailyMatches)
+          .where(inArray(dailyMatches.jobId, boardJobIds));
         await tx
           .delete(applications)
           .where(inArray(applications.jobId, boardJobIds));

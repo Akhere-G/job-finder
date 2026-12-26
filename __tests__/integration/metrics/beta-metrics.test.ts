@@ -2,18 +2,13 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { applications } from "../../../db/application-schema";
 import { userActivityDays } from "../../../db/activity-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
-import { searchRuns } from "../../../db/search-run-schema";
+import { matchRuns } from "../../../db/daily-match-schema";
 import { collectBetaMetrics } from "../../../lib/metrics/beta-metrics";
 import { pruneActivityDays } from "../../../lib/metrics/prune-activity-days";
 import { accountFactories } from "../db/account-factories";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
-import {
-  createFreshBoard,
-  createJob,
-  createSavedSearch,
-  insertRun,
-} from "../db/job-fixtures";
+import { insertDailyMatchRun } from "../db/digest-fixtures";
+import { createFreshBoard, createJob } from "../db/job-fixtures";
 
 const accountsFactory = accountFactories(testDb);
 
@@ -41,15 +36,8 @@ async function recordDays(userId: string, days: string[]) {
   }
 }
 
-async function addSearch(
-  userId: string,
-  status: typeof savedSearches.$inferInsert.status,
-) {
-  return createSavedSearch({ userId, status });
-}
-
-async function addRun(savedSearchId: string, requestedOn: string) {
-  return insertRun(savedSearchId, { requestedAt: at(requestedOn) });
+async function addRun(userId: string, runDate: string) {
+  return insertDailyMatchRun(userId, runDate, [], at(runDate));
 }
 
 describe("beta metrics", () => {
@@ -79,18 +67,11 @@ describe("beta metrics", () => {
       onboardedAt: at("2026-12-10"),
     });
 
-    const firstActive = await addSearch(first, "active");
-    await addSearch(first, "active");
-    await addSearch(first, "paused");
-    const secondActive = await addSearch(second, "active");
-    await addSearch(second, "archived");
-    await addSearch(third, "active");
-
-    await addRun(firstActive.id, "2026-12-15");
-    await addRun(firstActive.id, "2026-12-16");
-    await addRun(firstActive.id, "2026-12-21");
-    await addRun(secondActive.id, "2026-12-17");
-    await addRun(secondActive.id, "2026-09-01");
+    await addRun(first, "2026-12-15");
+    await addRun(first, "2026-12-16");
+    await addRun(first, "2026-12-21");
+    await addRun(second, "2026-12-17");
+    await addRun(second, "2026-09-01");
 
     const board = await createFreshBoard();
     const jobs = [
@@ -123,27 +104,14 @@ describe("beta metrics", () => {
     expect(metrics.activeOnTwoDaysWithinSevenDaysOfSignUp).toBe(2);
   });
 
-  it("reports saved searches by status as search and user counts", async () => {
+  it("reports daily match runs per week, newest weeks only, with the weeks starting on Monday", async () => {
     await seedBetaCohort();
 
     const metrics = await collectBetaMetrics(testDb, NOW);
 
-    expect(metrics.savedSearches).toEqual({
-      active: { searches: 4, users: 3 },
-      paused: { searches: 1, users: 1 },
-      archived: { searches: 1, users: 1 },
-    });
-    expect(metrics.usersWithSeveralActiveSearches).toBe(1);
-  });
-
-  it("reports runs per week, newest weeks only, with the weeks starting on Monday", async () => {
-    await seedBetaCohort();
-
-    const metrics = await collectBetaMetrics(testDb, NOW);
-
-    expect(metrics.runsPerWeek).toEqual([
-      { weekStart: "2026-12-14", runs: 3, searches: 2 },
-      { weekStart: "2026-12-21", runs: 1, searches: 1 },
+    expect(metrics.matchRunsPerWeek).toEqual([
+      { weekStart: "2026-12-14", runs: 3, users: 2 },
+      { weekStart: "2026-12-21", runs: 1, users: 1 },
     ]);
   });
 
@@ -169,7 +137,7 @@ describe("beta metrics", () => {
       signUps: 0,
       onboardingCompletions: 0,
       activeOnTwoDaysWithinSevenDaysOfSignUp: 0,
-      runsPerWeek: [],
+      matchRunsPerWeek: [],
       applicationsByStatus: {
         saved: 0,
         applied: 0,
@@ -195,7 +163,7 @@ describe("beta metrics", () => {
     await seedBetaCohort();
     const count = async () => ({
       users: (await testDb.query.users.findMany()).length,
-      runs: (await testDb.select().from(searchRuns)).length,
+      runs: (await testDb.select().from(matchRuns)).length,
       applications: (await testDb.select().from(applications)).length,
     });
     const before = await count();

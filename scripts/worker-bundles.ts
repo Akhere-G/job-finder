@@ -5,7 +5,6 @@ import { build } from "esbuild";
 const WORKER_NAMES = [
   "embedding",
   "ingestion",
-  "matching",
   "notification",
   "prepare-daily-run",
   "ingest-board",

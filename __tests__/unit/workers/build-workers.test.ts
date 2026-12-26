@@ -24,7 +24,6 @@ const WORKER_NAMES = [
   "ingestion",
   "extract-job-insights",
   "list-embedding-batches",
-  "matching",
   "notification",
   "prepare-daily-run",
   "reconcile-notifications",

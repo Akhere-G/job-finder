@@ -6,12 +6,7 @@ import type { Database } from "../../../db/types";
 import { createApplicationHandlers } from "../../../lib/applications/applications-routes";
 import { APPLICATION_STATUSES } from "../../../lib/domain/application-transitions";
 import { endConnection, testDb } from "../db";
-import {
-  MISSING_ID,
-  NOW,
-  createJob,
-  hoursFrom,
-} from "../db/job-fixtures";
+import { MISSING_ID, NOW, createJob, hoursFrom } from "../db/job-fixtures";
 import {
   MAX_BODY_BYTES,
   NOT_A_UUID,

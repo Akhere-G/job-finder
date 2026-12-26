@@ -183,7 +183,7 @@ describe("delete account section", () => {
         await screen.findByText("Couldn’t delete your account. Try again."),
       ).toBeTruthy();
       expect(replace).not.toHaveBeenCalled();
-        expect(
+      expect(
         (screen.getByRole("button", { name: CONFIRM }) as HTMLButtonElement)
           .disabled,
       ).toBe(false);

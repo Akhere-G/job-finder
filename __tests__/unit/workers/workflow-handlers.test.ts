@@ -136,7 +136,6 @@ describe("prepare-daily-run worker", () => {
       runDate: RUN_DATE,
       boardIdsByProvider: { greenhouse: [BOARD_ID], lever: [], ashby: [] },
       userIds: [USER_ID],
-      failedOnDemandRuns: 0,
     };
     const task = vi.fn<typeof prepareDailyRun>(async () => prepared);
     const { logger } = createFakeLogger();

@@ -118,3 +118,7 @@ export async function projectsOf(userId: string) {
     .where(eq(profileProjects.userId, userId))
     .orderBy(asc(profileProjects.position));
 }
+
+export async function profilesOf(userId: string) {
+  return testDb.select().from(profiles).where(eq(profiles.userId, userId));
+}

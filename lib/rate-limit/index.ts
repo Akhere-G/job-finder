@@ -41,12 +41,6 @@ const authMinute = new Ratelimit({
   limiter: Ratelimit.fixedWindow(config.AUTH_RATE_LIMIT_PER_MINUTE, "1 m"),
 });
 
-const runNowHour = new Ratelimit({
-  ...settings,
-  prefix: "buzzscout:run-now:hour",
-  limiter: Ratelimit.fixedWindow(config.RUN_NOW_RATE_LIMIT_PER_HOUR, "1 h"),
-});
-
 const cvImportIpHour = new Ratelimit({
   ...settings,
   prefix: "buzzscout:cv:ip:hour",
@@ -163,17 +157,6 @@ export async function checkAuthRateLimit(
 
   logServiceFailure("RATE_LIMIT_FAIL_CLOSED", check.reason, requestId);
   return { status: "unavailable" };
-}
-
-export async function checkRunNowLimit(
-  userId: string,
-  requestId: string,
-): Promise<Allowance> {
-  const check = await checkLimits(hashIdentifier(userId), [runNowHour]);
-  if (check.status !== "failed") return check;
-
-  logServiceFailure("RATE_LIMIT_FAIL_OPEN", check.reason, requestId);
-  return { status: "allowed" };
 }
 
 export type CvImportAllowance = AuthRateLimit;

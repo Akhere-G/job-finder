@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -14,10 +14,8 @@ import { applications } from "../../../db/application-schema";
 import { users } from "../../../db/auth-schema";
 import { notifications } from "../../../db/notification-schema";
 import { profiles } from "../../../db/profile-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
-import { jobMatches, searchRuns } from "../../../db/search-run-schema";
+import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
 import { createProfileHandlers } from "../../../lib/accounts/profile-route";
-import { createOnboardingHandler } from "../../../lib/accounts/onboarding-route";
 import { createSettingsHandlers } from "../../../lib/accounts/settings-route";
 import {
   createApplicationHandlers,
@@ -34,14 +32,11 @@ import {
 } from "../applications/route-kit";
 import { BASE_URL } from "../auth/auth-harness";
 import { endConnection, testDb } from "../db";
-import { recordNotification } from "../db/digest-fixtures";
-import { CRITERIA_INPUT, PROFILE_INPUT } from "../db/onboarding-fixtures";
+import { insertDailyMatchRun, recordNotification } from "../db/digest-fixtures";
 import { PROFILE_DETAILS, seedProfileDetails } from "../db/profile-fixtures";
-import { NOW, insertMatch, insertRun } from "../db/job-fixtures";
+import { NOW } from "../db/job-fixtures";
 import {
-  createOwnedSearch,
   failure,
-  pointToLatestRun,
   routeDeps,
   startRouteKit,
   stopRouteKit,
@@ -54,7 +49,6 @@ const API_ROOT = path.join(process.cwd(), "app", "api");
 const AUTH_ROUTE_FOLDER = "auth";
 const EVIL_ORIGIN = "https://evil.example";
 const MATRIX_KEY = "v2-matrix-key";
-const OWNER_SEARCH_NAME = "Private search of user A";
 const OWNER_SUMMARY = "Private career summary of user A";
 const DIGEST_DATE = "2026-12-20";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -65,8 +59,7 @@ const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 type Method = (typeof HTTP_METHODS)[number];
 
 type World = {
-  searchId: string;
-  runId: string;
+  matchRunId: string;
   jobId: string;
   notificationId: string;
 };
@@ -235,23 +228,6 @@ const MATRIX: MatrixRow[] = [
       ),
   },
   {
-    route: "onboarding/route.ts",
-    method: "POST",
-    otherUser: { status: 201 },
-    invalidBody: {
-      criteria: CRITERIA_INPUT,
-      profile: PROFILE_INPUT,
-      unexpected: true,
-    },
-    call: (c) =>
-      createOnboardingHandler(routeDeps(c.kit, c.headers))(
-        send(c, `${BASE_URL}/api/onboarding`, "POST", {
-          criteria: CRITERIA_INPUT,
-          profile: PROFILE_INPUT,
-        }),
-      ),
-  },
-  {
     route: "profile/route.ts",
     method: "GET",
     otherUser: { status: 404, code: "PROFILE_NOT_FOUND" },
@@ -354,12 +330,12 @@ describe("API routes isolate people", () => {
   beforeEach(async () => {
     kit = await startRouteKit();
     const { userA } = kit.users;
-    const search = await createOwnedSearch(userA.id, {
-      name: OWNER_SEARCH_NAME,
-    });
-    const run = await insertRun(search.id, { status: "complete" });
-    await insertMatch(run.id, kit.jobId);
-    await pointToLatestRun(search.id, run.id);
+    const run = await insertDailyMatchRun(
+      userA.id,
+      DIGEST_DATE,
+      [kit.jobId],
+      NOW,
+    );
     await insertApplication(userA.id, kit.jobId, {
       status: "applied",
       appliedAt: daysBefore(NOW, APPLIED_DAYS_AGO),
@@ -378,8 +354,7 @@ describe("API routes isolate people", () => {
       kit.jobId,
     ]);
     world = {
-      searchId: search.id,
-      runId: run.id,
+      matchRunId: run.id,
       jobId: kit.jobId,
       notificationId: notification.id,
     };
@@ -391,32 +366,21 @@ describe("API routes isolate people", () => {
 
   async function snapshotOfOwner() {
     const { userA } = kit.users;
-    const runs = await testDb
-      .select()
-      .from(searchRuns)
-      .where(eq(searchRuns.savedSearchId, world.searchId))
-      .orderBy(searchRuns.id);
     return {
       users: await testDb.select().from(users).where(eq(users.id, userA.id)),
       profiles: await testDb
         .select()
         .from(profiles)
         .where(eq(profiles.userId, userA.id)),
-      savedSearches: await testDb
+      matchRuns: await testDb
         .select()
-        .from(savedSearches)
-        .where(eq(savedSearches.userId, userA.id)),
-      searchRuns: runs,
-      jobMatches: await testDb
+        .from(matchRuns)
+        .where(eq(matchRuns.userId, userA.id)),
+      dailyMatches: await testDb
         .select()
-        .from(jobMatches)
-        .where(
-          inArray(
-            jobMatches.searchRunId,
-            runs.map(({ id }) => id),
-          ),
-        )
-        .orderBy(jobMatches.rank),
+        .from(dailyMatches)
+        .where(eq(dailyMatches.userId, userA.id))
+        .orderBy(dailyMatches.id),
       applications: await testDb
         .select()
         .from(applications)
@@ -432,15 +396,11 @@ describe("API routes isolate people", () => {
     return {
       users: await testDb.select().from(users).orderBy(users.id),
       profiles: await testDb.select().from(profiles).orderBy(profiles.userId),
-      savedSearches: await testDb
+      matchRuns: await testDb.select().from(matchRuns).orderBy(matchRuns.id),
+      dailyMatches: await testDb
         .select()
-        .from(savedSearches)
-        .orderBy(savedSearches.id),
-      searchRuns: await testDb.select().from(searchRuns).orderBy(searchRuns.id),
-      jobMatches: await testDb
-        .select()
-        .from(jobMatches)
-        .orderBy(jobMatches.searchRunId, jobMatches.rank),
+        .from(dailyMatches)
+        .orderBy(dailyMatches.id),
       applications: await testDb
         .select()
         .from(applications)
@@ -528,12 +488,10 @@ describe("API routes isolate people", () => {
         expect(body.data?.[row.otherUser.emptyList]).toEqual([]);
       }
       for (const privateValue of [
-        OWNER_SEARCH_NAME,
         OWNER_SUMMARY,
         userA.id,
         userA.email,
-        world.searchId,
-        world.runId,
+        world.matchRunId,
         world.notificationId,
       ]) {
         expect(text).not.toContain(privateValue);

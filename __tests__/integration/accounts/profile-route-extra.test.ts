@@ -16,17 +16,16 @@ import {
 } from "../auth/auth-harness";
 import { createAuthenticator } from "../auth/authenticator";
 import { captureLogs } from "../auth/capture-logs";
-import { recordingDispatcher } from "../db/search-run-dispatchers";
 import {
   createSignedInUsers,
   type SignedInUsers,
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
-import { profilesOf } from "../db/onboarding-fixtures";
 import {
   PROFILE_DETAILS,
   experiencesOf,
   seedProfileDetails,
+  profilesOf,
 } from "../db/profile-fixtures";
 import { NOW } from "../db/job-fixtures";
 
@@ -91,7 +90,6 @@ describe("/api/profile edge cases", () => {
     return createProfileHandlers({
       db,
       now: () => NOW,
-      dispatchSearchRun: recordingDispatcher().dispatchSearchRun,
       runTodaysMatch: async () => null,
       authenticate,
       trustedOrigin: BASE_URL,
