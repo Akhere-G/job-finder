@@ -1,6 +1,6 @@
 # Logo and Scout redesign
 
-Concept art for review. Nothing in the app uses these files yet.
+Source art for the logo and Scout. The app draws them inline: `BeeMark` (`components/ui/bee-mark.tsx`), `ScoutIllustration` (`components/ui/scout-illustration.tsx`) and the favicon `app/icon.svg`.
 
 ![Overview](overview.png)
 

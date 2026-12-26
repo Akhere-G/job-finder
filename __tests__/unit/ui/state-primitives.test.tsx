@@ -19,6 +19,31 @@ describe("ScoutIllustration", () => {
       expect(svg?.getAttribute("data-mood")).toBe(mood);
     },
   );
+
+  it("draws a different Scout for each mood", () => {
+    const drawings = new Set<string>();
+    for (const mood of ["rest", "happy", "searching", "worried"] as const) {
+      const { container } = render(<ScoutIllustration mood={mood} />);
+      drawings.add(container.innerHTML.replace(/data-mood="\w+"/, ""));
+      cleanup();
+    }
+
+    expect(drawings.size).toBe(4);
+  });
+
+  it("keeps the round Scout's proportions at any size", () => {
+    const { container } = render(<ScoutIllustration size={100} />);
+
+    const svg = container.querySelector("svg");
+    expect(svg?.getAttribute("width")).toBe("100");
+    expect(svg?.getAttribute("height")).toBe("88");
+  });
+
+  it("takes its colours from the theme tokens", () => {
+    const { container } = render(<ScoutIllustration mood="worried" />);
+
+    expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+  });
 });
 
 describe("StateBlock", () => {
