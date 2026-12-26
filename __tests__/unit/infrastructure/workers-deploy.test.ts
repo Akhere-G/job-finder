@@ -98,31 +98,42 @@ describe("worker packaging scripts", () => {
 describe("Terraform workflow deploys the workers", () => {
   const workflow = readRepositoryFile(TERRAFORM_WORKFLOW);
 
+  it("builds, zips and uploads the bundles in a job that holds no cloud credentials", () => {
+    const block = jobBlock(workflow, "build-workers");
+
+    expect(block).toContain("actions/setup-node");
+    expect(block).toMatch(
+      new RegExp(`node-version:\\s*["']?${NODE_MAJOR_VERSION}`),
+    );
+    expect(block).not.toContain("id-token");
+    expect(block).not.toContain("configure-aws-credentials");
+    const install = indexOfFirst(block, "npm ci");
+    const build = indexOfFirst(block, "npm run build:workers");
+    const zip = indexOfFirst(block, ".zip");
+    const upload = indexOfFirst(block, "actions/upload-artifact");
+    expect(install).toBeGreaterThan(-1);
+    expect(install).toBeLessThan(build);
+    expect(build).toBeLessThan(zip);
+    expect(zip).toBeLessThan(upload);
+  });
+
   it.each(["plan", "apply"])(
-    "%s installs dependencies, builds, zips and hashes the bundles before running Terraform",
+    "%s downloads and hashes the built bundles and never runs npm",
     (job) => {
       const block = jobBlock(workflow, job);
       const terraformCommand =
         job === "plan" ? "terraform plan" : "terraform apply";
 
-      expect(block).toContain("actions/setup-node");
-      expect(block).toMatch(
-        new RegExp(`node-version:\\s*["']?${NODE_MAJOR_VERSION}`),
-      );
-      expect(block).toContain("npm ci");
-      expect(block).toContain("npm run build:workers");
-      expect(block).toContain("dist/workers");
-      expect(block).toContain(".zip");
+      expect(block).toMatch(/needs:.*build-workers/);
+      expect(block).not.toMatch(/\bnpm\b/);
+      expect(block).not.toContain("actions/setup-node");
       expect(block).toMatch(/openssl dgst -sha256 -binary|base64sha256/);
-      expect(block).toContain("worker_packages");
-
-      const install = indexOfFirst(block, "npm ci");
-      const build = indexOfFirst(block, "npm run build:workers");
+      const download = indexOfFirst(block, "actions/download-artifact");
+      const packages = indexOfFirst(block, "worker_packages");
       const terraform = indexOfFirst(block, terraformCommand);
-      expect(install).toBeGreaterThan(-1);
-      expect(install).toBeLessThan(build);
-      expect(build).toBeLessThan(terraform);
-      expect(indexOfFirst(block, "worker_packages")).toBeGreaterThan(build);
+      expect(download).toBeGreaterThan(-1);
+      expect(download).toBeLessThan(packages);
+      expect(packages).toBeLessThan(terraform);
     },
   );
 
@@ -139,7 +150,9 @@ describe("Terraform workflow deploys the workers", () => {
 
     expect(push).toContain("branches: [main]");
     expect(push).not.toMatch(/\bpaths(-ignore)?\s*:/);
-    expect(jobBlock(workflow, "apply")).toContain("npm run build:workers");
+    expect(jobBlock(workflow, "build-workers")).toContain(
+      "npm run build:workers",
+    );
   });
 
   it("reads no repository secrets and no AWS keys", () => {

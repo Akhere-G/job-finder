@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   deploy:
@@ -24,6 +23,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
     env:
       PROJECT: ${{ vars.GCP_PROJECT_ID }}
       REGION: europe-west1
@@ -55,7 +57,7 @@ jobs:
       - name: Install the browser smoke check
         if: steps.main.outputs.current == 'true'
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npx playwright install --with-deps chromium
 
       - name: Apply database migrations
