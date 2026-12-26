@@ -280,7 +280,7 @@ test.describe("with the isolated database", () => {
     ).toBeVisible();
   });
 
-  test("a person with a profile who opens onboarding ends up on Jobs", async ({
+  test("a person with a profile who opens an old onboarding link ends up on Profile", async ({
     page,
     baseURL,
   }) => {
@@ -292,6 +292,6 @@ test.describe("with the isolated database", () => {
 
     await page.goto("/onboarding");
 
-    await expect(page).toHaveURL(/\/jobs$/);
+    await expect(page).toHaveURL(/\/profile$/);
   });
 });

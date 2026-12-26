@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   currentNavigationHref,
   navigationLinks,
-  usesReducedHeader,
 } from "@/lib/domain/site-navigation";
 
 const GUEST_LINKS = [{ label: "Search", href: "/search" }];
@@ -64,22 +63,6 @@ describe("current navigation link", () => {
       expect(
         currentNavigationHref(pathname, navigationLinks("member")),
       ).toBeNull();
-    },
-  );
-});
-
-describe("reduced header", () => {
-  it.each(["/onboarding", "/onboarding/", "/onboarding/complete"])(
-    "uses the reduced header on %s",
-    (pathname) => {
-      expect(usesReducedHeader(pathname)).toBe(true);
-    },
-  );
-
-  it.each(["/", "/search", "/onboardingx", "/sign-in", "/settings"])(
-    "uses the full header on %s",
-    (pathname) => {
-      expect(usesReducedHeader(pathname)).toBe(false);
     },
   );
 });

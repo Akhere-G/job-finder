@@ -131,26 +131,3 @@ for (const width of NARROW_WIDTHS) {
     await expect(menu).toHaveAttribute("aria-expanded", "false");
   });
 }
-
-for (const width of WIDTHS) {
-  test(`onboarding at ${width} px shows only the brand and Exit setup`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: HEIGHT });
-    await page.goto("/onboarding");
-
-    const banner = page.getByRole("banner");
-    await expect(banner.getByRole("link", { name: "BuzzScout" })).toBeVisible();
-    const exit = banner.getByRole("link", { name: "Exit setup" });
-    await expect(exit).toBeVisible();
-    await expect(exit).toHaveAttribute("href", "/");
-    await expect(banner.getByRole("navigation")).toHaveCount(0);
-    await expect(banner.getByRole("button")).toHaveCount(0);
-    await expect(banner.getByRole("link", { name: "Sign in" })).toHaveCount(0);
-    await expectNoHorizontalOverflow(page, width);
-    await expectNoAxeViolations(page);
-
-    await exit.click();
-    await expect(page).toHaveURL((url) => url.pathname === "/");
-  });
-}

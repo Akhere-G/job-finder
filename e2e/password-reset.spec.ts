@@ -100,7 +100,7 @@ test.describe("with the isolated database", () => {
 
     await page.getByLabel("Password", { exact: true }).fill(newPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page).toHaveURL(/\/jobs$/);
 
     await page.context().clearCookies();
     await page.goto(link);

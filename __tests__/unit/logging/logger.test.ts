@@ -60,7 +60,7 @@ describe("createLogger", () => {
     });
 
     logger.info("one");
-    logger.error("two", { searchRunId: "run-1" });
+    logger.error("two", { matchRunId: "run-1" });
 
     for (const { record } of records) {
       expect(record.runDate).toBe(RUN_DATE);
@@ -72,7 +72,7 @@ describe("createLogger", () => {
     const { records, sink } = capture();
 
     createLogger(sink).info("search_saved", {
-      searchRunId: "run-1",
+      matchRunId: "run-1",
       email: "person@example.com",
       criteria: "Senior engineer London",
       summary: "ten years of React",
@@ -84,7 +84,7 @@ describe("createLogger", () => {
     expect(records[0].record).toEqual({
       level: "info",
       event: "search_saved",
-      searchRunId: "run-1",
+      matchRunId: "run-1",
     });
   });
 
@@ -107,11 +107,11 @@ describe("createLogger", () => {
     const { records, sink } = capture();
 
     createLogger(sink).info("matching_run_finished", {
-      searchRunId: "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51",
+      matchRunId: "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51",
       executionId: EXECUTION_ARN,
     });
 
-    expect(records[0].record.searchRunId).toBe(
+    expect(records[0].record.matchRunId).toBe(
       "0b6f1c1e-4d6a-4f43-9a5e-0f1b2c3d4e51",
     );
     expect(records[0].record.executionId).toBe(EXECUTION_ARN);

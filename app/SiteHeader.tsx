@@ -11,13 +11,12 @@ import { authClient } from "@/lib/auth/client";
 import {
   currentNavigationHref,
   navigationLinks,
-  usesReducedHeader,
   type Visitor,
 } from "@/lib/domain/site-navigation";
 import AccountMenu from "./AccountMenu";
 
 const SIGN_IN_HREF = "/sign-in";
-const GET_STARTED_HREF = "/onboarding";
+const GET_STARTED_HREF = "/sign-up?next=/profile/setup";
 
 const navLinkClass =
   "inline-flex min-h-11 items-center rounded-lg px-3.5 text-[0.9375rem] font-medium no-underline hover:bg-primary-wash aria-[current=page]:bg-primary-soft aria-[current=page]:font-bold";
@@ -58,17 +57,6 @@ function HeaderFrame({ children }: { children: ReactNode }) {
         {children}
       </div>
     </header>
-  );
-}
-
-function ReducedHeader() {
-  return (
-    <HeaderFrame>
-      <Brand />
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/">Exit setup</Link>
-      </Button>
-    </HeaderFrame>
   );
 }
 
@@ -190,7 +178,6 @@ function PendingHeader() {
 
 function CurrentHeader() {
   const pathname = usePathname();
-  if (usesReducedHeader(pathname)) return <ReducedHeader />;
   return <FullHeader pathname={pathname} />;
 }
 

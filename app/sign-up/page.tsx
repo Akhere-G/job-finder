@@ -4,6 +4,8 @@ import AuthForm from "@/components/auth/AuthForm";
 import AuthPage from "@/components/auth/AuthPage";
 import { safeNextPath } from "@/lib/domain/safe-next-path";
 
+const PROFILE_SETUP_PATH = "/profile/setup";
+
 export const metadata: Metadata = {
   title: "Create your account",
   robots: { index: false, follow: false },
@@ -21,9 +23,9 @@ async function SignUpFromUrl({ searchParams }: PageProps<"/sign-up">) {
       next={next}
       errorCode={errorCode}
       lede={
-        next === "/onboarding/complete"
-          ? "Create an account to keep your answers."
-          : "Save searches and track the roles you apply for. Searching never needs an account."
+        next === PROFILE_SETUP_PATH
+          ? "Create an account to set up your profile."
+          : "Get matched jobs every day and track the roles you apply for. Searching never needs an account."
       }
     />
   );

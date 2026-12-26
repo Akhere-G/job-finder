@@ -9,6 +9,13 @@ const REMOVED_PAGE_REDIRECTS = [
     destination: "/applications?status=saved",
     permanent: true,
   },
+  { source: "/onboarding", destination: "/profile/setup", permanent: true },
+  {
+    source: "/onboarding/:path*",
+    destination: "/profile/setup",
+    permanent: true,
+  },
+  { source: "/notifications", destination: "/jobs", permanent: true },
 ];
 
 const nextConfig: NextConfig = {

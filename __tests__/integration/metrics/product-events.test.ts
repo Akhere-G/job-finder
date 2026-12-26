@@ -11,7 +11,7 @@ import * as z from "zod";
 import { users } from "../../../db/auth-schema";
 import { eq } from "drizzle-orm";
 import { createApplicationHandlers } from "../../../lib/applications/applications-routes";
-import { BASE_URL, createAuthHarness } from "../auth/auth-harness";
+import { createAuthHarness } from "../auth/auth-harness";
 import {
   applicationContext,
   applicationDeps,

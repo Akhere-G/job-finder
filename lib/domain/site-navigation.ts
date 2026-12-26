@@ -17,8 +17,6 @@ const FALLBACK_HREFS: readonly { section: string; href: string }[] = [
   { section: JOBS.href, href: SEARCH.href },
 ];
 
-const REDUCED_HEADER_SECTION = "/onboarding";
-
 function isWithin(pathname: string, section: string): boolean {
   return pathname === section || pathname.startsWith(`${section}/`);
 }
@@ -47,8 +45,4 @@ export function currentNavigationHref(
     if (isWithin(pathname, section)) return linkContaining(href, links);
   }
   return null;
-}
-
-export function usesReducedHeader(pathname: string): boolean {
-  return isWithin(pathname, REDUCED_HEADER_SECTION);
 }
