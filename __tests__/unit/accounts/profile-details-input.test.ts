@@ -45,6 +45,14 @@ describe("profileDetailsSchema", () => {
     expect(parse({}).success).toBe(true);
   });
 
+  it("treats a missing relocation answer as not willing and rejects other values", () => {
+    const parsed = parse({ willingToRelocate: undefined });
+    expect(parsed.success && parsed.data.willingToRelocate).toBe(false);
+    expect(issuePaths({ willingToRelocate: "yes" })).toEqual([
+      "willingToRelocate",
+    ]);
+  });
+
   it("needs one to five target roles and drops repeats ignoring case", () => {
     expect(issuePaths({ targetRoles: [] })).toEqual(["targetRoles"]);
     expect(issuePaths({ targetRoles: ["a", "b", "c", "d", "e", "f"] })).toEqual(

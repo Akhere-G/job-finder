@@ -13,6 +13,7 @@ const storedProfile = {
   homeTownKey: "reading",
   homeTown: { key: "reading", name: "Reading", county: "Berkshire" },
   maxDistanceMiles: 50,
+  willingToRelocate: false,
   workModes: ["remote"],
   experiences: [],
   projects: [],

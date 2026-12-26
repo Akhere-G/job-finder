@@ -16,6 +16,7 @@ const PROFILE_DETAIL_COLUMNS = {
   payPeriod: profiles.payPeriod,
   homeTownKey: profiles.homeTownKey,
   maxDistanceMiles: profiles.maxDistanceMiles,
+  willingToRelocate: profiles.willingToRelocate,
   workModes: profiles.workModes,
   extraSkills: profiles.extraSkills,
 };

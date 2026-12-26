@@ -30,6 +30,7 @@ export type ProfileValues = {
   payPeriod: PayPeriodValue;
   homeTown: string;
   maxDistance: string;
+  willingToRelocate: boolean;
   workModes: WorkModeValue[];
   experiences: ExperienceValues[];
   projects: ProjectValues[];
@@ -108,6 +109,7 @@ export function toFormValues(profile: StoredProfile | null): ProfileValues {
     payPeriod: profile?.minimumPay?.period ?? "year",
     homeTown: profile?.homeTown ? homeTownLabel(profile.homeTown) : "",
     maxDistance: miles === null ? NO_DISTANCE : String(miles),
+    willingToRelocate: profile?.willingToRelocate ?? false,
     workModes: profile?.workModes ?? [],
     experiences,
     projects,
@@ -167,6 +169,7 @@ export function toProfileRequest(
     homeTownKey: readHomeTown(values.homeTown, lookupHomeTown),
     maxDistanceMiles:
       values.maxDistance === NO_DISTANCE ? null : Number(values.maxDistance),
+    willingToRelocate: values.willingToRelocate,
     workModes: values.workModes,
     experiences: values.experiences.map((experience, index) => ({
       title: experience.title,

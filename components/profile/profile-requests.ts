@@ -19,6 +19,7 @@ const storedProfileSchema = z.object({
     .object({ key: z.string(), name: z.string(), county: z.string() })
     .nullable(),
   maxDistanceMiles: z.number().nullable(),
+  willingToRelocate: z.boolean(),
   workModes: z.array(z.enum(["remote", "hybrid", "in-office"])),
   experiences: z.array(
     z.object({

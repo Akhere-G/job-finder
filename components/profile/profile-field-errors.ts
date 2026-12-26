@@ -15,6 +15,10 @@ const TOP_LEVEL_FIELDS: Readonly<Record<string, Target>> = {
   minimumPay: { name: "minimumPay", label: "Minimum pay" },
   homeTownKey: { name: "homeTown", label: "Home town" },
   maxDistanceMiles: { name: "maxDistance", label: "Max distance" },
+  willingToRelocate: {
+    name: "willingToRelocate",
+    label: "Willing to relocate",
+  },
   workModes: { name: "workModes", label: "Work modes" },
   extraSkills: { name: "extraSkills", label: "Other skills" },
 };
