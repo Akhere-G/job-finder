@@ -29,7 +29,7 @@ async function saveProfile(page: Page) {
   await page.goto("/profile");
   await page.getByRole("button", { name: "Set up my profile" }).click();
   await page
-    .getByRole("textbox", { name: "Target roles" })
+    .getByRole("combobox", { name: "Target roles" })
     .fill("Frontend Engineer");
   await page.keyboard.press("Enter");
   await page.getByLabel("Minimum pay").fill("50,000");

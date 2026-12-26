@@ -65,16 +65,32 @@ export function totalYears(
   return yearsOf(experiences, now);
 }
 
-export function roleYears(
+function experiencesInRole(
   experiences: readonly DatedExperience[],
   role: string,
-  now: Date,
-): number {
+): DatedExperience[] {
   const matching: DatedExperience[] = [];
   for (const experience of experiences) {
     if (matchRoleTitle(role, experience.title).kind !== "none") {
       matching.push(experience);
     }
   }
-  return yearsOf(matching, now);
+  return matching;
+}
+
+export type YearsForRole = { years: number; roleNeverHeld: boolean };
+
+export function yearsForRole(
+  experiences: readonly DatedExperience[],
+  role: string | null,
+  now: Date,
+): YearsForRole {
+  const inRole = role === null ? [] : experiencesInRole(experiences, role);
+  if (inRole.length > 0) {
+    return { years: yearsOf(inRole, now), roleNeverHeld: false };
+  }
+  return {
+    years: yearsOf(experiences, now),
+    roleNeverHeld: role !== null && experiences.length > 0,
+  };
 }

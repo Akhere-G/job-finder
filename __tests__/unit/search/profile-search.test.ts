@@ -3,6 +3,7 @@ import type { StoredProfileDetails } from "@/lib/accounts/read-profile-details";
 import { searchCriteriaSchema } from "@/lib/search/criteria";
 import {
   jobDistanceMiles,
+  profileExperienceNote,
   profileSearchValues,
   searchOrigin,
   toSearchScoringProfile,
@@ -161,5 +162,77 @@ describe("jobDistanceMiles", () => {
     expect(
       jobDistanceMiles("reading", { ...office, jobLocationKeys: [] }),
     ).toBeNull();
+  });
+});
+
+describe("profileExperienceNote", () => {
+  const NOW = new Date("2026-12-26T09:00:00Z");
+
+  function withExperiences(
+    experiences: StoredProfileDetails["experiences"],
+  ): StoredProfileDetails {
+    return { ...STORED, experiences };
+  }
+
+  function experience(
+    title: string,
+    startMonth: string,
+    endMonth: string | null,
+  ): StoredProfileDetails["experiences"][number] {
+    return {
+      title,
+      company: null,
+      description: "",
+      startMonth,
+      endMonth,
+      skills: [],
+    };
+  }
+
+  it("names each past role with its years, most years first", () => {
+    expect(
+      profileExperienceNote(
+        withExperiences([
+          experience("Frontend Engineer", "2024-01-01", null),
+          experience("Backend Engineer", "2018-01-01", "2023-12-01"),
+        ]),
+        NOW,
+      ),
+    ).toBe(
+      "Matching on your experience: Backend Engineer, 6 years; Frontend Engineer, 2 years.",
+    );
+  });
+
+  it("adds up roles with the same title and says when it is under a year", () => {
+    expect(
+      profileExperienceNote(
+        withExperiences([
+          experience("Data Analyst", "2026-06-01", null),
+          experience("QA Engineer", "2020-01-01", "2021-06-01"),
+          experience("qa engineer", "2022-01-01", "2022-12-01"),
+        ]),
+        NOW,
+      ),
+    ).toBe(
+      "Matching on your experience: QA Engineer, 2 years; Data Analyst, less than a year.",
+    );
+  });
+
+  it("names at most three roles", () => {
+    const note = profileExperienceNote(
+      withExperiences([
+        experience("A Engineer", "2016-01-01", "2017-12-01"),
+        experience("B Engineer", "2018-01-01", "2019-12-01"),
+        experience("C Engineer", "2020-01-01", "2021-12-01"),
+        experience("D Engineer", "2022-01-01", null),
+      ]),
+      NOW,
+    );
+
+    expect(note).toMatch(/and 1 more role\.$/);
+  });
+
+  it("says nothing for a profile with no experience", () => {
+    expect(profileExperienceNote(withExperiences([]), NOW)).toBeNull();
   });
 });

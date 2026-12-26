@@ -47,10 +47,10 @@ test("shows a ranked shortlist from PostgreSQL and keeps the scroll position aft
   await expect(results.getByText(employerName, { exact: true })).toHaveCount(4);
   await expect(results.getByText("£52,000–£65,000 per year")).toHaveCount(4);
   await expect(
-    page.getByRole("form", { name: "Search criteria" }).getByLabel("Role 1", {
-      exact: true,
-    }),
-  ).toHaveValue(bestTitle);
+    page
+      .getByRole("form", { name: "Search criteria" })
+      .getByRole("button", { name: `Remove ${bestTitle}` }),
+  ).toBeVisible();
   expect(await results.innerText()).not.toContain("%");
   expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
     320,

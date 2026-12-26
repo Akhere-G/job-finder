@@ -22,10 +22,6 @@ export const HYBRID_WEIGHTS = {
 export const RULES_V2_WEIGHTS: RulesV2Weights = {
   exactTitle: 30,
   familyTitle: 18,
-  seniorityFit: 15,
-  seniorityNear: 6,
-  seniorityFarBelowPenalty: 25,
-  seniorityAbovePenalty: 12,
   skillInTitle: 8,
   skillInRequirements: 6,
   skillInDescription: 3,

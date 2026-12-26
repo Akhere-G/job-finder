@@ -1,19 +1,26 @@
+import Link from "next/link";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import FormField from "@/components/FormField";
-import RoleRows from "@/components/search/RoleRows";
 import SearchSelect from "@/components/search/SearchSelect";
 import TokenInput from "@/components/search/TokenInput";
 import { Input } from "@/components/ui/input";
+import { suggestRoles } from "@/lib/domain/role-suggestions";
+import { MAX_ROLES } from "@/lib/search/criteria";
 import {
   locationLabels,
   salaryCurrencyLabels,
   salaryPeriodLabels,
-  seniorityOptions,
   workModeLabels,
 } from "@/lib/search/search-field-options";
 import type { SearchFormValues } from "./search-form-values";
 
-export default function SearchCriteriaFields() {
+const ROLES_HINT = `Choose from the list or type your own, then press Enter. Add up to ${MAX_ROLES} roles.`;
+
+export default function SearchCriteriaFields({
+  experienceNote = null,
+}: {
+  experienceNote?: string | null;
+}) {
   const {
     control,
     register,
@@ -23,7 +30,41 @@ export default function SearchCriteriaFields() {
 
   return (
     <>
-      <RoleRows />
+      <div className="grid gap-2">
+        <Controller
+          name="roles"
+          control={control}
+          render={({ field, fieldState }) => (
+            <FormField
+              id={field.name}
+              label="Roles you're looking for"
+              description={ROLES_HINT}
+              error={fieldState.error?.message}
+            >
+              {(props) => (
+                <TokenInput
+                  {...field}
+                  {...props}
+                  item="role"
+                  preserveCase
+                  suggest={suggestRoles}
+                />
+              )}
+            </FormField>
+          )}
+        />
+        {experienceNote && (
+          <p className="text-sm text-muted">
+            {experienceNote}{" "}
+            <Link
+              href="/profile"
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              Edit profile
+            </Link>
+          </p>
+        )}
+      </div>
       <SearchSelect
         registration={register("location")}
         label="Location"
@@ -35,13 +76,6 @@ export default function SearchCriteriaFields() {
         label="Work mode"
         options={workModeLabels}
         error={errors.workMode?.message}
-      />
-      <SearchSelect
-        registration={register("seniority")}
-        label="Level (optional)"
-        options={seniorityOptions}
-        error={errors.seniority?.message}
-        required={false}
       />
       <FormField
         id="minSalary"

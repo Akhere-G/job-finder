@@ -8,7 +8,6 @@ import { locationFit } from "./location-fit";
 import { recency } from "./recency";
 import { salaryFit } from "./salary-fit";
 import { byStrength, selectReasons } from "./select-reasons";
-import { seniorityFit } from "./seniority-fit";
 import { skillCoverage } from "./skill-coverage";
 import type {
   Contribution,
@@ -134,15 +133,6 @@ export function scoreJobV2(
 
   const title = titleMatch(criteria.roles, job.title, weights);
   add(title?.contribution);
-  const seniority =
-    title &&
-    seniorityFit(
-      title.role.yearsExperience,
-      job.seniority,
-      title.role.title,
-      weights,
-    );
-  add(seniority);
 
   const location = locationContribution(criteria, job, weights);
   add(location.contribution);
@@ -164,14 +154,13 @@ export function scoreJobV2(
 
   add(recency(job, now, weights));
 
-  const missingInformation = seniority?.gap ? [seniority.gap, ...notes] : notes;
   const total =
     contributions.reduce((sum, contribution) => sum + contribution.points, 0) -
-    missingInformation.length * weights.missingInformationPenalty;
+    notes.length * weights.missingInformationPenalty;
   return {
     score: Math.max(MIN_SCORE, Math.min(total, MAX_SCORE)),
     fitSummary: summarise(contributions),
     reasons: selectReasons(contributions, MAX_REASONS),
-    missingInformation,
+    missingInformation: notes,
   };
 }

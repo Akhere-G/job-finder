@@ -18,19 +18,6 @@ export const workModeLabels = {
   "in-office": "In-office",
 } satisfies Record<SearchCriteria["workMode"], string>;
 
-export const seniorityLabels = {
-  intern: "Intern",
-  junior: "Junior",
-  mid: "Mid-level",
-  senior: "Senior",
-  lead: "Lead or above",
-} satisfies Record<NonNullable<SearchCriteria["seniority"]>, string>;
-
-export const seniorityOptions: Record<string, string> = {
-  "": "Any level",
-  ...seniorityLabels,
-};
-
 export const salaryPeriodLabels = {
   year: "Per year",
   day: "Per day",

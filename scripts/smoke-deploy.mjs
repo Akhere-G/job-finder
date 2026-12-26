@@ -55,7 +55,7 @@ try {
     page.getByRole("heading", { level: 1, name: "Search" }),
   ).toBeVisible();
   await page
-    .getByRole("textbox", { name: "Role 1", exact: true })
+    .getByRole("combobox", { name: "Roles you're looking for" })
     .fill("Backend Engineer");
   await page.getByRole("button", { name: "Search", exact: true }).click();
 

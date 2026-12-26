@@ -8,13 +8,6 @@ export const MAX_SKILL_LENGTH = 40;
 export const MAX_YEARS_EXPERIENCE = 50;
 const MIN_LIMIT = 10;
 export const MAX_LIMIT = 20;
-export const SEARCH_SENIORITIES = [
-  "intern",
-  "junior",
-  "mid",
-  "senior",
-  "lead",
-] as const;
 
 const requiredText = (field: string, maxLength: number) =>
   z
@@ -23,17 +16,10 @@ const requiredText = (field: string, maxLength: number) =>
     .min(1, `Enter a ${field}.`)
     .max(maxLength, `Each ${field} must be ${maxLength} characters or fewer.`);
 
-const experienceError = `Enter a whole number from 0 to ${MAX_YEARS_EXPERIENCE}.`;
 const salaryError = "Enter a whole number greater than 0.";
 
 const roleSchema = z.strictObject({
   title: requiredText("role", MAX_ROLE_LENGTH),
-  yearsExperience: z
-    .number({ error: experienceError })
-    .int(experienceError)
-    .min(0, experienceError)
-    .max(MAX_YEARS_EXPERIENCE, experienceError)
-    .optional(),
 });
 
 export const searchCriteriaSchema = z
@@ -46,9 +32,6 @@ export const searchCriteriaSchema = z
     workMode: z.enum(["remote", "hybrid", "in-office", "unspecified"], {
       error: "Choose a work mode.",
     }),
-    seniority: z
-      .enum(SEARCH_SENIORITIES, { error: "Choose a level." })
-      .optional(),
     minSalary: z
       .number({ error: salaryError })
       .int(salaryError)

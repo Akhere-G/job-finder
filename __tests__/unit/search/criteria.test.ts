@@ -62,16 +62,6 @@ describe("searchCriteriaSchema", () => {
     ["long role", { roles: [{ title: "x".repeat(61) }] }, "roles.0.title"],
     ["sixteen skills", { skills: Array(16).fill("go") }, "skills"],
     ["long skill", { skills: ["x".repeat(41)] }, "skills.0"],
-    [
-      "fractional years",
-      { roles: [{ title: "Dev" }, { title: "QA", yearsExperience: 1.5 }] },
-      "roles.1.yearsExperience",
-    ],
-    [
-      "years above 50",
-      { roles: [{ title: "Dev", yearsExperience: 51 }] },
-      "roles.0.yearsExperience",
-    ],
     ["zero salary", { minSalary: 0 }, "minSalary"],
     ["limit below 10", { limit: 9 }, "limit"],
     ["limit above 20", { limit: 21 }, "limit"],
@@ -79,39 +69,22 @@ describe("searchCriteriaSchema", () => {
     expect(issuePaths({ ...validCriteria, ...override })).toContain(path);
   });
 
-  it("keeps each role's years and trims its title", () => {
+  it("trims each role title", () => {
     const result = searchCriteriaSchema.parse({
       ...validCriteria,
-      roles: [
-        { title: "  Backend Engineer ", yearsExperience: 0 },
-        { title: "Data Engineer" },
-      ],
+      roles: [{ title: "  Backend Engineer " }, { title: "Data Engineer" }],
     });
 
     expect(result.roles).toEqual([
-      { title: "Backend Engineer", yearsExperience: 0 },
+      { title: "Backend Engineer" },
       { title: "Data Engineer" },
-    ]);
-  });
-
-  it("explains invalid role years with the whole-number message", () => {
-    const result = searchCriteriaSchema.safeParse({
-      ...validCriteria,
-      roles: [{ title: "Dev", yearsExperience: -1 }],
-    });
-
-    expect(result.error?.issues).toEqual([
-      expect.objectContaining({
-        path: ["roles", 0, "yearsExperience"],
-        message: "Enter a whole number from 0 to 50.",
-      }),
     ]);
   });
 
   it("accepts duplicate role titles", () => {
     const result = searchCriteriaSchema.safeParse({
       ...validCriteria,
-      roles: [{ title: "Dev" }, { title: "dev", yearsExperience: 2 }],
+      roles: [{ title: "Dev" }, { title: "dev" }],
     });
 
     expect(result.success).toBe(true);
@@ -120,6 +93,12 @@ describe("searchCriteriaSchema", () => {
   it.each([
     ["a plain string role", { roles: ["Backend Engineer"] }, "roles.0"],
     ["the old top-level years", { yearsExperience: 3 }, ""],
+    [
+      "years on a role",
+      { roles: [{ title: "Dev", yearsExperience: 3 }] },
+      "roles.0",
+    ],
+    ["a level", { seniority: "senior" }, ""],
   ])("rejects %s", (_name, override, path) => {
     expect(issuePaths({ ...validCriteria, ...override })).toContain(path);
   });

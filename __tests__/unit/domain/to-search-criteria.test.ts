@@ -17,12 +17,9 @@ const VERSION_2_SNAPSHOT = {
 };
 
 describe("toSearchCriteria", () => {
-  it("reads a version 2 snapshot as role objects in stored order, leaving out null years", () => {
+  it("reads a version 2 snapshot as role titles in stored order, dropping retired years", () => {
     expect(toSearchCriteria(VERSION_2_SNAPSHOT)).toEqual({
-      roles: [
-        { title: "frontend engineer", yearsExperience: 3 },
-        { title: "backend engineer" },
-      ],
+      roles: [{ title: "frontend engineer" }, { title: "backend engineer" }],
       location: "london",
       workMode: "hybrid",
       minSalary: 55000,
@@ -33,7 +30,7 @@ describe("toSearchCriteria", () => {
     });
   });
 
-  it("reads a version 1 snapshot, giving every role the old years of experience", () => {
+  it("reads a version 1 snapshot, dropping the old years of experience", () => {
     const criteria = toSearchCriteria({
       schemaVersion: 1,
       roles: ["backend engineer", "data engineer"],
@@ -47,10 +44,7 @@ describe("toSearchCriteria", () => {
     });
 
     expect(criteria).toEqual({
-      roles: [
-        { title: "backend engineer", yearsExperience: 4 },
-        { title: "data engineer", yearsExperience: 4 },
-      ],
+      roles: [{ title: "backend engineer" }, { title: "data engineer" }],
       location: "london",
       workMode: "remote",
       skills: [],
@@ -76,7 +70,7 @@ describe("toSearchCriteria", () => {
     expect(() =>
       toSearchCriteria({
         ...VERSION_2_SNAPSHOT,
-        roles: [{ yearsExperience: 3 }],
+        roles: [{ seniority: "senior" }],
       }),
     ).toThrow();
   });

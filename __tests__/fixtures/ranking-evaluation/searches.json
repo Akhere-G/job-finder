@@ -7,8 +7,7 @@
       "criteria": {
         "roles": [
           {
-            "title": "backend engineer",
-            "yearsExperience": 4
+            "title": "backend engineer"
           }
         ],
         "location": "london",
@@ -120,8 +119,7 @@
       "criteria": {
         "roles": [
           {
-            "title": "frontend engineer",
-            "yearsExperience": 3
+            "title": "frontend engineer"
           }
         ],
         "location": "london",
@@ -714,8 +712,7 @@
       "criteria": {
         "roles": [
           {
-            "title": "product manager",
-            "yearsExperience": 7
+            "title": "product manager"
           }
         ],
         "location": "london",
@@ -980,8 +977,7 @@
       "criteria": {
         "roles": [
           {
-            "title": "junior developer",
-            "yearsExperience": 1
+            "title": "junior developer"
           }
         ],
         "location": "birmingham",

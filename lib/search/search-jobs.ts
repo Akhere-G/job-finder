@@ -35,9 +35,6 @@ export function hardJobFilter(criteria: SearchCriteria) {
     ...(workMode !== "unspecified" && {
       workMode: { in: [workMode, "unspecified" as const] },
     }),
-    ...(criteria.seniority && {
-      seniority: { in: [criteria.seniority, "unknown" as const] },
-    }),
   };
 }
 

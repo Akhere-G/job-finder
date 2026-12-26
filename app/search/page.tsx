@@ -5,7 +5,10 @@ import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import { ResultsStatusProvider } from "@/components/search/ResultsStatus";
 import { PageCard } from "@/components/ui/page-card";
 import { PageHero } from "@/components/ui/page-hero";
-import { profileSearchValues } from "@/lib/search/profile-search";
+import {
+  profileExperienceNote,
+  profileSearchValues,
+} from "@/lib/search/profile-search";
 import { readResultView } from "@/lib/search/result-view";
 import {
   defaultSearchValues,
@@ -42,6 +45,9 @@ async function SearchFromUrl({ searchParams }: PageProps<"/search">) {
           key={JSON.stringify(values)}
           initialValues={values}
           canResetToProfile={profile !== null}
+          experienceNote={
+            profile ? profileExperienceNote(profile, new Date()) : null
+          }
         />
       </PageCard>
       {criteria.success ? (

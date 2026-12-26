@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/native-select";
 import { PageCardSection } from "@/components/ui/page-card";
 import { MAX_DISTANCE_MILES_OPTIONS } from "@/lib/domain/profile-limits";
+import { suggestRoles } from "@/lib/domain/role-suggestions";
 import { loadHomeTownOptions, type HomeTownOption } from "./home-town-options";
 import {
   NO_DISTANCE,
@@ -74,10 +75,17 @@ export function LookingForSection({
             <FormField
               id={field.name}
               label="Target roles"
-              description="Up to 5 job titles. Press Enter or choose Add role."
+              description="Up to 5 job titles. Choose from the list or type your own, then press Enter."
               error={fieldState.error?.message}
             >
-              {(props) => <TokenInput {...field} {...props} item="role" />}
+              {(props) => (
+                <TokenInput
+                  {...field}
+                  {...props}
+                  item="role"
+                  suggest={suggestRoles}
+                />
+              )}
             </FormField>
           )}
         />

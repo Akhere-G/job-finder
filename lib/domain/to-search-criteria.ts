@@ -6,39 +6,50 @@ import {
 } from "@/lib/search/criteria";
 
 const LEGACY_SCHEMA_VERSION = 1;
+const RETIRED_FIELDS = new Set([
+  "schemaVersion",
+  "yearsExperience",
+  "seniority",
+]);
 
 const legacyRolesSchema = z.array(z.string());
 
 type SnapshotFields = Record<string, unknown>;
 
 export function toSearchCriteria(snapshot: unknown): SearchCriteria {
-  const { schemaVersion, ...fields } = withoutNulls(snapshot);
+  const fields = withoutNulls(snapshot);
   const isLegacy =
-    schemaVersion === undefined || schemaVersion === LEGACY_SCHEMA_VERSION;
-  const criteria = isLegacy ? upcastLegacyRoles(fields) : fields;
+    fields.schemaVersion === undefined ||
+    fields.schemaVersion === LEGACY_SCHEMA_VERSION;
+  const criteria = withoutRetired(fields);
   return searchCriteriaSchema.parse({
     ...criteria,
-    roles: readRoles(criteria.roles),
+    roles: isLegacy
+      ? upcastLegacyRoles(criteria.roles)
+      : readRoles(criteria.roles),
     limit: MAX_LIMIT,
   });
 }
 
-function upcastLegacyRoles(fields: SnapshotFields): SnapshotFields {
-  const titles = legacyRolesSchema.safeParse(fields.roles);
-  if (!titles.success) return fields;
-  const { yearsExperience, ...rest } = fields;
-  return {
-    ...rest,
-    roles: titles.data.map((title) => ({
-      title,
-      ...(yearsExperience !== undefined && { yearsExperience }),
-    })),
-  };
+function upcastLegacyRoles(roles: unknown): unknown {
+  const titles = legacyRolesSchema.safeParse(roles);
+  if (!titles.success) return readRoles(roles);
+  return titles.data.map((title) => ({ title }));
 }
 
 function readRoles(roles: unknown): unknown {
   if (!Array.isArray(roles)) return roles;
-  return roles.map((role) => (isObject(role) ? withoutNulls(role) : role));
+  return roles.map((role) =>
+    isObject(role) ? withoutRetired(withoutNulls(role)) : role,
+  );
+}
+
+function withoutRetired(fields: SnapshotFields): SnapshotFields {
+  const kept: SnapshotFields = {};
+  for (const [name, member] of Object.entries(fields)) {
+    if (!RETIRED_FIELDS.has(name)) kept[name] = member;
+  }
+  return kept;
 }
 
 function isObject(value: unknown): value is object {
