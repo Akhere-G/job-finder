@@ -294,7 +294,7 @@ describe("Terraform workflow", () => {
     expect(apply).toContain("github.event_name == 'push'");
     expect(apply).toContain("github.ref == 'refs/heads/main'");
     expect(apply).not.toContain("environment:");
-    expect(apply).toMatch(/needs:\s*(\[\s*validate\s*\]|validate)/);
+    expect(apply).toMatch(/needs:\s*(\[[^\]]*\bvalidate\b[^\]]*\]|validate)/);
     expect(apply).toContain("role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}");
     expect(apply).toContain("id-token: write");
     expect(apply).toContain("terraform apply");

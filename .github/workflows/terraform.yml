@@ -20,8 +20,8 @@ jobs:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
@@ -47,22 +47,16 @@ jobs:
         run: terraform test
         working-directory: infrastructure/terraform
 
-  plan:
-    name: Plan Terraform
+  build-workers:
+    name: Build worker bundles
     needs: validate
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != '' && vars.BUDGET_ALERT_EMAILS != ''
-    timeout-minutes: 15
+    timeout-minutes: 10
     runs-on: ubuntu-latest
-    env:
-      TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
-      TF_VAR_web_service_account_unique_id: ${{ vars.WEB_SERVICE_ACCOUNT_UNIQUE_ID }}
-      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
-    permissions:
-      contents: read
-      id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: npm
@@ -76,20 +70,48 @@ jobs:
             worker=$(basename "$directory")
             (cd "$directory" && zip -qr "../$worker.zip" index.mjs)
           done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: worker-packages
+          path: dist/workers/*.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  plan:
+    name: Plan Terraform
+    needs: [validate, build-workers]
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PLAN_ROLE_ARN != '' && vars.TF_STATE_BUCKET != '' && vars.BUDGET_ALERT_EMAILS != ''
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_budget_alert_emails: ${{ vars.BUDGET_ALERT_EMAILS }}
+      TF_VAR_web_service_account_unique_id: ${{ vars.WEB_SERVICE_ACCOUNT_UNIQUE_ID }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: worker-packages
+          path: dist/workers
       - name: Hash worker packages
         run: |
           packages="{}"
-          for directory in dist/workers/*/; do
-            worker=$(basename "$directory")
+          for package in dist/workers/*.zip; do
+            worker=$(basename "$package" .zip)
             hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
             packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
           done
           echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -102,7 +124,7 @@ jobs:
 
   apply:
     name: Apply Terraform
-    needs: validate
+    needs: [validate, build-workers]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_APPLY_ROLE_ARN != '' && vars.TF_STATE_BUCKET != '' && vars.BUDGET_ALERT_EMAILS != ''
     concurrency:
       group: terraform-apply
@@ -117,35 +139,27 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: "24"
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Build worker bundles
-        run: npm run build:workers
-      - name: Package workers
-        run: |
-          for directory in dist/workers/*/; do
-            worker=$(basename "$directory")
-            (cd "$directory" && zip -qr "../$worker.zip" index.mjs)
-          done
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: worker-packages
+          path: dist/workers
       - name: Hash worker packages
         run: |
           packages="{}"
-          for directory in dist/workers/*/; do
-            worker=$(basename "$directory")
+          for package in dist/workers/*.zip; do
+            worker=$(basename "$package" .zip)
             hash=$(openssl dgst -sha256 -binary "dist/workers/$worker.zip" | openssl base64 -A)
             packages=$(jq -c --arg worker "$worker" --arg hash "$hash" --arg file "$GITHUB_WORKSPACE/dist/workers/$worker.zip" '. + {($worker): {filename: $file, source_code_hash: $hash}}' <<< "$packages")
           done
           echo "TF_VAR_worker_packages=$packages" >> "$GITHUB_ENV"
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
