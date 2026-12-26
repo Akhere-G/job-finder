@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { jobInsights } from "../../../db/job-insight-schema";
+import { JOB_SECTIONS_VERSION } from "../../../lib/domain/job-insight-limits";
 import { createBedrockInsightClient } from "../../../lib/insights/bedrock-insight-client";
 import { hashDescription } from "../../../lib/jobs/sync-job-insights";
 import {
@@ -107,12 +108,15 @@ describe("extractJobInsightsStage", () => {
       benefits: ["25 days holiday"],
       applicationProcess: ["Two interviews"],
       companyValues: ["Customers first"],
-      sectionsVersion: 1,
+      sectionsVersion: JOB_SECTIONS_VERSION,
     });
   });
 
-  it("extracts the sections again for a model row written before sections existed", async () => {
-    const jobId = await jobWithInsight({ extractor: "nova-micro" });
+  it("extracts the sections again for a model row from an older sections version", async () => {
+    const jobId = await jobWithInsight({
+      extractor: "nova-micro",
+      sectionsVersion: JOB_SECTIONS_VERSION - 1,
+    });
     const { model } = modelWith(() => toolReply());
 
     const result = await extractJobInsightsStage(stageDeps(model), {});
@@ -120,7 +124,7 @@ describe("extractJobInsightsStage", () => {
     expect(result).toMatchObject({ extracted: 1 });
     expect(await insightOf(jobId)).toMatchObject({
       benefits: ["25 days holiday"],
-      sectionsVersion: 1,
+      sectionsVersion: JOB_SECTIONS_VERSION,
     });
   });
 
@@ -170,7 +174,10 @@ describe("extractJobInsightsStage", () => {
   it("counts the open jobs still waiting for model sections", async () => {
     await jobWithInsight();
     await jobWithInsight({ extractor: "nova-micro" });
-    await jobWithInsight({ extractor: "nova-micro", sectionsVersion: 1 });
+    await jobWithInsight({
+      extractor: "nova-micro",
+      sectionsVersion: JOB_SECTIONS_VERSION,
+    });
     await jobWithInsight({ closedAt: EARLIER_TODAY });
 
     expect(await countPendingInsights(testDb)).toBe(2);
@@ -179,7 +186,10 @@ describe("extractJobInsightsStage", () => {
   it("skips closed, non-UK, model-extracted and stale rows", async () => {
     await jobWithInsight({ closedAt: EARLIER_TODAY });
     await jobWithInsight({ locationScope: "non_uk" });
-    await jobWithInsight({ extractor: "nova-micro", sectionsVersion: 1 });
+    await jobWithInsight({
+      extractor: "nova-micro",
+      sectionsVersion: JOB_SECTIONS_VERSION,
+    });
     const stale = await jobWithInsight({ inputHash: "0".repeat(64) });
     const { http, model } = modelWith(() => toolReply());
 

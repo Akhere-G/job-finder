@@ -49,30 +49,31 @@ function cleanLine(line: string): string {
   return line.replace(CONTROL_CHARACTERS, " ").replace(WHITESPACE, " ").trim();
 }
 
-function cleanRequirements(requirements: readonly string[]): string[] {
-  const cleaned: string[] = [];
-  for (const requirement of requirements) {
-    const text = cleanLine(requirement);
-    if (text !== "") cleaned.push(truncateRequirement(text));
-  }
-  return cleaned.slice(0, MAX_INSIGHT_REQUIREMENTS);
-}
-
 function hasContactDetails(text: string): boolean {
   return redactContactDetails(text, { knownNames: [] }) !== text;
 }
 
-function cleanSection(lines: readonly string[]): string[] {
-  const cleaned: string[] = [];
-  const seen: string[] = [];
+function takeLines(
+  lines: readonly string[],
+  seen: string[],
+  limit: number,
+  dropContactDetails: boolean,
+): string[] {
+  const taken: string[] = [];
   for (const line of lines) {
+    if (taken.length === limit) break;
     const text = cleanLine(line);
     const key = text.toLowerCase();
-    if (text === "" || seen.includes(key) || hasContactDetails(text)) continue;
+    if (text === "" || seen.includes(key)) continue;
+    if (dropContactDetails && hasContactDetails(text)) continue;
     seen.push(key);
-    cleaned.push(truncateRequirement(text));
+    taken.push(truncateRequirement(text));
   }
-  return cleaned.slice(0, MAX_INSIGHT_SECTION_ITEMS);
+  return taken;
+}
+
+function cleanSection(lines: readonly string[], seen: string[]): string[] {
+  return takeLines(lines, seen, MAX_INSIGHT_SECTION_ITEMS, true);
 }
 
 function storedYears(years: number | null): number | null {
@@ -89,6 +90,14 @@ export function normaliseModelInsights(
     [],
     MAX_INSIGHT_REQUIRED_SKILLS,
   );
+  const seen: string[] = [];
+  const responsibilities = cleanSection(output.responsibilities, seen);
+  const requirements = takeLines(
+    output.requirements,
+    seen,
+    MAX_INSIGHT_REQUIREMENTS,
+    false,
+  );
   return {
     requiredSkills,
     niceToHaveSkills: dictionarySkills(
@@ -96,12 +105,12 @@ export function normaliseModelInsights(
       requiredSkills,
       MAX_INSIGHT_NICE_TO_HAVE_SKILLS,
     ),
-    requirements: cleanRequirements(output.requirements),
+    requirements,
     minYearsRequired: storedYears(output.minYearsRequired),
     seniorityHint: output.seniorityHint,
-    responsibilities: cleanSection(output.responsibilities),
-    benefits: cleanSection(output.benefits),
-    applicationProcess: cleanSection(output.applicationProcess),
-    companyValues: cleanSection(output.values),
+    responsibilities,
+    benefits: cleanSection(output.benefits, seen),
+    applicationProcess: cleanSection(output.applicationProcess, seen),
+    companyValues: cleanSection(output.values, seen),
   };
 }

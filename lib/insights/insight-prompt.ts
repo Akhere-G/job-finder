@@ -11,13 +11,14 @@ export const INSIGHT_SYSTEM_PROMPT = [
   `Answer only by calling ${INSIGHT_TOOL_NAME}.`,
   "requiredSkills: technologies and methods the advert says a candidate must have, at most 15.",
   "niceToHaveSkills: technologies and methods it calls desirable, a bonus or a plus, at most 15.",
-  "requirements: up to 8 short requirements in the advert's own words.",
+  "requirements: up to 8 short lines on the qualifications, experience and skills a candidate needs. Never duties of the role.",
   "minYearsRequired: the smallest whole number of years of experience it asks for, or null.",
   "seniorityHint: intern, junior, mid, senior or lead if the advert states the level, else null.",
   "responsibilities: up to 8 short lines on what the person will do in the role.",
-  "benefits: up to 8 short lines on the pay extras, perks and benefits it offers.",
-  "applicationProcess: up to 8 short lines on the hiring steps, such as interview stages. Leave out links and email addresses.",
-  "values: up to 8 short lines on the company values or culture it describes.",
+  "benefits: up to 8 short lines on the perks, leave, allowances and benefits it offers.",
+  "applicationProcess: up to 8 short lines on the steps of applying and being hired, such as screening calls, interview stages, assessments and timelines. Never pay policy, company description or values. Leave out links and email addresses.",
+  "values: up to 8 short lines on the company's stated values or culture. Never benefits, pay or hiring steps.",
+  "Put each line in exactly one list and never repeat a line across lists.",
   "Write each line in the advert's own words and use an empty list when the advert says nothing on it.",
 ].join("\n");
 
