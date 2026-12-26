@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b8adcc4b-6a27-419c-8cc7-0ef203eec480",
+  "prevIds": [
+    "3a4c84ec-f7cc-4ec3-8d93-72891bb02dae"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "willing_to_relocate"
+      ],
+      "writes": [
+        "s|col|public.profiles.willing_to_relocate",
+        "n|col|public.profiles.willing_to_relocate",
+        "e|col|public.profiles.willing_to_relocate"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "willing_to_relocate",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
