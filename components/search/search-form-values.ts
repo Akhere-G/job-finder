@@ -5,12 +5,11 @@ import type { SearchCriteria } from "@/lib/search/criteria";
 import { tokensWithDraft } from "@/lib/search/search-field-options";
 import {
   parseSearchValues,
-  roleErrorKey,
-  type SearchRoleValues,
   type SearchValues,
 } from "@/lib/search/search-query";
 
-export type SearchFormValues = Omit<SearchValues, "skills"> & {
+export type SearchFormValues = Omit<SearchValues, "roles" | "skills"> & {
+  roles: TokenValue;
   skills: TokenValue;
 };
 
@@ -23,6 +22,7 @@ const IGNORED_ERROR_KEYS = new Set(["ref", "type", "types", "message"]);
 export function toFormDefaults(values: SearchValues): SearchFormValues {
   return {
     ...values,
+    roles: { tokens: values.roles, draft: "" },
     skills: { tokens: values.skills, draft: "" },
   };
 }
@@ -39,19 +39,14 @@ export function errorMessages(errors: unknown): string[] {
   return [...new Set([...own, ...nested])].filter(Boolean);
 }
 
-function fieldName(roles: readonly SearchRoleValues[], path: PropertyKey[]) {
-  const [field] = path;
-  if (field === "roles") return roleErrorKey(roles, path) ?? "roles";
-  return String(field);
+function fieldName(path: PropertyKey[]): string {
+  return String(path[0]);
 }
 
-function criteriaErrors(
-  roles: readonly SearchRoleValues[],
-  error: ZodError,
-): FieldErrors<SearchFormValues> {
+function criteriaErrors(error: ZodError): FieldErrors<SearchFormValues> {
   const messages = new Map<string, Set<string>>();
   for (const issue of error.issues) {
-    const name = fieldName(roles, issue.path);
+    const name = fieldName(issue.path);
     const named = messages.get(name) ?? new Set<string>();
     named.add(issue.message);
     messages.set(name, named);
@@ -64,15 +59,20 @@ function criteriaErrors(
 }
 
 function validateCriteriaValues({
+  roles,
   skills,
   ...values
 }: SearchFormValues): CriteriaValidation {
-  const searchValues = { ...values, skills: tokensWithDraft(skills) };
+  const searchValues = {
+    ...values,
+    roles: tokensWithDraft(roles),
+    skills: tokensWithDraft(skills),
+  };
   const result = parseSearchValues(searchValues);
   if (result.success) return { success: true, criteria: result.data };
   return {
     success: false,
-    errors: criteriaErrors(searchValues.roles, result.error),
+    errors: criteriaErrors(result.error),
   };
 }
 

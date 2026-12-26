@@ -9,7 +9,6 @@ import {
   ErrorSummary,
   type FieldProblem,
 } from "@/components/search/ErrorSummary";
-import { roleProblems } from "@/components/search/RoleRows";
 import SearchCriteriaFields from "@/components/search/SearchCriteriaFields";
 import {
   resolveSearchForm,
@@ -27,7 +26,6 @@ const FIELD_LABELS = {
   roles: "Roles",
   location: "Location",
   workMode: "Work mode",
-  seniority: "Level",
   minSalary: "Minimum salary",
   salaryPeriod: "Salary period",
   salaryCurrency: "Currency",
@@ -38,7 +36,6 @@ const FIELD_ORDER: (keyof SearchFormValues)[] = [
   "roles",
   "location",
   "workMode",
-  "seniority",
   "minSalary",
   "salaryPeriod",
   "salaryCurrency",
@@ -48,9 +45,11 @@ const FIELD_ORDER: (keyof SearchFormValues)[] = [
 export default function SearchForm({
   initialValues = defaultSearchValues,
   canResetToProfile = false,
+  experienceNote = null,
 }: {
   initialValues?: SearchValues;
   canResetToProfile?: boolean;
+  experienceNote?: string | null;
 }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
@@ -67,10 +66,6 @@ export default function SearchForm({
   } = form;
   const problems: FieldProblem[] = [];
   for (const field of FIELD_ORDER) {
-    if (field === "roles") {
-      problems.push(...roleProblems(errors.roles));
-      continue;
-    }
     const message = errors[field]?.message;
     if (message) {
       problems.push({ id: field, label: FIELD_LABELS[field], message });
@@ -93,7 +88,7 @@ export default function SearchForm({
         }}
       >
         <ErrorSummary problems={problems} attempt={attempt} />
-        <SearchCriteriaFields />
+        <SearchCriteriaFields experienceNote={experienceNote} />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <Button type="submit">
             Search

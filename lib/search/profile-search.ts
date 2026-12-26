@@ -9,6 +9,8 @@ import type {
   ScorableJobV3,
   ScoringProfile,
 } from "@/lib/domain/scoring/rules-v3-types";
+import { pluralYears } from "@/lib/domain/plural-years";
+import { totalYears, type DatedExperience } from "@/lib/domain/profile-years";
 import { UK_LOCATION_KEYS } from "@/lib/domain/uk-locations";
 import { toApiWorkMode, toDatabaseWorkMode } from "@/lib/domain/work-mode";
 import { MAX_ROLES, type SearchCriteria } from "./criteria";
@@ -93,4 +95,55 @@ export function jobDistanceMiles(
   }
   if (origin === null) return null;
   return nearestJobPlace(origin, job.jobLocationKeys)?.miles ?? null;
+}
+
+const MAX_NOTED_ROLES = 3;
+
+type PastRole = { title: string; periods: DatedExperience[] };
+
+function pastRoles(stored: StoredProfileDetails): PastRole[] {
+  const byTitle = new Map<string, PastRole>();
+  for (const experience of stored.experiences) {
+    const key = experience.title.trim().toLowerCase();
+    const role = byTitle.get(key) ?? {
+      title: experience.title.trim(),
+      periods: [],
+    };
+    role.periods.push({
+      title: experience.title,
+      startMonth: experience.startMonth,
+      endMonth: experience.endMonth,
+      isCurrent: experience.endMonth === null,
+    });
+    byTitle.set(key, role);
+  }
+  return [...byTitle.values()];
+}
+
+function yearsLabel(years: number): string {
+  return years === 0 ? "less than a year" : pluralYears(years);
+}
+
+function moreRolesLabel(count: number): string {
+  return count === 1 ? "1 more role" : `${count} more roles`;
+}
+
+export function profileExperienceNote(
+  stored: StoredProfileDetails,
+  now: Date,
+): string | null {
+  const roles: { title: string; years: number }[] = [];
+  for (const role of pastRoles(stored)) {
+    roles.push({ title: role.title, years: totalYears(role.periods, now) });
+  }
+  if (roles.length === 0) return null;
+  roles.sort((a, b) => b.years - a.years);
+  const named: string[] = [];
+  for (const role of roles.slice(0, MAX_NOTED_ROLES)) {
+    named.push(`${role.title}, ${yearsLabel(role.years)}`);
+  }
+  const hidden = roles.length - named.length;
+  const list = named.join("; ");
+  const more = hidden > 0 ? ` and ${moreRolesLabel(hidden)}` : "";
+  return `Matching on your experience: ${list}${more}.`;
 }

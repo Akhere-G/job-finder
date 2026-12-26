@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { roleYears, totalYears } from "@/lib/domain/profile-years";
+import { totalYears, yearsForRole } from "@/lib/domain/profile-years";
 
 const NOW = new Date("2026-12-25T09:00:00Z");
 
@@ -34,10 +34,38 @@ describe("profile years", () => {
       experience("UI Developer", "2020-01-01", "2020-12-01"),
     ];
 
-    expect(roleYears(experiences, "Frontend Engineer", NOW)).toBe(5);
+    expect(yearsForRole(experiences, "Frontend Engineer", NOW)).toEqual({
+      years: 5,
+      roleNeverHeld: false,
+    });
   });
 
-  it("is zero with no matching experience", () => {
-    expect(roleYears([], "Data Engineer", NOW)).toBe(0);
+  it("falls back to total years for a role never held", () => {
+    const experiences = [
+      experience("Backend Engineer", "2018-01-01", "2023-12-01"),
+    ];
+
+    expect(yearsForRole(experiences, "Engineering Manager", NOW)).toEqual({
+      years: 6,
+      roleNeverHeld: true,
+    });
+  });
+
+  it("uses total years when no role matched the job", () => {
+    const experiences = [
+      experience("Backend Engineer", "2018-01-01", "2023-12-01"),
+    ];
+
+    expect(yearsForRole(experiences, null, NOW)).toEqual({
+      years: 6,
+      roleNeverHeld: false,
+    });
+  });
+
+  it("is zero, and no gap, with no experience at all", () => {
+    expect(yearsForRole([], "Data Engineer", NOW)).toEqual({
+      years: 0,
+      roleNeverHeld: false,
+    });
   });
 });

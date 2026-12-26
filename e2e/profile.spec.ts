@@ -30,7 +30,7 @@ async function fillProfile(page: Page) {
   await page.getByRole("link", { name: "Set up my profile" }).click();
   await page.getByRole("button", { name: "Start the form" }).click();
   await page
-    .getByRole("textbox", { name: "Target roles" })
+    .getByRole("combobox", { name: "Target roles" })
     .fill("Frontend Engineer");
   await page.keyboard.press("Enter");
   await page.getByLabel("Minimum pay").fill("50,000");

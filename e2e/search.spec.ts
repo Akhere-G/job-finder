@@ -17,8 +17,10 @@ test("submits with the keyboard and keeps the criteria in the form above the res
     page.getByRole("heading", { level: 1, name: "Search" }),
   ).toBeVisible();
 
-  const firstRole = page.getByLabel("Role 1", { exact: true });
-  await expect(firstRole).toBeVisible();
+  const roles = page.getByRole("combobox", {
+    name: "Roles you're looking for",
+  });
+  await expect(roles).toBeVisible();
   await tab();
   await expect(
     page.getByRole("link", { name: "Skip to main content" }),
@@ -26,24 +28,19 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   await tab();
-  await expect(firstRole).toBeFocused();
-  await page.keyboard.type("Backend Engineer");
-  await tab();
-  await expect(page.getByLabel("Years of experience for role 1")).toBeFocused();
-  await page.keyboard.type("5");
-  await tab();
+  await expect(roles).toBeFocused();
+  await page.keyboard.type("backend");
   await expect(
-    page.getByRole("button", { name: "Add another role" }),
-  ).toBeFocused();
+    page.getByRole("option", { name: "Backend Engineer" }),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Role 2", { exact: true })).toBeFocused();
+  await expect(roles).toBeFocused();
   await page.keyboard.type("Platform Engineer");
+  await page.keyboard.press("Enter");
+  await expect(roles).toHaveValue("");
   await tab();
-  await tab();
-  await expect(
-    page.getByRole("button", { name: "Remove role 2" }),
-  ).toBeFocused();
-  await tab();
+  await expect(page.getByRole("button", { name: "Add role" })).toBeFocused();
 
   const location = page.getByLabel("Location");
   await tab();
@@ -55,9 +52,6 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   await expect(page.getByLabel("Work mode")).toBeFocused();
   await page.keyboard.press("h");
   await expect(page.getByLabel("Work mode")).toHaveValue("hybrid");
-  await tab();
-  await expect(page.getByLabel("Level (optional)")).toBeFocused();
-  await expect(page.getByLabel("Level (optional)")).toHaveValue("");
   await tab();
   await page.keyboard.type("65000");
   await tab();
@@ -80,8 +74,8 @@ test("submits with the keyboard and keeps the criteria in the form above the res
     "Backend Engineer",
     "Platform Engineer",
   ]);
-  expect(query.getAll("roleYears")).toEqual(["5", ""]);
-  expect(query.has("yearsExperience")).toBe(false);
+  expect(query.has("roleYears")).toBe(false);
+  expect(query.has("seniority")).toBe(false);
   expect(Object.fromEntries(query)).toMatchObject({
     location: "london",
     workMode: "hybrid",
@@ -92,18 +86,11 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   });
 
   const searchForm = page.getByRole("form", { name: "Search criteria" });
-  await expect(searchForm.getByLabel("Role 1", { exact: true })).toHaveValue(
-    "Backend Engineer",
-  );
-  await expect(
-    searchForm.getByLabel("Years of experience for role 1"),
-  ).toHaveValue("5");
-  await expect(searchForm.getByLabel("Role 2", { exact: true })).toHaveValue(
-    "Platform Engineer",
-  );
-  await expect(
-    searchForm.getByLabel("Years of experience for role 2"),
-  ).toHaveValue("");
+  for (const role of ["Backend Engineer", "Platform Engineer"]) {
+    await expect(
+      searchForm.getByRole("button", { name: `Remove ${role}` }),
+    ).toBeVisible();
+  }
   await expect(
     searchForm.getByRole("button", { name: "Remove typescript" }),
   ).toBeVisible();
@@ -116,18 +103,39 @@ test("submits with the keyboard and keeps the criteria in the form above the res
   await expect(searchForm.getByLabel("Currency")).toHaveValue("GBP");
 });
 
-test("copies the years from an old search link to every role", async ({
+test("loads the roles from an old search link and drops its years and level", async ({
   page,
 }) => {
   await page.goto(
-    "/search?roles=Backend+Engineer&roles=Data+Engineer&yearsExperience=3",
+    "/search?roles=Backend+Engineer&roles=Data+Engineer&yearsExperience=3&seniority=senior",
   );
 
-  await expect(page.getByLabel("Years of experience for role 1")).toHaveValue(
-    "3",
-  );
-  await expect(page.getByLabel("Years of experience for role 2")).toHaveValue(
-    "3",
+  const searchForm = page.getByRole("form", { name: "Search criteria" });
+  for (const role of ["Backend Engineer", "Data Engineer"]) {
+    await expect(
+      searchForm.getByRole("button", { name: `Remove ${role}` }),
+    ).toBeVisible();
+  }
+  await expect(searchForm.getByLabel(/Years of experience/)).toHaveCount(0);
+  await expect(searchForm.getByLabel("Level (optional)")).toHaveCount(0);
+});
+
+test("role suggestions have no WCAG AA violations or horizontal overflow at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/search");
+  await page
+    .getByRole("combobox", { name: "Roles you're looking for" })
+    .fill("engineer");
+  await expect(page.getByRole("listbox")).toBeVisible();
+
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+  expect(await page.locator("html").evaluate((html) => html.scrollWidth)).toBe(
+    320,
   );
 });
 

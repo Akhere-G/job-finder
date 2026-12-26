@@ -166,7 +166,7 @@ describe("ProfileSetup", () => {
     render(<ProfileSetup />);
 
     next("Start the form");
-    fireEvent.change(screen.getByRole("textbox", { name: "Target roles" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Target roles" }), {
       target: { value: "Backend Engineer" },
     });
     next("Next: experience");
@@ -213,7 +213,7 @@ describe("ProfileSetup", () => {
     await waitFor(() =>
       expect(currentStep()?.textContent).toMatch(/What you're looking for/),
     );
-    const roles = screen.getByRole("textbox", { name: "Target roles" });
+    const roles = screen.getByRole("combobox", { name: "Target roles" });
     expect(roles.getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByRole("alert").textContent).toMatch(
       /Add at least one role/,

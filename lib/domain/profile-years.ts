@@ -78,14 +78,6 @@ function experiencesInRole(
   return matching;
 }
 
-export function roleYears(
-  experiences: readonly DatedExperience[],
-  role: string,
-  now: Date,
-): number {
-  return yearsOf(experiencesInRole(experiences, role), now);
-}
-
 export type YearsForRole = { years: number; roleNeverHeld: boolean };
 
 export function yearsForRole(
