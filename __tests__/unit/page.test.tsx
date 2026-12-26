@@ -52,9 +52,9 @@ it("shows the catalogue coverage below the calls to action", () => {
   expect(screen.getByText("Catalogue coverage")).toBeDefined();
 });
 
-it("draws the honeycomb art once, hidden from assistive technology", () => {
+it("leaves the honeycomb art to the site footer", () => {
   const { container } = render(<Page />);
-  const art = container.querySelectorAll("svg[data-slot='honeycomb-ground']");
-  expect(art).toHaveLength(1);
-  expect(art[0].getAttribute("aria-hidden")).toBe("true");
+  expect(
+    container.querySelectorAll("svg[data-slot='honeycomb-ground']"),
+  ).toHaveLength(0);
 });

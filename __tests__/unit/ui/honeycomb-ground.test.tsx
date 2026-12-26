@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { HoneycombGround } from "@/components/home/HoneycombGround";
+import { HoneycombGround } from "@/components/ui/honeycomb-ground";
 
 const MAX_SVG_BYTES = 15 * 1024;
 

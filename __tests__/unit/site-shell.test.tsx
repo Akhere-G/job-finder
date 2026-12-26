@@ -285,6 +285,16 @@ test("an old onboarding address keeps the full header", () => {
   expect(header().queryByRole("link", { name: "Exit setup" })).toBeNull();
 });
 
+test("the footer draws the honeycomb art once, hidden from assistive technology", () => {
+  render(<SiteFooter />);
+
+  const art = screen
+    .getByRole("contentinfo")
+    .querySelectorAll("svg[data-slot='honeycomb-ground']");
+  expect(art).toHaveLength(1);
+  expect(art[0].getAttribute("aria-hidden")).toBe("true");
+});
+
 test("the footer describes BuzzScout and links to Privacy, How it works and Employers we cover", () => {
   render(<SiteFooter />);
 
