@@ -5,7 +5,7 @@ import {
   notifications,
 } from "@/db/schema";
 import type { Database } from "@/db/types";
-import { isUuid } from "@/lib/searches/saved-search-queries";
+import { isUuid } from "@/lib/api/is-uuid";
 
 export const NOTIFICATION_HISTORY_LIMIT = 100;
 

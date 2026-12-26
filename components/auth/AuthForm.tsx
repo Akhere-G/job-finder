@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { hasOnboardingDraft } from "@/lib/accounts/onboarding-draft";
 import { authClient } from "@/lib/auth/client";
 import { authRedirectPath } from "@/lib/domain/auth-redirect";
 import {
@@ -206,7 +205,7 @@ export default function AuthForm({
     );
     if (failure) return showFailure(failure);
 
-    const destination = authRedirectPath(next, hasOnboardingDraft());
+    const destination = authRedirectPath(next);
     setSuccess({ email, destination });
     router.replace(destination);
   }
@@ -226,7 +225,7 @@ export default function AuthForm({
     const failure = await requestAuth((fetchOptions) =>
       authClient.signIn.social({
         provider: "google",
-        callbackURL: authRedirectPath(next, hasOnboardingDraft()),
+        callbackURL: authRedirectPath(next),
         errorCallbackURL: withNext(`/${mode}`, next),
         requestSignUp: mode === "sign-up" ? true : undefined,
         fetchOptions,

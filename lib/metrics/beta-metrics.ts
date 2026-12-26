@@ -8,17 +8,12 @@ import {
 const EARLY_RETURN_WINDOW_DAYS = 7;
 const MINIMUM_ACTIVE_DAYS = 2;
 const WEEKS_OF_RUNS = 8;
-const SEVERAL_ACTIVE_SEARCHES = 2;
-type SavedSearchStatus = "active" | "paused" | "archived";
-type SearchCount = { searches: number; users: number };
 
 export type BetaMetrics = {
   signUps: number;
   onboardingCompletions: number;
   activeOnTwoDaysWithinSevenDaysOfSignUp: number;
-  savedSearches: Record<SavedSearchStatus, SearchCount>;
-  usersWithSeveralActiveSearches: number;
-  runsPerWeek: { weekStart: string; runs: number; searches: number }[];
+  matchRunsPerWeek: { weekStart: string; runs: number; users: number }[];
   applicationsByStatus: Record<ApplicationStatus, number>;
 };
 
@@ -55,55 +50,16 @@ function countEarlyReturners(db: Database): Promise<number> {
   );
 }
 
-async function countSavedSearches(
-  db: Database,
-): Promise<Record<SavedSearchStatus, SearchCount>> {
-  const result = await db.execute<{
-    status: SavedSearchStatus;
-    searches: number;
-    users: number;
-  }>(sql`
-    SELECT status::text AS status,
-           count(*)::int AS searches,
-           count(DISTINCT user_id)::int AS users
-    FROM saved_searches
-    GROUP BY status`);
-
-  const counts: Record<SavedSearchStatus, SearchCount> = {
-    active: { searches: 0, users: 0 },
-    paused: { searches: 0, users: 0 },
-    archived: { searches: 0, users: 0 },
-  };
-  for (const { status, searches, users } of result.rows) {
-    counts[status] = { searches, users };
-  }
-  return counts;
-}
-
-function countUsersWithSeveralActiveSearches(db: Database): Promise<number> {
-  return countRows(
-    db,
-    sql`
-      SELECT count(*)::int AS total FROM (
-        SELECT user_id
-        FROM saved_searches
-        WHERE status = 'active'
-        GROUP BY user_id
-        HAVING count(*) >= ${SEVERAL_ACTIVE_SEARCHES}::int
-      ) AS several`,
-  );
-}
-
-async function countRunsPerWeek(db: Database, now: Date) {
+async function countMatchRunsPerWeek(db: Database, now: Date) {
   const result = await db.execute<{
     weekStart: string;
     runs: number;
-    searches: number;
+    users: number;
   }>(sql`
     SELECT to_char(date_trunc('week', requested_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS "weekStart",
            count(*)::int AS runs,
-           count(DISTINCT saved_search_id)::int AS searches
-    FROM search_runs
+           count(DISTINCT user_id)::int AS users
+    FROM match_runs
     WHERE requested_at >= date_trunc('week', ${now.toISOString()}::timestamptz AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
                           - make_interval(weeks => ${WEEKS_OF_RUNS - 1}::int)
     GROUP BY 1
@@ -140,10 +96,7 @@ export async function collectBetaMetrics(
     signUps: await countSignUps(db),
     onboardingCompletions: await countOnboardingCompletions(db),
     activeOnTwoDaysWithinSevenDaysOfSignUp: await countEarlyReturners(db),
-    savedSearches: await countSavedSearches(db),
-    usersWithSeveralActiveSearches:
-      await countUsersWithSeveralActiveSearches(db),
-    runsPerWeek: await countRunsPerWeek(db, now),
+    matchRunsPerWeek: await countMatchRunsPerWeek(db, now),
     applicationsByStatus: await countApplicationsByStatus(db),
   };
 }

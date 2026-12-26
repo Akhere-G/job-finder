@@ -22,7 +22,7 @@ import {
   createDigestUser,
   insertDailyMatchRun,
 } from "../db/digest-fixtures";
-import { createJob, MISSING_ID } from "../db/search-run-fixtures";
+import { createJob, MISSING_ID } from "../db/job-fixtures";
 
 const RUN_DATE = "2026-12-23";
 const NOW = new Date("2026-12-23T06:00:00.000Z");

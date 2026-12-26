@@ -7,7 +7,6 @@ import FormField from "@/components/FormField";
 import ModalDialog from "@/components/ui/modal-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { clearOnboardingDraft } from "@/lib/accounts/onboarding-draft";
 import { authClient } from "@/lib/auth/client";
 
 const ACCOUNT_DELETED_PATH = "/account-deleted";
@@ -83,7 +82,6 @@ export default function DeleteAccountSection({
       setFailure(outcome);
       return;
     }
-    clearOnboardingDraft();
     router.replace(ACCOUNT_DELETED_PATH);
   }
 

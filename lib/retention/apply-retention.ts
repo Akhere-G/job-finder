@@ -6,8 +6,6 @@ import {
   jobs,
   matchRuns,
   notifications,
-  savedSearches,
-  searchRuns,
 } from "@/db/schema";
 import type { Database } from "@/db/types";
 
@@ -18,7 +16,6 @@ export type RetentionDeps = { db: Database; now: () => Date };
 
 export type RetentionResult = {
   jobsCleared: number;
-  searchRunsDeleted: number;
   notificationsDeleted: number;
   jobInsightsDeleted: number;
   dailyMatchesDeleted: number;
@@ -47,24 +44,6 @@ async function clearClosedJobs(db: Database, cutoff: Date): Promise<number> {
     )
     .returning({ id: jobs.id });
   return cleared.length;
-}
-
-async function deleteOldRuns(db: Database, cutoff: Date): Promise<number> {
-  const deleted = await db
-    .delete(searchRuns)
-    .where(
-      and(
-        lt(searchRuns.requestedAt, cutoff),
-        notExists(
-          db
-            .select({ id: savedSearches.id })
-            .from(savedSearches)
-            .where(eq(savedSearches.latestSearchRunId, searchRuns.id)),
-        ),
-      ),
-    )
-    .returning({ id: searchRuns.id });
-  return deleted.length;
 }
 
 async function deleteOldNotifications(
@@ -149,7 +128,6 @@ export async function applyRetention({
   const cutoff = retentionCutoff(now());
   return {
     jobsCleared: await clearClosedJobs(db, cutoff),
-    searchRunsDeleted: await deleteOldRuns(db, cutoff),
     notificationsDeleted: await deleteOldNotifications(db, cutoff),
     jobInsightsDeleted: await deleteClosedJobInsights(db, cutoff),
     dailyMatchesDeleted: await deleteUntrackedDailyMatches(db, cutoff),

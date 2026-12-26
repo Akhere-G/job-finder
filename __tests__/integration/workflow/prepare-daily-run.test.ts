@@ -10,7 +10,7 @@ import {
   findRun,
   insertRun,
   minutesFrom,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 
 const factory = testFactories(testDb);
 const accounts = accountFactories(testDb);

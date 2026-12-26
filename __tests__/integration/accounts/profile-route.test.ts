@@ -33,7 +33,7 @@ import {
   seedProfileDetails,
 } from "../db/profile-fixtures";
 import { recordingDispatcher } from "../db/search-run-dispatchers";
-import { NOW, createSavedSearch } from "../db/search-run-fixtures";
+import { NOW, createSavedSearch } from "../db/job-fixtures";
 
 const EVIL_ORIGIN = "https://evil.example";
 const STORED_VERSION = 3;

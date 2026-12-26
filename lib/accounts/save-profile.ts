@@ -5,10 +5,7 @@ import {
   profiles,
   type Profile,
 } from "@/db/profile-schema";
-import { savedSearches } from "@/db/saved-search-schema";
-import type { SearchRun } from "@/db/search-run-schema";
 import type { Database, Transaction } from "@/db/types";
-import { createSearchRun } from "@/lib/matching/create-search-run";
 import {
   MAX_PROFILE_YEARS_EXPERIENCE,
   PROFILE_PAY_CURRENCIES,
@@ -34,40 +31,7 @@ export class ProfileVersionConflictError extends Error {}
 export type SavedProfile = {
   profile: StoredProfileDetails;
   created: boolean;
-  searchRuns: SearchRun[];
 };
-
-async function createProfileChangedRuns(
-  tx: Transaction,
-  profile: Profile,
-  now: Date,
-): Promise<SearchRun[]> {
-  const activeSearches = await tx
-    .select({ id: savedSearches.id })
-    .from(savedSearches)
-    .where(
-      and(
-        eq(savedSearches.userId, profile.userId),
-        eq(savedSearches.status, "active"),
-      ),
-    )
-    .orderBy(savedSearches.createdAt, savedSearches.id);
-  const runs: SearchRun[] = [];
-  for (const search of activeSearches) {
-    const run = await createSearchRun(
-      tx,
-      {
-        savedSearchId: search.id,
-        trigger: "profile_changed",
-        idempotencyKey: `profile-changed:${search.id}:${profile.version}`,
-        profileVersion: profile.version,
-      },
-      now,
-    );
-    runs.push(run);
-  }
-  return runs;
-}
 
 function profileColumns(details: ProfileDetails, now: Date) {
   const derived = deriveProfileExperience(details, now);
@@ -187,14 +151,10 @@ export async function saveProfile(
 ): Promise<SavedProfile> {
   return db.transaction(async (tx) => {
     const created = expectedVersion === NO_PROFILE_VERSION;
-    const changed = created
-      ? await createProfile(tx, userId, details, now)
-      : await updateProfile(tx, userId, details, expectedVersion, now);
-    const searchRuns = changed
-      ? await createProfileChangedRuns(tx, changed, now)
-      : [];
+    if (created) await createProfile(tx, userId, details, now);
+    else await updateProfile(tx, userId, details, expectedVersion, now);
     const stored = await readProfileDetails(tx, userId);
     if (!stored) throw new ProfileVersionConflictError("The profile is gone");
-    return { profile: stored, created, searchRuns };
+    return { profile: stored, created };
   });
 }

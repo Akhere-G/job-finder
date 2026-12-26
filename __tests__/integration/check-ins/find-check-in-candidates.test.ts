@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { testDb } from "../db";
-import { NOW, createJob } from "../db/search-run-fixtures";
+import { NOW, createJob } from "../db/job-fixtures";
 import { findCheckInCandidates } from "../../../lib/check-ins/find-check-in-candidates";
 import {
   createJobs,

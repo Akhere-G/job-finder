@@ -6,7 +6,7 @@ import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 import { eq } from "drizzle-orm";
 import { users } from "../../../db/auth-schema";
 import { createDigestUser } from "../db/digest-fixtures";
-import { NOW } from "../db/search-run-fixtures";
+import { NOW } from "../db/job-fixtures";
 
 const SECRET = "u".repeat(40);
 const APP_URL = "https://buzzscout.example";

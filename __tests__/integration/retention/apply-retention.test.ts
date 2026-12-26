@@ -24,8 +24,8 @@ import {
   createJob,
   insertMatch,
   insertRun,
-} from "../db/search-run-fixtures";
-import { pointToLatestRun } from "../searches/route-kit";
+} from "../db/job-fixtures";
+import { pointToLatestRun } from "../auth/route-kit";
 
 const NOW = new Date("2026-12-24T03:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1000;

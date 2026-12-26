@@ -3,7 +3,6 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { EMBEDDING_DIMENSIONS } from "../../../db/embedding-schema";
 import { jobs } from "../../../db/job-schema";
 import { profiles } from "../../../db/profile-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
 import { accountFactories } from "./account-factories";
 import {
   sparseVector,
@@ -80,21 +79,6 @@ describe("embedding schema", () => {
 
     const stored = await testDb.query.profiles.findFirst({
       where: { userId: profile.userId },
-    });
-    expect(stored).toMatchObject(embeddingFields(embedding));
-  });
-
-  it("reads back a SavedSearch embedding written through the schema", async () => {
-    const search = await accounts.savedSearches.create();
-    const embedding = sparseVector([[2, 1]]);
-
-    await testDb
-      .update(savedSearches)
-      .set(embeddingFields(embedding))
-      .where(eq(savedSearches.id, search.id));
-
-    const stored = await testDb.query.savedSearches.findFirst({
-      where: { id: search.id },
     });
     expect(stored).toMatchObject(embeddingFields(embedding));
   });

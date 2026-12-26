@@ -11,7 +11,7 @@ import {
   NOW,
   createJob,
   hoursFrom,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 import {
   MAX_BODY_BYTES,
   NOT_A_UUID,

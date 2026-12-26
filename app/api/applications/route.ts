@@ -1,4 +1,4 @@
 import { createApplicationsListHandler } from "@/lib/applications/applications-routes";
-import { creationRouteDeps } from "@/lib/searches/creation-route-deps";
+import { appRouteDeps } from "@/lib/auth/app-route-deps";
 
-export const GET = createApplicationsListHandler(creationRouteDeps);
+export const GET = createApplicationsListHandler(appRouteDeps);

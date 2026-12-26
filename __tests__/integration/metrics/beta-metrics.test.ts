@@ -13,7 +13,7 @@ import {
   createJob,
   createSavedSearch,
   insertRun,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 
 const accountsFactory = accountFactories(testDb);
 

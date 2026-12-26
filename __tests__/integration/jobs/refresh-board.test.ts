@@ -18,13 +18,12 @@ import {
 import { listJobsNeedingEmbeddings } from "../../../lib/embeddings/list-jobs-needing-embeddings";
 import { accountFactories } from "../db/account-factories";
 import {
-  createDigestSearch,
   createDigestUser,
+  insertDailyMatchRun,
   recordApplication,
   recordNotification,
 } from "../db/digest-fixtures";
 import { testFactories } from "../db/factories";
-import { insertMatch, insertRun } from "../db/search-run-fixtures";
 import { emptyAuthTables, emptyTables, endConnection, testDb } from "../db";
 
 const factory = testFactories(testDb);
@@ -603,16 +602,15 @@ describe("board refresh", () => {
       [
         "an application",
         async (jobId: string) => {
-          const search = await createDigestSearch();
-          await recordApplication(search.userId, jobId);
+          const user = await createDigestUser();
+          await recordApplication(user.id, jobId);
         },
       ],
       [
-        "a job match",
+        "a daily match",
         async (jobId: string) => {
-          const search = await createDigestSearch();
-          const run = await insertRun(search.id);
-          await insertMatch(run.id, jobId);
+          const user = await createDigestUser();
+          await insertDailyMatchRun(user.id, DIGEST_DATE, [jobId], NOW);
         },
       ],
       [

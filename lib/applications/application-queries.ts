@@ -14,7 +14,7 @@ import {
   emptyTrackedCounts,
   type TrackedApplicationCounts,
 } from "@/lib/domain/tracked-application-counts";
-import { isUuid } from "@/lib/searches/saved-search-queries";
+import { isUuid } from "@/lib/api/is-uuid";
 import {
   encodeApplicationCursor,
   type ApplicationCursor,

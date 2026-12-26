@@ -3,7 +3,6 @@ import { applications } from "@/db/application-schema";
 import { dailyMatches } from "@/db/daily-match-schema";
 import { jobs } from "@/db/job-schema";
 import { notificationJobs } from "@/db/notification-schema";
-import { jobMatches } from "@/db/search-run-schema";
 import type { Database } from "@/db/types";
 
 function unreferencedAmong(db: Database, jobIds: string[]) {
@@ -14,12 +13,6 @@ function unreferencedAmong(db: Database, jobIds: string[]) {
         .select({ jobId: applications.jobId })
         .from(applications)
         .where(eq(applications.jobId, jobs.id)),
-    ),
-    notExists(
-      db
-        .select({ jobId: jobMatches.jobId })
-        .from(jobMatches)
-        .where(eq(jobMatches.jobId, jobs.id)),
     ),
     notExists(
       db

@@ -22,7 +22,7 @@ import {
   type HybridCandidate,
 } from "./find-hybrid-candidates";
 import { rankHybridCandidates } from "./rank-hybrid-candidates";
-import type { QueryEmbeddings } from "./read-query-embeddings";
+import type { QueryEmbeddings } from "./query-embeddings";
 import { selectTopMatches, type SelectedMatch } from "./select-top-matches";
 
 export type RankedCatalogue = {

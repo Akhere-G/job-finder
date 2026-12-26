@@ -12,22 +12,18 @@ import * as z from "zod";
 import { applications } from "../../../db/application-schema";
 import { accounts, sessions, users } from "../../../db/auth-schema";
 import { profiles } from "../../../db/profile-schema";
-import { savedSearches } from "../../../db/saved-search-schema";
-import { jobMatches, searchRuns } from "../../../db/search-run-schema";
+import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
 import { userActivityDays } from "../../../db/activity-schema";
 import { recordActivityDay } from "../../../lib/accounts/record-activity-day";
 import { accountFactories } from "../db/account-factories";
 import { emptyTables, endConnection, testDb } from "../db";
+import { insertDailyMatchRun } from "../db/digest-fixtures";
 import {
-  MISSING_ID,
   NOW,
   createFreshBoard,
   createJob,
-  createSavedSearch,
   hoursFrom,
-  insertMatch,
-  insertRun,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 import {
   PASSWORD,
   cookiesFrom,
@@ -40,6 +36,7 @@ import { createSignedInUsers, type SignedInUsers } from "./signed-in-users";
 const EVIL_ORIGIN = "https://evil.example";
 const STALE_SESSION_HOURS = 2;
 const GOOGLE_EMAIL = "google-only@example.com";
+const MATCH_DATE = "2026-12-21";
 
 const errorSchema = z.object({ code: z.string() });
 
@@ -51,7 +48,6 @@ describe("deleting an account", () => {
   let jobId: string;
 
   beforeEach(async () => {
-    runIds.clear();
     await emptyTables();
     harness = await createAuthHarness();
     people = await createSignedInUsers(harness);
@@ -67,14 +63,9 @@ describe("deleting an account", () => {
 
   afterAll(endConnection);
 
-  const runIds = new Map<string, string>();
-
   async function giveDataTo(userId: string) {
     await accountsFactory.profiles.create({ userId });
-    const search = await createSavedSearch({ userId });
-    const run = await insertRun(search.id);
-    runIds.set(userId, run.id);
-    await insertMatch(run.id, jobId);
+    await insertDailyMatchRun(userId, MATCH_DATE, [jobId], NOW);
     await testDb.insert(applications).values({
       userId,
       jobId,
@@ -88,7 +79,6 @@ describe("deleting an account", () => {
   }
 
   async function rowsOf(userId: string) {
-    const runId = runIds.get(userId) ?? MISSING_ID;
     return {
       users: await testDb.select().from(users).where(eq(users.id, userId)),
       sessions: await testDb
@@ -103,18 +93,14 @@ describe("deleting an account", () => {
         .select()
         .from(profiles)
         .where(eq(profiles.userId, userId)),
-      savedSearches: await testDb
+      matchRuns: await testDb
         .select()
-        .from(savedSearches)
-        .where(eq(savedSearches.userId, userId)),
-      runs: await testDb
+        .from(matchRuns)
+        .where(eq(matchRuns.userId, userId)),
+      dailyMatches: await testDb
         .select()
-        .from(searchRuns)
-        .where(eq(searchRuns.id, runId)),
-      matches: await testDb
-        .select()
-        .from(jobMatches)
-        .where(eq(jobMatches.searchRunId, runId)),
+        .from(dailyMatches)
+        .where(eq(dailyMatches.userId, userId)),
       applications: await testDb
         .select()
         .from(applications)

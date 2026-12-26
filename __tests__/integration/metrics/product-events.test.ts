@@ -21,7 +21,7 @@ import {
   stopRouteKit,
   type RouteKit,
 } from "../applications/route-kit";
-import { routeDeps } from "../searches/route-kit";
+import { routeDeps } from "../auth/route-kit";
 import { emptyTables, endConnection, testDb } from "../db";
 import { CRITERIA_INPUT, PROFILE_INPUT } from "../db/onboarding-fixtures";
 

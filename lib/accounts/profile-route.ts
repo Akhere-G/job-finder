@@ -8,10 +8,6 @@ import {
   type Authenticate,
 } from "@/lib/api/read-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
-import {
-  dispatchPendingRun,
-  type DispatchSearchRun,
-} from "@/lib/searches/creation-route";
 import { toProfileDetailsResponse } from "./profile-details";
 import { profileDetailsSchema } from "./profile-details-input";
 import { readProfileDetails } from "./read-profile-details";
@@ -29,7 +25,6 @@ const saveProfileSchema = profileDetailsSchema.extend({
 export type ProfileRouteDeps = {
   db: Database;
   now: () => Date;
-  dispatchSearchRun: DispatchSearchRun;
   runTodaysMatch: (userId: string) => Promise<unknown>;
   authenticate: Authenticate;
   trustedOrigin: string;
@@ -40,7 +35,6 @@ type RouteHandler = (request: Request) => Promise<Response>;
 export function createProfileHandlers({
   db,
   now,
-  dispatchSearchRun,
   runTodaysMatch,
   authenticate,
   trustedOrigin,
@@ -79,23 +73,17 @@ export function createProfileHandlers({
 
     try {
       const savedAt = now();
-      const { profile, created, searchRuns } = await saveProfile(
+      const { profile, created } = await saveProfile(
         db,
         userId,
         details,
         expectedVersion,
         savedAt,
       );
-      for (const searchRun of searchRuns) {
-        await dispatchPendingRun(dispatchSearchRun, searchRun, requestId);
-      }
       await runTodaysMatch(userId);
       return dataResponse(
         created ? CREATED : SAVED,
-        {
-          profile: toProfileDetailsResponse(profile, savedAt),
-          searchRunIds: searchRuns.map((searchRun) => searchRun.id),
-        },
+        { profile: toProfileDetailsResponse(profile, savedAt) },
         requestId,
       );
     } catch (error) {

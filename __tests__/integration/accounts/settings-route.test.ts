@@ -22,7 +22,7 @@ import {
   type SignedInUsers,
 } from "../auth/signed-in-users";
 import { emptyTables, endConnection, testDb } from "../db";
-import { NOW } from "../db/search-run-fixtures";
+import { NOW } from "../db/job-fixtures";
 
 const EVIL_ORIGIN = "https://evil.example";
 const SETTINGS_URL = `${BASE_URL}/api/settings`;

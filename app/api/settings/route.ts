@@ -1,4 +1,4 @@
 import { createSettingsHandlers } from "@/lib/accounts/settings-route";
-import { creationRouteDeps } from "@/lib/searches/creation-route-deps";
+import { appRouteDeps } from "@/lib/auth/app-route-deps";
 
-export const { GET, PATCH } = createSettingsHandlers(creationRouteDeps);
+export const { GET, PATCH } = createSettingsHandlers(appRouteDeps);

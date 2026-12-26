@@ -37,7 +37,7 @@ import { endConnection, testDb } from "../db";
 import { recordNotification } from "../db/digest-fixtures";
 import { CRITERIA_INPUT, PROFILE_INPUT } from "../db/onboarding-fixtures";
 import { PROFILE_DETAILS, seedProfileDetails } from "../db/profile-fixtures";
-import { NOW, insertMatch, insertRun } from "../db/search-run-fixtures";
+import { NOW, insertMatch, insertRun } from "../db/job-fixtures";
 import {
   createOwnedSearch,
   failure,
@@ -46,7 +46,7 @@ import {
   startRouteKit,
   stopRouteKit,
   type RouteKit,
-} from "../searches/route-kit";
+} from "../auth/route-kit";
 
 vi.mock("server-only", () => ({}));
 

@@ -11,13 +11,11 @@ import {
 } from "./profile-schema";
 import { dailyMatches, matchRuns } from "./daily-match-schema";
 import { jobInsights } from "./job-insight-schema";
-import { savedSearches } from "./saved-search-schema";
 import {
   notificationDeliveries,
   notificationJobs,
   notifications,
 } from "./notification-schema";
-import { jobMatches, searchRuns } from "./search-run-schema";
 
 export const relations = defineRelations(
   {
@@ -26,7 +24,6 @@ export const relations = defineRelations(
     jobs,
     users,
     profiles,
-    savedSearches,
   },
   (r) => ({
     employers: {
@@ -59,9 +56,8 @@ export const relations = defineRelations(
 export { employers, employerBoards, jobs };
 export { accounts, sessions, users, verifications };
 export { userActivityDays };
-export { applications, profiles, savedSearches };
+export { applications, profiles };
 export { profileExperiences, profileProjects };
 export { dailyMatches, jobInsights, matchRuns };
-export { jobMatches, searchRuns };
 export { notificationDeliveries, notificationJobs, notifications };
 export * from "./enums";

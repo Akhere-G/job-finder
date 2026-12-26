@@ -28,7 +28,7 @@ import {
   experiencesOf,
   seedProfileDetails,
 } from "../db/profile-fixtures";
-import { NOW } from "../db/search-run-fixtures";
+import { NOW } from "../db/job-fixtures";
 
 const NUL = "\u0000";
 const STORED_VERSION = 3;

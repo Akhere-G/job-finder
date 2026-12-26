@@ -10,7 +10,7 @@ import {
   createFreshBoard,
   createJob,
   hoursFrom,
-} from "../db/search-run-fixtures";
+} from "../db/job-fixtures";
 
 const CURRENT_HASH = "a".repeat(64);
 const OLD_HASH = "b".repeat(64);

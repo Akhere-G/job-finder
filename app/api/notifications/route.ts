@@ -1,4 +1,4 @@
 import { createNotificationsHandlers } from "@/lib/notifications/notifications-routes";
-import { creationRouteDeps } from "@/lib/searches/creation-route-deps";
+import { appRouteDeps } from "@/lib/auth/app-route-deps";
 
-export const { GET } = createNotificationsHandlers(creationRouteDeps);
+export const { GET } = createNotificationsHandlers(appRouteDeps);
