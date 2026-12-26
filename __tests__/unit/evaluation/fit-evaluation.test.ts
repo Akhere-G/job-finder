@@ -57,6 +57,7 @@ const MID_PROFILE: EvaluationProfile = {
     payPeriod: "year",
     homeTownKey: null,
     maxDistanceMiles: null,
+    willingToRelocate: true,
     workModes: [],
     experiences: [],
     projects: [],

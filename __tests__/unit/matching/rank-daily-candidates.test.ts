@@ -14,6 +14,7 @@ const PROFILE: ScoringProfile = {
   payPeriod: null,
   homeTownKey: null,
   maxDistanceMiles: null,
+  willingToRelocate: true,
   workModes: [],
   experiences: [
     {
