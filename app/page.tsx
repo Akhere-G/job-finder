@@ -2,7 +2,6 @@ import { ArrowRight, Laptop, MapPin } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
-import { HoneycombGround } from "@/components/home/HoneycombGround";
 import { ExampleTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TickList } from "@/components/ui/tick-list";
@@ -155,7 +154,7 @@ export default function Home() {
           <section
             id={HOW_IT_WORKS_ID}
             aria-labelledby="how-it-works-heading"
-            className="scroll-mt-4 pt-7 pb-16 sm:pb-20"
+            className="scroll-mt-4 py-7"
           >
             <h2 id="how-it-works-heading" className={sectionHeading}>
               How it works
@@ -184,7 +183,6 @@ export default function Home() {
             </ol>
           </section>
         </div>
-        <HoneycombGround className="absolute inset-x-0 bottom-0 -z-10 h-[180px] w-full sm:h-[230px]" />
       </div>
 
       <div className="site-content">

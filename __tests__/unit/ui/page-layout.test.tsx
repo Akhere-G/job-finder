@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Accordion } from "@/components/ui/accordion";
 import { PageCard, PageCardSection } from "@/components/ui/page-card";
+import { PageHero } from "@/components/ui/page-hero";
 import { RowList } from "@/components/ui/row-list";
 
 afterEach(() => {
@@ -104,5 +105,13 @@ describe("RowList ordered", () => {
     expect(screen.getByRole("list", { name: "Ranked jobs" }).tagName).toBe(
       "OL",
     );
+  });
+});
+
+describe("PageHero", () => {
+  it("draws no decorative art beside the title", () => {
+    const { container } = render(<PageHero title="Search" lede="Find roles" />);
+
+    expect(container.querySelector("[aria-hidden='true']")).toBeNull();
   });
 });
