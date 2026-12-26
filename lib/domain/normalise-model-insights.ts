@@ -5,6 +5,7 @@ import {
   MAX_INSIGHT_REQUIREMENTS,
   MAX_INSIGHT_SECTION_ITEMS,
 } from "@/lib/domain/job-insight-limits";
+import { namesHiringStep } from "@/lib/domain/hiring-steps";
 import type { JobSections } from "@/lib/domain/job-sections";
 import { redactContactDetails } from "@/lib/embeddings/redact-contact-details";
 import {
@@ -110,7 +111,10 @@ export function normaliseModelInsights(
     seniorityHint: output.seniorityHint,
     responsibilities,
     benefits: cleanSection(output.benefits, seen),
-    applicationProcess: cleanSection(output.applicationProcess, seen),
+    applicationProcess: cleanSection(
+      output.applicationProcess.filter(namesHiringStep),
+      seen,
+    ),
     companyValues: cleanSection(output.values, seen),
   };
 }

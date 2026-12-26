@@ -117,6 +117,29 @@ describe("extractModelInsights", () => {
     expect(insights.requirements).toEqual(asks.slice(0, 8));
   });
 
+  it("keeps only How to apply lines that name a hiring step", async () => {
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        applicationProcess: [
+          "A 30-minute call with a recruiter",
+          "Two technical interviews and a take-home task",
+          "The estimated salary range is $85,000 - $140,000/year.",
+          "We are proud to be an Equal Opportunity Employer.",
+          "Submit your CV and a short cover letter",
+        ],
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights.applicationProcess).toEqual([
+      "A 30-minute call with a recruiter",
+      "Two technical interviews and a take-home task",
+      "Submit your CV and a short cover letter",
+    ]);
+  });
+
   it("keeps each line in the first section that has it", async () => {
     const { client } = clientWith(() =>
       toolReply({
