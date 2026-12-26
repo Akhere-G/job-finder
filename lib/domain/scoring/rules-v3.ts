@@ -69,6 +69,14 @@ function strongestReasons(features: readonly FeatureResult[]): string[] {
   return reasons;
 }
 
+function roleNeverHeldNote(
+  role: string | null,
+  roleNeverHeld: boolean,
+): FeatureResult {
+  if (!role || !roleNeverHeld) return { points: 0 };
+  return { points: 0, watchOut: `No experience as ${role} on your profile` };
+}
+
 export function assessJobV3(
   profile: ScoringProfile,
   job: ScorableJobV3,
@@ -87,18 +95,13 @@ export function assessJobV3(
   );
   const features: FeatureResult[] = [
     seniorityV3(years, seniority),
-    {
-      points: role.points,
-      reason: role.reason,
-      watchOut: roleNeverHeld
-        ? `No experience as ${role.role} on your profile`
-        : undefined,
-    },
+    { points: role.points, reason: role.reason },
     yearsAskedV3(years, insights?.minYearsRequired ?? null),
     skillsV3(profile, insights),
     payV3(profile, job),
     placeV3(profile, job),
     recencyV3(job, now),
+    roleNeverHeldNote(role.role, roleNeverHeld),
   ];
 
   let total = 0;

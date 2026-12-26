@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -85,6 +86,16 @@ export default function TokenInput({
   const options = open ? suggestionOptions(suggest, tokens, draft) : [];
   const expanded = options.length > 0;
   const activeOption = expanded ? options[activeIndex] : undefined;
+  const activeOptionId = activeOption
+    ? `${listboxId}-${activeIndex}`
+    : undefined;
+
+  useEffect(() => {
+    if (!activeOptionId) return;
+    document
+      .getElementById(activeOptionId)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeOptionId]);
 
   function close() {
     setOpen(false);
@@ -117,8 +128,18 @@ export default function TokenInput({
     setAnnouncement(`${tokens[index]} removed. ${tokens.length - 1} ${items}.`);
   }
 
+  function reopen(step: number) {
+    const reopened = suggestionOptions(suggest, tokens, draft);
+    if (reopened.length === 0) return;
+    setOpen(true);
+    setActiveIndex(step > 0 ? 0 : reopened.length - 1);
+  }
+
   function moveActive(step: number) {
-    if (!expanded) return;
+    if (!expanded) {
+      reopen(step);
+      return;
+    }
     if (activeIndex === NO_OPTION) {
       setActiveIndex(step > 0 ? 0 : options.length - 1);
       return;
@@ -129,7 +150,7 @@ export default function TokenInput({
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (!expanded) return;
+      if (!suggest) return;
       event.preventDefault();
       moveActive(event.key === "ArrowDown" ? 1 : -1);
       return;
@@ -155,9 +176,7 @@ export default function TokenInput({
         "aria-autocomplete": "list" as const,
         "aria-expanded": expanded,
         "aria-controls": listboxId,
-        "aria-activedescendant": activeOption
-          ? `${listboxId}-${activeIndex}`
-          : undefined,
+        "aria-activedescendant": activeOptionId,
       }
     : {};
 
@@ -226,7 +245,8 @@ export default function TokenInput({
                   aria-selected={index === activeIndex}
                   className={cn(
                     OPTION_CLASS,
-                    index === activeIndex && "bg-primary-wash",
+                    index === activeIndex &&
+                      "bg-primary-wash ring-2 ring-focus ring-inset",
                   )}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => addToken(option.value)}

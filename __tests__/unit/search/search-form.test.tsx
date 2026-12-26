@@ -31,7 +31,10 @@ function addRole(text: string) {
   fireEvent.keyDown(screen.getByLabelText(ROLES), { key: "Enter" });
 }
 
-beforeEach(() => push.mockClear());
+beforeEach(() => {
+  push.mockClear();
+  Element.prototype.scrollIntoView = vi.fn();
+});
 afterEach(cleanup);
 
 describe("SearchForm", () => {

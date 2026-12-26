@@ -1,8 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TokenInput, { type TokenValue } from "@/components/search/TokenInput";
 import { suggestRoles } from "@/lib/domain/role-suggestions";
+
+const scrollIntoView = vi.fn();
+
+beforeEach(() => {
+  scrollIntoView.mockClear();
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
 
 afterEach(() => {
   cleanup();
@@ -165,6 +172,28 @@ describe("TokenInput with suggestions", () => {
     expect(combobox().getAttribute("aria-activedescendant")).toBe(
       options[0].id,
     );
+  });
+
+  it("scrolls the highlighted option into view", () => {
+    render(<RoleInput />);
+
+    type("engineer");
+    press("ArrowUp");
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(
+      screen.getAllByRole("option").at(-1),
+    );
+  });
+
+  it("reopens the list with ArrowDown after Escape", () => {
+    render(<RoleInput />);
+
+    type("data");
+    press("Escape");
+    press("ArrowDown");
+
+    expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
   it("announces how many suggestions there are", () => {

@@ -396,6 +396,24 @@ describe("assessJobV3 years for a role the person has never held", () => {
     );
   });
 
+  it("puts the note after the job's own warnings", () => {
+    const result = assess(
+      managerSearch,
+      job({
+        title: "Senior Engineering Manager",
+        seniority: "senior",
+        salaryMin: 20000,
+        salaryMax: 25000,
+      }),
+      insights(),
+    );
+
+    expect(result.watchOut.at(-1)).toBe(
+      "No experience as Engineering Manager on your profile",
+    );
+    expect(result.watchOut.length).toBeGreaterThan(1);
+  });
+
   it("uses only the years in the role when the person has held it", () => {
     const result = assess(
       profile({
