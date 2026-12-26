@@ -299,6 +299,7 @@ function buildProfile(
       payPeriod: "year",
       homeTownKey: null,
       maxDistanceMiles: null,
+      willingToRelocate: true,
       workModes: ["remote", "hybrid"],
       experiences: [
         {

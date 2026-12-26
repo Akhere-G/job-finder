@@ -10,6 +10,7 @@ import { JobDetailActions } from "@/components/jobs/JobDetailActions";
 import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { BulletList } from "@/components/ui/bullet-list";
+import { NO_JOB_SECTIONS } from "@/lib/domain/job-sections";
 import { Button } from "@/components/ui/button";
 import { PageCard, PageCardSection } from "@/components/ui/page-card";
 import { StateBlock } from "@/components/ui/state-block";
@@ -126,9 +127,18 @@ function SetUpProfile() {
   );
 }
 
+function ListSection({ heading, items }: { heading: string; items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <PageCardSection heading={heading}>
+      <BulletList items={items} />
+    </PageCardSection>
+  );
+}
+
 function AskingFor({ requirements }: { requirements: string[] }) {
   return (
-    <PageCardSection heading="What they're asking for">
+    <PageCardSection heading="Requirements">
       {requirements.length ? (
         <BulletList items={requirements} />
       ) : (
@@ -200,6 +210,7 @@ export default async function JobDetailView({
   const application = applicationStates?.[normalisedJobId] ?? null;
   const signedIn = applicationStates !== null;
   const fit = job.closed ? null : (fitDetails?.fit ?? null);
+  const sections = fitDetails?.sections ?? NO_JOB_SECTIONS;
 
   return (
     <article className="min-w-0 [overflow-wrap:anywhere]">
@@ -230,7 +241,17 @@ export default async function JobDetailView({
             <>
               {fit && <HowItFits fit={fit} />}
               {signedIn && !fit && <SetUpProfile />}
+              <ListSection
+                heading="Responsibilities"
+                items={sections.responsibilities}
+              />
               <AskingFor requirements={fitDetails?.requirements ?? []} />
+              <ListSection heading="Benefits" items={sections.benefits} />
+              <ListSection
+                heading="How to apply"
+                items={sections.applicationProcess}
+              />
+              <ListSection heading="Values" items={sections.companyValues} />
               <AboutListing job={job} />
             </>
           )}

@@ -10,6 +10,7 @@ import {
   type JobInsightsForScoring,
 } from "@/lib/domain/scoring/rules-v3";
 import { explainFitV3, type FitV3 } from "@/lib/domain/scoring/v3-fit";
+import { toJobSections, type JobSections } from "@/lib/domain/job-sections";
 import { eq } from "drizzle-orm";
 
 const jobIdSchema = z.uuid();
@@ -18,6 +19,7 @@ export type JobFit = Pick<JobAssessment, "verdict" | "badges"> & FitV3;
 
 export type JobFitDetails = {
   requirements: string[];
+  sections: JobSections;
   fit: JobFit | null;
 };
 
@@ -41,6 +43,10 @@ export const SCORING_COLUMNS = {
   requirements: jobInsights.requirements,
   minYearsRequired: jobInsights.minYearsRequired,
   seniorityHint: jobInsights.seniorityHint,
+  responsibilities: jobInsights.responsibilities,
+  benefits: jobInsights.benefits,
+  applicationProcess: jobInsights.applicationProcess,
+  companyValues: jobInsights.companyValues,
 };
 
 async function readScorableJob(db: Database, jobId: string) {
@@ -77,14 +83,16 @@ export async function loadJobFitDetails(
   const row = await readScorableJob(db, jobId);
   if (!row) return null;
   const requirements = row.requirements ?? [];
+  const sections = toJobSections(row);
   const stored = userId ? await readProfileDetails(db, userId) : null;
-  if (!stored) return { requirements, fit: null };
+  if (!stored) return { requirements, sections, fit: null };
 
   const profile = toScoringProfile(stored);
   const insights = insightsOf(row);
   const { verdict, badges } = assessJobV3(profile, row, insights, now);
   return {
     requirements,
+    sections,
     fit: { verdict, badges, ...explainFitV3(profile, row, insights, now) },
   };
 }

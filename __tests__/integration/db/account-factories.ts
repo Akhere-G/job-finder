@@ -50,6 +50,7 @@ const profilesFactory = defineFactory({
     payPeriod: null,
     homeTownKey: null,
     maxDistanceMiles: null,
+    willingToRelocate: false,
     workModes: [],
     extraSkills: [],
     embeddingInputHash: null,

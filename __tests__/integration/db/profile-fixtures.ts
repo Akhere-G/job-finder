@@ -12,6 +12,7 @@ export const PROFILE_DETAILS = {
   minimumPay: { amount: 50000, period: "year" },
   homeTownKey: "reading",
   maxDistanceMiles: 50,
+  willingToRelocate: false,
   workModes: ["remote", "hybrid"],
   experiences: [
     {

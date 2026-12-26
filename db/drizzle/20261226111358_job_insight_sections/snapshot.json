@@ -1,0 +1,299 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "61535976-d47f-40ef-8692-e3faa0c7777f",
+  "prevIds": [
+    "b8adcc4b-6a27-419c-8cc7-0ef203eec480"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "job_insights",
+        "responsibilities"
+      ],
+      "writes": [
+        "s|col|public.job_insights.responsibilities",
+        "n|col|public.job_insights.responsibilities",
+        "e|col|public.job_insights.responsibilities"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "job_insights",
+        "benefits"
+      ],
+      "writes": [
+        "s|col|public.job_insights.benefits",
+        "n|col|public.job_insights.benefits",
+        "e|col|public.job_insights.benefits"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "job_insights",
+        "application_process"
+      ],
+      "writes": [
+        "s|col|public.job_insights.application_process",
+        "n|col|public.job_insights.application_process",
+        "e|col|public.job_insights.application_process"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "job_insights",
+        "company_values"
+      ],
+      "writes": [
+        "s|col|public.job_insights.company_values",
+        "n|col|public.job_insights.company_values",
+        "e|col|public.job_insights.company_values"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "job_insights",
+        "sections_version"
+      ],
+      "writes": [
+        "s|col|public.job_insights.sections_version",
+        "n|col|public.job_insights.sections_version",
+        "e|col|public.job_insights.sections_version"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_insights"
+      ],
+      "writes": [
+        "s|ck|public.job_insights.job_insights_responsibilities_count",
+        "n|ck|public.job_insights.job_insights_responsibilities_count",
+        "e|ck|public.job_insights.job_insights_responsibilities_count",
+        "n|con|public.job_insights.job_insights_responsibilities_count"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public",
+        "n|col|public.job_insights.responsibilities"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_insights"
+      ],
+      "writes": [
+        "s|ck|public.job_insights.job_insights_benefits_count",
+        "n|ck|public.job_insights.job_insights_benefits_count",
+        "e|ck|public.job_insights.job_insights_benefits_count",
+        "n|con|public.job_insights.job_insights_benefits_count"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public",
+        "n|col|public.job_insights.benefits"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_insights"
+      ],
+      "writes": [
+        "s|ck|public.job_insights.job_insights_application_process_count",
+        "n|ck|public.job_insights.job_insights_application_process_count",
+        "e|ck|public.job_insights.job_insights_application_process_count",
+        "n|con|public.job_insights.job_insights_application_process_count"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public",
+        "n|col|public.job_insights.application_process"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_insights"
+      ],
+      "writes": [
+        "s|ck|public.job_insights.job_insights_company_values_count",
+        "n|ck|public.job_insights.job_insights_company_values_count",
+        "e|ck|public.job_insights.job_insights_company_values_count",
+        "n|con|public.job_insights.job_insights_company_values_count"
+      ],
+      "reads": [
+        "n|tbl|public.job_insights",
+        "n|sch|public",
+        "n|col|public.job_insights.company_values"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "responsibilities",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "benefits",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "application_process",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "company_values",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "sections_version",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "job_insights_responsibilities_count",
+        "value": "cardinality(\"responsibilities\") <= 8",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "job_insights_benefits_count",
+        "value": "cardinality(\"benefits\") <= 8",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "job_insights_application_process_count",
+        "value": "cardinality(\"application_process\") <= 8",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "job_insights",
+        "name": "job_insights_company_values_count",
+        "value": "cardinality(\"company_values\") <= 8",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

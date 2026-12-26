@@ -44,6 +44,7 @@ function profileColumns(details: ProfileDetails, now: Date) {
     payPeriod: details.minimumPay?.period ?? null,
     homeTownKey: details.homeTownKey,
     maxDistanceMiles: details.maxDistanceMiles,
+    willingToRelocate: details.willingToRelocate,
     workModes: toDatabaseWorkModes(details.workModes),
     extraSkills: details.extraSkills,
   };

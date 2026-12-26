@@ -72,6 +72,7 @@ export const profiles = pgTable(
     payPeriod: salaryPeriodEnum("pay_period"),
     homeTownKey: text("home_town_key"),
     maxDistanceMiles: smallint("max_distance_miles"),
+    willingToRelocate: boolean("willing_to_relocate").notNull().default(false),
     workModes: workModeEnum("work_modes")
       .array()
       .notNull()

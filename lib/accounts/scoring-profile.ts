@@ -37,6 +37,7 @@ export function toScoringProfile(stored: StoredProfileDetails): ScoringProfile {
     payPeriod: toScoringPayPeriod(profile.payPeriod),
     homeTownKey: profile.homeTownKey,
     maxDistanceMiles: profile.maxDistanceMiles,
+    willingToRelocate: profile.willingToRelocate,
     workModes: toScoringWorkModes(profile.workModes),
     experiences,
     projects: stored.projects,

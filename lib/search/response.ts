@@ -63,6 +63,7 @@ export const searchResponseSchema = z.strictObject({
     pageCount: z.number().int().min(1).max(SEARCH_MAX_PAGES),
     sort: z.enum(SEARCH_SORTS),
     hiddenCount: count,
+    tooFarCount: count,
     personalised: z.boolean(),
     boardsChecked: count,
     employerCount: count,

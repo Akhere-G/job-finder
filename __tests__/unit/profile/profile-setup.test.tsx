@@ -16,6 +16,7 @@ const SAVED_PROFILE = {
   homeTownKey: null,
   homeTown: null,
   maxDistanceMiles: null,
+  willingToRelocate: false,
   workModes: [],
   experiences: [],
   projects: [],

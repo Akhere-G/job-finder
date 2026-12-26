@@ -26,6 +26,7 @@ function profile(overrides: Partial<ScoringProfile> = {}): ScoringProfile {
     payPeriod: "year",
     homeTownKey: "reading",
     maxDistanceMiles: 50,
+    willingToRelocate: true,
     workModes: ["remote", "hybrid"],
     experiences: [MID_FRONTEND_EXPERIENCE],
     projects: [],
@@ -147,6 +148,29 @@ describe("assessJobV3 gates", () => {
         /^Far away \(≈ \d+ miles\)$/.test(label),
       ),
     ).toBe(true);
+  });
+
+  it("marks a far job as beyond the distance when the person will not relocate", () => {
+    const far = job({
+      locationText: "Manchester, UK",
+      jobLocationKeys: ["manchester"],
+    });
+
+    const staying = assess(profile({ willingToRelocate: false }), far);
+    const moving = assess(profile({ willingToRelocate: true }), far);
+
+    expect(staying.gates).toContain("beyond_distance");
+    expect(moving.gates).not.toContain("beyond_distance");
+    expect(moving.gates).toContain("distance");
+  });
+
+  it("keeps a job with no known place when the person will not relocate", () => {
+    const result = assess(
+      profile({ willingToRelocate: false }),
+      job({ locationText: "Somewhere", jobLocationKeys: [] }),
+    );
+
+    expect(result.gates).not.toContain("beyond_distance");
   });
 
   it("never calls a remote UK-eligible job far away", () => {

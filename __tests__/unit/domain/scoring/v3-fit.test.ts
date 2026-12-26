@@ -17,6 +17,7 @@ function profile(overrides: Partial<ScoringProfile> = {}): ScoringProfile {
     payPeriod: "year",
     homeTownKey: "reading",
     maxDistanceMiles: 50,
+    willingToRelocate: true,
     workModes: ["remote", "hybrid"],
     experiences: [
       {

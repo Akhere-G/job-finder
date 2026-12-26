@@ -16,7 +16,7 @@ type PlaceJob = Pick<
 >;
 type PlaceProfile = Pick<
   ScoringProfile,
-  "homeTownKey" | "maxDistanceMiles" | "workModes"
+  "homeTownKey" | "maxDistanceMiles" | "willingToRelocate" | "workModes"
 >;
 
 function workModeUnwanted(profile: PlaceProfile, job: PlaceJob): boolean {
@@ -60,6 +60,6 @@ export function placeV3(profile: PlaceProfile, job: PlaceJob): FeatureResult {
     points: 0,
     badges: [warningBadge(`Far away (≈ ${nearest.miles} miles)`)],
     watchOut: `About ${nearest.miles} miles from home`,
-    gate: "distance",
+    gate: profile.willingToRelocate ? "distance" : "beyond_distance",
   };
 }

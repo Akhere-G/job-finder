@@ -161,6 +161,18 @@ export function LookingForSection({
             )}
           </FormField>
         </div>
+        <div className="grid gap-1">
+          <label className="flex min-h-11 items-center gap-2.5 font-semibold">
+            <Checkbox
+              {...register("willingToRelocate")}
+              aria-describedby="willingToRelocate-hint"
+            />
+            I&apos;m willing to relocate
+          </label>
+          <p id="willingToRelocate-hint" className="text-sm text-muted">
+            If not, we hide jobs beyond your max distance.
+          </p>
+        </div>
         <fieldset
           className="grid gap-1.5"
           aria-describedby={errors.workModes ? "workModes-error" : undefined}

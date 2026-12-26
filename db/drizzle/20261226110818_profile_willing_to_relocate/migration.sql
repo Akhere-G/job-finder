@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "willing_to_relocate" boolean DEFAULT false NOT NULL;

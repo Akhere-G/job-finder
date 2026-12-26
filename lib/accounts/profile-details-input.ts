@@ -127,6 +127,7 @@ export const profileDetailsSchema = z.strictObject({
     )
     .nullable(),
   maxDistanceMiles: distanceSchema.nullable(),
+  willingToRelocate: z.boolean().default(false),
   workModes: z.array(z.enum(PROFILE_WORK_MODE_VALUES)).transform(uniqueValues),
   experiences: z
     .array(experienceSchema)

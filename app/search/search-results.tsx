@@ -141,6 +141,21 @@ function ResultsError({
   );
 }
 
+function TooFarNote({ count, miles }: { count: number; miles: number }) {
+  return (
+    <p className="text-sm text-muted">
+      {jobCount(count)} further than {miles} miles {count === 1 ? "is" : "are"}{" "}
+      hidden.{" "}
+      <Link
+        href="/profile"
+        className="font-semibold text-foreground underline underline-offset-4"
+      >
+        Edit profile
+      </Link>
+    </p>
+  );
+}
+
 function EmptyResults({
   employerCount,
   hiddenAction,
@@ -203,6 +218,7 @@ export default async function SearchResults({
     page,
     pageCount,
     hiddenCount,
+    tooFarCount,
     personalised,
     employerCount,
     oldestCheckAt,
@@ -212,6 +228,7 @@ export default async function SearchResults({
   const applicationStates = await loadApplicationStatesAction(
     results.map((job) => job.jobId),
   );
+  const maxDistanceMiles = profile?.profile.maxDistanceMiles ?? null;
   const hiddenAction =
     personalised && hiddenCount > 0 && !view.showAll
       ? resultsHref(criteria, { ...view, showAll: true, page: 1 })
@@ -238,6 +255,9 @@ export default async function SearchResults({
           </Banner>
         ) : null}
         <ResultsFocus page={page} />
+        {tooFarCount > 0 && maxDistanceMiles !== null ? (
+          <TooFarNote count={tooFarCount} miles={maxDistanceMiles} />
+        ) : null}
         <ResultsBody>
           {results.length > 0 ? (
             <>

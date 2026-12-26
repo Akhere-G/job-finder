@@ -19,6 +19,7 @@ const storedProfile = {
   homeTownKey: "reading",
   homeTown: { key: "reading", name: "Reading", county: "Berkshire" },
   maxDistanceMiles: 50,
+  willingToRelocate: false,
   workModes: ["remote", "hybrid"],
   experiences: [
     {
@@ -181,6 +182,9 @@ describe("ProfileEditor", () => {
       target: { value: "55,000" },
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "In office" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "I'm willing to relocate" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
 
     expect(await screen.findByText("Profile saved")).toBeTruthy();
@@ -190,6 +194,7 @@ describe("ProfileEditor", () => {
       minimumPay: { amount: 55000, period: "year" },
       homeTownKey: "reading",
       maxDistanceMiles: 50,
+      willingToRelocate: true,
       workModes: ["remote", "hybrid", "in-office"],
       experiences: storedProfile.experiences,
       projects: storedProfile.projects,

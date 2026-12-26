@@ -1,3 +1,4 @@
+import type { StoredProfileDetails } from "@/lib/accounts/read-profile-details";
 import {
   cleanup,
   fireEvent,
@@ -76,6 +77,7 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
       pageCount: 1,
       sort: "best",
       hiddenCount: 0,
+      tooFarCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 36,
@@ -87,10 +89,13 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
   });
 }
 
-async function renderResults(view = DEFAULT_RESULT_VIEW) {
+async function renderResults(
+  view = DEFAULT_RESULT_VIEW,
+  profile: StoredProfileDetails | null = null,
+) {
   return render(
     <ResultsStatusProvider>
-      {await SearchResults({ criteria, view, profile: null })}
+      {await SearchResults({ criteria, view, profile })}
     </ResultsStatusProvider>,
   );
 }
@@ -232,6 +237,37 @@ describe("search results", () => {
       resultsHref(criteria, { ...DEFAULT_RESULT_VIEW, showAll: true }),
       { scroll: false },
     );
+  });
+
+  it("says how many jobs beyond the max distance are hidden, with a link to the Profile", async () => {
+    respond([matched], { personalised: true, tooFarCount: 2 });
+    const profile: StoredProfileDetails = {
+      profile: {
+        summary: null,
+        version: 1,
+        onboardedAt: null,
+        targetRoles: ["Backend Engineer"],
+        minimumPay: null,
+        payCurrency: null,
+        payPeriod: null,
+        homeTownKey: "reading",
+        maxDistanceMiles: 50,
+        willingToRelocate: false,
+        workModes: [],
+        extraSkills: [],
+      },
+      experiences: [],
+      projects: [],
+    };
+
+    await renderResults(DEFAULT_RESULT_VIEW, profile);
+
+    const note = screen.getByText(/2 jobs further than 50 miles are hidden/);
+    expect(
+      within(note)
+        .getByRole("link", { name: "Edit profile" })
+        .getAttribute("href"),
+    ).toBe("/profile");
   });
 
   it("shows an empty state that names the coverage", async () => {

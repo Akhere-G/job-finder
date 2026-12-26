@@ -11,6 +11,7 @@ export type ScoringProfile = {
   payPeriod: string | null;
   homeTownKey: string | null;
   maxDistanceMiles: number | null;
+  willingToRelocate: boolean;
   workModes: readonly DatabaseWorkMode[];
   experiences: readonly (DatedExperience & { skills: readonly string[] })[];
   projects: readonly { skills: readonly string[] }[];
@@ -37,7 +38,12 @@ export type MatchBadge = { label: string; tone: BadgeTone };
 export type RankedBadge = MatchBadge & { rank: number };
 
 export type MatchGate =
-  "seniority" | "years_asked" | "pay" | "distance" | "location_scope";
+  | "seniority"
+  | "years_asked"
+  | "pay"
+  | "distance"
+  | "beyond_distance"
+  | "location_scope";
 
 export type FeatureResult = {
   points: number;
