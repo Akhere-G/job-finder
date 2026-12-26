@@ -135,8 +135,11 @@ describe("job insights and location keys on board refresh", () => {
     expect(insight?.extractedAt).toEqual(FIRST_REFRESH);
   });
 
-  it("re-extracts when the description changes", async () => {
+  it("re-extracts when the description changes and clears the old sections", async () => {
     await refreshAt(FIRST_REFRESH, buildJob());
+    await testDb
+      .update(jobInsights)
+      .set({ benefits: ["Old perk"], sectionsVersion: 1 });
     await refreshAt(
       SECOND_REFRESH,
       buildJob({ description: SECOND_DESCRIPTION }),
@@ -148,6 +151,8 @@ describe("job insights and location keys on board refresh", () => {
       minYearsRequired: 5,
       inputHash: sha256(SECOND_DESCRIPTION),
       extractedAt: SECOND_REFRESH,
+      benefits: null,
+      sectionsVersion: 0,
     });
   });
 

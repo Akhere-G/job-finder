@@ -19,13 +19,13 @@ import {
   JOB_INSIGHT_BATCH_SIZE,
   JOB_INSIGHT_DAILY_LIMIT,
 } from "@/lib/config/parse-config";
-import type { JobInsights } from "@/lib/domain/job-insights";
+import { JOB_SECTIONS_VERSION } from "@/lib/domain/job-insight-limits";
+import type { NormalisedModelInsights } from "@/lib/domain/normalise-model-insights";
 import type { InsightModelClient } from "@/lib/insights/bedrock-insight-client";
 import { extractModelInsights } from "@/lib/insights/extract-model-insights";
 import { InsightModelError } from "@/lib/insights/insight-model-error";
 
 export const MODEL_EXTRACTOR = "nova-micro";
-const RULES_EXTRACTOR = "rules";
 const NON_UK_SCOPE = "non_uk";
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const INSIGHT_STAGE_TIME_BUDGET_MS = 12 * 60 * 1000;
@@ -62,7 +62,7 @@ function startOfUtcDay(moment: Date): Date {
   );
 }
 
-async function countModelExtractionsToday(
+export async function countModelExtractionsToday(
   db: Database,
   now: Date,
 ): Promise<number> {
@@ -80,6 +80,28 @@ async function countModelExtractionsToday(
   return row.count;
 }
 
+function pendingInsight(attempted: string[]) {
+  return and(
+    lt(jobInsights.sectionsVersion, JOB_SECTIONS_VERSION),
+    isNull(jobs.closedAt),
+    ne(jobs.locationScope, NON_UK_SCOPE),
+    eq(employerBoards.active, true),
+    isNotNull(jobs.description),
+    sql`${jobInsights.inputHash} = encode(sha256(convert_to(${jobs.description}, 'UTF8')), 'hex')`,
+    attempted.length > 0 ? notInArray(jobInsights.jobId, attempted) : undefined,
+  );
+}
+
+export async function countPendingInsights(db: Database): Promise<number> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(jobInsights)
+    .innerJoin(jobs, eq(jobs.id, jobInsights.jobId))
+    .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
+    .where(pendingInsight([]));
+  return row.count;
+}
+
 async function nextCandidates(
   db: Database,
   attempted: string[],
@@ -94,19 +116,7 @@ async function nextCandidates(
     .from(jobInsights)
     .innerJoin(jobs, eq(jobs.id, jobInsights.jobId))
     .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
-    .where(
-      and(
-        eq(jobInsights.extractor, RULES_EXTRACTOR),
-        isNull(jobs.closedAt),
-        ne(jobs.locationScope, NON_UK_SCOPE),
-        eq(employerBoards.active, true),
-        isNotNull(jobs.description),
-        sql`${jobInsights.inputHash} = encode(sha256(convert_to(${jobs.description}, 'UTF8')), 'hex')`,
-        attempted.length > 0
-          ? notInArray(jobInsights.jobId, attempted)
-          : undefined,
-      ),
-    )
+    .where(pendingInsight(attempted))
     .orderBy(desc(jobInsights.extractedAt), jobInsights.jobId)
     .limit(limit);
   const candidates: Candidate[] = [];
@@ -121,17 +131,22 @@ async function nextCandidates(
 async function storeModelInsights(
   db: Database,
   candidate: Candidate,
-  insights: JobInsights,
+  insights: NormalisedModelInsights,
   now: Date,
 ): Promise<number> {
   const stored = await db
     .update(jobInsights)
-    .set({ ...insights, extractor: MODEL_EXTRACTOR, extractedAt: now })
+    .set({
+      ...insights,
+      extractor: MODEL_EXTRACTOR,
+      extractedAt: now,
+      sectionsVersion: JOB_SECTIONS_VERSION,
+    })
     .where(
       and(
         eq(jobInsights.jobId, candidate.jobId),
         eq(jobInsights.inputHash, candidate.inputHash),
-        eq(jobInsights.extractor, RULES_EXTRACTOR),
+        lt(jobInsights.sectionsVersion, JOB_SECTIONS_VERSION),
       ),
     )
     .returning({ jobId: jobInsights.jobId });

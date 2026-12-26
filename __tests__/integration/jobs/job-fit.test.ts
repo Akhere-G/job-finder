@@ -32,6 +32,11 @@ async function seedJob() {
     inputHash: "a".repeat(64),
     extractor: "nova-micro",
     extractedAt: NOW,
+    responsibilities: ["Build the checkout"],
+    benefits: [],
+    applicationProcess: null,
+    companyValues: ["Customers first"],
+    sectionsVersion: 1,
   });
   return job;
 }
@@ -51,6 +56,12 @@ describe("loadJobFitDetails", () => {
       loadJobFitDetails(testDb, { userId: null, jobId: job.id, now: NOW }),
     ).resolves.toEqual({
       requirements: ["3+ years building React apps", "Writes tests"],
+      sections: {
+        responsibilities: ["Build the checkout"],
+        benefits: [],
+        applicationProcess: [],
+        companyValues: ["Customers first"],
+      },
       fit: null,
     });
   });

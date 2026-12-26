@@ -75,6 +75,12 @@ function loads({
   vi.mocked(loadJobDetailAction).mockResolvedValue(detail);
   vi.mocked(loadJobFitDetailsAction).mockResolvedValue({
     requirements: REQUIREMENTS,
+    sections: {
+      responsibilities: ["Build checkout pages"],
+      benefits: ["25 days holiday", "Pension"],
+      applicationProcess: [],
+      companyValues: ["Customers first"],
+    },
     fit: jobFit,
   });
   vi.mocked(loadApplicationStatesAction).mockResolvedValue(
@@ -110,9 +116,7 @@ describe("job detail", () => {
         .getByRole("link", { name: "add it to your Profile" })
         .getAttribute("href"),
     ).toBe("/profile");
-    const asking = screen.getByRole("region", {
-      name: "What they're asking for",
-    });
+    const asking = screen.getByRole("region", { name: "Requirements" });
     expect(within(asking).getAllByRole("listitem")).toHaveLength(2);
     expect(
       screen
@@ -122,6 +126,27 @@ describe("job detail", () => {
     expect(document.querySelectorAll('[data-slot="page-card"]')).toHaveLength(
       1,
     );
+  });
+
+  it("shows each section the advert has, in order, and leaves out empty ones", async () => {
+    loads();
+    await renderView();
+
+    const headings: string[] = [];
+    for (const heading of screen.getAllByRole("heading", { level: 2 })) {
+      headings.push(heading.textContent ?? "");
+    }
+    expect(headings).toEqual([
+      "How it fits you",
+      "Responsibilities",
+      "Requirements",
+      "Benefits",
+      "Values",
+      "About this listing",
+    ]);
+    const benefits = screen.getByRole("region", { name: "Benefits" });
+    expect(within(benefits).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("region", { name: "How to apply" })).toBeNull();
   });
 
   it("renders the provider description as text only", async () => {
@@ -144,9 +169,7 @@ describe("job detail", () => {
     expect(
       screen.queryByRole("button", { name: "Mark as applied" }),
     ).toBeNull();
-    expect(
-      screen.getByRole("region", { name: "What they're asking for" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Requirements" })).toBeTruthy();
   });
 
   it("asks a signed-in person without a Profile to set one up", async () => {

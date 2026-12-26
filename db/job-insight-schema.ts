@@ -17,6 +17,7 @@ import {
   MAX_INSIGHT_NICE_TO_HAVE_SKILLS,
   MAX_INSIGHT_REQUIRED_SKILLS,
   MAX_INSIGHT_REQUIREMENTS,
+  MAX_INSIGHT_SECTION_ITEMS,
 } from "../lib/domain/job-insight-limits";
 
 export const jobInsights = pgTable(
@@ -39,6 +40,11 @@ export const jobInsights = pgTable(
       .default(sql`'{}'::text[]`),
     minYearsRequired: smallint("min_years_required"),
     seniorityHint: seniorityEnum("seniority_hint"),
+    responsibilities: text("responsibilities").array(),
+    benefits: text("benefits").array(),
+    applicationProcess: text("application_process").array(),
+    companyValues: text("company_values").array(),
+    sectionsVersion: smallint("sections_version").notNull().default(0),
     inputHash: char("input_hash", { length: EMBEDDING_HASH_LENGTH }).notNull(),
     extractor: jobInsightExtractorEnum("extractor").notNull(),
     extractedAt: timestamp("extracted_at", { withTimezone: true }).notNull(),
@@ -55,6 +61,22 @@ export const jobInsights = pgTable(
     check(
       "job_insights_requirements_count",
       sql`cardinality(${table.requirements}) <= ${sqlNumber(MAX_INSIGHT_REQUIREMENTS)}`,
+    ),
+    check(
+      "job_insights_responsibilities_count",
+      sql`cardinality(${table.responsibilities}) <= ${sqlNumber(MAX_INSIGHT_SECTION_ITEMS)}`,
+    ),
+    check(
+      "job_insights_benefits_count",
+      sql`cardinality(${table.benefits}) <= ${sqlNumber(MAX_INSIGHT_SECTION_ITEMS)}`,
+    ),
+    check(
+      "job_insights_application_process_count",
+      sql`cardinality(${table.applicationProcess}) <= ${sqlNumber(MAX_INSIGHT_SECTION_ITEMS)}`,
+    ),
+    check(
+      "job_insights_company_values_count",
+      sql`cardinality(${table.companyValues}) <= ${sqlNumber(MAX_INSIGHT_SECTION_ITEMS)}`,
     ),
     check(
       "job_insights_min_years_range",

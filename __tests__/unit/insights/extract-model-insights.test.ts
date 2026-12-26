@@ -12,6 +12,7 @@ import {
 import {
   createFakeBedrockHttp,
   FAKE_CREDENTIALS,
+  jsonReply,
   serviceUnavailableReply,
   throttledReply,
   type Responder,
@@ -88,7 +89,93 @@ describe("extractModelInsights", () => {
       requirements: ["Ship features end to end"],
       minYearsRequired: 4,
       seniorityHint: "senior",
+      responsibilities: ["Build the checkout"],
+      benefits: ["25 days holiday"],
+      applicationProcess: ["Two interviews"],
+      companyValues: ["Customers first"],
     });
+  });
+
+  it("accepts longer lists than it asked for and keeps the stored number of lines", async () => {
+    const duties: string[] = [];
+    const asks: string[] = [];
+    for (let index = 0; index < 20; index++) {
+      duties.push(`Duty ${index}`);
+      asks.push(`Ask ${index}`);
+    }
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        responsibilities: duties,
+        requirements: asks,
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights.responsibilities).toEqual(duties.slice(0, 8));
+    expect(insights.requirements).toEqual(asks.slice(0, 8));
+  });
+
+  it("keeps only How to apply lines that name a hiring step", async () => {
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        applicationProcess: [
+          "A 30-minute call with a recruiter",
+          "Two technical interviews and a take-home task",
+          "The estimated salary range is $85,000 - $140,000/year.",
+          "We are proud to be an Equal Opportunity Employer.",
+          "Submit your CV and a short cover letter",
+          `We value excellence regardless of background. ${"We are proud of our people. ".repeat(6)}Ask for help with your application.`,
+        ],
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights.applicationProcess).toEqual([
+      "A 30-minute call with a recruiter",
+      "Two technical interviews and a take-home task",
+      "Submit your CV and a short cover letter",
+    ]);
+  });
+
+  it("keeps each line in the first section that has it", async () => {
+    const { client } = clientWith(() =>
+      toolReply({
+        ...NOVA_TOOL_INPUT,
+        responsibilities: ["Lead the team"],
+        requirements: ["lead the team", "Five years of Go"],
+        benefits: ["Pension"],
+        applicationProcess: ["Pension", "Two interviews"],
+        values: ["Customers first", "Lead the team"],
+      }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights).toMatchObject({
+      responsibilities: ["Lead the team"],
+      requirements: ["Five years of Go"],
+      benefits: ["Pension"],
+      applicationProcess: ["Two interviews"],
+      companyValues: ["Customers first"],
+    });
+  });
+
+  it("treats a broken tool call for one advert as an invalid answer, not a rejection", async () => {
+    const { client } = clientWith(() =>
+      jsonReply(
+        424,
+        { message: "Model produced invalid sequence as part of ToolUse." },
+        "ModelErrorException",
+      ),
+    );
+
+    const error = await rejectionOf(extractModelInsights(client, DESCRIPTION));
+
+    expect(error).toMatchObject({ code: "invalid_output" });
   });
 
   it("drops years outside the stored range", async () => {
@@ -104,6 +191,7 @@ describe("extractModelInsights", () => {
   it.each([
     ["an unknown field", { ...NOVA_TOOL_INPUT, salary: "£100k" }],
     ["a missing field", { requiredSkills: [] }],
+    ["a missing section", { ...NOVA_TOOL_INPUT, benefits: undefined }],
     ["an unknown seniority", { ...NOVA_TOOL_INPUT, seniorityHint: "ceo" }],
   ])("rejects output with %s", async (_case, input) => {
     const { client } = clientWith(() => toolReply(input));
