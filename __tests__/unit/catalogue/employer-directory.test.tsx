@@ -68,8 +68,14 @@ describe("EmployerDirectory", () => {
     render(await EmployerDirectory());
 
     expect(
-      screen.getByText("No employers are being searched right now."),
+      screen.getByRole("heading", {
+        name: "No employers are being searched right now",
+      }),
     ).toBeDefined();
+    expect(screen.getByRole("link", { name: "Search jobs" })).toHaveProperty(
+      "pathname",
+      "/search",
+    );
     expect(screen.queryByRole("list", { name: "Employers" })).toBeNull();
   });
 
@@ -79,8 +85,8 @@ describe("EmployerDirectory", () => {
 
     render(await EmployerDirectory());
 
-    expect(screen.getByRole("status").textContent).toContain(
-      "We couldn't load the employer list.",
+    expect(screen.getByRole("alert").textContent).toContain(
+      "We couldn't load the employer list",
     );
     expect(screen.getByRole("link", { name: "Try again" })).toHaveProperty(
       "pathname",

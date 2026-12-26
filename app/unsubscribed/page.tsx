@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { PageCard } from "@/components/ui/page-card";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
+import { StateBlock } from "@/components/ui/state-block";
+
+const LOADING_ROWS = 2;
 
 export const metadata: Metadata = {
   title: "Email alerts",
@@ -16,7 +20,8 @@ async function UnsubscribedMessage({
   const { error } = await searchParams;
   if (error !== undefined) {
     return (
-      <EmptyState
+      <StateBlock
+        mood="worried"
         headingLevel={1}
         title="This unsubscribe link isn’t valid."
         actions={
@@ -25,14 +30,13 @@ async function UnsubscribedMessage({
           </Button>
         }
       >
-        <p className="text-muted">
-          Nothing was changed. Sign in to change your email settings.
-        </p>
-      </EmptyState>
+        Nothing was changed. Sign in to change your email settings.
+      </StateBlock>
     );
   }
   return (
-    <EmptyState
+    <StateBlock
+      mood="rest"
       headingLevel={1}
       title="You’ve turned off the daily email."
       actions={
@@ -41,17 +45,21 @@ async function UnsubscribedMessage({
         </Button>
       }
     >
-      <p className="text-muted">Your daily matches still appear on Jobs.</p>
-    </EmptyState>
+      Your daily matches still appear on Jobs.
+    </StateBlock>
   );
 }
 
 export default function UnsubscribedPage(props: PageProps<"/unsubscribed">) {
   return (
     <div className="site-content py-10 sm:py-14">
-      <Suspense fallback={<p role="status">Loading…</p>}>
-        <UnsubscribedMessage {...props} />
-      </Suspense>
+      <PageCard padded={false}>
+        <Suspense
+          fallback={<SkeletonRows rows={LOADING_ROWS} label="Loading" />}
+        >
+          <UnsubscribedMessage {...props} />
+        </Suspense>
+      </PageCard>
     </div>
   );
 }

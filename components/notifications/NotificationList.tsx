@@ -5,7 +5,7 @@ import { useState } from "react";
 import { JobTime } from "@/app/jobs/job-presentation";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { StateBlock } from "@/components/ui/state-block";
 import { requestJson } from "@/lib/api/request-json";
 
 export type NotificationItem = {
@@ -66,16 +66,16 @@ export default function NotificationList({
 
   if (items.length === 0) {
     return (
-      <EmptyState title="No notifications yet.">
-        <p className="max-w-[48ch] text-muted">
-          Turn on email digests in{" "}
-          <Link href="/settings" className="underline underline-offset-4">
-            Settings
-          </Link>{" "}
-          and email alerts on a saved search to get one when there are new
-          matches.
-        </p>
-      </EmptyState>
+      <StateBlock
+        title="No notifications yet"
+        actions={
+          <Button asChild variant="secondary">
+            <Link href="/settings">Settings</Link>
+          </Button>
+        }
+      >
+        Turn on email digests in Settings to get one when there are new matches.
+      </StateBlock>
     );
   }
 

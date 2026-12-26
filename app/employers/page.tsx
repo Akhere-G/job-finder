@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import EmployerDirectory from "@/components/catalogue/EmployerDirectory";
+import { PageCard } from "@/components/ui/page-card";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
+
+const LOADING_ROWS = 6;
 
 export const metadata: Metadata = {
   title: "Employers we cover",
@@ -13,7 +17,13 @@ export default function EmployersPage() {
       <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight sm:text-6xl">
         Employers we cover
       </h1>
-      <Suspense fallback={<p role="status">Loading employers…</p>}>
+      <Suspense
+        fallback={
+          <PageCard padded={false}>
+            <SkeletonRows rows={LOADING_ROWS} label="Loading employers" />
+          </PageCard>
+        }
+      >
         <EmployerDirectory />
       </Suspense>
     </div>

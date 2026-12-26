@@ -11,7 +11,11 @@ const LOADING_ROWS = 3;
 export function DailyJobsLoading() {
   return (
     <PageCard padded={false}>
-      <SkeletonRows rows={LOADING_ROWS} trailing label="Finding your jobs" />
+      <SkeletonRows
+        rows={LOADING_ROWS}
+        trailing
+        label="Finding today’s matches…"
+      />
     </PageCard>
   );
 }
