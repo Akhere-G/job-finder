@@ -1,6 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { checkAuthRateLimit } from "@/lib/rate-limit";
+import {
+  checkAuthAccountRateLimit,
+  checkAuthRateLimit,
+} from "@/lib/rate-limit";
 import { authErrorResponse } from "./error-response";
 
 const UNLIMITED_REQUESTS = new Set([
@@ -8,6 +11,11 @@ const UNLIMITED_REQUESTS = new Set([
   "POST /api/auth/sign-out",
   "GET /api/auth/ok",
   "GET /api/auth/error",
+]);
+
+const ACCOUNT_LIMITED_REQUESTS = new Set([
+  "POST /api/auth/sign-in/email",
+  "POST /api/auth/request-password-reset",
 ]);
 
 const REFUSALS = {
@@ -28,17 +36,12 @@ const REFUSALS = {
   },
 };
 
-export async function refuseAuthRequest(
-  request: Request,
-): Promise<Response | undefined> {
-  const { pathname } = new URL(request.url);
-  if (UNLIMITED_REQUESTS.has(`${request.method} ${pathname}`)) return;
+type Decision = Awaited<ReturnType<typeof checkAuthRateLimit>>;
 
-  const requestId = randomUUID();
-  const decision = await checkAuthRateLimit(
-    request.headers.get("x-forwarded-for"),
-    requestId,
-  );
+function refusalFor(
+  decision: Decision,
+  requestId: string,
+): Response | undefined {
   if (decision.status === "allowed") return;
 
   const headers: Record<string, string> = {};
@@ -46,4 +49,45 @@ export async function refuseAuthRequest(
     headers["Retry-After"] = String(decision.retryAfterSeconds);
   }
   return authErrorResponse(REFUSALS[decision.status], requestId, headers);
+}
+
+function requestKey(request: Request): string {
+  return `${request.method} ${new URL(request.url).pathname}`;
+}
+
+export async function refuseAuthRequest(
+  request: Request,
+): Promise<Response | undefined> {
+  if (UNLIMITED_REQUESTS.has(requestKey(request))) return;
+
+  const requestId = randomUUID();
+  const decision = await checkAuthRateLimit(
+    request.headers.get("x-forwarded-for"),
+    requestId,
+  );
+  return refusalFor(decision, requestId);
+}
+
+async function readEmail(request: Request): Promise<string | undefined> {
+  let body: unknown;
+  try {
+    body = await request.clone().json();
+  } catch {
+    return;
+  }
+  if (typeof body !== "object" || body === null || !("email" in body)) return;
+  return typeof body.email === "string" ? body.email : undefined;
+}
+
+export async function refuseAccountAttempt(
+  request: Request,
+): Promise<Response | undefined> {
+  if (!ACCOUNT_LIMITED_REQUESTS.has(requestKey(request))) return;
+
+  const email = await readEmail(request);
+  if (!email) return;
+
+  const requestId = randomUUID();
+  const decision = await checkAuthAccountRateLimit(email, requestId);
+  return refusalFor(decision, requestId);
 }

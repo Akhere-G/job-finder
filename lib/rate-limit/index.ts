@@ -41,6 +41,15 @@ const authMinute = new Ratelimit({
   limiter: Ratelimit.fixedWindow(config.AUTH_RATE_LIMIT_PER_MINUTE, "1 m"),
 });
 
+const authAccount = new Ratelimit({
+  ...settings,
+  prefix: "buzzscout:auth:account",
+  limiter: Ratelimit.fixedWindow(
+    config.AUTH_ACCOUNT_RATE_LIMIT_PER_15_MINUTES,
+    "15 m",
+  ),
+});
+
 const cvImportIpHour = new Ratelimit({
   ...settings,
   prefix: "buzzscout:cv:ip:hour",
@@ -186,6 +195,18 @@ export async function checkAuthRateLimit(
   requestId: string,
 ): Promise<AuthRateLimit> {
   const check = await checkClientLimits(forwardedFor, [authMinute]);
+  if (check.status !== "failed") return check;
+
+  logServiceFailure("RATE_LIMIT_FAIL_CLOSED", check.reason, requestId);
+  return { status: "unavailable" };
+}
+
+export async function checkAuthAccountRateLimit(
+  email: string,
+  requestId: string,
+): Promise<AuthRateLimit> {
+  const identifier = hashIdentifier(email.trim().toLowerCase());
+  const check = await checkLimits(identifier, [authAccount]);
   if (check.status !== "failed") return check;
 
   logServiceFailure("RATE_LIMIT_FAIL_CLOSED", check.reason, requestId);

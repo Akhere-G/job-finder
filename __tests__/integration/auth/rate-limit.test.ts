@@ -28,12 +28,18 @@ const CLIENT_IP = "198.51.100.12";
 const OTHER_IP = "203.0.113.8";
 const MIDNIGHT = Date.parse("2026-12-13T00:00:00.000Z");
 const AUTH_LIMIT = 60;
+const ACCOUNT_LIMIT = 10;
+const TARGET_EMAIL = "victim@example.com";
 const UPSTASH_TIMEOUT_MS = 1000;
 const BODY_LIMIT_BYTES = 8192;
 
 type Endpoint = { method: "GET" | "POST"; path: string };
 
 const SIGN_IN: Endpoint = { method: "POST", path: "/sign-in/email" };
+const PASSWORD_RESET_REQUEST: Endpoint = {
+  method: "POST",
+  path: "/request-password-reset",
+};
 const LIMITED_ENDPOINTS: Endpoint[] = [
   SIGN_IN,
   { method: "POST", path: "/sign-in/social" },
@@ -170,6 +176,53 @@ describe("auth route request limits", () => {
       await expectRefusal(blocked, 429, "RATE_LIMITED");
     },
   );
+
+  it.each([SIGN_IN, PASSWORD_RESET_REQUEST])(
+    "refuses the 11th $path for one address within 15 minutes, whatever the IP",
+    async (endpoint) => {
+      mockUpstash(fetchUpstash, UPSTASH_URL);
+      const attempt = (email: string, index: number) =>
+        send(
+          endpoint,
+          `192.0.2.${index + 1}`,
+          JSON.stringify({
+            email,
+            password: "wrong-password-1234",
+            redirectTo: "/",
+          }),
+        );
+      for (let index = 0; index < ACCOUNT_LIMIT; index++) {
+        expect((await attempt(TARGET_EMAIL, index)).status).not.toBe(429);
+      }
+
+      vi.setSystemTime(MIDNIGHT + 60_000);
+      const blocked = await attempt(" Victim@Example.com ", ACCOUNT_LIMIT);
+
+      expect(blocked.headers.get("retry-after")).toBe("840");
+      await expectRefusal(blocked, 429, "RATE_LIMITED");
+      expect(
+        (await attempt("someone-else@example.com", ACCOUNT_LIMIT)).status,
+      ).not.toBe(429);
+    },
+  );
+
+  it("keys the account limit by an HMAC of the address, never the address itself", async () => {
+    const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
+
+    await send(
+      SIGN_IN,
+      CLIENT_IP,
+      JSON.stringify({ email: TARGET_EMAIL, password: "wrong-password-1234" }),
+    );
+
+    const identifier = createHmac("sha256", SECRET)
+      .update(TARGET_EMAIL)
+      .digest("hex");
+    expect(
+      [...counters.keys()].filter((key) => key.includes(identifier)),
+    ).toHaveLength(1);
+    expect(JSON.stringify(fetchUpstash.mock.calls)).not.toContain(TARGET_EMAIL);
+  });
 
   it("limits each client IP separately and sends Upstash only HMAC identifiers", async () => {
     const counters = mockUpstash(fetchUpstash, UPSTASH_URL);
