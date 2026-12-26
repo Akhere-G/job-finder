@@ -2,6 +2,8 @@ import * as z from "zod";
 
 const MAX_MODEL_SKILLS = 30;
 const MAX_MODEL_REQUIREMENTS = 12;
+const MAX_MODEL_SECTION_ITEMS = 12;
+const sectionSchema = z.array(z.string()).max(MAX_MODEL_SECTION_ITEMS);
 const SENIORITY_HINTS = ["intern", "junior", "mid", "senior", "lead"] as const;
 
 export const insightModelSchema = z.strictObject({
@@ -10,6 +12,10 @@ export const insightModelSchema = z.strictObject({
   requirements: z.array(z.string()).max(MAX_MODEL_REQUIREMENTS),
   minYearsRequired: z.number().nullable(),
   seniorityHint: z.enum(SENIORITY_HINTS).nullable(),
+  responsibilities: sectionSchema,
+  benefits: sectionSchema,
+  applicationProcess: sectionSchema,
+  values: sectionSchema,
 });
 
 export type InsightModelOutput = z.infer<typeof insightModelSchema>;

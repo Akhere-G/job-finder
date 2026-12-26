@@ -11,6 +11,14 @@ export const NOVA_TOOL_INPUT = {
   requirements: ["  Ship features   end to end  ", ""],
   minYearsRequired: 4,
   seniorityHint: "senior",
+  responsibilities: ["  Build the checkout  ", "Build the checkout", ""],
+  benefits: ["25 days holiday"],
+  applicationProcess: [
+    "Two interviews",
+    "Email jobs@example.com with your CV",
+    "Apply at https://example.com/apply",
+  ],
+  values: ["Customers first"],
 };
 
 export function converseReply(

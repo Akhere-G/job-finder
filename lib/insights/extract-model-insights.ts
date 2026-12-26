@@ -1,5 +1,7 @@
-import type { JobInsights } from "@/lib/domain/job-insights";
-import { normaliseModelInsights } from "@/lib/domain/normalise-model-insights";
+import {
+  normaliseModelInsights,
+  type NormalisedModelInsights,
+} from "@/lib/domain/normalise-model-insights";
 import type { InsightModelClient } from "./bedrock-insight-client";
 import { InsightModelError } from "./insight-model-error";
 import { insightModelSchema } from "./insight-model-schema";
@@ -8,7 +10,7 @@ import { INSIGHT_SYSTEM_PROMPT, toJobPromptText } from "./insight-prompt";
 export async function extractModelInsights(
   client: InsightModelClient,
   description: string,
-): Promise<JobInsights> {
+): Promise<NormalisedModelInsights> {
   const input = await client.submit({
     system: INSIGHT_SYSTEM_PROMPT,
     user: toJobPromptText(description),

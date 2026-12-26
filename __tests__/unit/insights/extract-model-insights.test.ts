@@ -88,7 +88,23 @@ describe("extractModelInsights", () => {
       requirements: ["Ship features end to end"],
       minYearsRequired: 4,
       seniorityHint: "senior",
+      responsibilities: ["Build the checkout"],
+      benefits: ["25 days holiday"],
+      applicationProcess: ["Two interviews"],
+      companyValues: ["Customers first"],
     });
+  });
+
+  it("keeps at most the stored number of items in each section", async () => {
+    const many: string[] = [];
+    for (let index = 0; index < 12; index++) many.push(`Duty ${index}`);
+    const { client } = clientWith(() =>
+      toolReply({ ...NOVA_TOOL_INPUT, responsibilities: many }),
+    );
+
+    const insights = await extractModelInsights(client, DESCRIPTION);
+
+    expect(insights.responsibilities).toEqual(many.slice(0, 8));
   });
 
   it("drops years outside the stored range", async () => {
@@ -104,6 +120,7 @@ describe("extractModelInsights", () => {
   it.each([
     ["an unknown field", { ...NOVA_TOOL_INPUT, salary: "£100k" }],
     ["a missing field", { requiredSkills: [] }],
+    ["a missing section", { ...NOVA_TOOL_INPUT, benefits: undefined }],
     ["an unknown seniority", { ...NOVA_TOOL_INPUT, seniorityHint: "ceo" }],
   ])("rejects output with %s", async (_case, input) => {
     const { client } = clientWith(() => toolReply(input));

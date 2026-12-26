@@ -14,6 +14,11 @@ export const INSIGHT_SYSTEM_PROMPT = [
   "requirements: up to 8 short requirements in the advert's own words.",
   "minYearsRequired: the smallest whole number of years of experience it asks for, or null.",
   "seniorityHint: intern, junior, mid, senior or lead if the advert states the level, else null.",
+  "responsibilities: up to 8 short lines on what the person will do in the role.",
+  "benefits: up to 8 short lines on the pay extras, perks and benefits it offers.",
+  "applicationProcess: up to 8 short lines on the hiring steps, such as interview stages. Leave out links and email addresses.",
+  "values: up to 8 short lines on the company values or culture it describes.",
+  "Write each line in the advert's own words and use an empty list when the advert says nothing on it.",
 ].join("\n");
 
 export function toJobPromptText(description: string): string {
