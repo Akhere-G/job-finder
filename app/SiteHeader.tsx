@@ -42,7 +42,7 @@ function Brand() {
   return (
     <Link
       href="/"
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-md text-[1.375rem] font-extrabold tracking-[-0.03em] no-underline"
+      className="inline-flex min-h-11 items-center gap-2.5 rounded-md text-[1.125rem] font-extrabold tracking-[0.08em] uppercase no-underline"
     >
       <BeeMark />
       BuzzScout
