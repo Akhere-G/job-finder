@@ -16,7 +16,14 @@ import {
   type DirectoryPlace,
   type DirectoryQuery,
 } from "@/lib/domain/employer-browse";
+import {
+  EMPLOYER_SECTORS,
+  KNOWN_SIZE_BANDS,
+  SECTOR_LABELS,
+  SIZE_BAND_LABELS,
+} from "@/lib/domain/employer-profile";
 import { ROLE_SUGGESTIONS } from "@/lib/domain/role-suggestions";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import {
   activeFilterCount,
   DIRECTORY_PARAM_NAMES,
@@ -35,6 +42,21 @@ const LEVEL_LABELS = {
   lead: "Lead",
 } satisfies Record<DirectoryLevel, string>;
 
+const ANY_SIZE = "";
+
+const SIZE_OPTIONS = [
+  { value: ANY_SIZE, label: "Any size" },
+  ...KNOWN_SIZE_BANDS.map((band) => ({
+    value: band,
+    label: SIZE_BAND_LABELS[band],
+  })),
+];
+
+const SPONSOR_CHECKBOX = {
+  key: "sponsor",
+  label: "On the visa sponsor register",
+} as const;
+
 const CHECKBOXES = [
   { key: "remote", label: "Remote roles" },
   { key: "hybrid", label: "Hybrid roles" },
@@ -45,7 +67,60 @@ export function clearFiltersHref(query: DirectoryQuery): string {
   return directoryHref({ ...DEFAULT_DIRECTORY_QUERY, sort: query.sort });
 }
 
-function FilterFields({
+type FilterOptions = {
+  locations: readonly DirectoryPlace[];
+  skills: readonly string[];
+  hasSponsors: boolean;
+};
+
+function EmployerFields({
+  query,
+  hasSponsors,
+}: {
+  query: DirectoryQuery;
+  hasSponsors: boolean;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <FormField id="employer-sector" label="Sector">
+        {(props) => (
+          <NativeSelect
+            {...props}
+            name={DIRECTORY_PARAM_NAMES.sector}
+            defaultValue={query.sector ?? ""}
+            className="w-full"
+          >
+            <NativeSelectOption value="">Any sector</NativeSelectOption>
+            {EMPLOYER_SECTORS.map((sector) => (
+              <NativeSelectOption key={sector} value={sector}>
+                {SECTOR_LABELS[sector]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        )}
+      </FormField>
+      <ToggleGroup
+        legend="Company size"
+        name={DIRECTORY_PARAM_NAMES.size}
+        options={SIZE_OPTIONS}
+        defaultValue={query.size ?? ANY_SIZE}
+        className="sm:col-span-2"
+      />
+      {hasSponsors ? (
+        <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
+          <Checkbox
+            name={DIRECTORY_PARAM_NAMES[SPONSOR_CHECKBOX.key]}
+            value={FLAG_ON}
+            defaultChecked={query.sponsor}
+          />
+          {SPONSOR_CHECKBOX.label}
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
+function RoleFields({
   query,
   locations,
   skills,
@@ -143,11 +218,8 @@ export function EmployerFilters({
   query,
   locations,
   skills,
-}: {
-  query: DirectoryQuery;
-  locations: readonly DirectoryPlace[];
-  skills: readonly string[];
-}) {
+  hasSponsors,
+}: FilterOptions & { query: DirectoryQuery }) {
   const activeCount = activeFilterCount(query);
 
   return (
@@ -164,7 +236,8 @@ export function EmployerFilters({
           aria-label="Filter employers"
           className="grid gap-5 px-4 py-4 sm:px-5"
         >
-          <FilterFields query={query} locations={locations} skills={skills} />
+          <EmployerFields query={query} hasSponsors={hasSponsors} />
+          <RoleFields query={query} locations={locations} skills={skills} />
           {query.sort !== DEFAULT_DIRECTORY_QUERY.sort ? (
             <input
               type="hidden"

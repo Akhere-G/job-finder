@@ -11,6 +11,11 @@ import { providerEnum } from "../../db/enums";
 import { jobs } from "../../db/job-schema";
 import type { relations } from "../../db/schema";
 import type { BoardReference } from "../ats/job-api";
+import {
+  COMPANY_SIZE_BANDS,
+  EMPLOYER_SECTORS,
+  SPONSOR_CHECK_DATE_PATTERN,
+} from "../domain/employer-profile";
 
 type Database = NodePgDatabase<typeof relations>;
 
@@ -21,9 +26,17 @@ const boardSeedSchema = z.object({
   disabledReason: z.literal(RETIRED_BOARD_REASON).optional(),
 });
 
+const sponsorRegisterSchema = z.strictObject({
+  listed: z.boolean(),
+  checkedOn: z.string().regex(SPONSOR_CHECK_DATE_PATTERN),
+});
+
 const employerSeedSchema = z.object({
   name: z.string().trim().min(1),
   websiteUrl: z.url({ protocol: /^https$/ }),
+  sector: z.enum(EMPLOYER_SECTORS).optional(),
+  sizeBand: z.enum(COMPANY_SIZE_BANDS).default("unknown"),
+  sponsorRegister: sponsorRegisterSchema.optional(),
   boards: z.array(boardSeedSchema).min(1),
 });
 
@@ -76,6 +89,15 @@ async function retireBoard(
   return "retired";
 }
 
+function employerProfile(employer: EmployerSeed) {
+  return {
+    sector: employer.sector ?? null,
+    sizeBand: employer.sizeBand,
+    visaSponsorListed: employer.sponsorRegister?.listed ?? null,
+    visaSponsorCheckedOn: employer.sponsorRegister?.checkedOn ?? null,
+  };
+}
+
 async function seedEmployer(database: Database, employer: EmployerSeed) {
   await database.transaction(async (tx) => {
     const [existing] = await tx
@@ -103,12 +125,23 @@ async function seedEmployer(database: Database, employer: EmployerSeed) {
       }
     }
 
+    const profile = employerProfile(employer);
+    if (existing) {
+      await tx
+        .update(employers)
+        .set(profile)
+        .where(eq(employers.id, existing.id));
+    }
     const employerId =
       existing?.id ??
       (
         await tx
           .insert(employers)
-          .values({ name: employer.name, websiteUrl: employer.websiteUrl })
+          .values({
+            name: employer.name,
+            websiteUrl: employer.websiteUrl,
+            ...profile,
+          })
           .returning({ id: employers.id })
       )[0].id;
 

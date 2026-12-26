@@ -1,4 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
+  date,
   integer,
   pgTable,
   text,
@@ -8,18 +11,36 @@ import {
   index,
   uuid,
 } from "drizzle-orm/pg-core";
-import { fetchStatusEnum, providerEnum } from "./enums";
+import {
+  companySizeBandEnum,
+  employerSectorEnum,
+  fetchStatusEnum,
+  providerEnum,
+} from "./enums";
 import { auditFields } from "./audit-schema";
 
 export const RETIRED_BOARD_REASON = "retired";
 export const EMPLOYER_REMOVAL_REASON = "removed_on_request";
 
-export const employers = pgTable("employers", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  websiteUrl: text("website_url"),
-  ...auditFields,
-});
+export const employers = pgTable(
+  "employers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    websiteUrl: text("website_url"),
+    sector: employerSectorEnum("sector"),
+    sizeBand: companySizeBandEnum("size_band").notNull().default("unknown"),
+    visaSponsorListed: boolean("visa_sponsor_listed"),
+    visaSponsorCheckedOn: date("visa_sponsor_checked_on", { mode: "string" }),
+    ...auditFields,
+  },
+  (table) => [
+    check(
+      "employers_visa_sponsor_check_complete",
+      sql`(${table.visaSponsorListed} IS NULL) = (${table.visaSponsorCheckedOn} IS NULL)`,
+    ),
+  ],
+);
 
 export const employerBoards = pgTable(
   "employer_boards",

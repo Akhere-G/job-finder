@@ -2,6 +2,8 @@
   {
     "name": "Deliveroo",
     "websiteUrl": "https://deliveroo.co.uk",
+    "sector": "marketplaces",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -13,6 +15,8 @@
   {
     "name": "Monzo",
     "websiteUrl": "https://monzo.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "monzo" }
     ]
@@ -20,6 +24,8 @@
   {
     "name": "Tide",
     "websiteUrl": "https://www.tide.co",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "tide" }
     ]
@@ -27,6 +33,8 @@
   {
     "name": "Canonical",
     "websiteUrl": "https://canonical.com",
+    "sector": "developer_tools",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -38,6 +46,8 @@
   {
     "name": "Spotify",
     "websiteUrl": "https://www.spotify.com",
+    "sector": "media_gaming",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "spotify" }
     ]
@@ -45,6 +55,8 @@
   {
     "name": "Palantir",
     "websiteUrl": "https://www.palantir.com",
+    "sector": "ai_data",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "palantir" }
     ]
@@ -52,6 +64,8 @@
   {
     "name": "Zopa",
     "websiteUrl": "https://www.zopa.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "zopa" }
     ]
@@ -59,6 +73,8 @@
   {
     "name": "Kpler",
     "websiteUrl": "https://www.kpler.com",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "kpler" }
     ]
@@ -66,6 +82,8 @@
   {
     "name": "Wayve",
     "websiteUrl": "https://wayve.ai",
+    "sector": "hardware_robotics",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "wayve" }
     ]
@@ -73,6 +91,8 @@
   {
     "name": "Lendable",
     "websiteUrl": "https://lendable.io",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "ashby",
@@ -86,6 +106,8 @@
   {
     "name": "Quantexa",
     "websiteUrl": "https://www.quantexa.com",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "quantexa" }
     ]
@@ -93,6 +115,8 @@
   {
     "name": "Multiverse",
     "websiteUrl": "https://www.multiverse.io",
+    "sector": "edtech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "multiverse" }
     ]
@@ -100,6 +124,8 @@
   {
     "name": "Attio",
     "websiteUrl": "https://attio.com",
+    "sector": "enterprise_software",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "attio" }
     ]
@@ -107,6 +133,8 @@
   {
     "name": "ElevenLabs",
     "websiteUrl": "https://elevenlabs.io",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "elevenlabs" }
     ]
@@ -114,6 +142,8 @@
   {
     "name": "Encord",
     "websiteUrl": "https://encord.com",
+    "sector": "ai_data",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "encord" }
     ]
@@ -121,6 +151,8 @@
   {
     "name": "Faculty",
     "websiteUrl": "https://faculty.ai",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "faculty" }
     ]
@@ -128,6 +160,7 @@
   {
     "name": "Granola",
     "websiteUrl": "https://www.granola.ai",
+    "sector": "enterprise_software",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "granola" }
     ]
@@ -135,6 +168,8 @@
   {
     "name": "Isometric",
     "websiteUrl": "https://isometric.com",
+    "sector": "climate_energy",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "isometric" }
     ]
@@ -142,6 +177,8 @@
   {
     "name": "Lawhive",
     "websiteUrl": "https://lawhive.co.uk",
+    "sector": "legaltech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "lawhive" }
     ]
@@ -149,6 +186,8 @@
   {
     "name": "Marshmallow",
     "websiteUrl": "https://www.marshmallow.com",
+    "sector": "insurtech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "marshmallow" }
     ]
@@ -156,11 +195,14 @@
   {
     "name": "n8n",
     "websiteUrl": "https://n8n.io",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [{ "provider": "ashby", "region": "global", "boardToken": "n8n" }]
   },
   {
     "name": "Omnea",
     "websiteUrl": "https://www.omnea.co",
+    "sector": "enterprise_software",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "omnea" }
     ]
@@ -168,11 +210,15 @@
   {
     "name": "Oxa",
     "websiteUrl": "https://oxa.tech",
+    "sector": "hardware_robotics",
+    "sizeBand": "midsize",
     "boards": [{ "provider": "ashby", "region": "global", "boardToken": "oxa" }]
   },
   {
     "name": "Synthesia",
     "websiteUrl": "https://www.synthesia.io",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "synthesia" }
     ]
@@ -180,6 +226,8 @@
   {
     "name": "Figma",
     "websiteUrl": "https://www.figma.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "figma" }
     ]
@@ -187,6 +235,8 @@
   {
     "name": "GitLab",
     "websiteUrl": "https://about.gitlab.com",
+    "sector": "developer_tools",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "gitlab" }
     ]
@@ -194,6 +244,8 @@
   {
     "name": "GoCardless",
     "websiteUrl": "https://gocardless.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -205,6 +257,8 @@
   {
     "name": "Grafana Labs",
     "websiteUrl": "https://grafana.com",
+    "sector": "developer_tools",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -216,6 +270,8 @@
   {
     "name": "Intercom",
     "websiteUrl": "https://www.intercom.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "intercom" }
     ]
@@ -223,6 +279,8 @@
   {
     "name": "Stripe",
     "websiteUrl": "https://stripe.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "stripe" }
     ]
@@ -230,6 +288,8 @@
   {
     "name": "Tripadvisor",
     "websiteUrl": "https://www.tripadvisor.com",
+    "sector": "travel_mobility",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -241,6 +301,8 @@
   {
     "name": "Twilio",
     "websiteUrl": "https://www.twilio.com",
+    "sector": "developer_tools",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "twilio" }
     ]
@@ -248,6 +310,8 @@
   {
     "name": "Contentsquare",
     "websiteUrl": "https://contentsquare.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "contentsquare" }
     ]
@@ -255,6 +319,8 @@
   {
     "name": "Moonpig",
     "websiteUrl": "https://www.moonpig.com",
+    "sector": "ecommerce_retail",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "moonpig" }
     ]
@@ -262,11 +328,14 @@
   {
     "name": "Prima",
     "websiteUrl": "https://www.helloprima.co.uk",
+    "sector": "insurtech",
     "boards": [{ "provider": "lever", "region": "eu", "boardToken": "prima" }]
   },
   {
     "name": "Scott Logic",
     "websiteUrl": "https://www.scottlogic.com",
+    "sector": "consultancy",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "scottlogic" }
     ]
@@ -274,6 +343,8 @@
   {
     "name": "Cloudflare",
     "websiteUrl": "https://www.cloudflare.com",
+    "sector": "developer_tools",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -285,6 +356,8 @@
   {
     "name": "Graphcore",
     "websiteUrl": "https://www.graphcore.ai",
+    "sector": "hardware_robotics",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -296,6 +369,8 @@
   {
     "name": "Squarepoint Capital",
     "websiteUrl": "https://www.squarepoint-capital.com",
+    "sector": "trading_investment",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -307,6 +382,7 @@
   {
     "name": "Hudson River Trading",
     "websiteUrl": "https://www.hudsonrivertrading.com",
+    "sector": "trading_investment",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "wehrtyou" }
     ]
@@ -314,6 +390,8 @@
   {
     "name": "Isomorphic Labs",
     "websiteUrl": "https://www.isomorphiclabs.com",
+    "sector": "healthtech",
+    "sizeBand": "scaleup",
     "boards": [
       {
         "provider": "greenhouse",
@@ -325,6 +403,8 @@
   {
     "name": "Trainline",
     "websiteUrl": "https://www.thetrainline.com",
+    "sector": "travel_mobility",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "trainline" }
     ]
@@ -332,6 +412,7 @@
   {
     "name": "Perplexity",
     "websiteUrl": "https://www.perplexity.ai",
+    "sector": "ai_data",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "perplexity" }
     ]
@@ -339,6 +420,8 @@
   {
     "name": "Flo Health",
     "websiteUrl": "https://flo.health",
+    "sector": "healthtech",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -350,6 +433,8 @@
   {
     "name": "Man Group",
     "websiteUrl": "https://www.man.com",
+    "sector": "trading_investment",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "mangroup" }
     ]
@@ -357,6 +442,8 @@
   {
     "name": "Scale AI",
     "websiteUrl": "https://scale.com",
+    "sector": "ai_data",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "scaleai" }
     ]
@@ -364,6 +451,8 @@
   {
     "name": "Auto Trader",
     "websiteUrl": "https://www.autotrader.co.uk",
+    "sector": "marketplaces",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -375,6 +464,8 @@
   {
     "name": "Ebury",
     "websiteUrl": "https://ebury.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "ebury" }
     ]
@@ -382,6 +473,8 @@
   {
     "name": "PhysicsX",
     "websiteUrl": "https://www.physicsx.ai",
+    "sector": "ai_data",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "physicsx" }
     ]
@@ -389,6 +482,8 @@
   {
     "name": "Cohere",
     "websiteUrl": "https://cohere.com",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "cohere" }
     ]
@@ -396,6 +491,8 @@
   {
     "name": "Writer",
     "websiteUrl": "https://writer.com",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "writer" }
     ]
@@ -403,6 +500,8 @@
   {
     "name": "Paddle",
     "websiteUrl": "https://www.paddle.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "paddle" }
     ]
@@ -410,6 +509,8 @@
   {
     "name": "Motorway",
     "websiteUrl": "https://motorway.co.uk",
+    "sector": "marketplaces",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "motorway" }
     ]
@@ -417,6 +518,8 @@
   {
     "name": "Zilch",
     "websiteUrl": "https://www.zilch.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "zilch" }
     ]
@@ -424,6 +527,8 @@
   {
     "name": "Blockchain.com",
     "websiteUrl": "https://www.blockchain.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -435,6 +540,8 @@
   {
     "name": "Sophos",
     "websiteUrl": "https://www.sophos.com",
+    "sector": "cybersecurity",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "sophos" }
     ]
@@ -442,6 +549,8 @@
   {
     "name": "Vercel",
     "websiteUrl": "https://vercel.com",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "vercel" }
     ]
@@ -449,6 +558,8 @@
   {
     "name": "Funding Circle",
     "websiteUrl": "https://www.fundingcircle.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "fundingcircle" }
     ]
@@ -456,6 +567,8 @@
   {
     "name": "Carwow",
     "websiteUrl": "https://www.carwow.co.uk",
+    "sector": "marketplaces",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "carwow" }
     ]
@@ -463,6 +576,8 @@
   {
     "name": "Wayflyer",
     "websiteUrl": "https://wayflyer.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "wayflyer" }
     ]
@@ -470,6 +585,8 @@
   {
     "name": "Supabase",
     "websiteUrl": "https://supabase.com",
+    "sector": "developer_tools",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "supabase" }
     ]
@@ -477,6 +594,8 @@
   {
     "name": "Jane Street",
     "websiteUrl": "https://www.janestreet.com",
+    "sector": "trading_investment",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -488,6 +607,8 @@
   {
     "name": "Neo4j",
     "websiteUrl": "https://www.neo4j.com",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "neo4j" }
     ]
@@ -495,6 +616,8 @@
   {
     "name": "Legora",
     "websiteUrl": "https://legora.com",
+    "sector": "legaltech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "legora" }
     ]
@@ -502,6 +625,8 @@
   {
     "name": "Point72",
     "websiteUrl": "https://www.point72.com",
+    "sector": "trading_investment",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "point72" }
     ]
@@ -509,6 +634,8 @@
   {
     "name": "Riverlane",
     "websiteUrl": "https://www.riverlane.com",
+    "sector": "hardware_robotics",
+    "sizeBand": "scaleup",
     "boards": [
       {
         "provider": "greenhouse",
@@ -520,6 +647,8 @@
   {
     "name": "Trading 212",
     "websiteUrl": "https://www.trading212.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "trading212" }
     ]
@@ -527,6 +656,8 @@
   {
     "name": "Mozilla",
     "websiteUrl": "https://www.mozilla.org",
+    "sector": "other",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "mozilla" }
     ]
@@ -534,6 +665,8 @@
   {
     "name": "Anaplan",
     "websiteUrl": "https://www.anaplan.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "anaplan" }
     ]
@@ -541,6 +674,8 @@
   {
     "name": "ClickHouse",
     "websiteUrl": "https://clickhouse.com",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "clickhouse" }
     ]
@@ -548,6 +683,8 @@
   {
     "name": "PsiQuantum",
     "websiteUrl": "https://www.psiquantum.com",
+    "sector": "hardware_robotics",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -559,6 +696,8 @@
   {
     "name": "Helsing",
     "websiteUrl": "https://helsing.ai",
+    "sector": "ai_data",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "helsing" }
     ]
@@ -566,6 +705,8 @@
   {
     "name": "Quantinuum",
     "websiteUrl": "https://www.quantinuum.com",
+    "sector": "hardware_robotics",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "eu", "boardToken": "quantinuum" }
     ]
@@ -573,6 +714,7 @@
   {
     "name": "Tower Research Capital",
     "websiteUrl": "https://www.tower-research.com",
+    "sector": "trading_investment",
     "boards": [
       {
         "provider": "greenhouse",
@@ -584,6 +726,7 @@
   {
     "name": "Wordsmith",
     "websiteUrl": "https://www.wordsmith.ai",
+    "sector": "legaltech",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "wordsmith" }
     ]
@@ -591,6 +734,7 @@
   {
     "name": "Liberis",
     "websiteUrl": "https://www.liberis.com",
+    "sector": "fintech",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "liberis" }
     ]
@@ -598,6 +742,7 @@
   {
     "name": "Jump Trading",
     "websiteUrl": "https://www.jumptrading.com",
+    "sector": "trading_investment",
     "boards": [
       {
         "provider": "greenhouse",
@@ -609,6 +754,8 @@
   {
     "name": "Proton",
     "websiteUrl": "https://proton.me",
+    "sector": "cybersecurity",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "proton" }
     ]
@@ -616,6 +763,8 @@
   {
     "name": "Oxford Ionics",
     "websiteUrl": "https://www.oxionics.com",
+    "sector": "hardware_robotics",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "oxionics" }
     ]
@@ -623,6 +772,8 @@
   {
     "name": "Winton",
     "websiteUrl": "https://www.winton.com",
+    "sector": "trading_investment",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "winton" }
     ]
@@ -630,6 +781,7 @@
   {
     "name": "Schonfeld",
     "websiteUrl": "https://www.schonfeld.com",
+    "sector": "trading_investment",
     "boards": [
       {
         "provider": "greenhouse",
@@ -641,6 +793,8 @@
   {
     "name": "incident.io",
     "websiteUrl": "https://incident.io",
+    "sector": "developer_tools",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "incident" }
     ]
@@ -648,6 +802,7 @@
   {
     "name": "Chainguard",
     "websiteUrl": "https://www.chainguard.dev",
+    "sector": "cybersecurity",
     "boards": [
       {
         "provider": "greenhouse",
@@ -659,6 +814,8 @@
   {
     "name": "Pigment",
     "websiteUrl": "https://www.pigment.com",
+    "sector": "enterprise_software",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "pigment" }
     ]
@@ -666,6 +823,8 @@
   {
     "name": "Capital on Tap",
     "websiteUrl": "https://www.capitalontap.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       {
         "provider": "greenhouse",
@@ -677,6 +836,8 @@
   {
     "name": "Plentific",
     "websiteUrl": "https://www.plentific.com",
+    "sector": "enterprise_software",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "plentific" }
     ]
@@ -684,6 +845,8 @@
   {
     "name": "Frontier Developments",
     "websiteUrl": "https://www.frontier.co.uk",
+    "sector": "media_gaming",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "eu", "boardToken": "frontier" }
     ]
@@ -691,6 +854,7 @@
   {
     "name": "Fireworks AI",
     "websiteUrl": "https://fireworks.ai",
+    "sector": "ai_data",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "fireworks" }
     ]
@@ -698,6 +862,8 @@
   {
     "name": "Dataiku",
     "websiteUrl": "https://www.dataiku.com",
+    "sector": "ai_data",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "dataiku" }
     ]
@@ -705,6 +871,8 @@
   {
     "name": "IMC Trading",
     "websiteUrl": "https://www.imc.com",
+    "sector": "trading_investment",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "imc" }
     ]
@@ -712,6 +880,8 @@
   {
     "name": "Beamery",
     "websiteUrl": "https://beamery.com",
+    "sector": "enterprise_software",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "beamery" }
     ]
@@ -719,6 +889,8 @@
   {
     "name": "Elliptic",
     "websiteUrl": "https://www.elliptic.co",
+    "sector": "fintech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "elliptic" }
     ]
@@ -726,6 +898,8 @@
   {
     "name": "Accurx",
     "websiteUrl": "https://www.accurx.com",
+    "sector": "healthtech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "accurx" }
     ]
@@ -733,6 +907,8 @@
   {
     "name": "ClearBank",
     "websiteUrl": "https://clear.bank",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "clearbank" }
     ]
@@ -740,6 +916,8 @@
   {
     "name": "Vanta",
     "websiteUrl": "https://www.vanta.com",
+    "sector": "cybersecurity",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "vanta" }
     ]
@@ -747,6 +925,7 @@
   {
     "name": "Ophelos",
     "websiteUrl": "https://www.ophelos.com",
+    "sector": "fintech",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "ophelos" }
     ]
@@ -754,6 +933,8 @@
   {
     "name": "Causaly",
     "websiteUrl": "https://www.causaly.com",
+    "sector": "healthtech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "causaly" }
     ]
@@ -761,6 +942,8 @@
   {
     "name": "Rockstar Games",
     "websiteUrl": "https://www.rockstargames.com",
+    "sector": "media_gaming",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -772,6 +955,8 @@
   {
     "name": "LangChain",
     "websiteUrl": "https://www.langchain.com",
+    "sector": "developer_tools",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "langchain" }
     ]
@@ -779,6 +964,7 @@
   {
     "name": "Snyk",
     "websiteUrl": "https://snyk.io",
+    "sector": "cybersecurity",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "snyk" }
     ]
@@ -786,6 +972,8 @@
   {
     "name": "Moneybox",
     "websiteUrl": "https://www.moneyboxapp.com",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "moneybox" }
     ]
@@ -793,6 +981,8 @@
   {
     "name": "Form3",
     "websiteUrl": "https://www.form3.tech",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "form3" }
     ]
@@ -800,6 +990,8 @@
   {
     "name": "Algolia",
     "websiteUrl": "https://www.algolia.com",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "algolia" }
     ]
@@ -807,6 +999,8 @@
   {
     "name": "Docker",
     "websiteUrl": "https://www.docker.com",
+    "sector": "developer_tools",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "docker" }
     ]
@@ -814,6 +1008,8 @@
   {
     "name": "Zego",
     "websiteUrl": "https://www.zego.com",
+    "sector": "insurtech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "zego" }
     ]
@@ -821,11 +1017,15 @@
   {
     "name": "Numan",
     "websiteUrl": "https://www.numan.com",
+    "sector": "healthtech",
+    "sizeBand": "scaleup",
     "boards": [{ "provider": "lever", "region": "eu", "boardToken": "numan" }]
   },
   {
     "name": "1Password",
     "websiteUrl": "https://1password.com",
+    "sector": "cybersecurity",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "1password" }
     ]
@@ -833,6 +1033,8 @@
   {
     "name": "Supercell",
     "websiteUrl": "https://www.supercell.com",
+    "sector": "media_gaming",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "supercell" }
     ]
@@ -840,6 +1042,8 @@
   {
     "name": "Griffin",
     "websiteUrl": "https://griffin.com",
+    "sector": "fintech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "griffin" }
     ]
@@ -847,6 +1051,8 @@
   {
     "name": "Modal",
     "websiteUrl": "https://modal.com",
+    "sector": "developer_tools",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "modal" }
     ]
@@ -854,6 +1060,7 @@
   {
     "name": "Cube",
     "websiteUrl": "https://www.cubesoftware.com",
+    "sector": "enterprise_software",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "cube" }
     ]
@@ -861,6 +1068,8 @@
   {
     "name": "Capco",
     "websiteUrl": "https://www.capco.com",
+    "sector": "consultancy",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "capco" }
     ]
@@ -868,6 +1077,7 @@
   {
     "name": "Humanoid",
     "websiteUrl": "https://www.thehumanoid.ai",
+    "sector": "hardware_robotics",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "humanoid" }
     ]
@@ -875,6 +1085,8 @@
   {
     "name": "Axelera",
     "websiteUrl": "https://www.axelera.ai",
+    "sector": "hardware_robotics",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "axelera" }
     ]
@@ -882,6 +1094,7 @@
   {
     "name": "Fractile",
     "websiteUrl": "https://www.fractile.ai",
+    "sector": "hardware_robotics",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "fractile" }
     ]
@@ -889,6 +1102,8 @@
   {
     "name": "Dexory",
     "websiteUrl": "https://www.dexory.com",
+    "sector": "hardware_robotics",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "dexory" }
     ]
@@ -896,6 +1111,8 @@
   {
     "name": "loveholidays",
     "websiteUrl": "https://www.loveholidays.com",
+    "sector": "travel_mobility",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "loveholidays" }
     ]
@@ -903,6 +1120,8 @@
   {
     "name": "Duffel",
     "websiteUrl": "https://www.duffel.com",
+    "sector": "travel_mobility",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "duffel" }
     ]
@@ -910,6 +1129,8 @@
   {
     "name": "Relation Therapeutics",
     "websiteUrl": "https://www.relationrx.com",
+    "sector": "healthtech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "relationrx" }
     ]
@@ -917,6 +1138,8 @@
   {
     "name": "Watershed",
     "websiteUrl": "https://www.watershed.com",
+    "sector": "climate_energy",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "watershed" }
     ]
@@ -924,6 +1147,8 @@
   {
     "name": "Hudl",
     "websiteUrl": "https://www.hudl.com",
+    "sector": "other",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "hudl" }
     ]
@@ -931,6 +1156,8 @@
   {
     "name": "Carta",
     "websiteUrl": "https://www.carta.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "carta" }
     ]
@@ -938,6 +1165,8 @@
   {
     "name": "Smarkets",
     "websiteUrl": "https://www.smarkets.com",
+    "sector": "other",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "smarkets" }
     ]
@@ -945,6 +1174,8 @@
   {
     "name": "Mind Foundry",
     "websiteUrl": "https://www.mindfoundry.ai",
+    "sector": "ai_data",
+    "sizeBand": "scaleup",
     "boards": [
       {
         "provider": "greenhouse",
@@ -956,6 +1187,8 @@
   {
     "name": "Lumai",
     "websiteUrl": "https://www.lumai.ai",
+    "sector": "hardware_robotics",
+    "sizeBand": "startup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "lumai" }
     ]
@@ -963,6 +1196,8 @@
   {
     "name": "Xero",
     "websiteUrl": "https://www.xero.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "xero" }
     ]
@@ -970,6 +1205,8 @@
   {
     "name": "Sylvera",
     "websiteUrl": "https://www.sylvera.com",
+    "sector": "climate_energy",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "sylvera" }
     ]
@@ -977,6 +1214,8 @@
   {
     "name": "YLD",
     "websiteUrl": "https://www.yld.io",
+    "sector": "consultancy",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "yld" }
     ]
@@ -984,6 +1223,7 @@
   {
     "name": "Hopper",
     "websiteUrl": "https://www.hopper.com",
+    "sector": "travel_mobility",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "hopper" }
     ]
@@ -991,6 +1231,8 @@
   {
     "name": "Ledgy",
     "websiteUrl": "https://www.ledgy.com",
+    "sector": "fintech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "ledgy" }
     ]
@@ -998,6 +1240,8 @@
   {
     "name": "Strava",
     "websiteUrl": "https://www.strava.com",
+    "sector": "other",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "strava" }
     ]
@@ -1005,6 +1249,8 @@
   {
     "name": "Freetrade",
     "websiteUrl": "https://freetrade.io",
+    "sector": "fintech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "freetrade" }
     ]
@@ -1012,6 +1258,8 @@
   {
     "name": "Immersive Labs",
     "websiteUrl": "https://www.immersivelabs.com",
+    "sector": "cybersecurity",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "immersivelabs" }
     ]
@@ -1019,6 +1267,8 @@
   {
     "name": "Juro",
     "websiteUrl": "https://juro.com",
+    "sector": "legaltech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "juro" }
     ]
@@ -1026,6 +1276,8 @@
   {
     "name": "Speechmatics",
     "websiteUrl": "https://www.speechmatics.com",
+    "sector": "ai_data",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "speechmatics" }
     ]
@@ -1033,6 +1285,8 @@
   {
     "name": "Pleo",
     "websiteUrl": "https://www.pleo.io",
+    "sector": "fintech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "pleo" }
     ]
@@ -1040,6 +1294,8 @@
   {
     "name": "Flock",
     "websiteUrl": "https://www.flockcover.com",
+    "sector": "insurtech",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "flock" }
     ]
@@ -1047,6 +1303,8 @@
   {
     "name": "Seldon",
     "websiteUrl": "https://www.seldon.io",
+    "sector": "ai_data",
+    "sizeBand": "scaleup",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "seldon" }
     ]
@@ -1054,6 +1312,8 @@
   {
     "name": "Gorgias",
     "websiteUrl": "https://www.gorgias.com",
+    "sector": "enterprise_software",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "gorgias" }
     ]
@@ -1061,6 +1321,8 @@
   {
     "name": "Quantum Metric",
     "websiteUrl": "https://www.quantummetric.com",
+    "sector": "enterprise_software",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "lever", "region": "global", "boardToken": "quantummetric" }
     ]
@@ -1068,6 +1330,8 @@
   {
     "name": "Wiz",
     "websiteUrl": "https://www.wiz.io",
+    "sector": "cybersecurity",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "wizinc" }
     ]
@@ -1075,6 +1339,7 @@
   {
     "name": "Together AI",
     "websiteUrl": "https://www.together.ai",
+    "sector": "ai_data",
     "boards": [
       {
         "provider": "greenhouse",
@@ -1086,6 +1351,8 @@
   {
     "name": "Notion",
     "websiteUrl": "https://www.notion.so",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "notion" }
     ]
@@ -1093,6 +1360,8 @@
   {
     "name": "Adyen",
     "websiteUrl": "https://www.adyen.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "adyen" }
     ]
@@ -1100,6 +1369,8 @@
   {
     "name": "Plaid",
     "websiteUrl": "https://plaid.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "plaid" }
     ]
@@ -1107,6 +1378,8 @@
   {
     "name": "Robinhood",
     "websiteUrl": "https://robinhood.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       {
         "provider": "greenhouse",
@@ -1118,6 +1391,8 @@
   {
     "name": "Reddit",
     "websiteUrl": "https://www.redditinc.com",
+    "sector": "media_gaming",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "reddit" }
     ]
@@ -1125,6 +1400,8 @@
   {
     "name": "Coinbase",
     "websiteUrl": "https://www.coinbase.com",
+    "sector": "fintech",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "coinbase" }
     ]
@@ -1132,6 +1409,8 @@
   {
     "name": "Celonis",
     "websiteUrl": "https://www.celonis.com",
+    "sector": "enterprise_software",
+    "sizeBand": "enterprise",
     "boards": [
       { "provider": "greenhouse", "region": "global", "boardToken": "celonis" }
     ]
@@ -1139,6 +1418,8 @@
   {
     "name": "Harvey",
     "websiteUrl": "https://www.harvey.ai",
+    "sector": "legaltech",
+    "sizeBand": "midsize",
     "boards": [
       { "provider": "ashby", "region": "global", "boardToken": "harvey" }
     ]

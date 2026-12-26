@@ -6,6 +6,10 @@ import {
   DIRECTORY_SORTS,
   type DirectoryQuery,
 } from "@/lib/domain/employer-browse";
+import {
+  EMPLOYER_SECTORS,
+  KNOWN_SIZE_BANDS,
+} from "@/lib/domain/employer-profile";
 import { MAX_ROLE_LENGTH, MAX_SKILL_LENGTH } from "./criteria";
 
 export const EMPLOYERS_PATH = "/employers";
@@ -22,6 +26,9 @@ const PARAMS = {
   showsPay: "pay",
   level: "level",
   skill: "skill",
+  sector: "sector",
+  size: "size",
+  sponsor: "sponsor",
   sort: "sort",
   page: "page",
 } as const;
@@ -68,6 +75,9 @@ export function readDirectoryQuery(params: QueryParams): DirectoryQuery {
     showsPay: read("showsPay") === FLAG_ON,
     level: readEnum(DIRECTORY_LEVELS, read("level")),
     skill: readText(read("skill"), MAX_SKILL_LENGTH),
+    sector: readEnum(EMPLOYER_SECTORS, read("sector")),
+    size: readEnum(KNOWN_SIZE_BANDS, read("size")),
+    sponsor: read("sponsor") === FLAG_ON,
     sort:
       readEnum(DIRECTORY_SORTS, read("sort")) ?? DEFAULT_DIRECTORY_QUERY.sort,
     page: readPage(read("page")),
@@ -83,6 +93,9 @@ export function directoryParams(query: DirectoryQuery): [string, string][] {
   if (query.showsPay) params.push([PARAMS.showsPay, FLAG_ON]);
   if (query.level) params.push([PARAMS.level, query.level]);
   if (query.skill) params.push([PARAMS.skill, query.skill]);
+  if (query.sector) params.push([PARAMS.sector, query.sector]);
+  if (query.size) params.push([PARAMS.size, query.size]);
+  if (query.sponsor) params.push([PARAMS.sponsor, FLAG_ON]);
   if (query.sort !== DEFAULT_DIRECTORY_QUERY.sort) {
     params.push([PARAMS.sort, query.sort]);
   }
@@ -106,6 +119,9 @@ export function activeFilterCount(query: DirectoryQuery): number {
     query.showsPay,
     query.level !== null,
     query.skill !== null,
+    query.sector !== null,
+    query.size !== null,
+    query.sponsor,
   ];
   let count = 0;
   for (const on of filters) if (on) count += 1;

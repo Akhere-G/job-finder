@@ -29,14 +29,18 @@ function job(overrides: Partial<DirectoryJob> = {}): DirectoryJob {
 function employer(
   name: string,
   jobs: DirectoryJob[],
-  employerId = name.toLowerCase(),
+  profile: Partial<DirectoryEmployer> = {},
 ): DirectoryEmployer {
   return {
-    employerId,
+    employerId: name.toLowerCase(),
     name,
     websiteUrl: null,
     lastCheckedAt: null,
+    sector: null,
+    sizeBand: "unknown",
+    sponsorRegister: null,
     jobs,
+    ...profile,
   };
 }
 
@@ -201,6 +205,59 @@ describe("browseEmployers sorts", () => {
   });
 });
 
+describe("browseEmployers employer filters and size sort", () => {
+  const employers = [
+    employer("Bank", [job()], {
+      sector: "fintech",
+      sizeBand: "enterprise",
+      sponsorRegister: { listed: true, checkedOn: "2026-12-26" },
+    }),
+    employer("Lab", [], { sector: "ai_data", sizeBand: "startup" }),
+    employer("Pay", [job()], {
+      sector: "fintech",
+      sizeBand: "scaleup",
+      sponsorRegister: { listed: false, checkedOn: "2026-12-26" },
+    }),
+    employer("Mystery", [job()]),
+  ];
+
+  it.each([
+    ["a sector", { sector: "fintech" }, ["Bank", "Pay"]],
+    [
+      "a size band, keeping employers with no open roles",
+      { size: "startup" },
+      ["Lab"],
+    ],
+    ["employers on the sponsor register", { sponsor: true }, ["Bank"]],
+    [
+      "employer and role filters together",
+      { sector: "ai_data", remote: true },
+      [],
+    ],
+  ] as const)("matches %s", (_, filters, expected) => {
+    expect(names(employers, filters)).toEqual(expected);
+  });
+
+  it("counts an employer filter as filtering without changing the role label", () => {
+    const result = browseEmployers(employers, query({ sector: "fintech" }));
+
+    expect(result).toMatchObject({
+      filtered: true,
+      rolesFiltered: false,
+      matchCount: 2,
+    });
+  });
+
+  it("sorts by size, largest first and unknown last", () => {
+    expect(names(employers, { sort: "size" })).toEqual([
+      "Bank",
+      "Pay",
+      "Lab",
+      "Mystery",
+    ]);
+  });
+});
+
 describe("browseEmployers paging", () => {
   const employers: DirectoryEmployer[] = [];
   for (let index = 0; index < DIRECTORY_PAGE_SIZE + 3; index += 1) {
@@ -222,6 +279,7 @@ describe("browseEmployers paging", () => {
       matchCount: DIRECTORY_PAGE_SIZE + 3,
       employerCount: DIRECTORY_PAGE_SIZE + 3,
       filtered: false,
+      rolesFiltered: false,
     });
   });
 

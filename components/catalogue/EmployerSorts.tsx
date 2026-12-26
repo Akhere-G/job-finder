@@ -13,6 +13,7 @@ const SORT_LABELS = {
   recent: "Recently hiring",
   pay: "Highest pay",
   remote: "Most remote roles",
+  size: "Largest first",
 } satisfies Record<DirectorySort, string>;
 
 export function EmployerSorts({ query }: { query: DirectoryQuery }) {

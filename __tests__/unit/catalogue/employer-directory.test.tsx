@@ -39,6 +39,9 @@ function employer(
     employerId: overrides.name.toLowerCase(),
     websiteUrl: null,
     lastCheckedAt: CHECKED_AT,
+    sector: null,
+    sizeBand: "unknown",
+    sponsorRegister: null,
     jobs: [],
     ...overrides,
   };
@@ -93,9 +96,9 @@ describe("EmployerDirectory", () => {
 
     expect(screen.getByRole("status").textContent).toBe("3 employers");
     expect(rowTexts()).toEqual([
-      "Acme2 open UK roles1 remote · 1 hybrid1 shows pay, up to £95,000 a yearSkills: TypeScript, ReactChecked 6 Dec 2026, 11:00 GMT",
-      "Beta1 open UK role1 in officeNot checked yet",
-      "GammaNo open UK roles right nowChecked 6 Dec 2026, 11:00 GMT",
+      "AcmeSize not provided2 open UK roles1 remote · 1 hybrid1 shows pay, up to £95,000 a yearSkills: TypeScript, ReactChecked 6 Dec 2026, 11:00 GMT",
+      "BetaSize not provided1 open UK role1 in officeNot checked yet",
+      "GammaSize not providedNo open UK roles right nowChecked 6 Dec 2026, 11:00 GMT",
     ]);
     expect(screen.getByRole("link", { name: "Acme" })).toHaveProperty(
       "href",
@@ -104,6 +107,56 @@ describe("EmployerDirectory", () => {
     expect(screen.queryByRole("link", { name: "Beta" })).toBeNull();
     expect(
       screen.queryByRole("navigation", { name: "Employer pages" }),
+    ).toBeNull();
+  });
+
+  it("shows each employer's sector, size and sponsor register check", async () => {
+    vi.mocked(loadEmployerDirectory).mockResolvedValue([
+      employer({
+        name: "Acme",
+        sector: "fintech",
+        sizeBand: "scaleup",
+        sponsorRegister: { listed: true, checkedOn: "2026-12-26" },
+      }),
+      employer({
+        name: "Beta",
+        sponsorRegister: { listed: false, checkedOn: "2026-12-26" },
+      }),
+    ]);
+
+    await renderDirectory();
+
+    const [acme, beta] = rowTexts();
+    expect(acme).toContain("Fintech · 50–249 people");
+    expect(acme).toContain(
+      "On the UK visa sponsor register (checked 26 Dec 2026)",
+    );
+    expect(beta).toContain("Size not provided");
+    expect(beta).not.toContain("sponsor register");
+
+    const form = screen.getByRole("search", { name: "Filter employers" });
+    expect(
+      within(form).getByRole("combobox", { name: "Sector" }),
+    ).toBeDefined();
+    expect(
+      within(form).getByRole("radio", { name: "50–249 people" }),
+    ).toBeDefined();
+    expect(
+      within(form).getByRole("checkbox", {
+        name: "On the visa sponsor register",
+      }),
+    ).toBeDefined();
+  });
+
+  it("offers the sponsor filter only once some employer is on the register", async () => {
+    vi.mocked(loadEmployerDirectory).mockResolvedValue([
+      employer({ name: "Acme" }),
+    ]);
+
+    await renderDirectory();
+
+    expect(
+      screen.queryByRole("checkbox", { name: "On the visa sponsor register" }),
     ).toBeNull();
   });
 

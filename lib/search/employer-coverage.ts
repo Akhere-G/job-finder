@@ -5,6 +5,7 @@ import type {
   DirectoryEmployer,
   DirectoryJob,
 } from "@/lib/domain/employer-browse";
+import type { SponsorRegisterCheck } from "@/lib/domain/employer-profile";
 import {
   sortEmployersByName,
   toEmployerLastChecked,
@@ -26,6 +27,10 @@ function readDirectoryBoards(tx: Transaction) {
       employerId: employers.id,
       name: employers.name,
       websiteUrl: employers.websiteUrl,
+      sector: employers.sector,
+      sizeBand: employers.sizeBand,
+      visaSponsorListed: employers.visaSponsorListed,
+      visaSponsorCheckedOn: employers.visaSponsorCheckedOn,
       lastSuccessfulFetchAt: employerBoards.lastSuccessfulFetchAt,
     })
     .from(employers)
@@ -65,6 +70,17 @@ function readDirectoryJobs(tx: Transaction) {
 }
 
 type DirectoryJobRow = Awaited<ReturnType<typeof readDirectoryJobs>>[number];
+type DirectoryBoardRow = Awaited<
+  ReturnType<typeof readDirectoryBoards>
+>[number];
+
+function toSponsorRegister({
+  visaSponsorListed,
+  visaSponsorCheckedOn,
+}: DirectoryBoardRow): SponsorRegisterCheck | null {
+  if (visaSponsorListed === null || visaSponsorCheckedOn === null) return null;
+  return { listed: visaSponsorListed, checkedOn: visaSponsorCheckedOn };
+}
 
 function uniqueSkills(row: DirectoryJobRow): string[] {
   const skills = new Set<string>();
@@ -126,6 +142,9 @@ export async function readEmployerDirectory(
         employerId: board.employerId,
         name: board.name,
         websiteUrl: board.websiteUrl,
+        sector: board.sector,
+        sizeBand: board.sizeBand,
+        sponsorRegister: toSponsorRegister(board),
       },
       checks: [board.lastSuccessfulFetchAt],
     });
