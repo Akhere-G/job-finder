@@ -5,6 +5,7 @@ import SignedInPage from "@/components/SignedInPage";
 import DeleteAccountSection from "@/components/settings/DeleteAccountSection";
 import EmailDigestsSetting from "@/components/settings/EmailDigestsSetting";
 import { BulletList } from "@/components/ui/bullet-list";
+import { PageCard } from "@/components/ui/page-card";
 import { db } from "@/db/client";
 import { readDigestSettings } from "@/lib/accounts/digest-settings";
 import { hasPassword } from "@/lib/accounts/has-password";
@@ -48,11 +49,11 @@ function SettingsSection({
 
 export default function SettingsPage() {
   return (
-    <SignedInPage path="/settings" title="Settings" lede="Your email and data.">
+    <SignedInPage path="/settings" title="Settings">
       {async (user) => {
         const digests = await readDigestSettings(db, user.id);
         return (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+          <PageCard className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
             <div className="grid min-w-0 gap-9">
               <SettingsSection
                 id="profile-heading"
@@ -95,7 +96,7 @@ export default function SettingsPage() {
                 Read the privacy notice
               </Link>
             </aside>
-          </div>
+          </PageCard>
         );
       }}
     </SignedInPage>

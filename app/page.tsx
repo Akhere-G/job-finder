@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import CatalogueCoverage from "@/components/catalogue/CatalogueCoverage";
 import { ExampleTag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageCard } from "@/components/ui/page-card";
 import { TickList } from "@/components/ui/tick-list";
 
 const HOW_IT_WORKS_ID = "how-it-works";
@@ -93,7 +94,7 @@ export default function Home() {
       <div className="relative isolate">
         <div className="site-content">
           <section className="grid items-center gap-6 pt-7 pb-5 lg:grid-cols-[1.05fr_1fr] lg:gap-9 lg:pt-11 lg:pb-7">
-            <div>
+            <PageCard>
               <h1 className="text-[2.1rem] leading-none font-extrabold tracking-[-0.045em] min-[375px]:text-[2.4rem] lg:text-display">
                 Spend less time searching.{" "}
                 <span className="underline decoration-primary decoration-8 underline-offset-[0.2em] [text-decoration-skip-ink:none]">
@@ -124,7 +125,7 @@ export default function Home() {
               <Suspense fallback={null}>
                 <CatalogueCoverage className="mt-2 max-w-[42ch] text-sm text-muted" />
               </Suspense>
-            </div>
+            </PageCard>
 
             <section
               aria-labelledby="example-results-heading"
@@ -151,55 +152,56 @@ export default function Home() {
             </section>
           </section>
 
-          <section
-            id={HOW_IT_WORKS_ID}
-            aria-labelledby="how-it-works-heading"
-            className="scroll-mt-4 py-7"
-          >
-            <h2 id="how-it-works-heading" className={sectionHeading}>
-              How it works
-            </h2>
-            <p className="mt-1 mb-3.5 text-muted">
-              Three steps, no sign-up wall.
-            </p>
-            <ol
-              role="list"
-              className="grid gap-6 rounded-lg border border-divider bg-background/95 p-5 md:grid-cols-3 md:p-6"
+          <PageCard className="my-7">
+            <section
+              id={HOW_IT_WORKS_ID}
+              aria-labelledby="how-it-works-heading"
+              className="scroll-mt-24"
             >
-              {steps.map((step, index) => (
-                <li key={step.title}>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-9.5 items-center justify-center bg-primary font-extrabold [clip-path:polygon(25%_5%,75%_5%,100%_50%,75%_95%,25%_95%,0_50%)]"
-                  >
-                    {index + 1}
-                  </span>
-                  <h3 className="mt-2.5 mb-1 text-[1.1875rem] font-extrabold">
-                    {step.title}
-                  </h3>
-                  <p className="text-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
+              <h2 id="how-it-works-heading" className={sectionHeading}>
+                How it works
+              </h2>
+              <p className="mt-1 mb-3.5 text-muted">
+                Three steps, no sign-up wall.
+              </p>
+              <ol role="list" className="grid gap-6 md:grid-cols-3">
+                {steps.map((step, index) => (
+                  <li key={step.title}>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-9.5 items-center justify-center bg-primary font-extrabold [clip-path:polygon(25%_5%,75%_5%,100%_50%,75%_95%,25%_95%,0_50%)]"
+                    >
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-2.5 mb-1 text-[1.1875rem] font-extrabold">
+                      {step.title}
+                    </h3>
+                    <p className="text-muted">{step.body}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </PageCard>
         </div>
       </div>
 
       <div className="site-content">
-        <section
-          aria-labelledby="what-you-control-heading"
-          className="grid gap-x-8 gap-y-3 py-7 md:grid-cols-2"
-        >
-          <div>
-            <h2 id="what-you-control-heading" className={sectionHeading}>
-              What you control
-            </h2>
-            <p className="mt-1 text-muted">
-              Your criteria decide the ranking — nothing else.
-            </p>
-          </div>
-          <TickList items={controls} />
-        </section>
+        <PageCard className="mb-7">
+          <section
+            aria-labelledby="what-you-control-heading"
+            className="grid gap-x-8 gap-y-3 md:grid-cols-2"
+          >
+            <div>
+              <h2 id="what-you-control-heading" className={sectionHeading}>
+                What you control
+              </h2>
+              <p className="mt-1 text-muted">
+                Your criteria decide the ranking — nothing else.
+              </p>
+            </div>
+            <TickList items={controls} />
+          </section>
+        </PageCard>
       </div>
     </>
   );

@@ -1,99 +1,99 @@
-const ART_WIDTH = 2400;
-const ART_HEIGHT = 280;
-const CELL_RADIUS = 54;
-const CELL_GAP = 3;
-const GROUND_LEVEL = 70;
-const GROUND_WAVE_HEIGHT = 40;
-const GROUND_WAVE_LENGTH = 260;
-const FADE_DEPTH = 160;
-const MIN_OPACITY = 0.55;
-const RANDOM_SEED = 21;
-const RANDOM_MODULUS = 2147483647;
-const RANDOM_MULTIPLIER = 16807;
-const ACCENT_SHARE = 0.12;
-const LIGHT_SHARE = 0.4;
+"use client";
 
-type CellTone = "accent" | "light" | "deep";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  HONEYCOMB_CELL_RADIUS,
+  layoutHoneycomb,
+  type HoneycombCell,
+  type HoneycombTone,
+} from "./honeycomb-layout";
 
-type Cell = { x: number; y: number; opacity: number };
+const CELL_GAP = 2.5;
+const SIZE_STEP = 16;
+const PATH_PRECISION = 10;
+const CELL_PATH_ID = "hc";
 
-const TONE_CLASSES: Record<CellTone, string> = {
+const TONE_CLASSES: Record<HoneycombTone, string> = {
   accent: "fill-primary",
   light: "fill-hill",
   deep: "fill-hill2",
 };
 
-const TONES: CellTone[] = ["deep", "light", "accent"];
+const TONES: HoneycombTone[] = ["deep", "light", "accent"];
 
-function seededRandom(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * RANDOM_MULTIPLIER) % RANDOM_MODULUS;
-    return state / RANDOM_MODULUS;
-  };
-}
+type ArtSize = { width: number; height: number };
 
 function hexagonPath(radius: number): string {
-  const halfWidth = (Math.sqrt(3) / 2) * radius;
+  const halfWidth =
+    Math.round((Math.sqrt(3) / 2) * radius * PATH_PRECISION) / PATH_PRECISION;
   const half = radius / 2;
   return `M0 ${-radius}L${halfWidth} ${-half}V${half}L0 ${radius}L${-halfWidth} ${half}V${-half}Z`;
 }
 
-function toneFor(roll: number): CellTone {
-  if (roll < ACCENT_SHARE) return "accent";
-  if (roll < LIGHT_SHARE) return "light";
-  return "deep";
+function stepped(value: number): number {
+  return Math.round(value / SIZE_STEP) * SIZE_STEP;
 }
 
-function round(value: number): number {
-  return Math.round(value * 10) / 10;
+function groupByTone(
+  cells: HoneycombCell[],
+): Record<HoneycombTone, HoneycombCell[]> {
+  const groups: Record<HoneycombTone, HoneycombCell[]> = {
+    accent: [],
+    light: [],
+    deep: [],
+  };
+  for (const cell of cells) groups[cell.tone].push(cell);
+  return groups;
 }
 
-function layoutCells(): Record<CellTone, Cell[]> {
-  const cells: Record<CellTone, Cell[]> = { accent: [], light: [], deep: [] };
-  const random = seededRandom(RANDOM_SEED);
-  const columnWidth = Math.sqrt(3) * CELL_RADIUS;
-  const rowHeight = 1.5 * CELL_RADIUS;
-  for (let row = 0; row * rowHeight < ART_HEIGHT + CELL_RADIUS; row++) {
-    const offset = row % 2 === 0 ? 0 : columnWidth / 2;
-    for (
-      let column = -1;
-      column * columnWidth < ART_WIDTH + columnWidth;
-      column++
-    ) {
-      const x = column * columnWidth + offset;
-      const y = row * rowHeight;
-      const ground =
-        GROUND_LEVEL + GROUND_WAVE_HEIGHT * Math.sin(x / GROUND_WAVE_LENGTH);
-      if (y < ground) continue;
-      const depth = Math.min(1, (y - ground) / FADE_DEPTH);
-      const opacity = round(MIN_OPACITY + (1 - MIN_OPACITY) * depth);
-      cells[toneFor(random())].push({ x: round(x), y: round(y), opacity });
-    }
-  }
-  return cells;
+function useArtSize(target: RefObject<SVGSVGElement | null>): ArtSize | null {
+  const [size, setSize] = useState<ArtSize | null>(null);
+  useEffect(() => {
+    const element = target.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = stepped(entry.contentRect.width);
+      const height = stepped(entry.contentRect.height);
+      setSize((current) =>
+        current?.width === width && current.height === height
+          ? current
+          : { width, height },
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target]);
+  return size;
 }
-
-const CELLS = layoutCells();
-const CELL_PATH_ID = "honeycomb-cell";
 
 function HoneycombGround({ className }: { className?: string }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const size = useArtSize(svgRef);
+  const groups = useMemo(
+    () => groupByTone(size ? layoutHoneycomb(size.width, size.height) : []),
+    [size],
+  );
+
   return (
     <svg
+      ref={svgRef}
       aria-hidden="true"
       focusable="false"
       data-slot="honeycomb-ground"
       className={className}
-      viewBox={`0 0 ${ART_WIDTH} ${ART_HEIGHT}`}
-      preserveAspectRatio="xMidYMax slice"
+      viewBox={size ? `0 0 ${size.width} ${size.height}` : undefined}
+      preserveAspectRatio="xMidYMin slice"
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <path id={CELL_PATH_ID} d={hexagonPath(CELL_RADIUS - CELL_GAP)} />
+        <path
+          id={CELL_PATH_ID}
+          d={hexagonPath(HONEYCOMB_CELL_RADIUS - CELL_GAP)}
+        />
       </defs>
       {TONES.map((tone) => (
         <g key={tone} className={TONE_CLASSES[tone]}>
-          {CELLS[tone].map((cell) => (
+          {groups[tone].map((cell) => (
             <use
               key={`${cell.x},${cell.y}`}
               href={`#${CELL_PATH_ID}`}

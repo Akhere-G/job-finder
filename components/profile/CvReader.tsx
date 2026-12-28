@@ -11,6 +11,7 @@ import {
 import FormField from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import type { CvSuggestion } from "@/lib/domain/normalise-cv-suggestion";
 import { importCv } from "./cv-import-requests";
 
@@ -80,12 +81,12 @@ export default function CvReader({
         error={fileError || undefined}
       >
         {(props) => (
-          <input
+          <Input
             {...props}
             type="file"
             accept={CV_FILE_TYPES}
             onChange={chooseFile}
-            className="min-h-11 max-w-full text-sm"
+            className="max-w-md cursor-pointer text-sm"
           />
         )}
       </FormField>

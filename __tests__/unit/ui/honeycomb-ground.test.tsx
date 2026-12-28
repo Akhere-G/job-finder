@@ -2,8 +2,6 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { HoneycombGround } from "@/components/ui/honeycomb-ground";
 
-const MAX_SVG_BYTES = 15 * 1024;
-
 afterEach(cleanup);
 
 function renderArt() {
@@ -22,26 +20,15 @@ describe("HoneycombGround", () => {
     expect(svg.textContent).toBe("");
   });
 
-  it("stays under 15 KB of markup", () => {
+  it("draws nothing until it knows the page size, so the server and client agree", () => {
     const svg = renderArt();
 
-    expect(new TextEncoder().encode(svg.outerHTML).length).toBeLessThan(
-      MAX_SVG_BYTES,
-    );
+    expect(svg.querySelectorAll("use")).toHaveLength(0);
   });
 
-  it("draws the same cells on every render so the server and client agree", () => {
-    const first = renderArt().outerHTML;
-    cleanup();
-    const second = renderArt().outerHTML;
-
-    expect(second).toBe(first);
-  });
-
-  it("is a flat honeycomb with no animation", () => {
+  it("has no animation", () => {
     const svg = renderArt();
 
-    expect(svg.querySelectorAll("use").length).toBeGreaterThan(20);
     expect(svg.querySelectorAll("animate, animateTransform").length).toBe(0);
   });
 });

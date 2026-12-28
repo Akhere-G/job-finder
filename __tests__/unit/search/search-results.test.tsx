@@ -196,13 +196,15 @@ describe("search results", () => {
     );
   });
 
-  it("pages below the card with previous and next links", async () => {
+  it("pages in its own card below the results with previous and next links", async () => {
     respond([job], { totalCount: 45, page: 2, pageCount: 3 });
 
     await renderResults({ ...DEFAULT_RESULT_VIEW, page: 2 });
 
     const pages = screen.getByRole("navigation", { name: "Result pages" });
-    expect(pages.closest("[data-slot=page-card]")).toBeNull();
+    const pagesCard = pages.closest("[data-slot=page-card]");
+    expect(pagesCard).not.toBeNull();
+    expect(pagesCard?.querySelector("ol, ul") ?? null).toBeNull();
     expect(within(pages).getByText("Page 2 of 3")).toBeTruthy();
     expect(
       within(pages)
