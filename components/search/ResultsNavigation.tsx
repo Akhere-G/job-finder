@@ -8,7 +8,6 @@ import {
   useState,
   useTransition,
 } from "react";
-import { PageCard } from "@/components/ui/page-card";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { StateBlock } from "@/components/ui/state-block";
 
@@ -60,9 +59,14 @@ export function ResultsBody({ children }: { children: ReactNode }) {
   if (!pending) return children;
 
   return (
-    <PageCard padded={false}>
+    <>
       <StateBlock mood="searching" headingLevel={3} title={pending.title} />
       <SkeletonRows rows={LOADING_ROWS} trailing label={pending.title} />
-    </PageCard>
+    </>
   );
+}
+
+export function HiddenWhilePending({ children }: { children: ReactNode }) {
+  const { pending } = useResultsNavigation();
+  return pending ? null : children;
 }

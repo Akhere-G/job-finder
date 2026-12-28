@@ -46,44 +46,42 @@ function roleCountLabel(count: number): string {
   return `${count} open UK ${count === 1 ? "role" : "roles"}`;
 }
 
-function EmployerHeader({ employer }: { employer: DirectoryEmployer }) {
+function EmployerFacts({ employer }: { employer: DirectoryEmployer }) {
   const website = httpsWebsiteHref(employer.websiteUrl);
   const sponsor = sponsorLabel(employer);
   return (
-    <PageHero title={employer.name} lede={profileLabel(employer)}>
-      <div className="mt-3 grid gap-2 text-sm">
-        {sponsor ? (
-          <p>
-            <Badge tone="sage">{sponsor}</Badge>
-          </p>
-        ) : null}
-        <p className="text-muted">
-          {roleCountLabel(employer.jobs.length)}
-          {employer.lastCheckedAt ? (
-            <>
-              {" · "}Checked <JobTime value={employer.lastCheckedAt} />
-            </>
-          ) : null}
+    <div className="grid gap-2 border-b border-divider px-4.5 py-4 text-sm sm:px-7">
+      {sponsor ? (
+        <p>
+          <Badge tone="sage">{sponsor}</Badge>
         </p>
-        <p className="flex flex-wrap gap-x-4">
-          <Link
-            href={EMPLOYERS_PATH}
+      ) : null}
+      <p className="text-muted">
+        {roleCountLabel(employer.jobs.length)}
+        {employer.lastCheckedAt ? (
+          <>
+            {" · "}Checked <JobTime value={employer.lastCheckedAt} />
+          </>
+        ) : null}
+      </p>
+      <p className="flex flex-wrap gap-x-4">
+        <Link
+          href={EMPLOYERS_PATH}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          <span aria-hidden="true">←&nbsp;</span>All employers
+        </Link>
+        {website ? (
+          <a
+            href={website}
+            rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center underline underline-offset-4"
           >
-            <span aria-hidden="true">←&nbsp;</span>All employers
-          </Link>
-          {website ? (
-            <a
-              href={website}
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-              Website<span className="sr-only">, {employer.name}</span>
-            </a>
-          ) : null}
-        </p>
-      </div>
-    </PageHero>
+            Website<span className="sr-only">, {employer.name}</span>
+          </a>
+        ) : null}
+      </p>
+    </div>
   );
 }
 
@@ -137,6 +135,7 @@ function EmployerRoles({
   if (employer.jobs.length === 0) {
     return (
       <PageCard padded={false}>
+        <EmployerFacts employer={employer} />
         <StateBlock
           title="No open UK roles right now"
           headingLevel={2}
@@ -156,6 +155,7 @@ function EmployerRoles({
   return (
     <>
       <PageCard padded={false}>
+        <EmployerFacts employer={employer} />
         <RowList label={`Open roles at ${employer.name}`}>
           {shown.jobs.map((job) => (
             <RoleRow
@@ -243,7 +243,7 @@ export default async function EmployerDetail({
       : null;
   return (
     <>
-      <EmployerHeader employer={employer} />
+      <PageHero title={employer.name} lede={profileLabel(employer)} />
       <EmployerRoles
         employer={employer}
         shown={shown}

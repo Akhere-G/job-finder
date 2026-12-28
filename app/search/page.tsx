@@ -49,6 +49,11 @@ async function SearchFromUrl({ searchParams }: PageProps<"/search">) {
             profile ? profileExperienceNote(profile, new Date()) : null
           }
         />
+        {criteria.success ? null : (
+          <Suspense fallback={null}>
+            <CatalogueCoverage className="mt-6 text-muted" />
+          </Suspense>
+        )}
       </PageCard>
       {criteria.success ? (
         <div className="mt-6">
@@ -60,11 +65,7 @@ async function SearchFromUrl({ searchParams }: PageProps<"/search">) {
             />
           </Suspense>
         </div>
-      ) : (
-        <Suspense fallback={null}>
-          <CatalogueCoverage className="mt-6 text-muted" />
-        </Suspense>
-      )}
+      ) : null}
     </ResultsStatusProvider>
   );
 }
@@ -73,7 +74,13 @@ export default function SearchPage(props: PageProps<"/search">) {
   return (
     <div className="site-content pb-8 [overflow-wrap:anywhere]">
       <PageHero title="Search" />
-      <Suspense fallback={<p role="status">Loading search…</p>}>
+      <Suspense
+        fallback={
+          <PageCard>
+            <p role="status">Loading search…</p>
+          </PageCard>
+        }
+      >
         <SearchFromUrl {...props} />
       </Suspense>
     </div>
