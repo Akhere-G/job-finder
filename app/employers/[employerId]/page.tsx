@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import EmployerDetail from "@/components/catalogue/EmployerDetail";
 import { PageCard } from "@/components/ui/page-card";
+import { PageHeroSkeleton } from "@/components/ui/page-hero";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { readPageParam } from "@/lib/search/employer-directory-query";
 
@@ -27,9 +28,12 @@ export default function EmployerPage(
     <div className="site-content pb-8 [overflow-wrap:anywhere]">
       <Suspense
         fallback={
-          <PageCard padded={false} className="mt-6">
-            <SkeletonRows rows={LOADING_ROWS} label="Loading employer" />
-          </PageCard>
+          <>
+            <PageHeroSkeleton lede />
+            <PageCard padded={false}>
+              <SkeletonRows rows={LOADING_ROWS} label="Loading employer" />
+            </PageCard>
+          </>
         }
       >
         <EmployerFromUrl {...props} />

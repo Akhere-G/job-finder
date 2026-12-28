@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Accordion } from "@/components/ui/accordion";
 import { PageCard, PageCardSection } from "@/components/ui/page-card";
-import { PageHero } from "@/components/ui/page-hero";
+import { PageHero, PageHeroSkeleton } from "@/components/ui/page-hero";
 import { RowList } from "@/components/ui/row-list";
 
 afterEach(() => {
@@ -113,5 +113,16 @@ describe("PageHero", () => {
     const { container } = render(<PageHero title="Search" lede="Find roles" />);
 
     expect(container.querySelector("[aria-hidden='true']")).toBeNull();
+  });
+});
+
+describe("PageHeroSkeleton", () => {
+  it("holds the hero's place without announcing a heading", () => {
+    const { container } = render(<PageHeroSkeleton lede />);
+
+    const hero = container.querySelector('[data-slot="page-hero"]');
+    expect(hero?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(hero?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
   });
 });

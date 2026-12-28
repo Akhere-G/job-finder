@@ -42,7 +42,14 @@ async function JobsForVisitor({ searchParams }: PageProps<"/jobs">) {
 export default function JobsPage(props: PageProps<"/jobs">) {
   return (
     <div className="site-content pb-8 [overflow-wrap:anywhere]">
-      <Suspense fallback={<DailyJobsLoading />}>
+      <Suspense
+        fallback={
+          <>
+            <PageHero title="Jobs" />
+            <DailyJobsLoading />
+          </>
+        }
+      >
         <JobsForVisitor {...props} />
       </Suspense>
     </div>
