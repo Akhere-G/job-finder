@@ -38,6 +38,34 @@ describe("HoneycombGround", () => {
     expect(second).toBe(first);
   });
 
+  it("grows lighter and less gold towards the top", () => {
+    const svg = renderArt();
+    const height = svg.viewBox.baseVal.height;
+    const halves = {
+      upper: { cells: 0, accent: 0, opacity: 0 },
+      lower: { cells: 0, accent: 0, opacity: 0 },
+    };
+    for (const cell of svg.querySelectorAll("use")) {
+      const half =
+        Number(cell.getAttribute("y")) < height / 2 ? "upper" : "lower";
+      halves[half].cells += 1;
+      halves[half].opacity += Number(cell.getAttribute("opacity") ?? 1);
+      if (cell.closest("g")?.getAttribute("class") === "fill-primary") {
+        halves[half].accent += 1;
+      }
+    }
+    const share = (half: keyof typeof halves, value: number) =>
+      value / halves[half].cells;
+
+    expect(halves.upper.cells).toBeLessThan(halves.lower.cells);
+    expect(share("upper", halves.upper.opacity)).toBeLessThan(
+      share("lower", halves.lower.opacity),
+    );
+    expect(share("upper", halves.upper.accent)).toBeLessThan(
+      share("lower", halves.lower.accent),
+    );
+  });
+
   it("is a flat honeycomb with no animation", () => {
     const svg = renderArt();
 

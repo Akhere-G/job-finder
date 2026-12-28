@@ -1,17 +1,21 @@
 const ART_WIDTH = 2400;
-const ART_HEIGHT = 280;
+const ART_HEIGHT = 900;
 const CELL_RADIUS = 54;
 const CELL_GAP = 3;
-const GROUND_LEVEL = 70;
-const GROUND_WAVE_HEIGHT = 40;
-const GROUND_WAVE_LENGTH = 260;
-const FADE_DEPTH = 160;
-const MIN_OPACITY = 0.55;
+const GROUND_LEVEL = 110;
+const GROUND_WAVE_HEIGHT = 60;
+const GROUND_WAVE_LENGTH = 330;
+const GROUND_RIPPLE_HEIGHT = 25;
+const GROUND_RIPPLE_LENGTH = 120;
+const FADE_DEPTH = 560;
+const MIN_OPACITY = 0.3;
+const MIN_PRESENCE = 0.45;
 const RANDOM_SEED = 21;
 const RANDOM_MODULUS = 2147483647;
 const RANDOM_MULTIPLIER = 16807;
-const ACCENT_SHARE = 0.12;
-const LIGHT_SHARE = 0.4;
+const TOP_ACCENT_SHARE = 0.02;
+const BOTTOM_ACCENT_SHARE = 0.14;
+const LIGHT_SHARE = 0.42;
 
 type CellTone = "accent" | "light" | "deep";
 
@@ -39,8 +43,22 @@ function hexagonPath(radius: number): string {
   return `M0 ${-radius}L${halfWidth} ${-half}V${half}L0 ${radius}L${-halfWidth} ${half}V${-half}Z`;
 }
 
-function toneFor(roll: number): CellTone {
-  if (roll < ACCENT_SHARE) return "accent";
+function between(top: number, bottom: number, depth: number): number {
+  return top + (bottom - top) * depth;
+}
+
+function groundAt(x: number): number {
+  return (
+    GROUND_LEVEL +
+    GROUND_WAVE_HEIGHT * Math.sin(x / GROUND_WAVE_LENGTH) +
+    GROUND_RIPPLE_HEIGHT * Math.sin(x / GROUND_RIPPLE_LENGTH)
+  );
+}
+
+function toneFor(roll: number, depth: number): CellTone {
+  if (roll < between(TOP_ACCENT_SHARE, BOTTOM_ACCENT_SHARE, depth)) {
+    return "accent";
+  }
   if (roll < LIGHT_SHARE) return "light";
   return "deep";
 }
@@ -63,12 +81,16 @@ function layoutCells(): Record<CellTone, Cell[]> {
     ) {
       const x = column * columnWidth + offset;
       const y = row * rowHeight;
-      const ground =
-        GROUND_LEVEL + GROUND_WAVE_HEIGHT * Math.sin(x / GROUND_WAVE_LENGTH);
+      const ground = groundAt(x);
       if (y < ground) continue;
       const depth = Math.min(1, (y - ground) / FADE_DEPTH);
-      const opacity = round(MIN_OPACITY + (1 - MIN_OPACITY) * depth);
-      cells[toneFor(random())].push({ x: round(x), y: round(y), opacity });
+      if (random() > between(MIN_PRESENCE, 1, depth)) continue;
+      const opacity = round(between(MIN_OPACITY, 1, depth));
+      cells[toneFor(random(), depth)].push({
+        x: round(x),
+        y: round(y),
+        opacity,
+      });
     }
   }
   return cells;

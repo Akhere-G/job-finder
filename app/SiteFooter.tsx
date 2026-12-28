@@ -9,9 +9,9 @@ const FOOTER_LINKS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="relative z-1 mt-6">
-      <HoneycombGround className="block h-[180px] w-full sm:h-[230px]" />
-      <div className="bg-primary text-foreground">
+    <footer className="relative pt-40 sm:pt-60">
+      <HoneycombGround className="pointer-events-none absolute bottom-0 left-0 -z-1 block h-[420px] w-full sm:h-[720px]" />
+      <div className="relative bg-primary text-foreground">
         <div className="mx-auto flex w-full max-w-[76rem] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm font-bold sm:px-8">
           <p>BuzzScout — UK tech roles from employers’ own job boards.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-5">
