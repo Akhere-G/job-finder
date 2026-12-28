@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import EmployerDirectory from "@/components/catalogue/EmployerDirectory";
 import { PageCard } from "@/components/ui/page-card";
+import { PageHero } from "@/components/ui/page-hero";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { readDirectoryQuery } from "@/lib/search/employer-directory-query";
 
@@ -19,10 +20,8 @@ async function DirectoryFromUrl({ searchParams }: PageProps<"/employers">) {
 
 export default function EmployersPage(props: PageProps<"/employers">) {
   return (
-    <div className="site-content max-w-192 py-8 [overflow-wrap:anywhere] sm:py-16">
-      <h1 className="mb-3 text-4xl leading-tight font-bold tracking-tight sm:text-6xl">
-        Employers we cover
-      </h1>
+    <div className="site-content pb-8 [overflow-wrap:anywhere]">
+      <PageHero title="Employers" />
       <Suspense
         fallback={
           <PageCard padded={false}>

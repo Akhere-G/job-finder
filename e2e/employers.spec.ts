@@ -38,7 +38,7 @@ test("an empty search names the coverage and links to the employer directory", a
 
   await expect(page).toHaveURL((url) => url.pathname === "/employers");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Employers we cover" }),
+    page.getByRole("heading", { level: 1, name: "Employers" }),
   ).toBeVisible();
   const row = page
     .getByRole("list", { name: "Employers" })

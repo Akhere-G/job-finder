@@ -123,15 +123,21 @@ function EmployerResults({
 
   return (
     <>
-      <ul role="list" aria-label="Employers">
-        {result.rows.map((employer) => (
-          <EmployerRow
-            key={employer.employerId}
-            employer={employer}
-            filtered={result.rolesFiltered}
-          />
-        ))}
-      </ul>
+      <PageCard className="py-0 sm:py-0">
+        <ul
+          role="list"
+          aria-label="Employers"
+          className="[&>li:first-child>section]:border-t-0"
+        >
+          {result.rows.map((employer) => (
+            <EmployerRow
+              key={employer.employerId}
+              employer={employer}
+              filtered={result.rolesFiltered}
+            />
+          ))}
+        </ul>
+      </PageCard>
       <EmployerPagination
         label="Employer pages"
         page={result.page}
@@ -200,11 +206,7 @@ export default async function EmployerDirectory({
 
   return (
     <>
-      <p className="mb-6 text-muted">
-        BuzzScout searches the public job boards of these {employers.length} UK
-        tech employers.
-      </p>
-      <div className="mb-6 grid gap-4">
+      <PageCard className="grid gap-4">
         <EmployerFilters
           query={query}
           locations={locations}
@@ -212,10 +214,10 @@ export default async function EmployerDirectory({
           hasSponsors={hasSponsors}
         />
         <EmployerSorts query={query} />
-        <p role="status" className="font-semibold">
-          {statusText(result)}
-        </p>
-      </div>
+      </PageCard>
+      <p role="status" className="mt-6 mb-3 font-semibold">
+        {statusText(result)}
+      </p>
       <EmployerResults query={query} result={result} />
     </>
   );

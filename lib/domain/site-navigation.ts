@@ -9,9 +9,16 @@ const APPLICATIONS: NavigationLink = {
   href: "/applications",
 };
 
-const GUEST_LINKS: readonly NavigationLink[] = [SEARCH];
+const EMPLOYERS: NavigationLink = { label: "Employers", href: "/employers" };
 
-const MEMBER_LINKS: readonly NavigationLink[] = [JOBS, SEARCH, APPLICATIONS];
+const GUEST_LINKS: readonly NavigationLink[] = [SEARCH, EMPLOYERS];
+
+const MEMBER_LINKS: readonly NavigationLink[] = [
+  JOBS,
+  SEARCH,
+  APPLICATIONS,
+  EMPLOYERS,
+];
 
 const FALLBACK_HREFS: readonly { section: string; href: string }[] = [
   { section: JOBS.href, href: SEARCH.href },
