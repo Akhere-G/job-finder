@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageCard } from "@/components/ui/page-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { parseSearchValues, readSearchValues } from "@/lib/search/search-query";
 import JobDetailView from "./job-detail-view";
@@ -22,16 +23,29 @@ async function JobDetail({ params, searchParams }: PageProps<"/jobs/[jobId]">) {
   );
 }
 
+const LOADING_ROWS = 5;
+
+function JobDetailLoading() {
+  return (
+    <>
+      <div aria-hidden="true" className="mt-3 mb-2 h-11" />
+      <PageCard>
+        <div
+          aria-hidden="true"
+          className="text-[1.75rem] leading-tight font-extrabold"
+        >
+          <Skeleton className="my-0 inline-block h-[0.75em] w-[16ch] max-w-full align-middle" />
+        </div>
+        <SkeletonRows rows={LOADING_ROWS} label="Loading job details" />
+      </PageCard>
+    </>
+  );
+}
+
 export default function JobDetailPage(props: PageProps<"/jobs/[jobId]">) {
   return (
     <div className="site-content pb-8">
-      <Suspense
-        fallback={
-          <PageCard className="mt-14">
-            <SkeletonRows rows={5} label="Loading job details" />
-          </PageCard>
-        }
-      >
+      <Suspense fallback={<JobDetailLoading />}>
         <JobDetail {...props} />
       </Suspense>
     </div>
