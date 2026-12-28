@@ -114,6 +114,12 @@ describe("EmployerDirectory", () => {
     expect(
       screen.queryByRole("navigation", { name: "Employer pages" }),
     ).toBeNull();
+    expect(screen.queryByText(/searches the public job boards/)).toBeNull();
+    expect(
+      screen
+        .getByRole("list", { name: "Employers" })
+        .closest("[data-slot=page-card]"),
+    ).not.toBeNull();
   });
 
   it("shows each employer's sector, size and sponsor register check", async () => {
@@ -225,6 +231,9 @@ describe("EmployerDirectory", () => {
     await renderDirectory({ page: 2 });
 
     const pages = screen.getByRole("navigation", { name: "Employer pages" });
+    const pagesCard = pages.closest("[data-slot=page-card]");
+    expect(pagesCard).not.toBeNull();
+    expect(pagesCard?.querySelector("ul, ol") ?? null).toBeNull();
     expect(within(pages).getByText("Page 2 of 2")).toBeDefined();
     expect(
       within(pages).getByRole("link", { name: "Previous page" }),
