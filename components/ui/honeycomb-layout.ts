@@ -1,20 +1,21 @@
 export const HONEYCOMB_CELL_RADIUS = 40;
-export const HONEYCOMB_CLEAR_SHARE = 0.08;
-
-const MIN_CLEAR_HEIGHT = 160;
-const FULL_SHARE = 0.95;
-const MIN_GROWTH_ROWS = 3;
+const CLEAR_HEIGHT = 60;
+const GROWTH_HEIGHT = 3600;
 const CLUSTER_SPACING = 2;
 const CLUSTER_WEIGHT = 0.8;
-const NOISE_FLOOR = 0.2;
-const NOISE_CEILING = 0.8;
-const GROWTH_CURVE = 1.2;
+const NOISE_SAMPLE_SIZE = 64;
+const GROWTH_CURVE = 1.8;
+const START_FILL = 0.12;
+const EARLY_FILL = 0.3;
+const EARLY_RAMP_START = 100;
+const EARLY_RAMP_END = 220;
 const ACCENT_CURVE = 2;
-const TOP_OPACITY = 0.1;
-const OPACITY_CURVE = 1.4;
+const TOP_OPACITY = 0.5;
+const OPACITY_RAMP_START = 400;
+const OPACITY_RAMP_END = 800;
 const BOTTOM_OPACITY = 1;
-const TOP_ACCENT_SHARE = 0.01;
-const BOTTOM_ACCENT_SHARE = 0.4;
+const TOP_ACCENT_SHARE = 0.05;
+const BOTTOM_ACCENT_SHARE = 0.5;
 const TOP_LIGHT_SHARE = 0.7;
 const BOTTOM_LIGHT_SHARE = 0.25;
 const CLUSTER_SALT = 1;
@@ -75,13 +76,60 @@ function clusterNoise(column: number, row: number): number {
 }
 
 function cellNoise(column: number, row: number): number {
-  const noise = between(
+  return between(
     hashUnit(column, row, JITTER_SALT),
     clusterNoise(column, row),
     CLUSTER_WEIGHT,
   );
-  const stretched = (noise - NOISE_FLOOR) / (NOISE_CEILING - NOISE_FLOOR);
-  return Math.min(1, Math.max(0, stretched));
+}
+
+function sortedNoiseSample(phase: number): number[] {
+  const sample: number[] = [];
+  for (let row = phase; row < NOISE_SAMPLE_SIZE; row += CLUSTER_SPACING) {
+    for (let column = 0; column < NOISE_SAMPLE_SIZE; column++) {
+      sample.push(cellNoise(column, row));
+    }
+  }
+  return sample.sort((first, second) => first - second);
+}
+
+function sortedNoiseByPhase(): number[][] {
+  const samples: number[][] = [];
+  for (let phase = 0; phase < CLUSTER_SPACING; phase++) {
+    samples.push(sortedNoiseSample(phase));
+  }
+  return samples;
+}
+
+const SORTED_NOISE_BY_PHASE = sortedNoiseByPhase();
+
+function thresholdForFill(fill: number, row: number): number {
+  if (fill <= 0) return Infinity;
+  if (fill >= 1) return -Infinity;
+  const sorted = SORTED_NOISE_BY_PHASE[row % CLUSTER_SPACING];
+  return sorted[Math.floor((1 - fill) * sorted.length)];
+}
+
+function opacityFor(y: number): number {
+  const opacity = between(
+    TOP_OPACITY,
+    BOTTOM_OPACITY,
+    ramp(y, OPACITY_RAMP_START, OPACITY_RAMP_END),
+  );
+  return Math.round(opacity * OPACITY_PRECISION) / OPACITY_PRECISION;
+}
+
+function ramp(y: number, start: number, end: number): number {
+  return smooth(Math.min(1, Math.max(0, (y - start) / (end - start))));
+}
+
+function fillFor(y: number, progress: number): number {
+  const early = between(
+    START_FILL,
+    EARLY_FILL,
+    ramp(y, EARLY_RAMP_START, EARLY_RAMP_END),
+  );
+  return early + (1 - EARLY_FILL) * progress ** GROWTH_CURVE;
 }
 
 function toneFor(column: number, row: number, progress: number): HoneycombTone {
@@ -96,15 +144,6 @@ function toneFor(column: number, row: number, progress: number): HoneycombTone {
   return roll < accentShare + lightShare ? "light" : "deep";
 }
 
-function growthRange(height: number, rowHeight: number) {
-  const start = Math.max(height * HONEYCOMB_CLEAR_SHARE, MIN_CLEAR_HEIGHT);
-  const end = Math.max(
-    height * FULL_SHARE,
-    start + MIN_GROWTH_ROWS * rowHeight,
-  );
-  return { start, end };
-}
-
 export function layoutHoneycomb(
   width: number,
   height: number,
@@ -112,15 +151,11 @@ export function layoutHoneycomb(
   const cells: HoneycombCell[] = [];
   const columnWidth = Math.sqrt(3) * HONEYCOMB_CELL_RADIUS;
   const rowHeight = 1.5 * HONEYCOMB_CELL_RADIUS;
-  const growth = growthRange(height, rowHeight);
   for (let row = 0; row * rowHeight <= height + HONEYCOMB_CELL_RADIUS; row++) {
     const y = row * rowHeight;
-    if (y < growth.start) continue;
-    const progress = Math.min(
-      1,
-      (y - growth.start) / (growth.end - growth.start),
-    );
-    const threshold = 1 - progress ** GROWTH_CURVE;
+    if (y < CLEAR_HEIGHT) continue;
+    const progress = Math.min(1, (y - CLEAR_HEIGHT) / GROWTH_HEIGHT);
+    const threshold = thresholdForFill(fillFor(y, progress), row);
     const offset = row % 2 === 0 ? 0 : columnWidth / 2;
     for (
       let column = -1;
@@ -132,11 +167,7 @@ export function layoutHoneycomb(
         x: Math.round(column * columnWidth + offset),
         y: Math.round(y),
         tone: toneFor(column, row, progress),
-        opacity:
-          Math.round(
-            between(TOP_OPACITY, BOTTOM_OPACITY, progress ** OPACITY_CURVE) *
-              OPACITY_PRECISION,
-          ) / OPACITY_PRECISION,
+        opacity: opacityFor(y),
       });
     }
   }
