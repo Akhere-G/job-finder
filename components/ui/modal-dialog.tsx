@@ -2,8 +2,8 @@
 
 import { X } from "lucide-react";
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
   type RefObject,
@@ -62,7 +62,7 @@ export default function ModalDialog({
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     const returnTarget = returnFocusRef?.current ?? document.activeElement;
     if (dialog) initialFocusIn(dialog).focus();
