@@ -31,7 +31,7 @@ const SIGNED_IN = {
   data: { user: { id: "user-1", email: "candidate@example.com" } },
   isPending: false,
 };
-const MEMBER_NAV = ["Jobs", "Search", "Applications"];
+const MEMBER_NAV = ["Jobs", "Search", "Applications", "Employers"];
 const SIGN_OUT_FAILED = "Couldn’t sign you out. Try again.";
 
 beforeEach(() => {
@@ -80,7 +80,7 @@ function pressOutside(element: HTMLElement) {
   fireEvent.click(element);
 }
 
-test("a guest sees Search, marked current on a job page, plus Sign in and Get started", () => {
+test("a guest sees Search, marked current on a job page, and Employers, plus Sign in and Get started", () => {
   usePathname.mockReturnValue("/jobs/abc");
   render(<SiteHeader />);
 
@@ -91,6 +91,9 @@ test("a guest sees Search, marked current on a job page, plus Sign in and Get st
   const search = nav.getByRole("link", { name: "Search" });
   expect(search.getAttribute("href")).toBe("/search");
   expect(search.getAttribute("aria-current")).toBe("page");
+  expect(
+    nav.getByRole("link", { name: "Employers" }).getAttribute("href"),
+  ).toBe("/employers");
   expect(nav.queryByRole("link", { name: "Jobs" })).toBeNull();
   expect(nav.queryByRole("link", { name: "Applications" })).toBeNull();
 
@@ -111,7 +114,7 @@ test("while the session loads the header offers neither Sign in, Get started nor
   expect(mainNavigation().getByRole("link", { name: "Search" })).toBeDefined();
 });
 
-test("a member sees Jobs, Search and Applications with only the owning link marked current", () => {
+test("a member sees Jobs, Search, Applications and Employers with only the owning link marked current", () => {
   useSession.mockReturnValue(SIGNED_IN);
   usePathname.mockReturnValue("/jobs/abc");
   render(<SiteHeader />);
@@ -122,6 +125,7 @@ test("a member sees Jobs, Search and Applications with only the owning link mark
     "/jobs",
     "/search",
     "/applications",
+    "/employers",
   ]);
   const current = links.filter(
     (link) => link.getAttribute("aria-current") === "page",

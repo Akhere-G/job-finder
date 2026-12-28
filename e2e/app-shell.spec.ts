@@ -7,7 +7,7 @@ const NARROW_WIDTHS = [390, 320];
 const HEIGHT = 800;
 const MIN_TARGET = 44;
 const MAX_TABS = 20;
-const GUEST_HEADER_LINKS = ["Search", "Sign in", "Get started"];
+const GUEST_HEADER_LINKS = ["Search", "Employers", "Sign in", "Get started"];
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
