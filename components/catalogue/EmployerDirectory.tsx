@@ -97,6 +97,17 @@ function statusText(result: DirectoryPage): string {
   return `${result.employerCount} ${noun}`;
 }
 
+function DirectoryStatus({ result }: { result: DirectoryPage }) {
+  return (
+    <p
+      role="status"
+      className="border-b border-divider px-4.5 py-4 font-semibold sm:px-7"
+    >
+      {statusText(result)}
+    </p>
+  );
+}
+
 function EmployerResults({
   query,
   result,
@@ -106,7 +117,8 @@ function EmployerResults({
 }) {
   if (result.matchCount === 0) {
     return (
-      <PageCard padded={false}>
+      <PageCard padded={false} className="mt-6">
+        <DirectoryStatus result={result} />
         <StateBlock
           title="No employers match these filters"
           actions={
@@ -123,11 +135,12 @@ function EmployerResults({
 
   return (
     <>
-      <PageCard className="py-0 sm:py-0">
+      <PageCard padded={false} className="mt-6">
+        <DirectoryStatus result={result} />
         <ul
           role="list"
           aria-label="Employers"
-          className="[&>li:first-child>section]:border-t-0"
+          className="px-4.5 sm:px-7 [&>li:first-child>section]:border-t-0"
         >
           {result.rows.map((employer) => (
             <EmployerRow
@@ -215,9 +228,6 @@ export default async function EmployerDirectory({
         />
         <EmployerSorts query={query} />
       </PageCard>
-      <p role="status" className="mt-6 mb-3 font-semibold">
-        {statusText(result)}
-      </p>
       <EmployerResults query={query} result={result} />
     </>
   );

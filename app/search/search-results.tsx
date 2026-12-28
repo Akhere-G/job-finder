@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { loadApplicationStatesAction } from "@/app/actions/application-states";
 import { searchJobsAction } from "@/app/actions/search";
@@ -16,6 +17,7 @@ import {
   ResultsFocus,
 } from "@/components/search/ResultsFocus";
 import {
+  HiddenWhilePending,
   ResultsBody,
   ResultsNavigationProvider,
 } from "@/components/search/ResultsNavigation";
@@ -40,6 +42,7 @@ const OFFLINE_MESSAGE =
   "You're offline. Reconnect to load results — your search is kept.";
 const LOADING_ROWS = 5;
 const NO_RESULTS = "No roles meet all your criteria yet.";
+const CARD_INSET = "px-4.5 sm:px-7";
 
 type ApplicationStates = Record<string, ApplicationSummary> | null;
 
@@ -118,12 +121,15 @@ export function ResultsLoading() {
 function ResultsError({
   criteria,
   view,
+  offline,
 }: {
   criteria: SearchCriteria;
   view: ResultView;
+  offline: ReactNode;
 }) {
   return (
-    <PageCard>
+    <PageCard className="grid gap-4">
+      {offline}
       <ResultsCount value="We couldn't load results." />
       <StateBlock
         role="alert"
@@ -164,7 +170,7 @@ function EmptyResults({
   hiddenAction: string | null;
 }) {
   return (
-    <PageCard>
+    <div className={`${CARD_INSET} pb-4.5 sm:pb-7`}>
       <ResultsCount value={NO_RESULTS} />
       <StateBlock
         mood="searching"
@@ -187,7 +193,7 @@ function EmptyResults({
         ) : null}
         Try a related role, another work mode or a lower minimum pay.
       </StateBlock>
-    </PageCard>
+    </div>
   );
 }
 
@@ -204,12 +210,7 @@ export default async function SearchResults({
   const result = await searchJobsAction(criteria, view, profile);
   const offline = <OfflineNotice message={OFFLINE_MESSAGE} />;
   if (!result.ok) {
-    return (
-      <div className="grid gap-4">
-        {offline}
-        <ResultsError criteria={criteria} view={view} />
-      </div>
-    );
+    return <ResultsError criteria={criteria} view={view} offline={offline} />;
   }
 
   const { results } = result.data;
@@ -240,46 +241,51 @@ export default async function SearchResults({
         <h2 id={RESULTS_HEADING_ID} tabIndex={-1} className="sr-only">
           Results
         </h2>
-        {offline}
-        <ResultsToggles
-          criteria={criteria}
-          view={shownView}
-          personalised={personalised}
-        />
-        {partialCoverage ? (
-          <Banner>
-            <p>
-              Some employers couldn&apos;t be checked just now, so a few jobs
-              may be out of date.
-            </p>
-          </Banner>
-        ) : null}
-        <ResultsFocus page={page} />
-        {tooFarCount > 0 && maxDistanceMiles !== null ? (
-          <TooFarNote count={tooFarCount} miles={maxDistanceMiles} />
-        ) : null}
-        <ResultsBody>
-          {results.length > 0 ? (
-            <>
-              <ResultsCount
-                value={`${jobCount(totalCount)}, page ${page} of ${pageCount}`}
-              />
-              <p data-slot="results-status-line" className="text-sm text-muted">
-                <span className="font-bold text-foreground">
-                  {jobCount(totalCount)}
-                </span>
-                {employerCount > 0 ? (
-                  <>
-                    {" · "}
-                    <CoverageLine
-                      as="span"
-                      employerCount={employerCount}
-                      checkedAt={oldestCheckAt}
-                    />
-                  </>
-                ) : null}
-              </p>
-              <PageCard padded={false}>
+        <PageCard padded={false}>
+          <div className={`grid gap-4 ${CARD_INSET} pt-4.5 pb-4 sm:pt-6`}>
+            {offline}
+            <ResultsToggles
+              criteria={criteria}
+              view={shownView}
+              personalised={personalised}
+            />
+            {partialCoverage ? (
+              <Banner>
+                <p>
+                  Some employers couldn&apos;t be checked just now, so a few
+                  jobs may be out of date.
+                </p>
+              </Banner>
+            ) : null}
+            {tooFarCount > 0 && maxDistanceMiles !== null ? (
+              <TooFarNote count={tooFarCount} miles={maxDistanceMiles} />
+            ) : null}
+          </div>
+          <ResultsFocus page={page} />
+          <ResultsBody>
+            {results.length > 0 ? (
+              <>
+                <ResultsCount
+                  value={`${jobCount(totalCount)}, page ${page} of ${pageCount}`}
+                />
+                <p
+                  data-slot="results-status-line"
+                  className={`border-b border-divider ${CARD_INSET} pb-3 text-sm text-muted`}
+                >
+                  <span className="font-bold text-foreground">
+                    {jobCount(totalCount)}
+                  </span>
+                  {employerCount > 0 ? (
+                    <>
+                      {" · "}
+                      <CoverageLine
+                        as="span"
+                        employerCount={employerCount}
+                        checkedAt={oldestCheckAt}
+                      />
+                    </>
+                  ) : null}
+                </p>
                 <RowList ordered label="Ranked jobs">
                   {results.map((job) => (
                     <ResultRow
@@ -290,21 +296,25 @@ export default async function SearchResults({
                     />
                   ))}
                 </RowList>
-              </PageCard>
-              <ResultsPagination
-                criteria={criteria}
-                view={shownView}
-                page={page}
-                pageCount={pageCount}
+              </>
+            ) : (
+              <EmptyResults
+                employerCount={employerCount}
+                hiddenAction={hiddenAction}
               />
-            </>
-          ) : (
-            <EmptyResults
-              employerCount={employerCount}
-              hiddenAction={hiddenAction}
+            )}
+          </ResultsBody>
+        </PageCard>
+        {results.length > 0 ? (
+          <HiddenWhilePending>
+            <ResultsPagination
+              criteria={criteria}
+              view={shownView}
+              page={page}
+              pageCount={pageCount}
             />
-          )}
-        </ResultsBody>
+          </HiddenWhilePending>
+        ) : null}
       </section>
     </ResultsNavigationProvider>
   );
