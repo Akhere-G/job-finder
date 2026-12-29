@@ -12,6 +12,7 @@ on:
           - refresh
           - backfill-job-insights
           - reclassify-locations
+          - classify-employment-types
 
 permissions:
   contents: read
@@ -62,5 +63,11 @@ jobs:
       - name: Reclassify unknown locations
         if: inputs.task == 'reclassify-locations'
         run: npm run db:reclassify-locations
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+
+      - name: Classify employment types
+        if: inputs.task == 'classify-employment-types'
+        run: npm run db:classify-employment-types
         env:
           DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}

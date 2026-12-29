@@ -5,6 +5,7 @@ import { RETIRED_BOARD_REASON, type EmployerBoard } from "@/db/employer-schema";
 import type { BoardAdapters } from "@/lib/ats/job-api";
 import type { NormalisedJob } from "@/lib/ats/job-schema";
 import { classifyLocation } from "@/lib/domain/classify-location";
+import { classifyEmploymentType } from "@/lib/domain/employment-type";
 import { classifySeniority } from "@/lib/domain/classify-seniority";
 import { toJobLocationKeys } from "@/lib/domain/distance";
 import { isTechJobTitle } from "@/lib/domain/tech-job-title";
@@ -167,6 +168,7 @@ function toJobRow(
     ...storedJob,
     boardId,
     seniority: classifySeniority(job.title),
+    employmentType: classifyEmploymentType(job),
     locationScope: location.scope,
     locationPlaces: location.places,
     jobLocationKeys: toJobLocationKeys(location, job.locationText ?? ""),
@@ -221,6 +223,7 @@ async function upsertJobs(
           boardId: sql`CASE WHEN EXISTS (${retiredBoard}) THEN ${excluded("board_id")} ELSE ${jobs.boardId} END`,
           title: sql`${excluded("title")}`,
           seniority: sql`${excluded("seniority")}`,
+          employmentType: sql`${excluded("employment_type")}`,
           locationText: sql`${excluded("location_text")}`,
           locationScope: sql`${excluded("location_scope")}`,
           locationPlaces: sql`${excluded("location_places")}`,
