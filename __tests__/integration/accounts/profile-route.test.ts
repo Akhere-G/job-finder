@@ -351,6 +351,28 @@ describe("/api/profile", () => {
       },
     );
 
+    it("saves the company preferences and returns them on the next read", async () => {
+      const preferences = {
+        desiredSectors: ["fintech"],
+        unwantedSectors: ["consultancy"],
+        companyValues: ["learning"],
+        companySizes: ["scaleup"],
+        needsVisaSponsorship: true,
+        employmentTypes: ["permanent"],
+      };
+
+      await ok(
+        await update(
+          users.userA.headers(),
+          putBody({ expectedVersion: 0, ...preferences }),
+        ),
+        201,
+      );
+      const body = await ok(await read(users.userA.headers()));
+
+      expect(body.data.profile).toMatchObject(preferences);
+    });
+
     it("lets exactly one of two simultaneous saves with the same expectedVersion win", async () => {
       const { userA } = users;
       await seed(userA.id);
