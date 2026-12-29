@@ -81,7 +81,7 @@ function NoJobsYet() {
           </>
         }
       >
-        Nothing new matched your level, pay and distance. We’ll look again
+        Nothing new suited your role, experience and level. We’ll look again
         tomorrow morning.
       </StateBlock>
     </PageCard>

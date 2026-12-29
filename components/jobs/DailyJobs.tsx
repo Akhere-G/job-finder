@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { PageCard } from "@/components/ui/page-card";
 import { RowList } from "@/components/ui/row-list";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
+import { StateBlock } from "@/components/ui/state-block";
 import { UndoToast } from "@/components/ui/toast";
 import { isAppliedOrLater } from "@/lib/domain/application-transitions";
 import { matchDayCountLabel, matchDayHeading } from "@/lib/domain/match-days";
@@ -93,6 +94,23 @@ function DailyJobRow({
   );
 }
 
+function NoMatchesToday() {
+  return (
+    <StateBlock
+      mood="rest"
+      headingLevel={3}
+      title="No matches today"
+      actions={
+        <Button asChild>
+          <Link href="/search">Search jobs</Link>
+        </Button>
+      }
+    >
+      Nothing new suited your profile today. We’ll look again tomorrow morning.
+    </StateBlock>
+  );
+}
+
 function DayBody({
   load,
   hidden,
@@ -131,12 +149,11 @@ function DayBody({
     );
   }
   const visible = load.jobs.filter((job) => !hidden.has(job.jobId));
+  if (visible.length === 0 && isToday) return <NoMatchesToday />;
   if (visible.length === 0) {
     return (
       <p className="px-4 py-5 text-muted sm:px-5">
-        {isToday
-          ? "No new jobs today. We’ll look again tomorrow morning."
-          : "No jobs left from this day."}
+        No jobs left from this day.
       </p>
     );
   }
