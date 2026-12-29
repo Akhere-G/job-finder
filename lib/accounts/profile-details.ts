@@ -13,6 +13,7 @@ import type {
   ProfileDetails,
   ProfileExperienceInput,
 } from "./profile-details-input";
+import { toMatchPreferences } from "./match-preferences";
 import type { StoredProfileDetails } from "./read-profile-details";
 
 const MONTH_LENGTH = "YYYY-MM".length;
@@ -84,6 +85,7 @@ export function toProfileDetails(stored: StoredProfileDetails): ProfileDetails {
     experiences,
     projects: stored.projects,
     extraSkills: profile.extraSkills,
+    ...toMatchPreferences(profile),
   };
 }
 
@@ -102,6 +104,7 @@ function toStoredShape(details: ProfileDetails): StoredProfileDetails {
       willingToRelocate: details.willingToRelocate,
       workModes: toDatabaseWorkModes(details.workModes),
       extraSkills: details.extraSkills,
+      ...preferenceColumns(details),
     },
     experiences: details.experiences.map((experience) => ({
       ...experience,
@@ -112,6 +115,17 @@ function toStoredShape(details: ProfileDetails): StoredProfileDetails {
           : toFirstOfMonth(experience.endMonth),
     })),
     projects: details.projects,
+  };
+}
+
+export function preferenceColumns(details: ProfileDetails) {
+  return {
+    desiredSectors: details.desiredSectors,
+    unwantedSectors: details.unwantedSectors,
+    companyValues: details.companyValues,
+    companySizes: details.companySizes,
+    needsVisaSponsorship: details.needsVisaSponsorship,
+    employmentTypes: details.employmentTypes,
   };
 }
 

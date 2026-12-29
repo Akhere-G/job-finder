@@ -9,7 +9,10 @@ import {
 } from "@/lib/api/read-mutation";
 import { dataResponse, errorResponse } from "@/lib/api/respond";
 import { toProfileDetailsResponse } from "./profile-details";
-import { profileDetailsSchema } from "./profile-details-input";
+import {
+  profileDetailsShape,
+  refineDisjointSectors,
+} from "./profile-details-input";
 import { readProfileDetails } from "./read-profile-details";
 import { ProfileVersionConflictError, saveProfile } from "./save-profile";
 
@@ -18,10 +21,12 @@ const CREATED = 201;
 
 const PROFILE_MAX_BODY_BYTES = 128 * 1024;
 
-const saveProfileSchema = profileDetailsSchema.extend({
-  expectedVersion: z.number().int().min(0),
-  completeOnboarding: z.literal(true).optional(),
-});
+const saveProfileSchema = profileDetailsShape
+  .extend({
+    expectedVersion: z.number().int().min(0),
+    completeOnboarding: z.literal(true).optional(),
+  })
+  .superRefine(refineDisjointSectors);
 
 export type ProfileRouteDeps = {
   db: Database;
