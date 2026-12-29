@@ -20,3 +20,6 @@ export const MAX_PROFILE_PROJECTS = 10;
 export const MAX_PROJECT_NAME_LENGTH = 120;
 export const MAX_PROJECT_DESCRIPTION_LENGTH = 1000;
 export const MAX_PROJECT_SKILLS = 20;
+
+export const MAX_PROFILE_SECTORS = 5;
+export const MAX_PROFILE_COMPANY_VALUES = 5;
