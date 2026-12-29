@@ -25,6 +25,7 @@ const SUCCESS = {
     sort: "best",
     hiddenCount: 0,
     tooFarCount: 0,
+    avoidedSectorCount: 0,
     personalised: false,
     boardsChecked: 2,
     employerCount: 2,

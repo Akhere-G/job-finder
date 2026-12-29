@@ -7,6 +7,7 @@ import {
   type JobAssessment,
   type JobInsightsForScoring,
 } from "@/lib/domain/scoring/rules-v3";
+import type { EmployerFacts } from "@/lib/domain/scoring/rules-v3-types";
 import { toApiWorkMode } from "@/lib/domain/work-mode";
 import { approvedApplyUrl } from "@/lib/jobs/apply-url";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -42,6 +43,9 @@ type SearchOptions = {
   profile?: StoredProfileDetails | null;
 };
 type Insights = ReadonlyMap<string, JobInsightsForScoring>;
+type RankedEmployer = NonNullable<
+  NonNullable<RankedJob["job"]["board"]>["employer"]
+>;
 
 const NO_INSIGHTS: Insights = new Map();
 
@@ -86,6 +90,17 @@ function toSearchJob(
     collapsedCount,
     match: assessment ? toSearchMatch(assessment) : null,
     distanceMiles,
+  };
+}
+
+function employerFactsOf(
+  employer: RankedEmployer | null,
+): EmployerFacts | null {
+  if (!employer) return null;
+  return {
+    sector: employer.sector,
+    sizeBand: employer.sizeBand,
+    visaSponsorListed: employer.visaSponsorListed,
   };
 }
 
@@ -136,15 +151,23 @@ export async function runSearch(
 
   const candidates = [];
   let tooFarCount = 0;
+  let avoidedSectorCount = 0;
   for (const item of ranked) {
     const assessment = scoringProfile
       ? assessJobV3(
           scoringProfile,
-          item.job,
+          {
+            ...item.job,
+            employer: employerFactsOf(item.job.board?.employer ?? null),
+          },
           insights.get(item.job.id) ?? null,
           asOf,
         )
       : null;
+    if (assessment?.gates.includes("unwanted_sector")) {
+      avoidedSectorCount += 1;
+      continue;
+    }
     if (assessment?.gates.includes("beyond_distance")) {
       tooFarCount += 1;
       continue;
@@ -173,6 +196,7 @@ export async function runSearch(
       sort: view.sort,
       hiddenCount: paged.hiddenCount,
       tooFarCount,
+      avoidedSectorCount,
       personalised: profile !== null,
       boardsChecked: coverage.boardsChecked,
       employerCount: coverage.employerCount,
