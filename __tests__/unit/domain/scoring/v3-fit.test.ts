@@ -5,48 +5,26 @@ import type {
   ScoringProfile,
 } from "@/lib/domain/scoring/rules-v3";
 import { explainFitV3 } from "@/lib/domain/scoring/v3-fit";
-import { jobFixture } from "../../search/search-test-fixtures";
-
-const NOW = new Date("2026-12-25T09:00:00Z");
+import {
+  FINTECH_SCALEUP,
+  MID_FRONTEND_EXPERIENCE,
+  NOW,
+  scorableJob,
+  scoringProfile,
+} from "./v3-test-fixtures";
 
 function profile(overrides: Partial<ScoringProfile> = {}): ScoringProfile {
-  return {
-    targetRoles: ["Frontend Engineer"],
-    minimumPay: 50000,
-    payCurrency: "GBP",
-    payPeriod: "year",
-    homeTownKey: "reading",
-    maxDistanceMiles: 50,
-    willingToRelocate: true,
-    workModes: ["remote", "hybrid"],
+  return scoringProfile({
     experiences: [
-      {
-        title: "Frontend Engineer",
-        startMonth: "2023-01-01",
-        endMonth: null,
-        isCurrent: true,
-        skills: ["React", "TypeScript"],
-      },
+      { ...MID_FRONTEND_EXPERIENCE, skills: ["React", "TypeScript"] },
     ],
     projects: [{ skills: ["Next.js"] }],
-    extraSkills: [],
-    ...overrides,
-  };
-}
-
-function job(overrides: Partial<Job> = {}): Job {
-  return jobFixture({
-    title: "Frontend Engineer",
-    seniority: "mid",
-    locationText: "London, UK",
-    jobLocationKeys: ["london"],
-    workMode: "hybrid",
-    salaryMin: 55000,
-    salaryMax: 65000,
-    salaryCurrency: "GBP",
-    salaryPeriod: "year",
     ...overrides,
   });
+}
+
+function job(overrides: Partial<Job> = {}) {
+  return scorableJob(overrides);
 }
 
 const INSIGHTS: JobInsightsForScoring = {
@@ -54,6 +32,8 @@ const INSIGHTS: JobInsightsForScoring = {
   niceToHaveSkills: ["Next.js", "GraphQL"],
   minYearsRequired: null,
   seniorityHint: null,
+  companyValues: [],
+  benefits: [],
 };
 
 function verdicts(result: ReturnType<typeof explainFitV3>) {
@@ -69,10 +49,12 @@ describe("explainFitV3", () => {
     expect(verdicts(result)).toEqual({
       level: "matches",
       role: "matches",
+      experience: "matches",
       pay: "matches",
       distance: "matches",
       required_skills: "partial",
       nice_to_have: "partial",
+      company: "not_stated",
     });
     expect(result.required).toEqual({
       have: ["React", "TypeScript"],
@@ -131,11 +113,59 @@ describe("explainFitV3", () => {
     expect(verdicts(result)).toEqual({
       level: "not_stated",
       role: "doesnt_match",
+      experience: "matches",
       pay: "not_stated",
       distance: "not_stated",
       required_skills: "not_stated",
       nice_to_have: "not_stated",
+      company: "not_stated",
     });
     expect(result.required.missing).toEqual([]);
   });
+
+  it("says which past role is like this one", () => {
+    const result = explainFitV3(profile(), job(), INSIGHTS, NOW);
+
+    expect(detailOf(result, "experience")).toBe(
+      "You've worked as Frontend Engineer",
+    );
+  });
+
+  it("asks for experience when the Profile has none", () => {
+    const result = explainFitV3(profile({ experiences: [] }), job(), null, NOW);
+
+    expect(detailOf(result, "experience")).toBe(
+      "Add your experience to your Profile to compare",
+    );
+  });
+
+  it("explains the company against the person's preferences", () => {
+    const fintech = scorableJob({}, FINTECH_SCALEUP);
+    const liked = explainFitV3(
+      profile({ desiredSectors: ["fintech"], companySizes: ["scaleup"] }),
+      fintech,
+      INSIGHTS,
+      NOW,
+    );
+    const avoided = explainFitV3(
+      profile({ unwantedSectors: ["fintech"] }),
+      fintech,
+      INSIGHTS,
+      NOW,
+    );
+
+    expect(liked.rows.at(-1)).toEqual({
+      criterion: "company",
+      verdict: "matches",
+      detail: "In a sector you like: Fintech. A company size you prefer.",
+    });
+    expect(avoided.rows.at(-1)).toMatchObject({
+      verdict: "doesnt_match",
+      detail: "Fintech is a sector you avoid.",
+    });
+  });
 });
+
+function detailOf(result: ReturnType<typeof explainFitV3>, criterion: string) {
+  return result.rows.find((row) => row.criterion === criterion)?.detail;
+}

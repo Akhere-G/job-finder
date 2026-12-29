@@ -94,3 +94,17 @@ export function yearsForRole(
     roleNeverHeld: role !== null && experiences.length > 0,
   };
 }
+
+export type ExperienceSpan = { monthsWorked: number; monthsSinceEnded: number };
+
+export function experienceSpan(
+  experience: DatedExperience,
+  now: Date,
+): ExperienceSpan | null {
+  const range = toRange(experience, now);
+  if (!range) return null;
+  return {
+    monthsWorked: range.end - range.start,
+    monthsSinceEnded: Math.max(0, currentMonthIndex(now) - range.end),
+  };
+}

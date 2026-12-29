@@ -14,6 +14,8 @@ const CRITERION_LABELS = {
   distance: "Distance",
   required_skills: "Required skills",
   nice_to_have: "Nice to have",
+  experience: "Experience",
+  company: "Company",
 } satisfies Record<FitV3Criterion, string>;
 
 const VERDICTS = {

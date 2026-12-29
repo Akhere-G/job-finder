@@ -7,10 +7,11 @@ import {
   type EvaluationProfile,
 } from "@/lib/evaluation/fit-evaluation";
 import { buildFitEvaluationSet } from "@/lib/evaluation/fit-evaluation-set";
+import { NO_MATCH_PREFERENCES } from "@/lib/domain/scoring/rules-v3-types";
 import { DAILY_MATCH_HYBRID_WEIGHTS } from "@/lib/matching/daily-match-limits";
 
 const NOW = new Date("2026-12-25T09:00:00Z");
-const UNSTATED_LEVEL_LEAK_LIMIT = 0.05;
+const MAX_UNSTATED_LEVEL_LEAKS_PER_PROFILE = 1;
 const ABOVE_LEVEL_TOLERANCE = 0.01;
 
 function evaluationJob(
@@ -40,6 +41,8 @@ function evaluationJob(
       postedAt: NOW,
       firstSeenAt: NOW,
       jobLocationKeys: [],
+      employmentType: "unknown",
+      employer: null,
     },
     insights: null,
   };
@@ -62,6 +65,7 @@ const MID_PROFILE: EvaluationProfile = {
     experiences: [],
     projects: [],
     extraSkills: [],
+    ...NO_MATCH_PREFERENCES,
   },
 };
 
@@ -105,9 +109,9 @@ describe("evaluateFit", () => {
 
     expect(set.profiles).toHaveLength(30);
     expect(report.rules.statedLevelLeak).toBe(0);
-    expect(report.rules.seniorityLeak).toBeLessThanOrEqual(
-      UNSTATED_LEVEL_LEAK_LIMIT,
-    );
+    expect(
+      report.rules.seniorityLeak * report.rules.meanResults,
+    ).toBeLessThanOrEqual(MAX_UNSTATED_LEVEL_LEAKS_PER_PROFILE);
     expect(report.rules.payLeak).toBe(0);
     expect(shipped.metrics.statedLevelLeak).toBe(0);
     expect(shipped.metrics.seniorityLeak).toBeLessThanOrEqual(

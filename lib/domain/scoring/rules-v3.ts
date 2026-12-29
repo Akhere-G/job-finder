@@ -12,6 +12,7 @@ import type {
   ScoringProfile,
 } from "./rules-v3-types";
 import {
+  DAILY_MATCH_MIN_SCORE,
   MAX_REASONS,
   RECENT_DAYS,
   RULES_V3_WEIGHTS,
@@ -24,6 +25,14 @@ import { placeV3 } from "./v3-place";
 import { jobSeniority, seniorityV3, yearsAskedV3 } from "./v3-seniority";
 import { matchRole } from "./v3-role";
 import { skillsV3 } from "./v3-skills";
+import { experienceV3, projectsV3 } from "./v3-experience";
+import {
+  companySizeV3,
+  companyValuesV3,
+  employmentTypeV3,
+  sectorV3,
+  visaV3,
+} from "./v3-preferences";
 
 export type { JobAssessment, JobInsightsForScoring, ScoringProfile };
 
@@ -97,10 +106,17 @@ export function assessJobV3(
     seniorityV3(years, seniority),
     { points: role.points, reason: role.reason },
     yearsAskedV3(years, insights?.minYearsRequired ?? null),
+    experienceV3(profile.experiences, job.title, now),
+    projectsV3(profile.projects, insights),
     skillsV3(profile, insights),
     payV3(profile, job),
     placeV3(profile, job),
     recencyV3(job, now),
+    sectorV3(profile, job.employer),
+    companySizeV3(profile, job.employer),
+    companyValuesV3(profile, insights),
+    visaV3(profile, job.employer),
+    employmentTypeV3(profile, job.employmentType),
     roleNeverHeldNote(role.role, roleNeverHeld),
   ];
 
@@ -126,6 +142,10 @@ export function assessJobV3(
     reasons: strongestReasons(features),
     watchOut,
     gates,
-    dailyMatchEligible: gates.length === 0 && verdict !== "might_not_be_a_fit",
+    dailyMatchEligible:
+      gates.length === 0 &&
+      role.kind !== "none" &&
+      score >= DAILY_MATCH_MIN_SCORE &&
+      verdict !== "might_not_be_a_fit",
   };
 }

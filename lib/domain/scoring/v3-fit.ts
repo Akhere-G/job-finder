@@ -12,14 +12,24 @@ import { placeV3 } from "./v3-place";
 import { matchRole, type RoleMatch } from "./v3-role";
 import { jobSeniority, seniorityV3, yearsAskedV3 } from "./v3-seniority";
 import { knownSkills } from "./v3-skills";
+import { bestExperience, experienceReason } from "./v3-experience";
+import {
+  companySizeV3,
+  companyValuesV3,
+  employmentTypeV3,
+  sectorV3,
+  visaV3,
+} from "./v3-preferences";
 
 export const FIT_V3_CRITERIA = [
   "level",
   "role",
+  "experience",
   "pay",
   "distance",
   "required_skills",
   "nice_to_have",
+  "company",
 ] as const;
 
 export type FitV3Criterion = (typeof FIT_V3_CRITERIA)[number];
@@ -102,6 +112,96 @@ function roleRow(role: RoleMatch): FitV3Row {
     criterion: "role",
     verdict: "doesnt_match",
     detail: "Not one of your target roles",
+  };
+}
+
+function experienceRow(
+  profile: ScoringProfile,
+  job: ScorableJobV3,
+  now: Date,
+): FitV3Row {
+  if (profile.experiences.length === 0) {
+    return {
+      criterion: "experience",
+      verdict: "not_stated",
+      detail: "Add your experience to your Profile to compare",
+    };
+  }
+  const best = bestExperience(profile.experiences, job.title, now);
+  if (!best) {
+    return {
+      criterion: "experience",
+      verdict: "doesnt_match",
+      detail: "None of your past roles is like this one",
+    };
+  }
+  return {
+    criterion: "experience",
+    verdict: best.kind === "exact" ? "matches" : "partial",
+    detail: experienceReason(best),
+  };
+}
+
+function hasCompanyPreferences(profile: ScoringProfile): boolean {
+  return (
+    profile.desiredSectors.length > 0 ||
+    profile.unwantedSectors.length > 0 ||
+    profile.companyValues.length > 0 ||
+    profile.companySizes.length > 0 ||
+    profile.needsVisaSponsorship ||
+    profile.employmentTypes.length > 0
+  );
+}
+
+function sentences(lines: readonly string[]): string {
+  const parts: string[] = [];
+  for (const line of lines) parts.push(`${line}.`);
+  return parts.join(" ");
+}
+
+function companyRow(
+  profile: ScoringProfile,
+  job: ScorableJobV3,
+  insights: JobInsightsForScoring | null,
+): FitV3Row {
+  if (!hasCompanyPreferences(profile)) {
+    return {
+      criterion: "company",
+      verdict: "not_stated",
+      detail: "Add company preferences to your Profile to compare",
+    };
+  }
+  const features = [
+    sectorV3(profile, job.employer),
+    companySizeV3(profile, job.employer),
+    companyValuesV3(profile, insights),
+    visaV3(profile, job.employer),
+    employmentTypeV3(profile, job.employmentType),
+  ];
+  const watchOuts: string[] = [];
+  const reasons: string[] = [];
+  for (const feature of features) {
+    if (feature.watchOut) watchOuts.push(feature.watchOut);
+    if (feature.reason) reasons.push(feature.reason);
+  }
+  if (watchOuts.length > 0) {
+    return {
+      criterion: "company",
+      verdict: "doesnt_match",
+      detail: sentences(watchOuts),
+    };
+  }
+  if (reasons.length > 0) {
+    return {
+      criterion: "company",
+      verdict: "matches",
+      detail: sentences(reasons),
+    };
+  }
+  return {
+    criterion: "company",
+    verdict: "not_stated",
+    detail: "The listing doesn't say enough to compare",
   };
 }
 
@@ -188,10 +288,12 @@ export function explainFitV3(
     rows: [
       levelRow(years, job, insights),
       roleRow(role),
+      experienceRow(profile, job, now),
       payRow(profile, job),
       distanceRow(profile, job),
       skillsRow("required_skills", requiredSkills, required),
       skillsRow("nice_to_have", niceToHaveSkills, niceToHave),
+      companyRow(profile, job, insights),
     ],
     required,
     niceToHave,
