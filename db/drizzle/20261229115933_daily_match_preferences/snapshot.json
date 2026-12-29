@@ -1,0 +1,431 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6e2f7fcb-f942-4fcb-9a5f-40dafa27028e",
+  "prevIds": [
+    "3e38b827-c07f-4e9a-b864-024513f3b985"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "employment_type"
+      ],
+      "writes": [
+        "s|col|public.jobs.employment_type",
+        "n|col|public.jobs.employment_type",
+        "e|col|public.jobs.employment_type"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "n|enum|public.employment_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "desired_sectors"
+      ],
+      "writes": [
+        "s|col|public.profiles.desired_sectors",
+        "n|col|public.profiles.desired_sectors",
+        "e|col|public.profiles.desired_sectors"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|enum|public.employer_sector"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "unwanted_sectors"
+      ],
+      "writes": [
+        "s|col|public.profiles.unwanted_sectors",
+        "n|col|public.profiles.unwanted_sectors",
+        "e|col|public.profiles.unwanted_sectors"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|enum|public.employer_sector"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "company_values"
+      ],
+      "writes": [
+        "s|col|public.profiles.company_values",
+        "n|col|public.profiles.company_values",
+        "e|col|public.profiles.company_values"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "company_sizes"
+      ],
+      "writes": [
+        "s|col|public.profiles.company_sizes",
+        "n|col|public.profiles.company_sizes",
+        "e|col|public.profiles.company_sizes"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|enum|public.company_size_band"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "needs_visa_sponsorship"
+      ],
+      "writes": [
+        "s|col|public.profiles.needs_visa_sponsorship",
+        "n|col|public.profiles.needs_visa_sponsorship",
+        "e|col|public.profiles.needs_visa_sponsorship"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "employment_types"
+      ],
+      "writes": [
+        "s|col|public.profiles.employment_types",
+        "n|col|public.profiles.employment_types",
+        "e|col|public.profiles.employment_types"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|enum|public.employment_type"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_desired_sectors_count",
+        "n|ck|public.profiles.profiles_desired_sectors_count",
+        "e|ck|public.profiles.profiles_desired_sectors_count",
+        "n|con|public.profiles.profiles_desired_sectors_count"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.desired_sectors"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_unwanted_sectors_count",
+        "n|ck|public.profiles.profiles_unwanted_sectors_count",
+        "e|ck|public.profiles.profiles_unwanted_sectors_count",
+        "n|con|public.profiles.profiles_unwanted_sectors_count"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.unwanted_sectors"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_sectors_disjoint",
+        "n|ck|public.profiles.profiles_sectors_disjoint",
+        "e|ck|public.profiles.profiles_sectors_disjoint",
+        "n|con|public.profiles.profiles_sectors_disjoint"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.desired_sectors",
+        "n|col|public.profiles.unwanted_sectors"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_company_values_allowed",
+        "n|ck|public.profiles.profiles_company_values_allowed",
+        "e|ck|public.profiles.profiles_company_values_allowed",
+        "n|con|public.profiles.profiles_company_values_allowed"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.company_values"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_company_sizes_known",
+        "n|ck|public.profiles.profiles_company_sizes_known",
+        "e|ck|public.profiles.profiles_company_sizes_known",
+        "n|con|public.profiles.profiles_company_sizes_known"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.company_sizes"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_employment_types_known",
+        "n|ck|public.profiles.profiles_employment_types_known",
+        "e|ck|public.profiles.profiles_employment_types_known",
+        "n|con|public.profiles.profiles_employment_types_known"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.profiles.employment_types"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "employment_type",
+        "type": "employment_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "desired_sectors",
+        "type": "employer_sector",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "unwanted_sectors",
+        "type": "employer_sector",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "company_values",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "company_sizes",
+        "type": "company_size_band",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "needs_visa_sponsorship",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "employment_types",
+        "type": "employment_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_desired_sectors_count",
+        "value": "cardinality(\"desired_sectors\") <= 5",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_unwanted_sectors_count",
+        "value": "cardinality(\"unwanted_sectors\") <= 5",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_sectors_disjoint",
+        "value": "NOT (\"desired_sectors\" && \"unwanted_sectors\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_company_values_allowed",
+        "value": "cardinality(\"company_values\") <= 5 AND \"company_values\" <@ ARRAY['learning', 'work_life_balance', 'flexible_hours', 'diversity_inclusion', 'social_impact', 'sustainability', 'transparency', 'autonomy', 'collaboration', 'innovation']::text[]",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_company_sizes_known",
+        "value": "NOT ('unknown' = ANY(\"company_sizes\"))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "profiles",
+        "name": "profiles_employment_types_known",
+        "value": "NOT ('unknown' = ANY(\"employment_types\"))",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

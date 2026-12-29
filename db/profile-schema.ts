@@ -16,7 +16,14 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./auth-schema";
 import { auditFields } from "./audit-schema";
-import { salaryPeriodEnum, workModeEnum } from "./enums";
+import {
+  companySizeBandEnum,
+  employerSectorEnum,
+  employmentTypeEnum,
+  salaryPeriodEnum,
+  workModeEnum,
+} from "./enums";
+import { COMPANY_VALUE_KEYS } from "../lib/domain/company-value-preferences";
 import { sqlNumber, sqlNumberList, sqlTextList } from "./sql-list";
 import {
   EMBEDDING_HASH_LENGTH,
@@ -32,7 +39,9 @@ import {
   MAX_MINIMUM_PAY,
   MAX_PROFILE_EXPERIENCES,
   MAX_PROFILE_EXTRA_SKILLS,
+  MAX_PROFILE_COMPANY_VALUES,
   MAX_PROFILE_PROJECTS,
+  MAX_PROFILE_SECTORS,
   MAX_PROFILE_SKILLS,
   MAX_PROFILE_SUMMARY_LENGTH,
   MAX_PROFILE_YEARS_EXPERIENCE,
@@ -81,6 +90,29 @@ export const profiles = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    desiredSectors: employerSectorEnum("desired_sectors")
+      .array()
+      .notNull()
+      .default(sql`'{}'::employer_sector[]`),
+    unwantedSectors: employerSectorEnum("unwanted_sectors")
+      .array()
+      .notNull()
+      .default(sql`'{}'::employer_sector[]`),
+    companyValues: text("company_values")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    companySizes: companySizeBandEnum("company_sizes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::company_size_band[]`),
+    needsVisaSponsorship: boolean("needs_visa_sponsorship")
+      .notNull()
+      .default(false),
+    employmentTypes: employmentTypeEnum("employment_types")
+      .array()
+      .notNull()
+      .default(sql`'{}'::employment_type[]`),
     embeddingInputHash: char("embedding_input_hash", {
       length: EMBEDDING_HASH_LENGTH,
     }),
@@ -132,6 +164,30 @@ export const profiles = pgTable(
     check(
       "profiles_extra_skills_count",
       sql`cardinality(${table.extraSkills}) <= ${sqlNumber(MAX_PROFILE_EXTRA_SKILLS)}`,
+    ),
+    check(
+      "profiles_desired_sectors_count",
+      sql`cardinality(${table.desiredSectors}) <= ${sqlNumber(MAX_PROFILE_SECTORS)}`,
+    ),
+    check(
+      "profiles_unwanted_sectors_count",
+      sql`cardinality(${table.unwantedSectors}) <= ${sqlNumber(MAX_PROFILE_SECTORS)}`,
+    ),
+    check(
+      "profiles_sectors_disjoint",
+      sql`NOT (${table.desiredSectors} && ${table.unwantedSectors})`,
+    ),
+    check(
+      "profiles_company_values_allowed",
+      sql`cardinality(${table.companyValues}) <= ${sqlNumber(MAX_PROFILE_COMPANY_VALUES)} AND ${table.companyValues} <@ ARRAY[${sqlTextList(COMPANY_VALUE_KEYS)}]::text[]`,
+    ),
+    check(
+      "profiles_company_sizes_known",
+      sql`NOT ('unknown' = ANY(${table.companySizes}))`,
+    ),
+    check(
+      "profiles_employment_types_known",
+      sql`NOT ('unknown' = ANY(${table.employmentTypes}))`,
     ),
     index("profiles_onboarded_at_idx").on(table.onboardedAt),
   ],
