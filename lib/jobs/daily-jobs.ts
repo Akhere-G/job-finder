@@ -16,7 +16,7 @@ import type { ApplicationSummary } from "@/lib/domain/application-transitions";
 import { assessJobV3, type JobAssessment } from "@/lib/domain/scoring/rules-v3";
 import { toApiWorkMode } from "@/lib/domain/work-mode";
 import { approvedApplyUrl } from "./apply-url";
-import { insightsOf, SCORING_COLUMNS } from "./job-fit";
+import { insightsOf, SCORING_COLUMNS, withEmployerFacts } from "./job-fit";
 
 export const MATCH_DAY_LIMIT = 14;
 
@@ -107,7 +107,12 @@ export async function loadMatchDay(
   const profile = toScoringProfile(stored);
   const dailyJobs: DailyJob[] = [];
   for (const row of rows) {
-    const assessment = assessJobV3(profile, row, insightsOf(row), now);
+    const assessment = assessJobV3(
+      profile,
+      withEmployerFacts(row),
+      insightsOf(row),
+      now,
+    );
     dailyJobs.push({
       jobId: row.jobId,
       title: row.title,
