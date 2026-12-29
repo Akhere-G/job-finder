@@ -19,6 +19,12 @@ const PROFILE_DETAIL_COLUMNS = {
   willingToRelocate: profiles.willingToRelocate,
   workModes: profiles.workModes,
   extraSkills: profiles.extraSkills,
+  desiredSectors: profiles.desiredSectors,
+  unwantedSectors: profiles.unwantedSectors,
+  companyValues: profiles.companyValues,
+  companySizes: profiles.companySizes,
+  needsVisaSponsorship: profiles.needsVisaSponsorship,
+  employmentTypes: profiles.employmentTypes,
 };
 
 const EXPERIENCE_COLUMNS = {

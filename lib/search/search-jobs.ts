@@ -20,7 +20,16 @@ export const JOB_RESULT_SHAPE = {
     board: {
       columns: { id: true },
       with: {
-        employer: { columns: { id: true, name: true, websiteUrl: true } },
+        employer: {
+          columns: {
+            id: true,
+            name: true,
+            websiteUrl: true,
+            sector: true,
+            sizeBand: true,
+            visaSponsorListed: true,
+          },
+        },
       },
     },
   },

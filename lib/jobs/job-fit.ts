@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { jobInsights } from "@/db/job-insight-schema";
+import { employerBoards, employers } from "@/db/employer-schema";
 import { jobs } from "@/db/job-schema";
 import type { Database } from "@/db/types";
 import { readProfileDetails } from "@/lib/accounts/read-profile-details";
@@ -9,6 +10,7 @@ import {
   type JobAssessment,
   type JobInsightsForScoring,
 } from "@/lib/domain/scoring/rules-v3";
+import type { EmployerFacts } from "@/lib/domain/scoring/rules-v3-types";
 import { explainFitV3, type FitV3 } from "@/lib/domain/scoring/v3-fit";
 import { toJobSections, type JobSections } from "@/lib/domain/job-sections";
 import { eq } from "drizzle-orm";
@@ -31,6 +33,7 @@ export const SCORING_COLUMNS = {
   locationText: jobs.locationText,
   jobLocationKeys: jobs.jobLocationKeys,
   workMode: jobs.workMode,
+  employmentType: jobs.employmentType,
   salaryMin: jobs.salaryMin,
   salaryMax: jobs.salaryMax,
   salaryCurrency: jobs.salaryCurrency,
@@ -47,12 +50,36 @@ export const SCORING_COLUMNS = {
   benefits: jobInsights.benefits,
   applicationProcess: jobInsights.applicationProcess,
   companyValues: jobInsights.companyValues,
+  employerSector: employers.sector,
+  employerSizeBand: employers.sizeBand,
+  employerVisaSponsorListed: employers.visaSponsorListed,
 };
+
+type EmployerColumns = {
+  employerSector: EmployerFacts["sector"];
+  employerSizeBand: EmployerFacts["sizeBand"];
+  employerVisaSponsorListed: EmployerFacts["visaSponsorListed"];
+};
+
+export function withEmployerFacts<Row extends EmployerColumns>(
+  row: Row,
+): Row & { employer: EmployerFacts } {
+  return {
+    ...row,
+    employer: {
+      sector: row.employerSector,
+      sizeBand: row.employerSizeBand,
+      visaSponsorListed: row.employerVisaSponsorListed,
+    },
+  };
+}
 
 async function readScorableJob(db: Database, jobId: string) {
   const [row] = await db
     .select(SCORING_COLUMNS)
     .from(jobs)
+    .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
+    .innerJoin(employers, eq(employers.id, employerBoards.employerId))
     .leftJoin(jobInsights, eq(jobInsights.jobId, jobs.id))
     .where(eq(jobs.id, jobId));
   return row;
@@ -60,7 +87,12 @@ async function readScorableJob(db: Database, jobId: string) {
 
 type ScorableInsightColumns = Pick<
   NonNullable<Awaited<ReturnType<typeof readScorableJob>>>,
-  "requiredSkills" | "niceToHaveSkills" | "minYearsRequired" | "seniorityHint"
+  | "requiredSkills"
+  | "niceToHaveSkills"
+  | "minYearsRequired"
+  | "seniorityHint"
+  | "companyValues"
+  | "benefits"
 >;
 
 export function insightsOf(
@@ -72,6 +104,8 @@ export function insightsOf(
     niceToHaveSkills: row.niceToHaveSkills,
     minYearsRequired: row.minYearsRequired,
     seniorityHint: row.seniorityHint,
+    companyValues: row.companyValues ?? [],
+    benefits: row.benefits ?? [],
   };
 }
 
@@ -80,8 +114,9 @@ export async function loadJobFitDetails(
   { userId, jobId, now }: { userId: string | null; jobId: string; now: Date },
 ): Promise<JobFitDetails | null> {
   if (!jobIdSchema.safeParse(jobId).success) return null;
-  const row = await readScorableJob(db, jobId);
-  if (!row) return null;
+  const found = await readScorableJob(db, jobId);
+  if (!found) return null;
+  const row = withEmployerFacts(found);
   const requirements = row.requirements ?? [];
   const sections = toJobSections(row);
   const stored = userId ? await readProfileDetails(db, userId) : null;

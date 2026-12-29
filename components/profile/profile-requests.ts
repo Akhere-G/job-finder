@@ -1,6 +1,12 @@
 import * as z from "zod";
 import { readApiFailure, requestJson } from "@/lib/api/request-json";
 import type { FieldDetail } from "@/lib/api/respond";
+import { COMPANY_VALUE_KEYS } from "@/lib/domain/company-value-preferences";
+import {
+  EMPLOYER_SECTORS,
+  KNOWN_SIZE_BANDS,
+} from "@/lib/domain/employer-profile";
+import { KNOWN_EMPLOYMENT_TYPES } from "@/lib/domain/employment-type";
 
 const PROFILE_PATH = "/api/profile";
 const PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND";
@@ -39,6 +45,12 @@ const storedProfileSchema = z.object({
     }),
   ),
   extraSkills: skillsSchema,
+  desiredSectors: z.array(z.enum(EMPLOYER_SECTORS)).default([]),
+  unwantedSectors: z.array(z.enum(EMPLOYER_SECTORS)).default([]),
+  companyValues: z.array(z.enum(COMPANY_VALUE_KEYS)).default([]),
+  companySizes: z.array(z.enum(KNOWN_SIZE_BANDS)).default([]),
+  needsVisaSponsorship: z.boolean().default(false),
+  employmentTypes: z.array(z.enum(KNOWN_EMPLOYMENT_TYPES)).default([]),
   version: z.number(),
 });
 

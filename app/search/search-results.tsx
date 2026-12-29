@@ -147,11 +147,10 @@ function ResultsError({
   );
 }
 
-function TooFarNote({ count, miles }: { count: number; miles: number }) {
+function HiddenJobsNote({ children }: { children: ReactNode }) {
   return (
     <p className="text-sm text-muted">
-      {jobCount(count)} further than {miles} miles {count === 1 ? "is" : "are"}{" "}
-      hidden.{" "}
+      {children}{" "}
       <Link
         href="/profile"
         className="font-semibold text-foreground underline underline-offset-4"
@@ -159,6 +158,26 @@ function TooFarNote({ count, miles }: { count: number; miles: number }) {
         Edit profile
       </Link>
     </p>
+  );
+}
+
+function isOrAre(count: number): string {
+  return count === 1 ? "is" : "are";
+}
+
+function TooFarNote({ count, miles }: { count: number; miles: number }) {
+  return (
+    <HiddenJobsNote>
+      {jobCount(count)} further than {miles} miles {isOrAre(count)} hidden.
+    </HiddenJobsNote>
+  );
+}
+
+function AvoidedSectorNote({ count }: { count: number }) {
+  return (
+    <HiddenJobsNote>
+      {jobCount(count)} in sectors you avoid {isOrAre(count)} hidden.
+    </HiddenJobsNote>
   );
 }
 
@@ -220,6 +239,7 @@ export default async function SearchResults({
     pageCount,
     hiddenCount,
     tooFarCount,
+    avoidedSectorCount,
     personalised,
     employerCount,
     oldestCheckAt,
@@ -259,6 +279,9 @@ export default async function SearchResults({
             ) : null}
             {tooFarCount > 0 && maxDistanceMiles !== null ? (
               <TooFarNote count={tooFarCount} miles={maxDistanceMiles} />
+            ) : null}
+            {avoidedSectorCount > 0 ? (
+              <AvoidedSectorNote count={avoidedSectorCount} />
             ) : null}
           </div>
           <ResultsFocus page={page} />

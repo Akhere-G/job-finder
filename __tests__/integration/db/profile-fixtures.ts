@@ -42,8 +42,18 @@ export const PROFILE_DETAILS = {
   extraSkills: ["AWS Cloud Practitioner"],
 };
 
+export const NO_PREFERENCES_RESPONSE = {
+  desiredSectors: [],
+  unwantedSectors: [],
+  companyValues: [],
+  companySizes: [],
+  needsVisaSponsorship: false,
+  employmentTypes: [],
+};
+
 export const PROFILE_DETAILS_RESPONSE = {
   ...PROFILE_DETAILS,
+  ...NO_PREFERENCES_RESPONSE,
   minimumPay: { amount: 50000, currency: "GBP", period: "year" },
   homeTown: { key: "reading", name: "Reading", county: "Berkshire" },
   experience: {

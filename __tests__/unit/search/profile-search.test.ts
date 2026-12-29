@@ -9,6 +9,7 @@ import {
   toSearchScoringProfile,
 } from "@/lib/search/profile-search";
 import { parseSearchValues } from "@/lib/search/search-query";
+import { NO_MATCH_PREFERENCES } from "@/lib/domain/scoring/rules-v3-types";
 
 const STORED: StoredProfileDetails = {
   profile: {
@@ -24,6 +25,12 @@ const STORED: StoredProfileDetails = {
     willingToRelocate: true,
     workModes: ["hybrid"],
     extraSkills: ["GraphQL"],
+    desiredSectors: [],
+    unwantedSectors: [],
+    companyValues: [],
+    companySizes: [],
+    needsVisaSponsorship: false,
+    employmentTypes: [],
   },
   experiences: [
     {
@@ -106,6 +113,7 @@ describe("toSearchScoringProfile", () => {
       ],
       projects: STORED.projects,
       extraSkills: ["GraphQL"],
+      ...NO_MATCH_PREFERENCES,
     });
   });
 

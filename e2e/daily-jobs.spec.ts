@@ -80,6 +80,14 @@ test("Jobs shows today's matches by keyboard with no WCAG AA violations at 320 p
     await expect(
       main.getByRole("link", { name: "Edit profile" }),
     ).toBeVisible();
+    const noMatches = today.getByRole("heading", { name: "No matches today" });
+    if (await noMatches.count()) {
+      const search = today.getByRole("link", { name: "Search jobs" });
+      await search.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/search$/);
+      await page.goBack();
+    }
   }
 
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();

@@ -12,6 +12,7 @@ import {
 } from "@/lib/domain/profile-limits";
 import {
   deriveProfileExperience,
+  preferenceColumns,
   sameProfileDetails,
   toDatabaseWorkModes,
   toFirstOfMonth,
@@ -47,6 +48,7 @@ function profileColumns(details: ProfileDetails, now: Date) {
     willingToRelocate: details.willingToRelocate,
     workModes: toDatabaseWorkModes(details.workModes),
     extraSkills: details.extraSkills,
+    ...preferenceColumns(details),
   };
 }
 

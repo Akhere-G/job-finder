@@ -8,6 +8,7 @@ const TASKS = [
   "refresh",
   "backfill-job-insights",
   "reclassify-locations",
+  "classify-employment-types",
 ];
 
 function readWorkflow(): string {

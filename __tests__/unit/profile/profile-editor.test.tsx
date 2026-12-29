@@ -199,7 +199,42 @@ describe("ProfileEditor", () => {
       experiences: storedProfile.experiences,
       projects: storedProfile.projects,
       extraSkills: ["Figma"],
+      desiredSectors: [],
+      unwantedSectors: [],
+      companyValues: [],
+      companySizes: [],
+      needsVisaSponsorship: false,
+      employmentTypes: [],
       expectedVersion: STORED_VERSION,
+    });
+  });
+
+  it("loads and saves the company preferences", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        profileResponse({
+          desiredSectors: ["fintech"],
+          companySizes: ["startup"],
+        }),
+      )
+      .mockResolvedValueOnce(profileResponse());
+    render(<ProfileEditor />);
+    const liked = await screen.findByRole("group", {
+      name: "Sectors you'd like",
+    });
+
+    expect(
+      within(liked).getByRole<HTMLInputElement>("checkbox", {
+        name: "Fintech",
+      }).checked,
+    ).toBe(true);
+    fireEvent.click(within(liked).getByRole("checkbox", { name: "Fintech" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
+
+    await screen.findByText("Profile saved");
+    expect(sentBody(fetchMock, 1)).toMatchObject({
+      desiredSectors: [],
+      companySizes: ["startup"],
     });
   });
 

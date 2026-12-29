@@ -1,9 +1,10 @@
 import { classifySeniority } from "@/lib/domain/classify-seniority";
 import { extractJobInsights } from "@/lib/domain/job-insights";
-import type {
-  JobInsightsForScoring,
-  ScorableJobV3,
-  ScoringProfile,
+import {
+  NO_MATCH_PREFERENCES,
+  type JobInsightsForScoring,
+  type ScorableJobV3,
+  type ScoringProfile,
 } from "@/lib/domain/scoring/rules-v3-types";
 
 export type EvaluationJob = {
@@ -267,12 +268,16 @@ function buildJob(
       postedAt: listedAt,
       firstSeenAt: listedAt,
       jobLocationKeys: [],
+      employmentType: "unknown",
+      employer: null,
     },
     insights: {
       requiredSkills: insights.requiredSkills,
       niceToHaveSkills: insights.niceToHaveSkills,
       minYearsRequired: insights.minYearsRequired,
       seniorityHint: insights.seniorityHint,
+      companyValues: [],
+      benefits: [],
     },
   };
 }
@@ -312,6 +317,7 @@ function buildProfile(
       ],
       projects: [],
       extraSkills: [],
+      ...NO_MATCH_PREFERENCES,
     },
   };
 }

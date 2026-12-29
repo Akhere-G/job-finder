@@ -9,6 +9,10 @@ export function positiveBadge(label: string): RankedBadge {
   return { label, tone: "sage", rank: BADGE_RANK.positive };
 }
 
+export function preferenceBadge(label: string): RankedBadge {
+  return { label, tone: "sage", rank: BADGE_RANK.preference };
+}
+
 export function infoBadge(label: string): RankedBadge {
   return { label, tone: "grey", rank: BADGE_RANK.info };
 }

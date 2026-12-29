@@ -25,8 +25,11 @@ const BOARD = {
     id: "30000000-0000-4000-8000-000000000001",
     name: "Example Ltd",
     websiteUrl: "https://example.com",
+    sector: null,
+    sizeBand: "unknown",
+    visaSponsorListed: null,
   },
-};
+} as const;
 
 function rankedReasons(
   jobOverrides: Parameters<typeof jobFixture>[0],

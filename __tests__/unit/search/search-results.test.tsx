@@ -78,6 +78,7 @@ function respond(results: SearchJob[], meta?: Partial<SearchResponse["meta"]>) {
       sort: "best",
       hiddenCount: 0,
       tooFarCount: 0,
+      avoidedSectorCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 36,
@@ -241,6 +242,19 @@ describe("search results", () => {
     );
   });
 
+  it("says how many jobs in avoided sectors are hidden, with a link to the Profile", async () => {
+    respond([matched], { personalised: true, avoidedSectorCount: 1 });
+
+    await renderResults(DEFAULT_RESULT_VIEW, null);
+
+    const note = screen.getByText(/1 job in sectors you avoid is hidden/);
+    expect(
+      within(note)
+        .getByRole("link", { name: "Edit profile" })
+        .getAttribute("href"),
+    ).toBe("/profile");
+  });
+
   it("says how many jobs beyond the max distance are hidden, with a link to the Profile", async () => {
     respond([matched], { personalised: true, tooFarCount: 2 });
     const profile: StoredProfileDetails = {
@@ -257,6 +271,12 @@ describe("search results", () => {
         willingToRelocate: false,
         workModes: [],
         extraSkills: [],
+        desiredSectors: [],
+        unwantedSectors: [],
+        companyValues: [],
+        companySizes: [],
+        needsVisaSponsorship: false,
+        employmentTypes: [],
       },
       experiences: [],
       projects: [],

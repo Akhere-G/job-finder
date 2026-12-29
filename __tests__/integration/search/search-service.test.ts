@@ -21,6 +21,12 @@ const PROFILE: StoredProfileDetails = {
     willingToRelocate: true,
     workModes: [],
     extraSkills: [],
+    desiredSectors: [],
+    unwantedSectors: [],
+    companyValues: [],
+    companySizes: [],
+    needsVisaSponsorship: false,
+    employmentTypes: [],
   },
   experiences: [
     {
@@ -114,6 +120,7 @@ describe("search with seeded data", () => {
       sort: "best",
       hiddenCount: 0,
       tooFarCount: 0,
+      avoidedSectorCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 1,
@@ -266,6 +273,7 @@ describe("search with seeded data", () => {
       sort: "best",
       hiddenCount: 0,
       tooFarCount: 0,
+      avoidedSectorCount: 0,
       personalised: false,
       boardsChecked: 2,
       employerCount: 2,
@@ -297,6 +305,7 @@ describe("search with seeded data", () => {
         sort: "best",
         hiddenCount: 0,
         tooFarCount: 0,
+        avoidedSectorCount: 0,
         personalised: false,
         boardsChecked: 1,
         employerCount: 1,
@@ -317,6 +326,7 @@ describe("search with seeded data", () => {
         sort: "best",
         hiddenCount: 0,
         tooFarCount: 0,
+        avoidedSectorCount: 0,
         personalised: false,
         boardsChecked: 0,
         employerCount: 0,
@@ -514,5 +524,46 @@ describe("search with seeded data", () => {
 
     expect(result.data.results.map(({ jobId }) => jobId)).toEqual([london.id]);
     expect(result.meta).toMatchObject({ totalCount: 1, tooFarCount: 1 });
+  });
+
+  it("hides jobs at employers in a sector the person avoids and counts them", async () => {
+    const avoided = await factory.employers.create({ sector: "fintech" });
+    const avoidedBoard = await factory.employerBoards.create({
+      employerId: avoided.id,
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const keptBoard = await factory.employerBoards.create({
+      lastSuccessfulFetchAt: FRESH,
+    });
+    const job = {
+      title: "Backend Engineer",
+      seniority: "mid" as const,
+      locationText: "London, UK",
+      locationScope: "uk" as const,
+      jobLocationKeys: ["london"],
+      workMode: "in_office" as const,
+    };
+    await factory.jobs.create({ ...job, boardId: avoidedBoard.id });
+    const kept = await factory.jobs.create({ ...job, boardId: keptBoard.id });
+    const { runSearch } = await import("@/lib/search/search-service");
+    const criteria = searchCriteriaSchema.parse({
+      roles: [{ title: "Backend Engineer" }],
+      location: "uk",
+      workMode: "unspecified",
+    });
+    const avoiding: StoredProfileDetails = {
+      ...PROFILE,
+      profile: { ...PROFILE.profile, unwantedSectors: ["fintech"] },
+    };
+
+    const result = await runSearch(
+      testDb,
+      criteria,
+      { ...DEFAULT_RESULT_VIEW, showAll: true },
+      { now: () => NOW, profile: avoiding },
+    );
+
+    expect(result.data.results.map(({ jobId }) => jobId)).toEqual([kept.id]);
+    expect(result.meta).toMatchObject({ totalCount: 1, avoidedSectorCount: 1 });
   });
 });

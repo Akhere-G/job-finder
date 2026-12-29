@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { applications } from "../../../db/application-schema";
 import { dailyMatches, matchRuns } from "../../../db/daily-match-schema";
+import { employers } from "../../../db/employer-schema";
 import {
   profileExperiences,
   profileProjects,
@@ -131,6 +132,38 @@ describe("executeDailyMatch", () => {
       scoringMethod: "rules",
       leaseExpiresAt: null,
     });
+  });
+
+  it("stores nothing and still completes the run when no job suits the person", async () => {
+    const userId = await createProfile();
+    const board = await createFreshBoard();
+    await createJob(board.id, { title: "Product Designer" });
+
+    const result = await executeDailyMatch(deps(), userId, RUN_DATE);
+
+    expect(result.status).toBe("complete");
+    expect(await matchedJobIds(userId, RUN_DATE)).toEqual([]);
+    const [run] = await runsOf(userId);
+    expect(run).toMatchObject({ status: "complete", resultCount: 0 });
+  });
+
+  it("leaves out jobs at employers in a sector the person avoids", async () => {
+    const userId = await createProfile();
+    await testDb
+      .update(profiles)
+      .set({ unwantedSectors: ["fintech"] })
+      .where(eq(profiles.userId, userId));
+    const avoidedBoard = await createFreshBoard();
+    await testDb
+      .update(employers)
+      .set({ sector: "fintech" })
+      .where(eq(employers.id, avoidedBoard.employerId));
+    await createJob(avoidedBoard.id, { externalId: "avoided" });
+    const [kept] = await createJobs(1);
+
+    await executeDailyMatch(deps(), userId, RUN_DATE);
+
+    expect(await matchedJobIds(userId, RUN_DATE)).toEqual([kept]);
   });
 
   it("stores at most the daily limit", async () => {

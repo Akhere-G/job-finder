@@ -21,6 +21,15 @@ const TOP_LEVEL_FIELDS: Readonly<Record<string, Target>> = {
   },
   workModes: { name: "workModes", label: "Work modes" },
   extraSkills: { name: "extraSkills", label: "Other skills" },
+  desiredSectors: { name: "desiredSectors", label: "Sectors you'd like" },
+  unwantedSectors: { name: "unwantedSectors", label: "Sectors to avoid" },
+  companyValues: { name: "companyValues", label: "What matters to you" },
+  companySizes: { name: "companySizes", label: "Company size" },
+  needsVisaSponsorship: {
+    name: "needsVisaSponsorship",
+    label: "Visa sponsorship",
+  },
+  employmentTypes: { name: "employmentTypes", label: "Employment type" },
 };
 
 const EXPERIENCE_FIELDS = {

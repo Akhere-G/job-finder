@@ -1,4 +1,5 @@
 import type { ScoringProfile } from "@/lib/domain/scoring/rules-v3";
+import { toMatchPreferences } from "./match-preferences";
 import type { StoredProfileDetails } from "./read-profile-details";
 
 type ScoringWorkMode = ScoringProfile["workModes"][number];
@@ -42,5 +43,6 @@ export function toScoringProfile(stored: StoredProfileDetails): ScoringProfile {
     experiences,
     projects: stored.projects,
     extraSkills: profile.extraSkills,
+    ...toMatchPreferences(profile),
   };
 }

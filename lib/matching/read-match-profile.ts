@@ -7,6 +7,7 @@ import {
   users,
   type relations,
 } from "@/db/schema";
+import { toMatchPreferences } from "@/lib/accounts/match-preferences";
 import type { ScoringProfile } from "@/lib/domain/scoring/rules-v3";
 
 type Database = NodePgDatabase<typeof relations>;
@@ -38,6 +39,12 @@ export async function readMatchProfile(
       willingToRelocate: profiles.willingToRelocate,
       workModes: profiles.workModes,
       extraSkills: profiles.extraSkills,
+      desiredSectors: profiles.desiredSectors,
+      unwantedSectors: profiles.unwantedSectors,
+      companyValues: profiles.companyValues,
+      companySizes: profiles.companySizes,
+      needsVisaSponsorship: profiles.needsVisaSponsorship,
+      employmentTypes: profiles.employmentTypes,
       name: users.name,
       email: users.email,
     })
@@ -87,6 +94,7 @@ export async function readMatchProfile(
       experiences,
       projects,
       extraSkills: profile.extraSkills,
+      ...toMatchPreferences(profile),
     },
   };
 }

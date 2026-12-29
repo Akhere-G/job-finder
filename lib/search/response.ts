@@ -64,6 +64,7 @@ export const searchResponseSchema = z.strictObject({
     sort: z.enum(SEARCH_SORTS),
     hiddenCount: count,
     tooFarCount: count,
+    avoidedSectorCount: count,
     personalised: z.boolean(),
     boardsChecked: count,
     employerCount: count,

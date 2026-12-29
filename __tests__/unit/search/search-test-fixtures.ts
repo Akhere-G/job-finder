@@ -17,6 +17,7 @@ export function jobFixture(overrides: Partial<Job> = {}): Job {
     externalId: "123",
     title: "Junior Backend Engineer",
     seniority: "junior",
+    employmentType: "unknown",
     locationText,
     locationScope: scope,
     locationPlaces: places,

@@ -7,6 +7,7 @@ import {
   MATCH_RUN_STATUSES,
   MATCH_VERDICTS,
 } from "../lib/domain/daily-match-limits";
+import { EMPLOYMENT_TYPES } from "../lib/domain/employment-type";
 import {
   COMPANY_SIZE_BANDS,
   EMPLOYER_SECTORS,
@@ -43,11 +44,7 @@ export const seniorityEnum = pgEnum("seniority", [
   "lead",
   "unknown",
 ]);
-export const employmentTypeEnum = pgEnum("employment_type", [
-  "permanent",
-  "contract",
-  "unknown",
-]);
+export const employmentTypeEnum = pgEnum("employment_type", EMPLOYMENT_TYPES);
 export const fetchStatusEnum = pgEnum("fetch_status", ["ok", "error"]);
 export const scoringMethodEnum = pgEnum("scoring_method", ["rules", "hybrid"]);
 export const applicationStatusEnum = pgEnum(

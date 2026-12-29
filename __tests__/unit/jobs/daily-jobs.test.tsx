@@ -94,6 +94,29 @@ describe("DailyJobs", () => {
     expect(loadMatchDayAction).not.toHaveBeenCalled();
   });
 
+  it("shows an empty Today with a way to search directly when nothing matched", () => {
+    render(
+      <DailyJobs
+        today={TODAY}
+        days={[{ matchedOn: YESTERDAY, count: 1 }]}
+        todaysJobs={[]}
+        profileSummary="Frontend Engineer"
+      />,
+    );
+
+    const today = todayGroup();
+    expect(today.open).toBe(true);
+    expect(
+      within(today).getByRole("heading", {
+        level: 3,
+        name: "No matches today",
+      }),
+    ).toBeTruthy();
+    expect(
+      within(today).getByRole("link", { name: "Search jobs" }),
+    ).toHaveProperty("pathname", "/search");
+  });
+
   it("hides a job marked Not for me and brings it back with Undo", async () => {
     fetchMock.mockResolvedValue(applicationSaved());
     renderJobs();

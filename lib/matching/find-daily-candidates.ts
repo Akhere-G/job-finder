@@ -4,6 +4,8 @@ import {
   eq,
   isNull,
   ne,
+  notInArray,
+  or,
   sql,
   type SQL,
 } from "drizzle-orm";
@@ -12,10 +14,12 @@ import {
   applications,
   dailyMatches,
   employerBoards,
+  employers,
   jobInsights,
   jobs,
   type relations,
 } from "@/db/schema";
+import type { EmployerSector } from "@/lib/domain/employer-profile";
 import type {
   JobInsightsForScoring,
   ScorableJobV3,
@@ -35,6 +39,7 @@ export type DailyCandidateQuery = {
   userId: string;
   runDate: string;
   profileEmbedding: number[] | null;
+  unwantedSectors: readonly EmployerSector[];
 };
 
 function handledByPerson(userId: string): SQL {
@@ -43,6 +48,16 @@ function handledByPerson(userId: string): SQL {
 
 function matchedBefore(userId: string, runDate: string): SQL {
   return sql`EXISTS (SELECT 1 FROM ${dailyMatches} WHERE ${dailyMatches.userId} = ${userId} AND ${dailyMatches.jobId} = ${jobs.id} AND (${dailyMatches.matchedOn} <> ${runDate} OR EXISTS (SELECT 1 FROM ${applications} WHERE ${applications.userId} = ${userId} AND ${applications.jobId} = ${jobs.id})))`;
+}
+
+function outsideSectors(
+  unwantedSectors: readonly EmployerSector[],
+): SQL | undefined {
+  if (unwantedSectors.length === 0) return undefined;
+  return or(
+    isNull(employers.sector),
+    notInArray(employers.sector, [...unwantedSectors]),
+  );
 }
 
 function similarityTo(profileEmbedding: number[] | null): SQL<number | null> {
@@ -54,7 +69,7 @@ function similarityTo(profileEmbedding: number[] | null): SQL<number | null> {
 
 export async function findDailyCandidates(
   db: Database,
-  { userId, runDate, profileEmbedding }: DailyCandidateQuery,
+  { userId, runDate, profileEmbedding, unwantedSectors }: DailyCandidateQuery,
 ): Promise<DailyCandidate[]> {
   const rows = await db
     .select({
@@ -66,6 +81,7 @@ export async function findDailyCandidates(
       locationText: jobs.locationText,
       jobLocationKeys: jobs.jobLocationKeys,
       workMode: jobs.workMode,
+      employmentType: jobs.employmentType,
       salaryMin: jobs.salaryMin,
       salaryMax: jobs.salaryMax,
       salaryCurrency: jobs.salaryCurrency,
@@ -76,11 +92,17 @@ export async function findDailyCandidates(
       niceToHaveSkills: jobInsights.niceToHaveSkills,
       minYearsRequired: jobInsights.minYearsRequired,
       seniorityHint: jobInsights.seniorityHint,
+      companyValues: jobInsights.companyValues,
+      benefits: jobInsights.benefits,
+      employerSector: employers.sector,
+      employerSizeBand: employers.sizeBand,
+      employerVisaSponsorListed: employers.visaSponsorListed,
       hasInsights: sql<boolean>`${jobInsights.jobId} IS NOT NULL`,
       profileSimilarity: similarityTo(profileEmbedding),
     })
     .from(jobs)
     .innerJoin(employerBoards, eq(employerBoards.id, jobs.boardId))
+    .innerJoin(employers, eq(employers.id, employerBoards.employerId))
     .leftJoin(jobInsights, eq(jobInsights.jobId, jobs.id))
     .where(
       and(
@@ -89,6 +111,7 @@ export async function findDailyCandidates(
         ne(jobs.locationScope, "non_uk"),
         sql`NOT ${handledByPerson(userId)}`,
         sql`NOT ${matchedBefore(userId, runDate)}`,
+        outsideSectors(unwantedSectors),
       ),
     );
 
@@ -99,18 +122,33 @@ export async function findDailyCandidates(
       niceToHaveSkills,
       minYearsRequired,
       seniorityHint,
+      companyValues,
+      benefits,
+      employerSector,
+      employerSizeBand,
+      employerVisaSponsorListed,
       hasInsights,
       profileSimilarity,
       ...job
     } = row;
     candidates.push({
-      job: { ...job, description: null },
+      job: {
+        ...job,
+        description: null,
+        employer: {
+          sector: employerSector,
+          sizeBand: employerSizeBand,
+          visaSponsorListed: employerVisaSponsorListed,
+        },
+      },
       insights: hasInsights
         ? {
             requiredSkills: requiredSkills ?? [],
             niceToHaveSkills: niceToHaveSkills ?? [],
             minYearsRequired,
             seniorityHint,
+            companyValues: companyValues ?? [],
+            benefits: benefits ?? [],
           }
         : null,
       profileSimilarity,

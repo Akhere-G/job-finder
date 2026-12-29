@@ -16,9 +16,17 @@ export async function readJobInsights(
       niceToHaveSkills: jobInsights.niceToHaveSkills,
       minYearsRequired: jobInsights.minYearsRequired,
       seniorityHint: jobInsights.seniorityHint,
+      companyValues: jobInsights.companyValues,
+      benefits: jobInsights.benefits,
     })
     .from(jobInsights)
     .where(inArray(jobInsights.jobId, [...jobIds]));
-  for (const { jobId, ...insight } of rows) insights.set(jobId, insight);
+  for (const { jobId, companyValues, benefits, ...insight } of rows) {
+    insights.set(jobId, {
+      ...insight,
+      companyValues: companyValues ?? [],
+      benefits: benefits ?? [],
+    });
+  }
   return insights;
 }

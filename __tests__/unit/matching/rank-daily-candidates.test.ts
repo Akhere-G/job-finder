@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ScoringProfile } from "@/lib/domain/scoring/rules-v3";
+import { NO_MATCH_PREFERENCES } from "@/lib/domain/scoring/rules-v3-types";
 import type { DailyCandidate } from "@/lib/matching/find-daily-candidates";
 import { rankDailyCandidates } from "@/lib/matching/rank-daily-candidates";
 import { jobFixture } from "../search/search-test-fixtures";
@@ -27,6 +28,7 @@ const PROFILE: ScoringProfile = {
   ],
   projects: [],
   extraSkills: [],
+  ...NO_MATCH_PREFERENCES,
 };
 
 function candidate(
@@ -39,12 +41,15 @@ function candidate(
     job: {
       ...jobFixture({ id, title, seniority, postedAt: NOW, firstSeenAt: NOW }),
       jobLocationKeys: [],
+      employer: null,
     },
     insights: {
       requiredSkills: ["React"],
       niceToHaveSkills: [],
       minYearsRequired: null,
       seniorityHint: null,
+      companyValues: [],
+      benefits: [],
     },
     profileSimilarity,
   };
@@ -62,7 +67,7 @@ describe("rankDailyCandidates", () => {
     expect(ranked).toEqual([]);
   });
 
-  it("never lets similarity lift a role above one at the person's level", () => {
+  it("never lets similarity make a role above the person's level a daily match", () => {
     const ranked = rankDailyCandidates(
       PROFILE,
       [
@@ -73,6 +78,6 @@ describe("rankDailyCandidates", () => {
       LIMIT,
     );
 
-    expect(ranked.map((match) => match.jobId)).toEqual(["mid", "senior"]);
+    expect(ranked.map((match) => match.jobId)).toEqual(["mid"]);
   });
 });

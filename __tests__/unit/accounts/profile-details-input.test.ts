@@ -127,4 +127,80 @@ describe("profileDetailsSchema", () => {
   it("rejects unknown fields", () => {
     expect(parse({ yearsExperience: 4 }).success).toBe(false);
   });
+
+  it("leaves the company preferences empty when they are not sent", () => {
+    const parsed = parse({});
+    expect(parsed.success && parsed.data).toMatchObject({
+      desiredSectors: [],
+      unwantedSectors: [],
+      companyValues: [],
+      companySizes: [],
+      needsVisaSponsorship: false,
+      employmentTypes: [],
+    });
+  });
+
+  it("accepts known sectors, values, sizes and employment types", () => {
+    const parsed = parse({
+      desiredSectors: ["fintech", "fintech", "healthtech"],
+      unwantedSectors: ["consultancy"],
+      companyValues: ["learning"],
+      companySizes: ["startup", "scaleup"],
+      needsVisaSponsorship: true,
+      employmentTypes: ["permanent"],
+    });
+
+    expect(parsed.success && parsed.data.desiredSectors).toEqual([
+      "fintech",
+      "healthtech",
+    ]);
+  });
+
+  it("rejects unknown preference values and the unknown size or type", () => {
+    expect(issuePaths({ desiredSectors: ["banking"] })).toEqual([
+      "desiredSectors.0",
+    ]);
+    expect(issuePaths({ companyValues: ["money"] })).toEqual([
+      "companyValues.0",
+    ]);
+    expect(issuePaths({ companySizes: ["unknown"] })).toEqual([
+      "companySizes.0",
+    ]);
+    expect(issuePaths({ employmentTypes: ["unknown"] })).toEqual([
+      "employmentTypes.0",
+    ]);
+  });
+
+  it("allows at most five sectors in each list and five values", () => {
+    const six = [
+      "fintech",
+      "insurtech",
+      "healthtech",
+      "legaltech",
+      "edtech",
+      "cybersecurity",
+    ];
+    expect(issuePaths({ unwantedSectors: six })).toEqual(["unwantedSectors"]);
+    expect(
+      issuePaths({
+        companyValues: [
+          "learning",
+          "autonomy",
+          "innovation",
+          "transparency",
+          "collaboration",
+          "sustainability",
+        ],
+      }),
+    ).toEqual(["companyValues"]);
+  });
+
+  it("refuses a sector that is both wanted and avoided", () => {
+    expect(
+      issuePaths({
+        desiredSectors: ["fintech"],
+        unwantedSectors: ["fintech"],
+      }),
+    ).toEqual(["unwantedSectors"]);
+  });
 });

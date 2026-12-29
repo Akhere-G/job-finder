@@ -129,6 +129,7 @@ async function rank(
     userId: profile.userId,
     runDate,
     profileEmbedding,
+    unwantedSectors: profile.scoring.unwantedSectors,
   });
   return {
     matches: rankDailyCandidates(

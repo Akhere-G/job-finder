@@ -1,4 +1,5 @@
 import type { TokenValue } from "@/components/search/TokenInput";
+import type { MatchPreferenceValues } from "@/lib/accounts/match-preferences";
 import type { ExperiencePeriod } from "@/lib/domain/derive-experience";
 import { tokensWithDraft } from "@/lib/search/search-field-options";
 import type { StoredProfile } from "./profile-requests";
@@ -35,7 +36,30 @@ export type ProfileValues = {
   experiences: ExperienceValues[];
   projects: ProjectValues[];
   extraSkills: TokenValue;
+} & MatchPreferenceValues;
+
+export const NO_PREFERENCES: MatchPreferenceValues = {
+  desiredSectors: [],
+  unwantedSectors: [],
+  companyValues: [],
+  companySizes: [],
+  needsVisaSponsorship: false,
+  employmentTypes: [],
 };
+
+function preferenceValues(
+  profile: StoredProfile | null,
+): MatchPreferenceValues {
+  if (!profile) return { ...NO_PREFERENCES };
+  return {
+    desiredSectors: profile.desiredSectors,
+    unwantedSectors: profile.unwantedSectors,
+    companyValues: profile.companyValues,
+    companySizes: profile.companySizes,
+    needsVisaSponsorship: profile.needsVisaSponsorship,
+    employmentTypes: profile.employmentTypes,
+  };
+}
 
 export type HomeTownLookup = (label: string) => string | null;
 
@@ -114,6 +138,7 @@ export function toFormValues(profile: StoredProfile | null): ProfileValues {
     experiences,
     projects,
     extraSkills: tokens(profile?.extraSkills ?? []),
+    ...preferenceValues(profile),
   };
 }
 
@@ -185,6 +210,12 @@ export function toProfileRequest(
       skills: tokensWithDraft(project.skills),
     })),
     extraSkills: tokensWithDraft(values.extraSkills),
+    desiredSectors: values.desiredSectors,
+    unwantedSectors: values.unwantedSectors,
+    companyValues: values.companyValues,
+    companySizes: values.companySizes,
+    needsVisaSponsorship: values.needsVisaSponsorship,
+    employmentTypes: values.employmentTypes,
     expectedVersion,
   };
 }

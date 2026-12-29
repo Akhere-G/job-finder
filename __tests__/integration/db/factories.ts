@@ -76,6 +76,7 @@ const jobsFactory = defineFactory({
     locationPlaces: [],
     jobLocationKeys: [],
     workMode: "unspecified",
+    employmentType: "unknown",
     salaryMin: null,
     salaryMax: null,
     salaryCurrency: null,

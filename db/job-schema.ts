@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { employerBoards } from "./employer-schema";
 import {
+  employmentTypeEnum,
   locationScopeEnum,
   providerEnum,
   salaryPeriodEnum,
@@ -45,6 +46,9 @@ export const jobs = pgTable(
     locationPlaces: text("location_places").array().notNull().default([]),
     jobLocationKeys: text("job_location_keys").array().notNull().default([]),
     workMode: workModeEnum("work_mode").notNull().default("unspecified"),
+    employmentType: employmentTypeEnum("employment_type")
+      .notNull()
+      .default("unknown"),
     salaryMin: integer("salary_min"),
     salaryMax: integer("salary_max"),
     salaryCurrency: char("salary_currency", { length: 3 }),

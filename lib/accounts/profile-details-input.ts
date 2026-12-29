@@ -1,5 +1,11 @@
 import * as z from "zod";
+import { COMPANY_VALUE_KEYS } from "@/lib/domain/company-value-preferences";
 import { findGazetteerPlace } from "@/lib/domain/distance";
+import {
+  EMPLOYER_SECTORS,
+  KNOWN_SIZE_BANDS,
+} from "@/lib/domain/employer-profile";
+import { KNOWN_EMPLOYMENT_TYPES } from "@/lib/domain/employment-type";
 import {
   MAX_DISTANCE_MILES_OPTIONS,
   MAX_EXPERIENCE_COMPANY_LENGTH,
@@ -8,8 +14,10 @@ import {
   MAX_EXPERIENCE_TITLE_LENGTH,
   MAX_MINIMUM_PAY,
   MAX_PROFILE_EXPERIENCES,
+  MAX_PROFILE_COMPANY_VALUES,
   MAX_PROFILE_EXTRA_SKILLS,
   MAX_PROFILE_PROJECTS,
+  MAX_PROFILE_SECTORS,
   MAX_PROJECT_DESCRIPTION_LENGTH,
   MAX_PROJECT_NAME_LENGTH,
   MAX_PROJECT_SKILLS,
@@ -106,12 +114,27 @@ const minimumPaySchema = z.strictObject({
   period: z.enum(PROFILE_PAY_PERIODS),
 });
 
+function choiceList<const Values extends readonly [string, ...string[]]>(
+  values: Values,
+  maxItems: number,
+  label: string,
+) {
+  return z
+    .array(z.enum(values, { error: "Choose an option from the list." }))
+    .max(maxItems, `Choose up to ${maxItems} ${label}.`)
+    .transform(uniqueValues)
+    .default([]);
+}
+
+const SECTORS_OVERLAP_ERROR =
+  "A sector can't be one you'd like and one you avoid.";
+
 const distanceSchema = z.union(
   MAX_DISTANCE_MILES_OPTIONS.map((miles) => z.literal(miles)),
   { error: "Choose a distance from the list." },
 );
 
-export const profileDetailsSchema = z.strictObject({
+export const profileDetailsShape = z.strictObject({
   summary: profileSummarySchema.nullable().default(null),
   targetRoles: z
     .array(requiredText("A role", MAX_ROLE_LENGTH))
@@ -139,7 +162,47 @@ export const profileDetailsSchema = z.strictObject({
     .array(projectSchema)
     .max(MAX_PROFILE_PROJECTS, `Add up to ${MAX_PROFILE_PROJECTS} projects.`),
   extraSkills: skillList(MAX_PROFILE_EXTRA_SKILLS),
+  desiredSectors: choiceList(EMPLOYER_SECTORS, MAX_PROFILE_SECTORS, "sectors"),
+  unwantedSectors: choiceList(EMPLOYER_SECTORS, MAX_PROFILE_SECTORS, "sectors"),
+  companyValues: choiceList(
+    COMPANY_VALUE_KEYS,
+    MAX_PROFILE_COMPANY_VALUES,
+    "values",
+  ),
+  companySizes: choiceList(KNOWN_SIZE_BANDS, KNOWN_SIZE_BANDS.length, "sizes"),
+  needsVisaSponsorship: z.boolean().default(false),
+  employmentTypes: choiceList(
+    KNOWN_EMPLOYMENT_TYPES,
+    KNOWN_EMPLOYMENT_TYPES.length,
+    "types",
+  ),
 });
+
+function sectorsOverlap(details: {
+  desiredSectors: readonly string[];
+  unwantedSectors: readonly string[];
+}): boolean {
+  for (const sector of details.unwantedSectors) {
+    if (details.desiredSectors.includes(sector)) return true;
+  }
+  return false;
+}
+
+export function refineDisjointSectors(
+  details: { desiredSectors: string[]; unwantedSectors: string[] },
+  context: z.RefinementCtx,
+): void {
+  if (!sectorsOverlap(details)) return;
+  context.addIssue({
+    code: "custom",
+    path: ["unwantedSectors"],
+    message: SECTORS_OVERLAP_ERROR,
+  });
+}
+
+export const profileDetailsSchema = profileDetailsShape.superRefine(
+  refineDisjointSectors,
+);
 
 export type ProfileDetails = z.output<typeof profileDetailsSchema>;
 export type ProfileExperienceInput = ProfileDetails["experiences"][number];

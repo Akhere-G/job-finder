@@ -1,72 +1,26 @@
 import { describe, expect, it } from "vitest";
-import type { Job } from "@/db/job-schema";
 import {
   assessJobV3,
   type JobInsightsForScoring,
   type ScoringProfile,
 } from "@/lib/domain/scoring/rules-v3";
-import { jobFixture } from "../../search/search-test-fixtures";
+import type { ScorableJobV3 } from "@/lib/domain/scoring/rules-v3-types";
+import {
+  MID_FRONTEND_EXPERIENCE,
+  NOW,
+  scorableJob,
+  scoringInsights,
+  scoringProfile,
+} from "./v3-test-fixtures";
 
-const NOW = new Date("2026-12-25T09:00:00Z");
 const LONG_AGO = new Date("2026-09-01T09:00:00Z");
-
-const MID_FRONTEND_EXPERIENCE = {
-  title: "Frontend Engineer",
-  startMonth: "2023-01-01",
-  endMonth: null,
-  isCurrent: true,
-  skills: ["React", "TypeScript", "CSS"],
-};
-
-function profile(overrides: Partial<ScoringProfile> = {}): ScoringProfile {
-  return {
-    targetRoles: ["Frontend Engineer"],
-    minimumPay: 50000,
-    payCurrency: "GBP",
-    payPeriod: "year",
-    homeTownKey: "reading",
-    maxDistanceMiles: 50,
-    willingToRelocate: true,
-    workModes: ["remote", "hybrid"],
-    experiences: [MID_FRONTEND_EXPERIENCE],
-    projects: [],
-    extraSkills: [],
-    ...overrides,
-  };
-}
-
-function job(overrides: Partial<Job> = {}): Job {
-  return jobFixture({
-    title: "Frontend Engineer",
-    seniority: "mid",
-    locationText: "London, UK",
-    jobLocationKeys: ["london"],
-    workMode: "hybrid",
-    salaryMin: 55000,
-    salaryMax: 65000,
-    salaryCurrency: "GBP",
-    salaryPeriod: "year",
-    postedAt: NOW,
-    firstSeenAt: NOW,
-    ...overrides,
-  });
-}
-
-function insights(
-  overrides: Partial<JobInsightsForScoring> = {},
-): JobInsightsForScoring {
-  return {
-    requiredSkills: ["React", "TypeScript"],
-    niceToHaveSkills: [],
-    minYearsRequired: null,
-    seniorityHint: null,
-    ...overrides,
-  };
-}
+const profile = scoringProfile;
+const job = scorableJob;
+const insights = scoringInsights;
 
 function assess(
   person: ScoringProfile,
-  posting: Job,
+  posting: ScorableJobV3,
   jobInsights: JobInsightsForScoring | null = insights(),
 ) {
   return assessJobV3(person, posting, jobInsights, NOW);
