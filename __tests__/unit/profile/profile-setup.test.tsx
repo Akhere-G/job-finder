@@ -96,7 +96,7 @@ describe("ProfileSetup", () => {
     expect(screen.getByRole("button", { name: "Start the form" })).toBeTruthy();
   });
 
-  it("walks through the three steps and back", () => {
+  it("walks through the four steps and back", () => {
     render(<ProfileSetup />);
 
     next("Start the form");
@@ -172,6 +172,7 @@ describe("ProfileSetup", () => {
     });
     next("Next: experience");
     next("Next: projects");
+    next("Next: preferences");
     next("Save profile");
 
     expect(
@@ -209,6 +210,7 @@ describe("ProfileSetup", () => {
     next("Start the form");
     next("Next: experience");
     next("Next: projects");
+    next("Next: preferences");
     next("Save profile");
 
     await waitFor(() =>
@@ -219,5 +221,95 @@ describe("ProfileSetup", () => {
     expect(screen.getByRole("alert").textContent).toMatch(
       /Add at least one role/,
     );
+  });
+
+  it("ends with optional company preferences that keep a sector out of both lists", () => {
+    render(<ProfileSetup />);
+
+    next("Start the form");
+    next("Next: experience");
+    next("Next: projects");
+    next("Next: preferences");
+
+    expect(currentStep()?.textContent).toMatch(/Preferences/);
+    const liked = screen.getByRole("group", { name: "Sectors you'd like" });
+    const avoided = screen.getByRole("group", { name: "Sectors to avoid" });
+    fireEvent.click(within(liked).getByRole("checkbox", { name: "Fintech" }));
+
+    expect(
+      within(avoided).getByRole<HTMLInputElement>("checkbox", {
+        name: "Fintech",
+      }).disabled,
+    ).toBe(true);
+  });
+
+  it("saves the chosen preferences with the profile", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json(
+        { data: { profile: SAVED_PROFILE }, meta: { requestId: "r" } },
+        { status: 201 },
+      ),
+    );
+    render(<ProfileSetup />);
+
+    next("Start the form");
+    fireEvent.change(screen.getByRole("combobox", { name: "Target roles" }), {
+      target: { value: "Backend Engineer" },
+    });
+    next("Next: experience");
+    next("Next: projects");
+    next("Next: preferences");
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Sectors to avoid" })).getByRole(
+        "checkbox",
+        { name: "Consultancy" },
+      ),
+    );
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Learning and development" }),
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: /Scale-up/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Permanent" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /I need visa sponsorship/ }),
+    );
+    next("Save profile");
+
+    await screen.findByRole("heading", { name: "Your profile is saved" });
+    expect(sentBody(fetchMock, 0)).toMatchObject({
+      desiredSectors: [],
+      unwantedSectors: ["consultancy"],
+      companyValues: ["learning"],
+      companySizes: ["scaleup"],
+      employmentTypes: ["permanent"],
+      needsVisaSponsorship: true,
+    });
+  });
+
+  it("skips the preferences and saves without them", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json(
+        { data: { profile: SAVED_PROFILE }, meta: { requestId: "r" } },
+        { status: 201 },
+      ),
+    );
+    render(<ProfileSetup />);
+
+    next("Start the form");
+    fireEvent.change(screen.getByRole("combobox", { name: "Target roles" }), {
+      target: { value: "Backend Engineer" },
+    });
+    next("Next: experience");
+    next("Next: projects");
+    next("Next: preferences");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Contract" }));
+    next("Skip and save");
+
+    await screen.findByRole("heading", { name: "Your profile is saved" });
+    expect(sentBody(fetchMock, 0)).toMatchObject({
+      targetRoles: ["Backend Engineer"],
+      employmentTypes: [],
+      desiredSectors: [],
+    });
   });
 });

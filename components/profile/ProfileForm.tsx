@@ -14,6 +14,7 @@ import {
   OtherSkillsSection,
   useHomeTownOptions,
 } from "./ProfileSections";
+import { CompanyPreferencesSection } from "./CompanyPreferencesSection";
 import ProjectList from "./ProjectList";
 import { toFormValues, type ProfileValues } from "./profile-form-values";
 import type { StoredProfile } from "./profile-requests";
@@ -63,6 +64,7 @@ export default function ProfileForm({
           <ExperienceList />
           <ProjectList />
           <OtherSkillsSection />
+          <CompanyPreferencesSection />
           <div className="mt-9 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <p className="text-sm text-muted">{RERUN_HINT}</p>
             <div className="w-full sm:w-auto">

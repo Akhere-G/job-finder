@@ -53,6 +53,11 @@ test("a person fills in and saves their profile, and sees it after a reload", as
 
   await expect(page.getByText(/About \d+ years in total/)).toBeVisible();
   await page.getByRole("button", { name: "Next: projects" }).click();
+  await page.getByRole("button", { name: "Next: preferences" }).click();
+  await page
+    .getByRole("group", { name: "Sectors to avoid" })
+    .getByRole("checkbox", { name: "Consultancy" })
+    .check();
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(
     page.getByRole("heading", { name: "Your profile is saved" }),
@@ -61,6 +66,11 @@ test("a person fills in and saves their profile, and sees it after a reload", as
   await page.goto("/profile");
 
   await expect(page.getByLabel("Home town")).toHaveValue("Reading, Berkshire");
+  await expect(
+    page
+      .getByRole("group", { name: "Sectors to avoid" })
+      .getByRole("checkbox", { name: "Consultancy" }),
+  ).toBeChecked();
   await expect(
     page.getByRole("heading", { level: 3, name: "Frontend Engineer" }),
   ).toBeVisible();
@@ -88,7 +98,15 @@ test("first run, its steps and the saved profile have no WCAG AA violations or o
   await expectAccessibleAtMobileWidth(page);
 
   await page.getByRole("button", { name: "Next: projects" }).click();
-  await page.getByRole("button", { name: "Save profile" }).click();
+  await page.getByRole("button", { name: "Next: preferences" }).click();
+  await expect(
+    page.getByRole("group", { name: "Sectors you'd like" }),
+  ).toBeVisible();
+  await expectAccessibleAtMobileWidth(page);
+  await page.getByRole("button", { name: "Skip and save" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your profile is saved" }),
+  ).toBeVisible();
   await page.goto("/profile");
   await expect(page.getByLabel("Home town")).toHaveValue("Reading, Berkshire");
   await expectAccessibleAtMobileWidth(page);

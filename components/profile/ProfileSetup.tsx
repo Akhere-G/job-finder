@@ -19,8 +19,13 @@ import {
   OtherSkillsSection,
   useHomeTownOptions,
 } from "./ProfileSections";
+import { CompanyPreferencesSection } from "./CompanyPreferencesSection";
 import ProjectList from "./ProjectList";
-import { toFormValues, type ProfileValues } from "./profile-form-values";
+import {
+  NO_PREFERENCES,
+  toFormValues,
+  type ProfileValues,
+} from "./profile-form-values";
 import { SETUP_STEPS, firstStepWithError } from "./setup-steps";
 import { useProfileSave } from "./use-profile-save";
 
@@ -193,12 +198,7 @@ export default function ProfileSetup({
     else setStep(step - 1);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (step < LAST_STEP) {
-      setStep(step + 1);
-      return;
-    }
+  async function saveProfile() {
     const { result, problems } = await saving.save();
     if (result === "saved") {
       setPhase({ kind: "saved" });
@@ -208,6 +208,23 @@ export default function ProfileSetup({
       problems.map((problem) => problem.name),
     );
     if (rejectedStep !== null) setStep(rejectedStep);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step < LAST_STEP) {
+      setStep(step + 1);
+      return;
+    }
+    await saveProfile();
+  }
+
+  async function skipPreferences() {
+    form.reset(
+      { ...form.getValues(), ...NO_PREFERENCES },
+      { keepDefaultValues: true },
+    );
+    await saveProfile();
   }
 
   if (phase.kind === "choose") {
@@ -249,6 +266,7 @@ export default function ProfileSetup({
                 <OtherSkillsSection />
               </>
             ) : null}
+            {step === 3 ? <CompanyPreferencesSection /> : null}
           </div>
           <div className="mt-9 flex flex-wrap items-center justify-between gap-3">
             <Button type="button" variant="quiet" onClick={goBack}>
@@ -264,11 +282,21 @@ export default function ProfileSetup({
                   {current.nextLabel}
                 </Button>
               ) : (
-                <SubmitButton
-                  label={current.nextLabel}
-                  busyLabel={current.nextLabel}
-                  isBusy={saving.isBusy}
-                />
+                <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    disabled={saving.isBusy}
+                    onClick={() => void skipPreferences()}
+                  >
+                    Skip and save
+                  </Button>
+                  <SubmitButton
+                    label={current.nextLabel}
+                    busyLabel={current.nextLabel}
+                    isBusy={saving.isBusy}
+                  />
+                </div>
               )}
             </div>
           </div>
