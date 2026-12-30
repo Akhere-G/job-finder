@@ -1,0 +1,51 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 904 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Marta Silva) Tj T*
+(Reading | marta.silva@example.com | 07700 900107 | linkedin.example/in/marta.silva) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(QA automation engineer who turns flaky manual regression into fast, trusted test suites.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior QA Automation Engineer, Tollgate Software, Reading - 2021 to present) Tj T*
+(- Built a Playwright and TypeScript suite of 1,200 tests running in 9 minutes in CI.) Tj T*
+(- Introduced contract testing with Pact and performance tests with k6.) Tj T*
+(QA Engineer, Orbis Travel, Slough - 2018 to 2021) Tj T*
+(- Selenium WebDriver with Java and TestNG; API tests with REST Assured and Postman.) Tj T*
+(- Manual exploratory testing and release sign-off for mobile apps.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Playwright, Selenium, Cypress, Java, TypeScript, Postman, REST Assured, k6, Jenkins,) Tj T*
+(  Jira) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001173 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1299
+%%EOF

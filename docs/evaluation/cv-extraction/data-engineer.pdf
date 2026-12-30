@@ -1,0 +1,55 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1073 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Hannah Kowalczyk) Tj T*
+(London | hannah.kowalczyk@example.com | 07700 900103 |) Tj T*
+(  linkedin.example/in/hannah.kowalczyk) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(Data engineer who builds reliable batch and streaming pipelines for analytics teams.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Data Engineer, Northwind Insurance, London - Jan 2021 to present) Tj T*
+(- Own the Airflow platform: 180 DAGs moving 2 TB a day into Snowflake.) Tj T*
+(- Rewrote legacy SQL jobs as dbt models with tests and documentation.) Tj T*
+(- Built a Kafka to Spark Structured Streaming pipeline for claims events in Python.) Tj T*
+(Business Intelligence Developer, Cityfresh Groceries, London - Aug 2018 to Dec 2020) Tj T*
+(- SQL Server warehouse and SSIS packages; Power BI dashboards for 300 store managers.) Tj T*
+(Waiter, weekends, 2015 to 2018) Tj T*
+() Tj T*
+(TECHNICAL SKILLS) Tj T*
+(Python, SQL, Apache Spark, Apache Airflow, dbt, Snowflake, Kafka, AWS S3, Docker, Git) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(MSc Data Science, City, University of London, 2018) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001343 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1469
+%%EOF

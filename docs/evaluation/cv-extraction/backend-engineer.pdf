@@ -1,0 +1,59 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1347 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Priya Nandakumar) Tj T*
+(Manchester | priya.nandakumar@example.com | 07700 900101 |) Tj T*
+(  linkedin.example/in/priya.nandakumar) Tj T*
+() Tj T*
+(PROFILE) Tj T*
+(Backend engineer with six years building payment and ledger services in TypeScript and) Tj T*
+(Node.js. Comfortable owning a service from design review to on-call.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior Backend Engineer, Ledgerline \(fintech\), Manchester - Mar 2022 to present) Tj T*
+(- Lead engineer for the settlements API: TypeScript, Node.js, PostgreSQL, Redis.) Tj T*
+(- Moved batch jobs to AWS Lambda and SQS, cutting nightly run time from 3 hours to 25) Tj T*
+(  minutes.) Tj T*
+(- Introduced contract tests and Docker-based local environments for 14 services.) Tj T*
+(Software Engineer, Brightcart, Leeds - Jun 2019 to Feb 2022) Tj T*
+(- Built order and stock services in Node.js and PostgreSQL; REST and GraphQL APIs.) Tj T*
+(- Ran the team's AWS infrastructure with Terraform \(ECS, RDS, CloudWatch\).) Tj T*
+(Barista \(part time\), Bean There Cafe, Leeds - 2016 to 2019, while studying) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(TypeScript, Node.js, PostgreSQL, Redis, AWS \(Lambda, SQS, ECS, RDS\), Docker, Terraform,) Tj T*
+(GraphQL, Jest, OpenTelemetry) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(BSc Computer Science, University of Leeds, 2019) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001617 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1743
+%%EOF

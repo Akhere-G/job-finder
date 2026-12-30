@@ -1,0 +1,54 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1011 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Fiona Gallagher) Tj T*
+(Edinburgh | fiona.gallagher@example.com | 07700 900116 |) Tj T*
+(  linkedin.example/in/fiona.gallagher) Tj T*
+() Tj T*
+(PROFILE) Tj T*
+(Cloud architect designing secure, cost-aware platforms on Azure and AWS.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Cloud Architect, Forth Financial, Edinburgh - 2022 to present) Tj T*
+(- Designed the Azure landing zone and hub-and-spoke networking for 80 subscriptions.) Tj T*
+(- Terraform modules and policy-as-code; cut cloud spend by 28% with FinOps reviews.) Tj T*
+(Solutions Architect, Thistle Consulting, Edinburgh - 2018 to 2022) Tj T*
+(- AWS migrations for public sector clients: VPC design, IAM, RDS, landing zones.) Tj T*
+(Infrastructure Engineer, Lothian Council - 2014 to 2018) Tj T*
+() Tj T*
+(CERTIFICATIONS) Tj T*
+(Azure Solutions Architect Expert; AWS Solutions Architect Professional) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Azure, AWS, Terraform, networking, IAM, landing zones, FinOps, Kubernetes, PowerShell) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001281 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1407
+%%EOF
