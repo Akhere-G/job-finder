@@ -1,0 +1,620 @@
+[
+  {
+    "id": "T0.1",
+    "title": "Tooling: tests, formatting and Node 24 pin",
+    "epic": "foundations",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": [],
+    "story": "As a developer, I can run unit, component and end-to-end tests and format checks with one command each.",
+    "scope": [
+      "Add Vitest, Testing Library, Playwright with @axe-core/playwright, and Prettier.",
+      "Add npm scripts: test, test:e2e, typecheck, format, format:check.",
+      "Pin Node 24 LTS in .nvmrc and package.json engines (D27)."
+    ],
+    "acceptance": [
+      "Each new script runs and exits 0 on a sample test.",
+      "npm run lint, npm run typecheck and npm run build pass.",
+      "CLAUDE.md Commands table lists the new scripts."
+    ],
+    "tests": [
+      "One trivial unit test.",
+      "One Playwright test that loads / and checks the page renders."
+    ]
+  },
+  {
+    "id": "T0.2",
+    "title": "Database: local Postgres, Drizzle schema and migrations",
+    "epic": "foundations",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T0.1"],
+    "story": "As a developer, I have a local Postgres, a Drizzle schema for the V1 tables and committed migrations.",
+    "scope": [
+      "docker-compose.yml with Postgres 17 and a *_test database.",
+      "Install drizzle-orm, drizzle-kit and pg.",
+      "db/schema.ts for employers, employer_boards, jobs with UUID keys and the enums in data model §1–2, including employer_boards.region, consecutive_failures and fetch_lease_token, and jobs.seniority, content_hash and content_changed_at (D43, D55).",
+      "db/client.ts and scripts db:generate, db:migrate, db:seed."
+    ],
+    "acceptance": [
+      "Migrations apply cleanly to an empty database.",
+      "Every unique, check and foreign-key constraint in data model §2 exists.",
+      "Test helpers truncate tables between tests.",
+      "Tests refuse to run unless the database name ends in _test."
+    ],
+    "tests": [
+      "Integration tests that violate each unique and check constraint and expect failure.",
+      "Migrate-from-empty test."
+    ]
+  },
+  {
+    "id": "T0.3",
+    "title": "Validated environment configuration",
+    "epic": "foundations",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": ["T0.1"],
+    "story": "As a developer, the app fails fast with a clear message when configuration is missing or invalid.",
+    "scope": [
+      "Zod-validated config in lib/config: DATABASE_URL, RATE_LIMIT_SECRET, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (D58), rate limits (D11), rate-limit timeout 1 s, board freshness 24 h, search deadline 12 s.",
+      "Commit .env.example with names only.",
+      "Import server-only in config modules."
+    ],
+    "acceptance": [
+      "Startup fails with a clear message when a required value is missing.",
+      "No config value reaches client bundles.",
+      "process.env is read only inside lib/config."
+    ],
+    "tests": ["Unit tests for valid, missing and malformed configuration."]
+  },
+  {
+    "id": "T0.4",
+    "title": "CI pipeline on GitHub Actions",
+    "epic": "foundations",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": ["T0.1", "T0.2"],
+    "story": "As a developer, every pull request is checked automatically before merge.",
+    "scope": [
+      "Workflow on pull_request: npm ci, format:check, lint, typecheck, unit tests, integration tests with a Postgres service container, build, Playwright smoke with axe.",
+      "npm audit and a secret scan step."
+    ],
+    "acceptance": [
+      "Pipeline is green on main.",
+      "A deliberately failing test fails the pull request."
+    ],
+    "tests": [
+      "Verify once on a throwaway branch with a failing test, then delete the branch."
+    ]
+  },
+  {
+    "id": "T1.1",
+    "title": "NormalisedJob schema and shared adapter contract",
+    "epic": "ingestion",
+    "priority": "P0",
+    "size": "S",
+    "slice": "B",
+    "dependsOn": ["T0.1"],
+    "story": "As the system, every provider's jobs arrive in one validated shape so the rest of the app doesn't care where they came from.",
+    "scope": [
+      "Zod schema for NormalisedJob.",
+      "Adapter interface fetchBoard(board) returning { complete, jobs }: it follows provider pagination and reports complete: false for truncated, malformed or partial feeds (ADR-001).",
+      "Shared HTTP helper: 10 s timeout, 2 retries with jitter honouring Retry-After, response size cap.",
+      "Apply-URL validation and HTML-to-plain-text conversion."
+    ],
+    "acceptance": [
+      "Unknown values stay null or unspecified; nothing is guessed.",
+      "Apply URLs must be https: on an allow-listed host.",
+      "HTML is converted to plain text with scripts removed.",
+      "An adapter never reports complete: true for a truncated or partially failed feed."
+    ],
+    "tests": [
+      "Unit tests for URL validation: javascript:, http:, private IPs, unknown hosts are rejected.",
+      "HTML-to-text tests including <script> content.",
+      "Retry and timeout tests with a mocked fetch."
+    ]
+  },
+  {
+    "id": "T1.2",
+    "title": "Greenhouse adapter",
+    "epic": "ingestion",
+    "priority": "P0",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["T1.1"],
+    "story": "As the system, I can read a company's public Greenhouse board into NormalisedJobs.",
+    "scope": [
+      "Verify the public board endpoint and its terms of use first.",
+      "Map title, location, description, apply URL, posted date; salary only where published; work mode only from explicit fields or unambiguous text."
+    ],
+    "acceptance": [
+      "Recorded fixtures map correctly.",
+      "An empty board returns [].",
+      "Missing fields become unknown, never guessed.",
+      "Duplicate postings in one response collapse to one."
+    ],
+    "tests": [
+      "Contract tests on recorded fixtures: normal, empty, missing fields, HTML with script, duplicates.",
+      "Mocked 429, timeout and 500 responses."
+    ]
+  },
+  {
+    "id": "T1.3",
+    "title": "Lever adapter",
+    "epic": "ingestion",
+    "priority": "P1",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["T1.1"],
+    "story": "As the system, I can read a company's public Lever postings into NormalisedJobs.",
+    "scope": [
+      "Same as the Greenhouse adapter, for Lever's public postings endpoint. Verify endpoint and terms first."
+    ],
+    "acceptance": [
+      "Recorded fixtures map correctly.",
+      "An empty board returns [].",
+      "Missing fields become unknown, never guessed.",
+      "Duplicate postings in one response collapse to one."
+    ],
+    "tests": [
+      "Contract tests on recorded fixtures: normal, empty, missing fields, HTML with script, duplicates.",
+      "Mocked 429, timeout and 500 responses."
+    ]
+  },
+  {
+    "id": "T1.4",
+    "title": "Ashby adapter",
+    "epic": "ingestion",
+    "priority": "P1",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["T1.1"],
+    "story": "As the system, I can read a company's public Ashby job board into NormalisedJobs.",
+    "scope": [
+      "Same as the Greenhouse adapter, for Ashby's public job board endpoint, including compensation when published. Verify endpoint and terms first."
+    ],
+    "acceptance": [
+      "Recorded fixtures map correctly, including published compensation.",
+      "An empty board returns [].",
+      "Missing fields become unknown, never guessed.",
+      "Duplicate postings in one response collapse to one."
+    ],
+    "tests": [
+      "Contract tests on recorded fixtures: normal, empty, missing fields, HTML with script, duplicates, compensation.",
+      "Mocked 429, timeout and 500 responses."
+    ]
+  },
+  {
+    "id": "T1.5",
+    "title": "Employer catalogue seed",
+    "epic": "ingestion",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T0.2"],
+    "story": "As the owner, I can maintain the curated list of UK-hiring employers and their boards in one seed file.",
+    "scope": [
+      "Seed file of companies and boards: start with 10 verified, grow to 30+ in T5.3.",
+      "Validation script that checks each board responds before enabling it."
+    ],
+    "acceptance": [
+      "Running the seed twice creates no duplicates.",
+      "Boards can only be added through the seed; nothing accepts board URLs from users."
+    ],
+    "tests": ["Integration test that seeds twice and asserts no duplicates."]
+  },
+  {
+    "id": "T1.6",
+    "title": "Board refresh with 24-hour freshness and fetch lease",
+    "epic": "ingestion",
+    "priority": "P0",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["T1.2", "T0.2", "T2.1"],
+    "story": "As the system, I fetch each board at most once every 24 hours, even when many searches arrive together, and keep jobs accurate.",
+    "scope": [
+      "Claim stale boards (last_successful_fetch_at older than 24 h, lease free) with UPDATE … RETURNING, setting a fresh fetch_lease_token; fetch without holding a transaction.",
+      "If the snapshot is complete and the lease token still matches, in one transaction: upsert jobs (classifying location and seniority, computing content_hash and setting content_changed_at when the job is new or its hash differs, D43), set last_seen_at, set closed_at on jobs missing from the snapshot, clear closed_at (and set content_changed_at) on closed jobs that reappear, reset consecutive_failures, record status, clear the lease.",
+      "A failed or incomplete fetch records the error, increases consecutive_failures (disabling the board after 5), keeps existing jobs and clears the lease."
+    ],
+    "acceptance": [
+      "Fresh boards are never fetched.",
+      "Two concurrent refreshes fetch a stale board once.",
+      "Re-fetching creates no duplicate jobs.",
+      "Removed jobs are closed, not deleted.",
+      "Reappearing jobs are reopened.",
+      "An incomplete snapshot closes nothing.",
+      "A commit with a stale lease token is rejected.",
+      "content_hash is stable for unchanged content; content_changed_at moves only when the hash changes or the job reopens.",
+      "Expired leases can be reclaimed."
+    ],
+    "tests": [
+      "Integration tests with fake adapters and a fixed clock for each criterion, including concurrency."
+    ]
+  },
+  {
+    "id": "T2.1",
+    "title": "Search criteria schema and UK location classification",
+    "epic": "search",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["T0.1"],
+    "story": "As a job seeker, my search is validated the same way in the form and on the server, and jobs are correctly understood as UK or not.",
+    "scope": [
+      "Shared Zod criteria schema (API spec §3 rules) used by the form and the API.",
+      "UK place dictionary and classifyLocation(text) returning scope and places (D05).",
+      "Mapping between in-office (API/UI) and in_office (database)."
+    ],
+    "acceptance": [
+      "A salary without period and currency is rejected.",
+      "Unknown fields are rejected; length and count caps are enforced.",
+      "Classification matches every D05 example."
+    ],
+    "tests": [
+      "Table-driven unit tests for: London; London, UK; Remote - UK; Remote (EMEA); Remote - US; Berlin, Germany; Hybrid – Manchester or London; Edinburgh; Belfast; empty; Anywhere."
+    ]
+  },
+  {
+    "id": "T2.2",
+    "title": "Hard filters",
+    "epic": "search",
+    "priority": "P0",
+    "size": "S",
+    "slice": "B",
+    "dependsOn": ["T2.1", "T1.1"],
+    "story": "As a job seeker, I never see jobs that clearly can't work for me, but I don't lose jobs just because information is missing.",
+    "scope": [
+      "Exclude only non_uk jobs and explicit work-mode conflicts (for example, user wants remote and the job is explicitly in-office)."
+    ],
+    "acceptance": [
+      "Unknown location, work mode or salary never excludes a job.",
+      "Explicit conflicts exclude the job."
+    ],
+    "tests": ["Table-driven unit tests covering each rule and each unknown."]
+  },
+  {
+    "id": "T2.3",
+    "title": "Rules scorer with fit summary and reasons",
+    "epic": "search",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["T2.2"],
+    "story": "As a job seeker, results are ordered sensibly and I can see why each job ranked and what's unknown.",
+    "scope": [
+      "Score 0–100 from role/title match, location (D05), work mode, years of experience vs title seniority (D26), salary when currency and period match (D29), skills.",
+      "Penalties for missing data.",
+      "Fit summary, up to three reasons and a missing-information list.",
+      "Deterministic tie-break: first seen descending, then ID."
+    ],
+    "acceptance": [
+      "Same input always gives the same output.",
+      "Scores are clamped to 0–100.",
+      "Reasons only cite known facts.",
+      "Weights are named constants."
+    ],
+    "tests": [
+      "Unit tests on a small labelled fixture set.",
+      "Ordering and tie-break tests."
+    ]
+  },
+  {
+    "id": "T2.4",
+    "title": "Search service and POST /api/search",
+    "epic": "search",
+    "priority": "P0",
+    "size": "L",
+    "slice": "B",
+    "dependsOn": ["T2.3", "T1.6"],
+    "story": "As a job seeker, I submit my criteria and get up to 20 ranked jobs with freshness and coverage information.",
+    "scope": [
+      "Build against seeded data first (slice B), then wire in board refresh once T1.6 is done (slice C).",
+      "Service: refresh stale boards within the 12 s deadline, query open jobs from active boards, filter, score, return top N with meta.",
+      "Route: 8 KB body cap, validation, error mapping, request ID, Cache-Control: no-store."
+    ],
+    "acceptance": [
+      "Response matches API spec §3 for 200, 413, 422, 502 and 503.",
+      "partialCoverage is true when a stale board fails or misses the deadline.",
+      "With all boards fresh, no provider is called.",
+      "No internal error details leak."
+    ],
+    "tests": [
+      "Service integration tests with fake adapters and a fixed clock.",
+      "Route tests for each status code.",
+      "Responses validated against the shared response schema."
+    ]
+  },
+  {
+    "id": "T3.1",
+    "title": "Layout shell and provisional design tokens",
+    "epic": "frontend",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["T0.1"],
+    "story": "As a visitor, every page shares a consistent, accessible BuzzScout layout.",
+    "scope": [
+      "Provisional tokens in app/globals.css from the mockups (D28): cream background, ink text, honey-gold primary, sage accent.",
+      "Header (logo, Search, Saved), footer (Privacy), skip link, focus styles, reduced-motion handling.",
+      "Replace create-next-app metadata."
+    ],
+    "acceptance": [
+      "Text contrast is at least 4.5:1.",
+      "Every interactive element has a visible focus style.",
+      "One h1 per page.",
+      "No horizontal scroll at 320 px."
+    ],
+    "tests": [
+      "Component tests for header and footer.",
+      "Playwright axe check on /."
+    ]
+  },
+  {
+    "id": "T3.2",
+    "title": "Search form at /search",
+    "epic": "frontend",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["T3.1", "T2.1"],
+    "story": "As a job seeker, I can enter roles, a UK location and work mode, plus optional experience, salary and skills, and see my results.",
+    "scope": [
+      "Fields per UI/UX spec §3.",
+      "Salary period and currency appear once a salary is entered.",
+      "Submit navigates to /jobs with the criteria in the query string; Edit search pre-fills from the URL."
+    ],
+    "acceptance": [
+      "Errors are specific, linked to their fields and announced.",
+      "The form can be completed with the keyboard only.",
+      "Values are kept after a validation error.",
+      "The form uses the same schema as the server."
+    ],
+    "tests": [
+      "Component validation tests.",
+      "Playwright keyboard-only submission."
+    ]
+  },
+  {
+    "id": "T3.3",
+    "title": "Results page at /jobs with every state",
+    "epic": "frontend",
+    "priority": "P0",
+    "size": "L",
+    "slice": "B",
+    "dependsOn": ["T3.2", "T2.4"],
+    "story": "As a job seeker, I see a ranked shortlist with reasons and freshness, and honest messages when something is missing or failing.",
+    "scope": [
+      "Call POST /api/search with criteria from the URL.",
+      "Job cards per UI/UX spec §4; toolbar with check times and Edit search.",
+      "States: loading, fetching boards, partial coverage, no results, rate limited, offline, error."
+    ],
+    "acceptance": [
+      "Each state shows its distinct copy from design 04 §02.",
+      "No percentages are shown (D17).",
+      "Timestamps are real.",
+      "Returning from a job restores the scroll position."
+    ],
+    "tests": [
+      "Component tests per state with a mocked API.",
+      "Playwright happy path against the seeded database and fake adapters."
+    ]
+  },
+  {
+    "id": "T3.4",
+    "title": "Job detail page at /jobs/[jobId]",
+    "epic": "frontend",
+    "priority": "P1",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T2.4"],
+    "story": "As a job seeker, I can check a role's details, source and freshness and go to the employer's site to apply.",
+    "scope": [
+      "Server component; plain-text description; source, posted, first seen, last checked; closed label.",
+      "Apply link with target=_blank, rel=noopener noreferrer and a new-tab disclosure."
+    ],
+    "acceptance": [
+      "An unknown or malformed job ID shows a 404 page.",
+      "A closed job is labelled and links back to results.",
+      "No invented sections (benefits, timelines)."
+    ],
+    "tests": [
+      "Integration test for the page's data loader.",
+      "Playwright: open a job from results."
+    ]
+  },
+  {
+    "id": "T3.5",
+    "title": "Saved jobs in the browser and /saved page",
+    "epic": "frontend",
+    "priority": "P1",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T3.3"],
+    "story": "As a job seeker without an account, I can save jobs and come back to them later on the same device.",
+    "scope": [
+      "Versioned localStorage store under buzzscout:saved-jobs:v1.",
+      "SaveToggle with aria-pressed, a live announcement and undo.",
+      "/saved page with remove."
+    ],
+    "acceptance": [
+      "Saves survive a reload.",
+      "Corrupt or old-version data is discarded safely.",
+      "Storage errors (for example private mode) don't crash the page.",
+      "Nothing sensitive is stored."
+    ],
+    "tests": [
+      "Unit tests for the store, including version change and corrupt JSON.",
+      "Playwright: save, reload, remove."
+    ]
+  },
+  {
+    "id": "T3.6",
+    "title": "Landing page and privacy page",
+    "epic": "frontend",
+    "priority": "P1",
+    "size": "M",
+    "slice": "G",
+    "dependsOn": ["T3.1"],
+    "story": "As a visitor, I understand what BuzzScout does, can start a search, and can read how my data is handled.",
+    "scope": [
+      "Landing copy from design 04 §02, example results labelled and not clickable, one CTA to /search.",
+      "/privacy from docs/implementation/11_Privacy_Notice_V1.md with the owner's details filled in (D30)."
+    ],
+    "acceptance": [
+      "The CTA works by keyboard and touch.",
+      "Privacy is linked from the footer and the search form.",
+      "No testimonials or invented statistics."
+    ],
+    "tests": ["Playwright and axe checks on / and /privacy."]
+  },
+  {
+    "id": "T4.1",
+    "title": "IP rate limiting",
+    "epic": "protection",
+    "priority": "P0",
+    "size": "M",
+    "slice": "F",
+    "dependsOn": ["T0.3"],
+    "story": "As the owner, one client can't overload the service, and visitors' IP addresses are never stored.",
+    "scope": [
+      "Upstash Ratelimit (D58) behind lib/rate-limit, keyed by HMAC-SHA-256 of the client IP; limits from D11.",
+      "Client IP from the right-most X-Forwarded-For hop added by Google on Cloud Run (configurable trusted hops).",
+      "Only the hashed key is sent to the service; its counters expire with their window, so there is no cleanup job."
+    ],
+    "acceptance": [
+      "The 21st search in a minute returns 429 with Retry-After.",
+      "The 201st search in a day returns 429.",
+      "Spoofed header prefixes can't bypass the limit or count against another client.",
+      "Raw IPs are never stored, logged or sent to the service.",
+      "When Upstash is slow (over the 1 s timeout) or unreachable, the search is allowed (fail open, D58) and the failure is logged."
+    ],
+    "tests": [
+      "Tests with the service mocked at its HTTP/SDK boundary: window edges, header spoofing and service unreachable."
+    ]
+  },
+  {
+    "id": "T4.2",
+    "title": "Input, output and security header guards",
+    "epic": "protection",
+    "priority": "P0",
+    "size": "S",
+    "slice": "F",
+    "dependsOn": ["T2.4"],
+    "story": "As the owner, malicious input or job content can't harm visitors or the app.",
+    "scope": [
+      "Body and field caps.",
+      "Provider content rendered only as text.",
+      "Security headers: CSP, frame-ancestors 'none', referrer policy, X-Content-Type-Options nosniff, HSTS."
+    ],
+    "acceptance": [
+      "An oversized body returns 413.",
+      "Script in fixture job text renders as inert text.",
+      "Security headers are present on every page."
+    ],
+    "tests": [
+      "Route tests.",
+      "Playwright check of response headers.",
+      "XSS fixture test."
+    ]
+  },
+  {
+    "id": "T5.1",
+    "title": "Structured logging with request IDs",
+    "epic": "release",
+    "priority": "P1",
+    "size": "S",
+    "slice": "G",
+    "dependsOn": ["T2.4"],
+    "story": "As the owner, I can diagnose problems from logs without any personal data being recorded.",
+    "scope": [
+      "JSON logs with requestId, route, duration, boards checked and fetched, partial coverage, result count and error class."
+    ],
+    "acceptance": [
+      "One log line per search.",
+      "Errors are logged once with their cause.",
+      "No IPs or criteria text in logs."
+    ],
+    "tests": ["Unit test that the logger redacts sensitive keys."]
+  },
+  {
+    "id": "T5.2",
+    "title": "Hosting: Cloud Run (europe-west1) and Neon (aws-eu-west-2)",
+    "epic": "release",
+    "priority": "P0",
+    "size": "M",
+    "slice": "G",
+    "dependsOn": ["T2.4"],
+    "story": "As the owner, every merge to main deploys safely to Cloud Run and can be rolled back.",
+    "scope": [
+      "Dockerfile using Next.js standalone output on Node 24.",
+      "Artifact Registry and Cloud Run in europe-west1; Neon project in aws-eu-west-2; Secret Manager.",
+      "GitHub Actions deploy via Workload Identity Federation: no-traffic revision, smoke test, traffic shift.",
+      "Can start any time after slice B to surface hosting problems early."
+    ],
+    "acceptance": [
+      "cacheComponents and partialPrefetching work on Cloud Run.",
+      "Client IP extraction is verified on Cloud Run.",
+      "A rollback to the previous revision has been rehearsed.",
+      "Budget alerts at £10 and £15 are configured."
+    ],
+    "tests": ["Post-deploy smoke script."]
+  },
+  {
+    "id": "T5.3",
+    "title": "Grow the catalogue to 30+ UK employers",
+    "epic": "release",
+    "priority": "P1",
+    "size": "S",
+    "slice": "G",
+    "dependsOn": ["T1.2", "T1.3", "T1.4", "T1.5"],
+    "story": "As a job seeker, results cover enough UK employers to be worth using.",
+    "scope": [
+      "Add and validate boards until at least 30 UK-hiring employers have an active board across the three providers."
+    ],
+    "acceptance": [
+      "Every active board passes validation.",
+      "The zero-result rate is checked against sample searches."
+    ],
+    "tests": ["Run the seed validation script."]
+  },
+  {
+    "id": "T5.4",
+    "title": "Beta readiness",
+    "epic": "release",
+    "priority": "P1",
+    "size": "S",
+    "slice": "G",
+    "dependsOn": [
+      "T0.4",
+      "T1.6",
+      "T2.4",
+      "T3.3",
+      "T3.4",
+      "T3.5",
+      "T3.6",
+      "T4.1",
+      "T4.2",
+      "T5.1",
+      "T5.2",
+      "T5.3"
+    ],
+    "story": "As the owner, V1 is ready for 5–10 private beta testers.",
+    "scope": [
+      "QA checklist (design 04 §04–06) and viewport matrix.",
+      "Keyboard and screen-reader smoke: Landing → Search → Results → Job detail → Save.",
+      "Cost check; privacy placeholders filled."
+    ],
+    "acceptance": [
+      "Zero critical axe violations.",
+      "All V1 release-blocking conditions are met."
+    ],
+    "tests": [
+      "Full Playwright suite and manual assistive-technology smoke test."
+    ]
+  }
+]

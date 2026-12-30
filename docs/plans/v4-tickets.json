@@ -1,0 +1,125 @@
+[
+  {
+    "id": "T18.1",
+    "title": "Let users export their data",
+    "epic": "data-rights",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V3 done"],
+    "story": "As a user, I can download all the data BuzzScout holds about me.",
+    "context": "Export arrives in V4 next to self-service deletion (D34).",
+    "scope": [
+      "`GET /api/account/export` returns JSON with the account, Profile, saved searches with runs and matches, applications and notifications.",
+      "A \"Download my data\" button in Settings."
+    ],
+    "acceptance": [
+      "The export contains every user-owned row and nothing from other users."
+    ],
+    "tests": ["Integration test against seeded data for two users."]
+  },
+  {
+    "id": "T18.2",
+    "title": "Rate limit every signed-in route",
+    "epic": "data-rights",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": ["V3 done"],
+    "story": "As the owner, signed-in users can't overload the service.",
+    "context": "V1 limits guest searches; V2 limits auth and runs. V4 covers every remaining route (D11).",
+    "scope": [
+      "Per-user limits on all signed-in routes using the existing Postgres limiter.",
+      "Limits in configuration."
+    ],
+    "acceptance": ["Over-limit responses are 429 with `Retry-After`."],
+    "tests": ["Route tests at the limit."]
+  },
+  {
+    "id": "T19.1",
+    "title": "Write and rehearse the runbooks",
+    "epic": "operations",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["V3 done"],
+    "story": "As the owner, I know what to do when something breaks, and I've practised it.",
+    "context": "Runbooks are listed in spec 08.",
+    "scope": [
+      "Runbooks for: provider outage, embedding provider outage, DLQ replay, failed workflow, database restore, cost spike, leaked secret.",
+      "Rehearse each one in staging and note the time it took."
+    ],
+    "acceptance": ["Every runbook has been rehearsed at least once."],
+    "tests": ["Rehearsal notes recorded in the issue."]
+  },
+  {
+    "id": "T19.2",
+    "title": "Add budget alarms and pause switches",
+    "epic": "operations",
+    "priority": "P0",
+    "size": "S",
+    "slice": "B",
+    "dependsOn": ["V3 done"],
+    "story": "As the owner, costs can't run away without me knowing, and I can pause spending quickly.",
+    "context": "The budget is £10–£20 a month (D10).",
+    "scope": [
+      "Alerts at £10 and £15 on GCP and AWS.",
+      "Documented switches to pause the schedule, the digest sending and the on-demand queue."
+    ],
+    "acceptance": ["Each pause switch has been tested in staging."],
+    "tests": ["Staging test of each switch."]
+  },
+  {
+    "id": "T20.1",
+    "title": "Run an accessibility review",
+    "epic": "quality",
+    "priority": "P1",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["V3 done"],
+    "story": "As a user with assistive technology, every BuzzScout screen works for me.",
+    "context": "Target WCAG 2.2 AA (design 04).",
+    "scope": [
+      "Review every screen with keyboard, screen reader and zoom at 320 px.",
+      "Fix or log every issue found."
+    ],
+    "acceptance": ["No critical or serious issues remain."],
+    "tests": ["Axe in CI plus the manual review notes."]
+  },
+  {
+    "id": "T20.2",
+    "title": "Run a security review",
+    "epic": "quality",
+    "priority": "P1",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["V3 done"],
+    "story": "As the owner, I know the V1–V3 system has no obvious security holes.",
+    "context": "Covers the checks in spec 09 for every version so far.",
+    "scope": [
+      "Review auth, ownership checks, IAM roles, secrets, logs and dependency audit.",
+      "Fix or log every finding."
+    ],
+    "acceptance": ["No high-severity findings remain open."],
+    "tests": ["Findings and fixes recorded in the issue."]
+  },
+  {
+    "id": "T20.3",
+    "title": "Write the ranking report and get V4 ready",
+    "epic": "quality",
+    "priority": "P1",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T20.1", "T20.2"],
+    "story": "As the owner, I can see how good the ranking is and decide whether V5 experiments are worth it.",
+    "context": "Uses the evaluation set from T12.7 plus beta feedback.",
+    "scope": [
+      "Rerun the evaluation, add beta feedback, write a short report with the weakest search types.",
+      "Check every V4 condition in the roadmap."
+    ],
+    "acceptance": [
+      "The report lists which V5 experiments (if any) are worth trying and why."
+    ],
+    "tests": ["Report attached to the issue."]
+  }
+]

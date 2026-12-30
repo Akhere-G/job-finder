@@ -1,0 +1,625 @@
+[
+  {
+    "id": "T22.1",
+    "title": "Redesign foundation: tokens and shared components from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V3 done"],
+    "story": "As a job seeker, every BuzzScout page looks and behaves like one calm, clear product.",
+    "context": "The Dec 2026 UX review found inputs and Save that read as disabled, oversized titles and text-only cards. The redesign mockup defines the fix for every page. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Move the mockup's `:root` tokens into `app/globals.css` (background, surface, foreground, muted, border, divider, primary with hover/soft/wash/border, accent, sage and sage-ink, focus, error and error-wash, hill colours) and map them to Tailwind theme values.",
+      "Rebuild the shared primitives to match the mockup: buttons (primary, secondary, quiet, danger), text inputs, native selects and token inputs with the soft fill and visible border, checkboxes, reason chips, 'Example' and status badges, cards and section-led rows (heading left, text right), dividers, Undo toast, accessible dialog.",
+      "Type scale and spacing from the mockup; 44 px minimum targets; 3 px focus outline.",
+      "Decorative hills background as in the mockup, hidden from assistive technology and reduced-motion safe.",
+      "Do not ship the mockup's review toolbar or design notes."
+    ],
+    "acceptance": [
+      "Shared components in `components/ui/` match the mockup's styles in every interactive state (default, hover, focus, pressed, disabled).",
+      "All text meets WCAG 2.2 AA contrast.",
+      "No page-specific layout changes in this ticket."
+    ],
+    "tests": [
+      "Component tests for button, input, select, chip, toast and dialog states.",
+      "Playwright axe check of a page using every primitive."
+    ]
+  },
+  {
+    "id": "T22.2",
+    "title": "Redesign the app shell: header, navigation, account menu, footer",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.1"],
+    "story": "As a job seeker, I always know where I am and can reach every page on any screen size.",
+    "context": "The mockup's shell: bee wordmark, nav pills with `aria-current` (soft gold with an underline), Sign in plus Get started for guests, avatar account menu for members, a Menu button below 640 px, reduced header on onboarding, footer with the hills. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Header and nav from the mockup for guests (Search, Saved) and members (the mockup's member set), with the current page marked.",
+      "Avatar account menu with Settings and Sign out, Escape and outside-click close.",
+      "Mobile Menu button that expands the nav at 390 and 320 px.",
+      "Reduced onboarding header (logo and exit only).",
+      "Footer as in the mockup, plus How it works and Employers we cover links (T22.6)."
+    ],
+    "acceptance": [
+      "Header, nav and footer match the mockup at 1280, 390 and 320 px for guest and signed-in visitors.",
+      "One name per destination across nav, headings and buttons."
+    ],
+    "tests": [
+      "Playwright with axe on `/`, `/jobs` and `/searches` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested.",
+      "Keyboard path through the header, account menu and mobile menu."
+    ]
+  },
+  {
+    "id": "T22.3",
+    "title": "Redesign the landing page from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a first-time visitor, I understand what BuzzScout does and how to start in one screen.",
+    "context": "Mockup page Landing (/): two-line headline with the gold underline, lede, Start a search with See how it works, the 'What a result looks like' card of labelled Example rows, How it works strip (Tell us what matters, We check employers' boards, See why each role fits), What you control, Tips. Follows design 02 §02. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Build the landing page section by section as in the mockup.",
+      "Example rows labelled Example, using 'Example employer', not links.",
+      "Trust line with the live employer count from T22.6 once it exists."
+    ],
+    "acceptance": [
+      "Matches the mockup at all three widths; one primary CTA above the fold.",
+      "No testimonials or invented social proof."
+    ],
+    "tests": [
+      "Playwright with axe on `/` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.4",
+    "title": "Redesign the results page from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "L",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, I can scan my matches quickly and see why each one fits.",
+    "context": "Mockup page Results (/jobs), from the Signals mockup and design 02 §03: a featured top row, a list with dividers, and a criteria rail with Edit search (above the list on mobile). Each row: title, employer, location, work mode, salary ('Salary not listed' when unknown), a plain fit summary and up to three reason chips (no percentages, D17), source, first seen and last checked. Includes the empty state ('No roles meet all your criteria yet.' with Tips) and the other states in the mockup's State menu. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Rebuild `app/jobs` layout and `JobCard` to the mockup.",
+      "Criteria rail using `summariseCriteria`, with Edit search keeping values.",
+      "Save and application status controls in the mockup's style.",
+      "Loading, partial coverage, rate limited, offline, empty and error states as in the mockup."
+    ],
+    "acceptance": [
+      "Matches the mockup at all three widths for each state.",
+      "Keyboard `/search` → `/jobs` → Edit search still works."
+    ],
+    "tests": [
+      "Playwright with axe on `/jobs` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.5",
+    "title": "Redesign job detail from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, I can decide on the job page whether to save the role or apply.",
+    "context": "Mockup page Job detail (/jobs/[id]), from the Role detail mockup and design 02 §04: section-led layout with Why it fits, Missing information, Description (employer text), Source and freshness, a Fit at a glance panel and More from your results. Apply is disclosed as opening a new tab. Includes the 'We can't find that job.' state. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Rebuild `app/jobs/[jobId]` to the mockup.",
+      "Carry the active criteria from results so Why it fits and More from your results can be shown; without criteria, hide them and offer Start a search.",
+      "Back to results keeps the search."
+    ],
+    "acceptance": [
+      "Matches the mockup at all three widths, including not found and Role closed.",
+      "Fit reasons match the results row for the same search; no percentages (D17)."
+    ],
+    "tests": [
+      "Playwright with axe on `/jobs/[jobId]` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested.",
+      "Integration test of the detail action with and without criteria."
+    ]
+  },
+  {
+    "id": "T22.6",
+    "title": "Show catalogue coverage in the redesign style: employer directory and counts",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, I know which employers BuzzScout searches, so a short result list makes sense.",
+    "context": "Not drawn in the mockup; build it with the mockup's section-led rows and components. The review found the 36 covered employers cannot be seen. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "`/employers` page listing active employers with open UK job counts and last checked time.",
+      "'Searching N UK tech employers, checked <time>' line on landing, search and results.",
+      "Empty results state names the coverage and links to `/employers`."
+    ],
+    "acceptance": [
+      "Counts and times come from the database; retired boards are excluded.",
+      "Uses only the T22.1 components; accessible at 320 px."
+    ],
+    "tests": [
+      "Integration test of the coverage query (active boards only, open UK jobs).",
+      "Playwright: empty state links to the directory; axe at 320 px."
+    ]
+  },
+  {
+    "id": "T22.7",
+    "title": "Honest result counts, Show more and sorting",
+    "epic": "results-controls",
+    "priority": "P1",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["T22.1"],
+    "story": "As a job seeker, I can see how many jobs matched, see more than 20 and sort them.",
+    "context": "Results stop at 20 and \"20 results\" reads as the total. Every major rival offers paging and sorting. UI follows the redesign mockup `docs/design/redesign-mockups/index.html` and its T22.1 components; the mockup does not draw this feature, so extend its nearest pattern.",
+    "scope": [
+      "Return the total number of matches alongside the top page; show \"Top 20 of N matches\".",
+      "Show more loads the next page (cursor or offset in the URL, bounded page size).",
+      "Sort: best match (default), newest first seen, highest salary (jobs without salary last).",
+      "Keep the per-IP search limit: a page request counts as one search."
+    ],
+    "acceptance": [
+      "The count equals the number of jobs passing the hard filter.",
+      "Sort and page survive reload and back navigation."
+    ],
+    "tests": [
+      "Integration tests for total, paging boundaries and each sort order.",
+      "Playwright: Show more appends results and moves focus to the first new card."
+    ]
+  },
+  {
+    "id": "T22.8",
+    "title": "Refine on the results page",
+    "epic": "results-controls",
+    "priority": "P1",
+    "size": "M",
+    "slice": "C",
+    "dependsOn": ["T22.4", "T22.7", "T22.1"],
+    "story": "As a job seeker, I can change location, work mode, salary and level without going back to the form.",
+    "context": "Every change currently needs a round trip to `/search`. The criteria summary from T22.4 becomes editable. UI follows the redesign mockup `docs/design/redesign-mockups/index.html` and its T22.1 components; the mockup does not draw this feature, so extend its nearest pattern.",
+    "scope": [
+      "Inline controls for location, work mode, minimum salary and level that update the URL and results.",
+      "Reuse `parseSearchValues` and the shared criteria schema; no second validation path.",
+      "Announce the new result count in the status region."
+    ],
+    "acceptance": [
+      "Changing a control produces the same URL and results as submitting the full form.",
+      "Works without JavaScript as a GET form."
+    ],
+    "tests": [
+      "Unit test: inline values and form values produce identical criteria.",
+      "Playwright keyboard-only refinement with axe."
+    ]
+  },
+  {
+    "id": "T22.9",
+    "title": "Collapse duplicate postings in results",
+    "epic": "results-controls",
+    "priority": "P1",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["V3 done"],
+    "story": "As a job seeker, I see each role once.",
+    "context": "The review saw the same Faculty Senior Software Engineer posting twice in one result list. Design 02 §03 says jobs are unique. Overlaps with the V5 experiment T21.7 (duplicates across sources); this ticket covers exact duplicates within one employer only.",
+    "scope": [
+      "Group open jobs with the same employer, normalised title and location; show the newest, with a note when others were collapsed.",
+      "Keep all rows stored (no change to ingestion or closing)."
+    ],
+    "acceptance": [
+      "No two cards in a result list share employer, normalised title and location.",
+      "Saved and tracked jobs still resolve to their own row."
+    ],
+    "tests": [
+      "Unit test of the normaliser and grouping.",
+      "Integration test with two identical postings returns one result."
+    ]
+  },
+  {
+    "id": "T22.10",
+    "title": "Ingestion keeps only tech job titles",
+    "epic": "tech-catalogue",
+    "priority": "P1",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["V3 done"],
+    "story": "As the owner, I store only tech jobs, so search, embeddings and storage are spent on relevant roles.",
+    "context": "Boards include sales, finance, legal and operations roles. Owner decision (Dec 2026): a title must contain one of a broad set of tech words (engineering, data, ML/AI, infrastructure, security, QA, product management, design, IT support). Some non-tech titles may slip through; that is acceptable.",
+    "scope": [
+      "Pure `isTechJobTitle(title)` in `lib/domain` with a named keyword list (word-boundary, case-insensitive), including terms such as engineer, developer, software, data, machine learning, ML, AI, platform, infrastructure, DevOps, SRE, cloud, security, QA, test, product manager, product designer, UX, UI, design, architect, analyst, scientist, IT support.",
+      "Apply it in `refresh-board.ts` before upsert; filtered jobs are not saved.",
+      "Stored open jobs whose titles fail the filter are closed on the next complete snapshot (ADR-001 still holds).",
+      "Report `jobsFiltered` in the refresh summary and the daily workflow outcome.",
+      "Record the rule in the decision register."
+    ],
+    "acceptance": [
+      "A complete snapshot never inserts a non-matching title.",
+      "Incomplete snapshots close nothing, including filtered titles.",
+      "Embedding queue sees only matching jobs."
+    ],
+    "tests": [
+      "Unit tests: a table of titles that must pass and fail, including edge words (\"Data Entry Clerk\" may pass by design).",
+      "Integration test: refresh with mixed titles stores only tech titles and closes a previously stored non-tech job."
+    ]
+  },
+  {
+    "id": "T22.11",
+    "title": "Classify unknown-location jobs",
+    "epic": "tech-catalogue",
+    "priority": "P1",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["T22.10"],
+    "story": "As a job seeker, UK jobs with unusual location text still reach my results.",
+    "context": "A full refresh on 24 Dec 2026 left 923 of 3,502 open jobs with location scope `unknown`, which guest search never ranks.",
+    "scope": [
+      "Sample unknown locations from a refresh and extend `classifyLocation` (more UK places, provider location fields, remote phrasing).",
+      "Use structured provider location data where adapters expose it.",
+      "Backfill scope for stored jobs."
+    ],
+    "acceptance": [
+      "Unknown share falls below 10% of open jobs on a fresh refresh, recorded in the issue."
+    ],
+    "tests": [
+      "Unit tests from real (anonymised) location strings.",
+      "Adapter contract tests for the structured fields."
+    ]
+  },
+  {
+    "id": "T22.12",
+    "title": "Grow the catalogue towards 150 boards",
+    "epic": "tech-catalogue",
+    "priority": "P1",
+    "size": "L",
+    "slice": "D",
+    "dependsOn": ["T22.10"],
+    "story": "As a job seeker, enough UK tech employers are covered that a search is worth running.",
+    "context": "36 employers gave about 1,000 open UK jobs. Coverage decides usefulness more than any UI change. Boards come only from the reviewed catalogue (D55).",
+    "scope": [
+      "Add reviewed UK tech employers on Greenhouse, Lever and Ashby to `lib/employers/seed-data.json` in batches.",
+      "Run `npm run db:seed:validate` for each batch and record total and UK counts.",
+      "Check refresh duration and embedding quota (60 requests a minute) at the new size."
+    ],
+    "acceptance": [
+      "At least 150 active boards, each validated.",
+      "Daily workflow stays inside its stage budgets."
+    ],
+    "tests": [
+      "Seed validation passes in CI for the new data.",
+      "Workflow history estimate updated for the new board count."
+    ]
+  },
+  {
+    "id": "T22.13",
+    "title": "Per-role years of experience in search criteria",
+    "epic": "criteria-v2",
+    "priority": "P1",
+    "size": "L",
+    "slice": "E",
+    "dependsOn": ["T22.1"],
+    "story": "As a job seeker, I can say how many years I have in each role I am searching for.",
+    "context": "Owner decision (Dec 2026): each role gets its own optional years of experience and the single Years of experience field is removed. Criteria live in URLs, saved searches, run snapshots, onboarding drafts and the API. UI follows the redesign mockup `docs/design/redesign-mockups/index.html` and its T22.1 components; the mockup does not draw this feature, so extend its nearest pattern.",
+    "scope": [
+      "Change `searchCriteriaSchema` roles to `{ title, yearsExperience? }[]` (max five) and remove the top-level field.",
+      "Migrate stored criteria and snapshots: copy the old value to every role; bump `criteria_version` only where the canonical hash changes.",
+      "URL format for roles with years, keeping old URLs readable.",
+      "Form: role rows with title and years in `SearchCriteriaFields`, used by `/search`, onboarding and the saved search editor; onboarding draft version 2 with migration of version 1.",
+      "Update `summariseCriteria`, the API schemas and the isolation matrix."
+    ],
+    "acceptance": [
+      "Old saved searches, run snapshots, drafts and URLs still load with the migrated values.",
+      "Ranking uses each role's years for that role."
+    ],
+    "tests": [
+      "Unit tests for schema, URL parsing, draft migration and the canonical hash.",
+      "Integration test for the data migration.",
+      "Playwright: add two roles with different years, submit, edit search keeps them."
+    ]
+  },
+  {
+    "id": "T22.14",
+    "title": "CV upload and in-memory text extraction",
+    "epic": "cv-import",
+    "priority": "P1",
+    "size": "M",
+    "slice": "F",
+    "dependsOn": ["V3 done"],
+    "story": "As a job seeker, I can upload my CV so BuzzScout can read it without keeping it.",
+    "context": "Owner decision (Dec 2026): parse CVs with an LLM and store nothing. This ticket handles the file only. Supersedes the scope of V5 experiment T21.2.",
+    "scope": [
+      "Route that accepts one PDF or DOCX up to 5 MB (multipart), checks type by content, rejects others with 413 or 415.",
+      "Extract plain text in memory with a maintained library (justify the dependency); cap text length.",
+      "Never write the file or text to disk, database or logs; per-IP and per-user rate limit.",
+      "Works for guests (rate limited) and signed-in users."
+    ],
+    "acceptance": [
+      "No file or extracted text is persisted or logged (verified by test).",
+      "Encrypted, scanned-only or empty files return a clear error."
+    ],
+    "tests": [
+      "Fixture CVs (PDF, DOCX, scanned PDF, oversized, wrong type).",
+      "Test that the logger receives no CV text."
+    ]
+  },
+  {
+    "id": "T22.15",
+    "title": "LLM extraction of roles, years and skills from CV text",
+    "epic": "cv-import",
+    "priority": "P1",
+    "size": "L",
+    "slice": "F",
+    "dependsOn": ["T22.13", "T22.14"],
+    "story": "As a job seeker, my CV becomes suggested search criteria: roles with years and my skills.",
+    "context": "Owner decision (Dec 2026): a small Bedrock model in eu-west-2 returns structured output; nothing is stored. CV text is untrusted and must never act as instructions to the model.",
+    "scope": [
+      "ADR: model choice, region and data residency, cost per CV (target under £0.01), timeout and retry.",
+      "`lib/cv/extract-criteria.ts`: prompt with the CV as delimited data, strict JSON output validated with Zod (roles with title and years, skills, optional location and work mode hints); invalid output fails safe.",
+      "Normalise titles and skills; clamp years; drop anything outside the criteria limits.",
+      "Errors as typed codes; log the code and request ID only."
+    ],
+    "acceptance": [
+      "On a labelled set of 20 CVs, roles and skills are useful for at least 80% (recorded in the issue).",
+      "A CV containing prompt-injection text produces criteria only, never other output."
+    ],
+    "tests": [
+      "Unit tests with the Bedrock SDK mocked: valid, invalid JSON, oversize values, injection attempt.",
+      "Offline evaluation script over the labelled set."
+    ]
+  },
+  {
+    "id": "T22.16",
+    "title": "Fill search criteria and Profile from a CV",
+    "epic": "cv-import",
+    "priority": "P1",
+    "size": "M",
+    "slice": "F",
+    "dependsOn": ["T22.15", "T22.17", "T22.1"],
+    "story": "As a job seeker, I can review what was read from my CV and choose what goes into my search and Profile.",
+    "context": "Extraction can be wrong, so nothing is applied without review. Signed-in users also get Profile skills and years. UI follows the redesign mockup `docs/design/redesign-mockups/index.html` and its T22.1 components; the mockup does not draw this feature, so extend its nearest pattern.",
+    "scope": [
+      "Fill from CV on `/search`, onboarding and the saved search editor.",
+      "Review step: editable roles with years and skills, each removable; Apply fills the form; nothing saved until the user submits.",
+      "Signed in: offer to update Profile skills and years (optimistic version check).",
+      "Accessible upload with progress and clear failure messages."
+    ],
+    "acceptance": [
+      "Nothing from the CV is saved without an explicit Apply and submit.",
+      "Keyboard and screen-reader users can complete the flow at 320 px."
+    ],
+    "tests": [
+      "Component tests for the review step.",
+      "Playwright with a fixture CV and mocked extraction."
+    ]
+  },
+  {
+    "id": "T22.17",
+    "title": "Privacy notice and data protection review for CV processing",
+    "epic": "cv-import",
+    "priority": "P1",
+    "size": "S",
+    "slice": "F",
+    "dependsOn": ["T22.15"],
+    "story": "As a job seeker, I know exactly what happens to my CV before I upload it.",
+    "context": "CVs carry special personal data. The privacy notice (T11.3) must change before CV upload ships.",
+    "scope": [
+      "Update `app/privacy/page.tsx` and its source text: what is processed, by which processor and region, retention (none), lawful basis.",
+      "Short notice beside the upload control.",
+      "Record the decision in the register."
+    ],
+    "acceptance": ["The notice is published before CV upload is enabled."],
+    "tests": [
+      "Playwright: upload control shows the notice and links to the privacy page."
+    ]
+  },
+  {
+    "id": "T22.18",
+    "title": "Role families and title synonyms",
+    "epic": "matching-v2",
+    "priority": "P1",
+    "size": "M",
+    "slice": "G",
+    "dependsOn": ["V3 done"],
+    "story": "As a job seeker, searching for Software Engineer also finds Backend Developer roles.",
+    "context": "Rules match on titles, so close synonyms are missed. A pure family map widens matches without an LLM.",
+    "scope": [
+      "Pure `lib/domain/role-families.ts`: families (backend, frontend, full-stack, mobile, data engineering, data science, ML/AI, platform/DevOps/SRE, security, QA, product, design, IT support) with synonyms.",
+      "Exact title match ranks above a family match; reasons say which."
+    ],
+    "acceptance": [
+      "Every family has synonyms and tests; unknown titles fall back to exact matching."
+    ],
+    "tests": ["Unit tests from real titles in the catalogue."]
+  },
+  {
+    "id": "T22.19",
+    "title": "Scorer v2: seniority fit, weighted skills, salary, recency and varied reasons",
+    "epic": "matching-v2",
+    "priority": "P1",
+    "size": "L",
+    "slice": "G",
+    "dependsOn": ["T22.13", "T22.18"],
+    "story": "As a job seeker, the best-fitting jobs for my experience come first and each reason tells me something new.",
+    "context": "The review saw internships and staff roles mixed together and the same three reasons on nearly every card. Per-role years (T22.13) and `classifySeniority` make seniority fit possible.",
+    "scope": [
+      "Versioned `rules-v2` scorer in `lib/domain`: title or family match, seniority fit against that role's years, skill coverage (title and requirements weighted above description mentions), salary fit, work mode and location, recency, penalties for missing information.",
+      "Pick up to three distinct reasons by contribution; mention a gap when it matters (for example seniority above the user's years).",
+      "Used by guest search and SearchRuns; record `scoring_version`.",
+      "Weights as named constants in `lib/config`."
+    ],
+    "acceptance": [
+      "No result list ranks an internship above a mid-level role for a user with 5+ years in that role, unless nothing else matches.",
+      "Reasons differ between cards when the jobs differ."
+    ],
+    "tests": [
+      "Unit tests for each feature and for reason selection.",
+      "Regression test from the review's search (Software Engineer, UK, TypeScript)."
+    ]
+  },
+  {
+    "id": "T22.20",
+    "title": "Evaluation set and offline comparison of rules v1, rules v2 and hybrid",
+    "epic": "matching-v2",
+    "priority": "P1",
+    "size": "M",
+    "slice": "G",
+    "dependsOn": ["T22.19"],
+    "story": "As the owner, I change ranking only when measurements show it is better.",
+    "context": "`scripts/evaluate-ranking.ts` exists. A labelled set makes scorer changes measurable.",
+    "scope": [
+      "Label 30 searches with relevant jobs from the current catalogue.",
+      "Report precision@10 and nDCG@10 for rules v1, rules v2 and hybrid.",
+      "Store the set as a fixture and document how to rerun it."
+    ],
+    "acceptance": [
+      "Results for all three methods are recorded in the issue; rules v2 ships only if it beats v1."
+    ],
+    "tests": ["Unit tests for the metric functions."]
+  },
+  {
+    "id": "T22.21",
+    "title": "Hybrid ranking in production for saved searches",
+    "epic": "matching-v2",
+    "priority": "P1",
+    "size": "M",
+    "slice": "G",
+    "dependsOn": ["T22.20"],
+    "story": "As a signed-in job seeker, my saved searches use meaning, not just words, to find jobs.",
+    "context": "Hybrid ranking (T12.6) is built but `deps.embedder` is not wired in the app. Turn it on only if T22.20 shows a gain, within the Bedrock quota and budget.",
+    "scope": [
+      "Wire the paced embedder into `executeSearchRun` for saved searches; blend with rules v2.",
+      "Configuration switch to fall back to rules only.",
+      "Cost and quota check at the T22.12 catalogue size."
+    ],
+    "acceptance": [
+      "Runs record `scoring_method = 'hybrid'` when embeddings are valid and fall back to rules otherwise.",
+      "Monthly embedding cost estimate recorded and inside budget."
+    ],
+    "tests": ["Integration test with the embedder mocked at the SDK boundary."]
+  },
+  {
+    "id": "T22.22",
+    "title": "Redesign search, onboarding and finish onboarding from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, this part of BuzzScout looks and works like the rest of the redesigned app.",
+    "context": "Mockup pages Search (/search), Onboarding (/onboarding) and Finish onboarding (/onboarding/complete): single-column form with bold labels, hint lines and soft inputs; conditional salary fields; error summary plus field-linked errors; numeric keyboards; GBP default (D29). Onboarding keeps the reduced header and four steps (Role, Location, Salary, Must-haves) with text progress and aria-current; finish shows the 409 'already onboarded' choice as a banner. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Restyle `SearchCriteriaFields` and the three pages to the mockup.",
+      "Keep `parseSearchValues`, prefill, token drafts and draft restore behaviour unchanged.",
+      "Use only the T22.1 components; no behaviour changes beyond what the mockup shows."
+    ],
+    "acceptance": [
+      "Matches the mockup at 1280, 390 and 320 px for every state it shows.",
+      "Existing behaviour and tests still pass."
+    ],
+    "tests": [
+      "Playwright with axe on `/search`, `/onboarding`, `/onboarding/complete` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.23",
+    "title": "Redesign saved jobs and the application tracker from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, this part of BuzzScout looks and works like the rest of the redesigned app.",
+    "context": "Mockup pages Saved (/saved) and Applications (/applications): list with title, employer, saved date, link, Remove with an Undo toast, 'Role closed' labels, the import offer; tracker table with filter chips, a native labelled status select with Undo, stacking into rows at 390 and 320 px. No donut chart or reminders (D17). Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Restyle `/saved` (guest and account lists) and `ApplicationTracker` to the mockup.",
+      "Empty states as in the mockup.",
+      "Use only the T22.1 components; no behaviour changes beyond what the mockup shows."
+    ],
+    "acceptance": [
+      "Matches the mockup at 1280, 390 and 320 px for every state it shows.",
+      "Existing behaviour and tests still pass."
+    ],
+    "tests": [
+      "Playwright with axe on `/saved`, `/applications` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.24",
+    "title": "Redesign saved searches, the editor and past runs from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, this part of BuzzScout looks and works like the rest of the redesigned app.",
+    "context": "Mockup pages Saved searches, New saved search, Saved search and Past run: rule-list rows (name, summary, status as text, actions); the editor as labelled rows with values on the right and Save changes/Reset; latest matches, criteria, an email digest switch that shows on only after the server confirms, run history; failed and superseded runs labelled and never shown as results. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Restyle `SavedSearchList`, `SavedSearchActions`, `SavedSearchEditor`, `RunResults` and `RunHistory` and their pages to the mockup.",
+      "Use only the T22.1 components; no behaviour changes beyond what the mockup shows."
+    ],
+    "acceptance": [
+      "Matches the mockup at 1280, 390 and 320 px for every state it shows.",
+      "Existing behaviour and tests still pass."
+    ],
+    "tests": [
+      "Playwright with axe on `/searches`, `/searches/new`, `/searches/[id]`, `/searches/[id]/runs/[runId]` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.25",
+    "title": "Redesign sign-in, sign-up, password, settings, privacy and account pages from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, this part of BuzzScout looks and works like the rest of the redesigned app.",
+    "context": "Mockup pages Sign up, Sign in, Forgot password, Reset password, Settings (Profile, Email, Delete account, Your data rail, accessible delete dialog), Privacy (section-led rows, 70-character measure), Account deleted and Unsubscribed. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Restyle `components/auth/*`, `components/settings/*` and the listed pages to the mockup.",
+      "Keep every auth behaviour in CLAUDE.md (POST forms, error code mapping, noindex, no-referrer).",
+      "Use only the T22.1 components; no behaviour changes beyond what the mockup shows."
+    ],
+    "acceptance": [
+      "Matches the mockup at 1280, 390 and 320 px for every state it shows.",
+      "Existing behaviour and tests still pass."
+    ],
+    "tests": [
+      "Playwright with axe on the auth pages, `/settings`, `/privacy`, `/account-deleted`, `/unsubscribed` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  },
+  {
+    "id": "T22.26",
+    "title": "Redesign Signals and Notifications from the mockup",
+    "epic": "design-alignment",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T22.2"],
+    "story": "As a job seeker, this part of BuzzScout looks and works like the rest of the redesigned app.",
+    "context": "Mockup pages Signals and Notifications: matches grouped per saved search with last run time and count of new matches; 'You're all caught up', 'No new matches yet' and 'run failed' as distinct states naming the daily run; digest history with read/unread shown by text plus dot, and the account email switch. Reference: the interactive redesign mockup `docs/design/redesign-mockups/index.html` (open it in a browser; use the toolbar to switch page, Guest or Signed in, Desktop/390 px/320 px and state, and read its design notes). Where the mockup and docs/design 02–05 differ, the design docs and the decision register win; the mockup notes already list the deliberate departures.",
+    "scope": [
+      "Restyle `/signals` and `/notifications` to the mockup.",
+      "Use only the T22.1 components; no behaviour changes beyond what the mockup shows."
+    ],
+    "acceptance": [
+      "Matches the mockup at 1280, 390 and 320 px for every state it shows.",
+      "Existing behaviour and tests still pass."
+    ],
+    "tests": [
+      "Playwright with axe on `/signals`, `/notifications` at 1280, 390 and 320 px, compared side by side with the mockup page at the same width and state.",
+      "Every state the mockup's State menu offers for these pages is reachable and tested."
+    ]
+  }
+]

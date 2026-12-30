@@ -1,0 +1,178 @@
+[
+  {
+    "id": "T21.1",
+    "title": "Experiment: LLM reranking",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether LLM reranking makes results meaningfully better.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: hybrid ranking stops improving on the evaluation set below the target precision.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Compare hybrid against hybrid plus LLM reranking on the evaluation set: precision@10, nDCG@10, latency and cost per user per month.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.2",
+    "title": "Experiment: CV upload and a richer Profile",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether a CV upload or work history improves matching enough to justify the privacy cost.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: testers ask for it and the evaluation suggests the Profile is too thin.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Compare ranking with the current Profile against ranking with extracted CV text on a labelled set.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.3",
+    "title": "Experiment: Approximate vector index",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether an HNSW index is needed.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: the catalogue reaches about 100,000 embedded open jobs or vector queries become slow.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Compare query time and recall with and without HNSW on a copy of production data.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.4",
+    "title": "Experiment: Distributed Map or child workflows",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether the daily workflow needs to split its matching stage.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: active saved searches get close to the workflow history limit.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Load test the workflow with synthetic searches and record events, time and cost.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.5",
+    "title": "Experiment: Shared search definitions",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether sharing work between identical searches is worth the complexity.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: measured matching cost is significant and many searches share criteria.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Measure how many active searches share criteria and how much time sharing would save.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.6",
+    "title": "Experiment: More job sources and smarter polling",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether adding providers or polling boards at different rates is worth it.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: testers report missing employers on other ATS platforms, or daily refresh is too slow.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "List missing employers by provider and measure refresh time per board.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.7",
+    "title": "Experiment: Duplicate jobs across sources",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether jobs from different boards should be merged.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: duplicate postings appear in results.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Count duplicates in the catalogue and test a matching rule on a sample.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  },
+  {
+    "id": "T21.8",
+    "title": "Experiment: Showing scores to users",
+    "epic": "experiments",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["V4 done"],
+    "story": "As the owner, I decide with evidence whether showing a numeric match score helps users.",
+    "context": "V5 only builds improvements that measurement supports (roadmap Phase 8). Start this experiment only when: the evaluation set shows scores are well calibrated.",
+    "scope": [
+      "Check the trigger is met and write down the numbers.",
+      "Build the smallest prototype that answers the question, behind a configuration switch.",
+      "Test calibration of scores against labels and ask testers which format helps them.",
+      "Write an ADR with the decision, cost, risks and a rollback plan."
+    ],
+    "acceptance": [
+      "An ADR records the decision with measured results.",
+      "Nothing ships to users without the ADR being accepted."
+    ],
+    "tests": ["Offline evaluation or load test results attached to the issue."]
+  }
+]

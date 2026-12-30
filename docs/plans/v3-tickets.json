@@ -1,0 +1,608 @@
+[
+  {
+    "id": "T12.1",
+    "title": "Choose the embedding model",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": ["V2 done"],
+    "story": "As the owner, I know which embedding model BuzzScout uses, where it runs and what it costs, before any vector code is written.",
+    "context": "V3 adds semantic matching with embeddings (ADR-003). D09 proposes Amazon Titan Text Embeddings V2 (1024 dimensions) on Bedrock but is still open. The vector column size depends on this choice.",
+    "scope": [
+      "Compare at least two options on: cost per 1,000 jobs, dimensions, region (UK or EU), data retention terms and quality on 20 sample UK jobs.",
+      "Record the choice in the decision register (close D09).",
+      "Note any privacy notice changes needed (D08)."
+    ],
+    "acceptance": [
+      "D09 is decided and recorded with model ID, dimensions, region and estimated monthly cost at 100 and 1,000 users.",
+      "The provider's terms allow our use."
+    ],
+    "tests": [
+      "A short comparison script or notebook result attached to the issue."
+    ]
+  },
+  {
+    "id": "T12.2",
+    "title": "Enable pgvector and add embedding columns",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T12.1"],
+    "story": "As a developer, the database can store job, Profile and search embeddings.",
+    "context": "Columns and the rule for a valid embedding are in data model §6. Embeddings sit on the existing tables; no separate tables yet.",
+    "scope": [
+      "Switch the local and CI Postgres 17 image to one with pgvector.",
+      "Migration: enable the `vector` extension; add `embedding_input_hash`, `embedding vector(N)`, `embedded_input_hash`, `embedding_model`, `embedded_at` to `jobs`, `profiles` and `saved_searches`.",
+      "Backfill `jobs.embedding_input_hash` for existing jobs."
+    ],
+    "acceptance": [
+      "Migrations apply from empty and from the V2 schema.",
+      "No approximate (HNSW) index yet."
+    ],
+    "tests": [
+      "Migration tests from empty and from V2.",
+      "Integration test for an exact cosine similarity query."
+    ]
+  },
+  {
+    "id": "T12.3",
+    "title": "Build the embedding adapter and input hashes",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T12.2"],
+    "story": "As a developer, I can turn job, Profile and search text into embeddings through one adapter.",
+    "context": "All provider calls go through one module so the model can be swapped later. The input hash decides when something must be re-embedded (D43).",
+    "scope": [
+      "`lib/embeddings`: an adapter with `embed(texts[])`, 10 s timeout, 2 retries on throttling or 5xx, clear errors.",
+      "Functions that build the embedding text for a job (title, location, description), a Profile (summary, skills, years) and a saved search (roles, skills, seniority), and hash it.",
+      "Remove names, emails and phone numbers from Profile text before sending (D08).",
+      "Board refresh sets `jobs.embedding_input_hash` on every upsert."
+    ],
+    "acceptance": [
+      "The same input always gives the same hash.",
+      "A salary-only change doesn't change the job's embedding hash.",
+      "No personal contact details are sent to the provider."
+    ],
+    "tests": [
+      "Unit tests for text building, hashing and contact-detail removal.",
+      "Contract tests with the provider mocked at the HTTP boundary: success, throttling, timeout."
+    ]
+  },
+  {
+    "id": "T12.4",
+    "title": "Embed jobs in batches with safe writes",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T12.3"],
+    "story": "As the system, I embed only new or changed jobs, in batches, and never overwrite a newer embedding with an older one.",
+    "context": "The database decides what needs embedding; there are no per-job events (ADR-003).",
+    "scope": [
+      "`listJobsNeedingEmbeddings(limit)`: open jobs with no embedding, a changed `embedding_input_hash` or an outdated model.",
+      "`embedJobBatch(jobIds)`: load the texts, call the adapter, then `UPDATE … WHERE embedding_input_hash = <hash we embedded>` for each job.",
+      "A daily maximum number of jobs, from configuration."
+    ],
+    "acceptance": [
+      "Unchanged jobs are never re-embedded.",
+      "If a job changes while its batch is running, the old result is not saved.",
+      "A failed batch saves nothing and those jobs are picked up next time.",
+      "Only valid embeddings (matching hash and current model) are used in queries."
+    ],
+    "tests": [
+      "Integration tests: change a job during a batch, change the model, batch failure, closed jobs skipped."
+    ]
+  },
+  {
+    "id": "T12.5",
+    "title": "Create Profile and search embeddings when matching",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "S",
+    "slice": "A",
+    "dependsOn": ["T12.4"],
+    "story": "As a user, my Profile and saved search are embedded automatically when they change.",
+    "context": "These embeddings are small and per user, so the matching service creates them just before it needs them (ADR-003).",
+    "scope": [
+      "In `executeSearchRun`, before finding candidates: create or refresh the Profile and saved search embeddings if they are missing or stale.",
+      "Use the same conditional write as jobs.",
+      "If embedding fails, continue with rules-only scoring and record it."
+    ],
+    "acceptance": [
+      "A run never fails just because embedding failed.",
+      "Unchanged Profiles and searches are not re-embedded."
+    ],
+    "tests": [
+      "Integration tests with the adapter mocked: missing, stale, unchanged, provider failure."
+    ]
+  },
+  {
+    "id": "T12.6",
+    "title": "Add hybrid ranking",
+    "epic": "embeddings",
+    "priority": "P0",
+    "size": "L",
+    "slice": "A",
+    "dependsOn": ["T12.5"],
+    "story": "As a user, I get matches that understand similar job titles and my background, not just exact keywords.",
+    "context": "Hybrid ranking combines the V1 rules scorer with vector similarity (ADR-009, technical design §8).",
+    "scope": [
+      "Candidate query: SQL hard filters, then up to 80 jobs by cosine similarity to the search embedding, plus up to 20 jobs without a valid embedding whose title matches a target role (limits in configuration).",
+      "Score: rules factors plus Profile similarity and search similarity, with weights in configuration and a `scoring_version`.",
+      "If a similarity score is missing, spread its weight over the other factors.",
+      "Store `scoring_method = hybrid` and a `score_breakdown` on each match; reasons stay in plain language."
+    ],
+    "acceptance": [
+      "Results are deterministic for the same data and configuration.",
+      "Jobs without embeddings can still be found.",
+      "No percentages are shown (D17)."
+    ],
+    "tests": [
+      "Unit tests for weighting and missing components.",
+      "Integration tests for the candidate query with seeded embeddings."
+    ]
+  },
+  {
+    "id": "T12.7",
+    "title": "Build the ranking evaluation set",
+    "epic": "embeddings",
+    "priority": "P1",
+    "size": "M",
+    "slice": "A",
+    "dependsOn": ["T12.6"],
+    "story": "As the owner, I can measure whether hybrid ranking is better than rules before the V3 beta.",
+    "context": "Weights are guesses until measured (ADR-009). This set is reused in V4 and V5.",
+    "scope": [
+      "Label at least 20 realistic UK searches with relevant and irrelevant jobs from the catalogue.",
+      "A script that runs rules and hybrid ranking on the set and reports precision@10, nDCG@10, recall, latency and cost.",
+      "Write the results into the issue and the roadmap."
+    ],
+    "acceptance": [
+      "Hybrid is at least as good as rules on the set, or the weights are changed until it is."
+    ],
+    "tests": [
+      "The evaluation script runs in CI against fixtures (without the real provider)."
+    ]
+  },
+  {
+    "id": "T13.1",
+    "title": "Set up Terraform and the AWS account",
+    "epic": "aws-foundation",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["V2 done"],
+    "story": "As the owner, AWS resources are created from code with no long-lived keys.",
+    "context": "V3 is the first version that uses AWS (D01, D19). Region `eu-west-2`.",
+    "scope": [
+      "`infrastructure/terraform/` with a remote state bucket and lock.",
+      "GitHub OIDC role for CI (plan on PRs, apply on `main`).",
+      "AWS Budgets alerts at £10 and £15.",
+      "A naming and tagging convention for all resources."
+    ],
+    "acceptance": [
+      "`terraform plan` runs in CI on every PR.",
+      "No AWS access keys are stored anywhere."
+    ],
+    "tests": ["`terraform fmt` and `validate` in CI."]
+  },
+  {
+    "id": "T13.2",
+    "title": "Package and deploy Lambda workers",
+    "epic": "aws-foundation",
+    "priority": "P0",
+    "size": "M",
+    "slice": "B",
+    "dependsOn": ["T13.1"],
+    "story": "As a developer, the worker code is built and deployed to Lambda by CI.",
+    "context": "Lambda handlers are thin wrappers around `lib/` services (D22). Node.js 24 (D27).",
+    "scope": [
+      "`workers/` folder with one handler per worker; a bundling step that builds each into a small package.",
+      "Terraform for the Lambda functions, their IAM roles (least privilege) and log groups.",
+      "Secrets from SSM Parameter Store, loaded through `lib/config`.",
+      "Lambdas use the pooled Neon connection string."
+    ],
+    "acceptance": [
+      "CI deploys the workers on merge to `main`.",
+      "Each Lambda can only read its own secrets and write its own logs."
+    ],
+    "tests": [
+      "Handler unit tests with fake inputs.",
+      "A deployed smoke invocation in staging."
+    ]
+  },
+  {
+    "id": "T13.3",
+    "title": "Add logs, metrics and alarms",
+    "epic": "aws-foundation",
+    "priority": "P1",
+    "size": "S",
+    "slice": "B",
+    "dependsOn": ["T13.2"],
+    "story": "As the owner, I can see what the pipeline did and get alerted when it fails.",
+    "context": "Logs never contain personal data (spec 09 §6).",
+    "scope": [
+      "Structured JSON logs with the run date, execution ID, board ID or search run ID.",
+      "CloudWatch dashboard: board refresh results, embedding backlog, runs per status, digest outcomes, DLQ depth.",
+      "Alarms: failed workflow execution, DLQ not empty, major provider outage, history budget at 70%."
+    ],
+    "acceptance": ["Every alarm has a short runbook link (spec 08)."],
+    "tests": ["Log-redaction unit test."]
+  },
+  {
+    "id": "T14.1",
+    "title": "Wrap board refresh in an ingestion Lambda",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T13.2"],
+    "story": "As the system, I can refresh one board from the daily workflow.",
+    "context": "The same board refresh code as V1 (`lib/jobs`), called once per board (ADR-001).",
+    "scope": [
+      "Handler takes `{ boardId, runDate }` and calls the board refresh service.",
+      "Skip boards that already succeeded for this London date.",
+      "Return `{ boardId, outcome, jobsUpserted, jobsClosed }`."
+    ],
+    "acceptance": ["Running the same board twice on one date fetches it once."],
+    "tests": ["Handler tests with the provider mocked."]
+  },
+  {
+    "id": "T14.2",
+    "title": "Add the embedding Lambdas",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T12.4", "T13.2"],
+    "story": "As the system, the daily workflow can list and embed jobs that need it.",
+    "context": "Wraps the batch functions from T12.4.",
+    "scope": [
+      "`listEmbeddingBatches` handler: returns batches of up to 50 job IDs, up to the daily maximum.",
+      "`embedJobs` handler: takes `{ jobIds }` and calls `embedJobBatch`."
+    ],
+    "acceptance": ["Payloads contain IDs only."],
+    "tests": ["Handler tests with the adapter mocked."]
+  },
+  {
+    "id": "T14.3",
+    "title": "Add the matching Lambda",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T13.2"],
+    "story": "As the system, the daily workflow can run one saved search.",
+    "context": "Wraps `executeSearchRun` from V2 (ADR-004). The same Lambda also serves on-demand runs (T15.1).",
+    "scope": [
+      "Scheduled entry: takes `{ savedSearchId, runDate }`, creates or reuses the run with key `scheduled:{savedSearchId}:{runDate}`, executes it.",
+      "Returns `{ searchRunId, status, notificationEligible }`.",
+      "Reserved concurrency so database connections stay within budget."
+    ],
+    "acceptance": ["Running the same item twice gives one run."],
+    "tests": ["Handler tests with a test database."]
+  },
+  {
+    "id": "T14.4",
+    "title": "Build the daily Step Functions workflow",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "L",
+    "slice": "C",
+    "dependsOn": ["T14.1", "T14.2", "T14.3"],
+    "story": "As the system, every morning I refresh boards, embed new jobs and run every active saved search, in order.",
+    "context": "Step Functions Standard runs the stages so we don't write our own coordination (ADR-002). Stage rules and limits are in technical design §7.",
+    "scope": [
+      "States: prepare → ingest (one Map per provider, max 4 each) → evaluate ingestion → embed (Map over batches, max 2) → match (Map, one saved search per item, max 10) → reconcile digests → summarise.",
+      "`Retry` with backoff and jitter and `Catch` on every task, so one failure doesn't stop the stage.",
+      "Major outage rule: if at least half the boards or a whole provider fail, flag it, alarm and continue with the last good data.",
+      "The prepare step marks pending on-demand runs older than 1 hour as failed.",
+      "Terraform for the state machine and its IAM role."
+    ],
+    "acceptance": [
+      "One board, batch or search failing doesn't stop the others.",
+      "Payloads contain IDs only.",
+      "The workflow fits the 25,000-event history limit for the expected beta volume."
+    ],
+    "tests": [
+      "ASL validation in CI.",
+      "Staging runs with forced failures: one board, one provider, half the boards, the embedding provider, one search."
+    ]
+  },
+  {
+    "id": "T14.5",
+    "title": "Schedule the workflow at 05:00 London time",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T14.4"],
+    "story": "As the system, the workflow starts once every morning, even on clock-change days.",
+    "context": "EventBridge Scheduler supports time zones. A starter Lambda names the execution after the London date, so a repeated trigger can't start a second run.",
+    "scope": [
+      "EventBridge Scheduler with `cron(0 5 * * ? *)` in `Europe/London`.",
+      "Starter Lambda: work out the London date from the scheduled time and start `daily-YYYY-MM-DD`.",
+      "Treat \"execution already exists\" as success."
+    ],
+    "acceptance": [
+      "A repeated trigger starts no second execution.",
+      "Both clock-change days produce exactly one run."
+    ],
+    "tests": [
+      "Unit tests for the date calculation around both clock changes.",
+      "Staging test with a repeated trigger."
+    ]
+  },
+  {
+    "id": "T14.6",
+    "title": "Stop web requests from fetching boards",
+    "epic": "daily-workflow",
+    "priority": "P0",
+    "size": "S",
+    "slice": "C",
+    "dependsOn": ["T14.5"],
+    "story": "As a user, searches are fast because boards are already fresh every morning.",
+    "context": "From V3 only the daily workflow contacts providers (D15).",
+    "scope": [
+      "Remove the stale-board refresh from `POST /api/search` and from in-process runs.",
+      "`boardsFetchedNow` is always 0; freshness labels stay.",
+      "Keep a manual \"refresh one board\" script for operators."
+    ],
+    "acceptance": ["No user request calls a provider."],
+    "tests": ["Route tests assert no provider calls."]
+  },
+  {
+    "id": "T15.1",
+    "title": "Add the on-demand run queue",
+    "epic": "on-demand-runs",
+    "priority": "P0",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["T14.3"],
+    "story": "As the system, runs requested by users are processed by the matching Lambda.",
+    "context": "SQS is used only where a queue fits: on-demand runs and digests (ADR-002).",
+    "scope": [
+      "`search-run-requests` SQS queue with a DLQ (5 receives) and encryption.",
+      "Event source mapping to the matching Lambda with a maximum concurrency.",
+      "Handler: takes `{ schemaVersion, searchRunId }`, calls `executeSearchRun`, reports failed messages individually."
+    ],
+    "acceptance": [
+      "Duplicate messages are harmless.",
+      "Failed messages reach the DLQ and raise an alarm."
+    ],
+    "tests": [
+      "Handler tests: duplicate message, unknown run, superseded run, batch with one failure."
+    ]
+  },
+  {
+    "id": "T15.2",
+    "title": "Send run requests from the web app to SQS",
+    "epic": "on-demand-runs",
+    "priority": "P0",
+    "size": "M",
+    "slice": "D",
+    "dependsOn": ["T15.1"],
+    "story": "As a user, \"Run now\", new searches and criteria edits start a run without making me wait for it.",
+    "context": "Moves on-demand runs out of the web request. The web app gets AWS access through federated identity, not keys (D01).",
+    "scope": [
+      "Cloud Run service account trusted by an AWS role that can only `sqs:SendMessage` to `search-run-requests`.",
+      "After creating a run, send `{ searchRunId }` and return `202` with `dispatchStatus` `sent` or `pending` (API spec §5).",
+      "A retry with the same `Idempotency-Key` re-sends the same run.",
+      "UI: show a pending state and poll the run until it finishes."
+    ],
+    "acceptance": [
+      "No long-lived AWS keys.",
+      "If the send fails, the user sees a retry option and the run isn't lost."
+    ],
+    "tests": [
+      "Route tests with SQS mocked: sent, send failure, retry.",
+      "Playwright: run now → pending → results."
+    ]
+  },
+  {
+    "id": "T15.3",
+    "title": "Rerun searches after Profile changes",
+    "epic": "on-demand-runs",
+    "priority": "P1",
+    "size": "S",
+    "slice": "D",
+    "dependsOn": ["T15.2", "T12.6"],
+    "story": "As a user, when I update my Profile, my active searches are refreshed to reflect it.",
+    "context": "From V3 the Profile affects ranking through its embedding, so a Profile change needs new runs (ADR-005).",
+    "scope": [
+      "When `profiles.version` increases, create one `profile_changed` run per active search in the same transaction and send them to the queue.",
+      "Return the run IDs from `PUT /api/profile`."
+    ],
+    "acceptance": ["Paused and archived searches are not rerun."],
+    "tests": ["Route tests with SQS mocked."]
+  },
+  {
+    "id": "T16.1",
+    "title": "Add the notification tables",
+    "epic": "email-digests",
+    "priority": "P0",
+    "size": "S",
+    "slice": "E",
+    "dependsOn": ["T13.2"],
+    "story": "As a developer, I can store digests, the jobs in them and each delivery attempt.",
+    "context": "Tables are in data model §6. One digest per search per London day.",
+    "scope": [
+      "Migrations for `notifications`, `notification_jobs` and `notification_deliveries`.",
+      "Add `users.email_digests_enabled` (default off)."
+    ],
+    "acceptance": [
+      "Unique (`saved_search_id`, `digest_date`) and (`notification_id`, `channel`)."
+    ],
+    "tests": ["Constraint integration tests."]
+  },
+  {
+    "id": "T16.2",
+    "title": "Pick the new jobs for a digest",
+    "epic": "email-digests",
+    "priority": "P0",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T16.1"],
+    "story": "As a user, my digest contains only jobs I haven't been told about before.",
+    "context": "Rules are in technical design §9 and ADR-010.",
+    "scope": [
+      "Pure function plus query: the run's matches that are still open, not dismissed or applied to, and not in an earlier digest for the same search.",
+      "Check eligibility: the search is active with alerts on, the run is still the latest, the user has digests on and a verified email, and the London date hasn't passed."
+    ],
+    "acceptance": [
+      "No new jobs means no digest.",
+      "A job is never sent twice for the same search."
+    ],
+    "tests": [
+      "Unit tests for each exclusion.",
+      "Integration test across two days of runs."
+    ]
+  },
+  {
+    "id": "T16.3",
+    "title": "Build the notification worker and send emails",
+    "epic": "email-digests",
+    "priority": "P0",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T16.2"],
+    "story": "As a user, I receive my digest email once, even if something retries.",
+    "context": "Delivery uses its own queue so email failures never affect search results (ADR-010).",
+    "scope": [
+      "`notifications` SQS queue with a DLQ (5 receives).",
+      "Notification Lambda: check eligibility, then in one transaction create the notification, its jobs and a `pending` delivery.",
+      "Send through Resend with the delivery ID as the idempotency key, then mark it `sent` or `failed`. Ineligible deliveries become `suppressed`.",
+      "Confirm that Resend supports idempotency keys before enabling (D32)."
+    ],
+    "acceptance": [
+      "A message delivered twice sends one email.",
+      "An email failure is retried and, after 5 tries, goes to the DLQ with an alarm."
+    ],
+    "tests": [
+      "Handler tests: duplicate message, opt-out between queue and send, provider timeout after acceptance, provider error."
+    ]
+  },
+  {
+    "id": "T16.4",
+    "title": "Publish digests from the workflow",
+    "epic": "email-digests",
+    "priority": "P0",
+    "size": "S",
+    "slice": "E",
+    "dependsOn": ["T16.3", "T14.4"],
+    "story": "As the system, every eligible daily run leads to exactly one digest message.",
+    "context": "If publishing fails, the completed results must not be lost (technical design §7, stage C).",
+    "scope": [
+      "In each match Map item: if `notificationEligible`, send `{ searchRunId }` to the `notifications` queue.",
+      "A `ReconcileNotifications` step after matching re-sends any eligible run of the day that has no notification yet."
+    ],
+    "acceptance": ["A failed publish is recovered by the reconcile step."],
+    "tests": ["Staging test with a forced publish failure."]
+  },
+  {
+    "id": "T16.5",
+    "title": "Add digest settings, unsubscribe and the email template",
+    "epic": "email-digests",
+    "priority": "P0",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T16.3"],
+    "story": "As a user, I choose which searches email me and can stop them with one click.",
+    "context": "Digests are opt-in at account level and per search, and need a verified email (D33, D54).",
+    "scope": [
+      "Settings: account-wide \"Email digests\" switch (needs a verified email).",
+      "Per-search \"Email alerts\" switch on the search page.",
+      "Signed one-click unsubscribe link in every email (`GET /api/unsubscribe`).",
+      "Plain, accessible email template: search name, new job titles and employers, links to BuzzScout. No salary guesses or scores."
+    ],
+    "acceptance": [
+      "Unsubscribe works without signing in and turns off only that search.",
+      "Switches show \"on\" only after the server confirms."
+    ],
+    "tests": [
+      "Route tests for settings and unsubscribe tokens.",
+      "Template snapshot test.",
+      "Playwright: turn alerts on and off."
+    ]
+  },
+  {
+    "id": "T16.6",
+    "title": "Build the Signals and Notifications pages",
+    "epic": "email-digests",
+    "priority": "P1",
+    "size": "M",
+    "slice": "E",
+    "dependsOn": ["T16.4"],
+    "story": "As a user, I can see today's matches across my searches and my past digests in the app.",
+    "context": "UI spec §9 and design 02 §10.",
+    "scope": [
+      "`/signals`: the latest results of every active search, without dismissed or closed jobs, with a \"New\" label until opened (`seen_at`).",
+      "`/notifications`: digest history; mark as read.",
+      "Empty, all-caught-up and failed-run states."
+    ],
+    "acceptance": [
+      "\"All caught up\" only appears when there were matches and all were opened."
+    ],
+    "tests": [
+      "Component tests per state.",
+      "Playwright: open a match → it's no longer new.",
+      "Axe checks."
+    ]
+  },
+  {
+    "id": "T17.1",
+    "title": "Update the privacy notice for V3",
+    "epic": "v3-release",
+    "priority": "P0",
+    "size": "S",
+    "slice": "F",
+    "dependsOn": ["T12.1"],
+    "story": "As a user, I can read how my data is used for matching and emails before V3 launches.",
+    "context": "The V3-marked parts of doc 11 cover AWS, the embedding provider and email digests (D08, D30).",
+    "scope": [
+      "Publish the V3 parts of the notice: AWS processing, the embedding provider and what text it receives, email digests and consent."
+    ],
+    "acceptance": ["Every V3 row in spec 09 §2 is described."],
+    "tests": ["Review against the data inventory."]
+  },
+  {
+    "id": "T17.2",
+    "title": "Add the retention clean-up job",
+    "epic": "v3-release",
+    "priority": "P1",
+    "size": "S",
+    "slice": "F",
+    "dependsOn": ["T14.4"],
+    "story": "As the owner, old data is removed on schedule.",
+    "context": "Retention rules are in D44 and data model §9.",
+    "scope": [
+      "A daily scheduled Lambda that clears descriptions and embeddings of jobs closed for 90+ days, deletes runs older than 90 days (except each search's latest), and deletes notifications older than 90 days."
+    ],
+    "acceptance": ["It deletes exactly what D44 says, and nothing else."],
+    "tests": ["Integration tests with a fixed clock."]
+  },
+  {
+    "id": "T17.3",
+    "title": "Get V3 ready for the beta",
+    "epic": "v3-release",
+    "priority": "P1",
+    "size": "M",
+    "slice": "F",
+    "dependsOn": ["all P0"],
+    "story": "As the owner, I can run the V3 beta knowing the pipeline is reliable and within budget.",
+    "context": "The V3 beta question: do daily matches arrive reliably, without duplicates, and feel relevant?",
+    "scope": [
+      "Full staging run from the schedule to an email received by a test inbox.",
+      "100× duplicate message test.",
+      "Rehearse a DLQ replay.",
+      "Check the monthly cost forecast against £10–£20.",
+      "Record the ranking evaluation results (T12.7)."
+    ],
+    "acceptance": ["Every V3 condition in the roadmap's \"done when\" is met."],
+    "tests": ["Results recorded in the issue."]
+  }
+]
