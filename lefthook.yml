@@ -1,0 +1,26 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: blocked-files
+      glob: "*.{dump,sql,bak}"
+      exclude:
+        - "db/drizzle/**"
+      run: |
+        echo "Database dumps, SQL and backup files must not be committed:"
+        printf '  %s\n' {staged_files}
+        exit 1
+
+    - name: gitleaks
+      run: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+
+    - name: lint
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx}"
+      run: node_modules/.bin/eslint --no-warn-ignored -- {staged_files}
+
+    - name: format
+      run: node_modules/.bin/prettier --check --ignore-unknown -- {staged_files}
+
+commit-msg:
+  jobs:
+    - name: commit-message
+      run: sh scripts/git/check-commit-msg.sh {1}
