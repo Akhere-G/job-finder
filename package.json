@@ -79,7 +79,7 @@
     "asl-validator": "^4.0.0",
     "drizzle-kit": "^1.0.0-rc.6",
     "esbuild": "^0.28.2",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "lefthook": "2.3.3",
