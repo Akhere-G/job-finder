@@ -1,0 +1,22 @@
+Status,"SUPERSEDED: see 06_Implementation_Roadmap.md and README.md (decision register). Kept for history only."
+BuzzScout — Development Roadmap,
+Stack,"Next.js on Cloud Run (europe-west1) + TypeScript + Drizzle + Neon PostgreSQL + AWS Lambda/SQS/EventBridge (V3) + Terraform (V3) + GitHub Actions"
+Duration,6 weeks
+Goal,"Build useful job-monitoring app and demonstrate distributed systems, CI/CD, reliability"
+,
+Metric,Target
+ATS providers,3
+Employers monitored,30+
+Beta testers,5–10
+Duplicate alerts in replay tests,0
+CI/CD,Automatic tests and deployments
+Reliability,Tested DLQ replay and rollback
+Adoption,3 beta testers still using alerts after two weeks
+,
+Week,Main deliverable
+Week 1,MVP
+Week 2,AWS distributed
+Week 3,Production architecture
+Week 4,CI/CD
+Week 5,Product quality
+Week 6,Launch
