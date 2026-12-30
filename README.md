@@ -11,6 +11,12 @@ npm ci
 npm run dev
 ```
 
+Git hooks check secrets, lint, formatting and commit messages on every commit. Set them up once per clone:
+
+```bash
+brew install gitleaks && npm ci
+```
+
 Open [localhost:3000](http://localhost:3000). Other existing commands are `npm run lint`, `npm run build`, `npm test -- --run` and `npm run test:e2e` after installing Playwright's browsers. See the roadmap for pending database and container setup.
 
 ## Employer catalogue
