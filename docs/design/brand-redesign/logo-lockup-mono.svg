@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="100" viewBox="0 0 420 100"><rect width="420" height="100" rx="14" fill="#211b12"/><g transform="translate(4 4) scale(0.92)"><defs><clipPath id="l3"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#fffcf5" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#fffcf5"/><circle cx="68" cy="10.5" r="4" fill="#fffcf5"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#211b12" stroke="#fffcf5" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#211b12" stroke="#fffcf5" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#211b12"/>
+    <g clip-path="url(#l3)"><rect x="0" y="68" width="100" height="7.5" fill="#fffcf5"/><rect x="0" y="81" width="100" height="7.5" fill="#fffcf5"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#fffcf5" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#fffcf5"/><circle cx="59.5" cy="50" r="4.4" fill="#fffcf5"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#fffcf5" stroke-width="3.4" stroke-linecap="round"/></g><text x="110" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="-1.5" fill="#fffcf5">Buzz<tspan fill="#fffcf5" font-weight="500">Scout</tspan></text></svg>

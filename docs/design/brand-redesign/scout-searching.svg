@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="48" ry="8" fill="#ecd9ad"/>
+      <path d="M8 168 q22 -50 48 -30" fill="none" stroke="#917023" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+      <g transform="rotate(-6 100 116)"><defs><clipPath id="clip-searching"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#clip-searching)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="87" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="123" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="89" cy="97" r="2.2" fill="#fffcf5"/><circle cx="125" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M97 118 h12" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M150 130 q8 -2 10 -10" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <circle cx="160" cy="104" r="21" fill="#fffcf5" fill-opacity="0.75" stroke="#211b12" stroke-width="5"/>
+      <path d="M152 96 q4 -5 10 -5" fill="none" stroke="#211b12" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+      <path d="M175 119 l14 14" stroke="#211b12" stroke-width="9" stroke-linecap="round"/></svg>

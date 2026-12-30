@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1880" viewBox="0 0 1440 1880"><rect width="1440" height="1880" fill="#faf6eb"/><text x="80" y="96" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#211b12" text-anchor="start">BuzzScout logo and Scout redesign</text><text x="80" y="132" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#5f5546" text-anchor="start">Concept for review, 26 Dec 2026. Flat, calm, palette tokens only; one hexagon shape ties the logo, mascot props and honeycomb art together.</text><text x="80" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="start">1  Logo</text><rect x="80" y="220" width="1280" height="300" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(120 250)"><defs><clipPath id="s1"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#s1)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#211b12"/><circle cx="59.5" cy="50" r="4.4" fill="#211b12"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#211b12" stroke-width="3.4" stroke-linecap="round"/></g><text x="170" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5f5546" text-anchor="middle">Mark</text><g transform="translate(270 260)"><svg width="420" height="100" viewBox="0 0 420 100"><g transform="translate(4 4) scale(0.92)"><defs><clipPath id="s2"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#s2)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#211b12"/><circle cx="59.5" cy="50" r="4.4" fill="#211b12"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#211b12" stroke-width="3.4" stroke-linecap="round"/></g><text x="110" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="-1.5" fill="#211b12">Buzz<tspan fill="#211b12" font-weight="500">Scout</tspan></text></svg></g><text x="480" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5f5546" text-anchor="middle">Lockup (header)</text><g transform="translate(745 260)"><rect width="290" height="100" rx="14" fill="#f6c34c"/><g transform="translate(10 6) scale(0.88)"><defs><clipPath id="s3"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#fffcf5"/>
+    <g clip-path="url(#s3)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#211b12"/><circle cx="59.5" cy="50" r="4.4" fill="#211b12"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#211b12" stroke-width="3.4" stroke-linecap="round"/></g><text x="100" y="63" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8999999999999999" fill="#211b12">Buzz<tspan fill="#211b12" font-weight="500">Scout</tspan></text></g><text x="890" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5f5546" text-anchor="middle">On gold (footer bar)</text><g transform="translate(1060 260)"><rect width="290" height="100" rx="14" fill="#211b12"/><g transform="translate(10 6) scale(0.88)"><defs><clipPath id="s4"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#fffcf5" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#fffcf5"/><circle cx="68" cy="10.5" r="4" fill="#fffcf5"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#211b12" stroke="#fffcf5" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#211b12" stroke="#fffcf5" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#211b12"/>
+    <g clip-path="url(#s4)"><rect x="0" y="68" width="100" height="7.5" fill="#fffcf5"/><rect x="0" y="81" width="100" height="7.5" fill="#fffcf5"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#fffcf5" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#fffcf5"/><circle cx="59.5" cy="50" r="4.4" fill="#fffcf5"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#fffcf5" stroke-width="3.4" stroke-linecap="round"/></g><text x="100" y="63" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8999999999999999" fill="#fffcf5">Buzz<tspan fill="#fffcf5" font-weight="500">Scout</tspan></text></g><text x="1205" y="380" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5f5546" text-anchor="middle">Mono (dark)</text><g transform="translate(140 398)"><svg width="64" height="64" viewBox="8 4 84 92"><defs><clipPath id="fv64"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#fv64)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40" cy="50" r="6" fill="#211b12"/><circle cx="60" cy="50" r="6" fill="#211b12"/></svg></g><g transform="translate(244 414)"><svg width="32" height="32" viewBox="8 4 84 92"><defs><clipPath id="fv32"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#fv32)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40" cy="50" r="6" fill="#211b12"/><circle cx="60" cy="50" r="6" fill="#211b12"/></svg></g><g transform="translate(316 422)"><svg width="16" height="16" viewBox="8 4 84 92"><defs><clipPath id="fv16"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#fv16)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40" cy="50" r="6" fill="#211b12"/><circle cx="60" cy="50" r="6" fill="#211b12"/></svg></g><text x="150" y="500" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5f5546" text-anchor="start">Favicon: no wings or face below 32 px</text><text x="560" y="420" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#211b12" text-anchor="start">A honeycomb cell that is also a bee: hexagon body, two stripes,</text><text x="560" y="444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#211b12" text-anchor="start">antennae and wings. Replaces the shield-shaped BeeMark; the</text><text x="560" y="468" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#211b12" text-anchor="start">wordmark keeps Buzz bold and sets Scout lighter.</text><text x="80" y="580" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="start">2  Scout moods</text><text x="80" y="608" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5f5546" text-anchor="start">Same four moods as ScoutMood today (rest, happy, searching, worried), redrawn as one round body so the moods read at 96 px.</text><rect x="80" y="630" width="305" height="360" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(122 650) scale(1.1)"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><defs><clipPath id="sh-rest"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sh-rest)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <path d="M75 101 q7 6 14 0 M111 101 q7 6 14 0" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M94 116 q6 5 12 0" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M150 128 q6 4 4 10" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M163 116 q6 0 6 6 q0 6 -6 6" fill="none" stroke="#211b12" stroke-width="3.6"/>
+      <rect x="139" y="112" width="25" height="24" rx="5" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+      <rect x="143" y="116" width="17" height="5" rx="2" fill="#fbe7b0"/>
+      <path d="M146 104 q-4 -6 0 -12 M155 104 q-4 -6 0 -12" fill="none" stroke="#917023" stroke-width="2.6" stroke-linecap="round"/></g><text x="232" y="920" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#211b12" text-anchor="middle">Rest</text><text x="232" y="948" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5f5546" text-anchor="middle">Empty states: nothing yet, all caught up</text><rect x="405" y="630" width="305" height="360" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(447 650) scale(1.1)"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><path d="M30 37 Q30 46 39 46 Q30 46 30 55 Q30 46 21 46 Q30 46 30 37Z" fill="#eab136"/><path d="M172 33 Q172 40 179 40 Q172 40 172 47 Q172 40 165 40 Q172 40 172 33Z" fill="#eab136"/><path d="M170 87 Q170 92 175 92 Q170 92 170 97 Q170 92 165 92 Q170 92 170 87Z" fill="#917023"/>
+      <path d="M46 112 q-14 -8 -16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 112 q14 -8 16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><clipPath id="sh-happy"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="54" rx="27" ry="17" transform="rotate(-32 68 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="54" rx="27" ry="17" transform="rotate(32 132 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 58 q8 -6 18 -4 M140 58 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sh-happy)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="82" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="97" r="2.2" fill="#fffcf5"/><circle cx="120" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M86 113 q14 16 28 0 z" fill="#211b12" stroke="#211b12" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M94 119 q6 4 12 0" fill="none" stroke="#e8913a" stroke-width="3" stroke-linecap="round"/></g><text x="557" y="920" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#211b12" text-anchor="middle">Happy</text><text x="557" y="948" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5f5546" text-anchor="middle">Success: saved, profile ready, new matches</text><rect x="730" y="630" width="305" height="360" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(772 650) scale(1.1)"><ellipse cx="100" cy="184" rx="48" ry="8" fill="#ecd9ad"/>
+      <path d="M8 168 q22 -50 48 -30" fill="none" stroke="#917023" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+      <g transform="rotate(-6 100 116)"><defs><clipPath id="sh-searching"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sh-searching)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="87" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="123" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="89" cy="97" r="2.2" fill="#fffcf5"/><circle cx="125" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M97 118 h12" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M150 130 q8 -2 10 -10" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <circle cx="160" cy="104" r="21" fill="#fffcf5" fill-opacity="0.75" stroke="#211b12" stroke-width="5"/>
+      <path d="M152 96 q4 -5 10 -5" fill="none" stroke="#211b12" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+      <path d="M175 119 l14 14" stroke="#211b12" stroke-width="9" stroke-linecap="round"/></g><text x="882" y="920" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#211b12" text-anchor="middle">Searching</text><text x="882" y="948" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5f5546" text-anchor="middle">Loading: reading boards, matching your Profile</text><rect x="1055" y="630" width="305" height="360" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(1097 650) scale(1.1)"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><defs><clipPath id="sh-worried"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sh-worried)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <path d="M71 88 l14 -5 M129 88 l-14 -5" stroke="#211b12" stroke-width="3.8" stroke-linecap="round"/>
+      <ellipse cx="82" cy="103" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="103" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="100" r="2.2" fill="#fffcf5"/><circle cx="120" cy="100" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M88 121 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M150 74 q-7 10 -7 15 a7 7 0 0 0 14 0 q0 -5 -7 -15z" fill="#fffcf5" stroke="#211b12" stroke-width="3"/>
+      <path d="M52 140 q-6 4 -10 4" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="40.0,130.0 57.3,140.0 57.3,160.0 40.0,170.0 22.7,160.0 22.7,140.0" fill="#fbe7b0" stroke="#211b12" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 130 l-4 10 l7 5 l-5 9 l4 6" fill="none" stroke="#211b12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1207" y="920" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#211b12" text-anchor="middle">Worried</text><text x="1207" y="948" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5f5546" text-anchor="middle">Errors: something went wrong, try again</text><text x="80" y="1050" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="start">3  In the page</text><rect x="80" y="1070" width="413" height="420" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(216 1100) scale(0.72)"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><defs><clipPath id="ctx-rest"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#ctx-rest)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <path d="M75 101 q7 6 14 0 M111 101 q7 6 14 0" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M94 116 q6 5 12 0" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M150 128 q6 4 4 10" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M163 116 q6 0 6 6 q0 6 -6 6" fill="none" stroke="#211b12" stroke-width="3.6"/>
+      <rect x="139" y="112" width="25" height="24" rx="5" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+      <rect x="143" y="116" width="17" height="5" rx="2" fill="#fbe7b0"/>
+      <path d="M146 104 q-4 -6 0 -12 M155 104 q-4 -6 0 -12" fill="none" stroke="#917023" stroke-width="2.6" stroke-linecap="round"/></g><text x="286" y="1290" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="middle">No new jobs today</text><text x="286" y="1320" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5f5546" text-anchor="middle">Scout checks every board each morning.</text><rect x="214" y="1360" width="144" height="44" rx="8" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><text x="286" y="1388" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#211b12" text-anchor="middle">Edit profile</text><rect x="513" y="1070" width="413" height="420" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(649 1100) scale(0.72)"><ellipse cx="100" cy="184" rx="48" ry="8" fill="#ecd9ad"/>
+      <path d="M8 168 q22 -50 48 -30" fill="none" stroke="#917023" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+      <g transform="rotate(-6 100 116)"><defs><clipPath id="ctx-searching"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#ctx-searching)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="87" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="123" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="89" cy="97" r="2.2" fill="#fffcf5"/><circle cx="125" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M97 118 h12" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M150 130 q8 -2 10 -10" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <circle cx="160" cy="104" r="21" fill="#fffcf5" fill-opacity="0.75" stroke="#211b12" stroke-width="5"/>
+      <path d="M152 96 q4 -5 10 -5" fill="none" stroke="#211b12" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+      <path d="M175 119 l14 14" stroke="#211b12" stroke-width="9" stroke-linecap="round"/></g><text x="719" y="1290" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="middle">Finding your matches</text><text x="719" y="1320" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5f5546" text-anchor="middle">Reading 150 UK tech employers…</text><rect x="553" y="1356" width="333" height="18" rx="6" fill="#f3e5c3"/><rect x="553" y="1390" width="273" height="18" rx="6" fill="#f3e5c3"/><rect x="553" y="1424" width="213" height="18" rx="6" fill="#f3e5c3"/><rect x="946" y="1070" width="413" height="420" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(1082 1100) scale(0.72)"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><defs><clipPath id="ctx-worried"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="62" rx="27" ry="17" transform="rotate(-32 68 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="62" rx="27" ry="17" transform="rotate(32 132 62)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 66 q8 -6 18 -4 M140 66 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#ctx-worried)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <path d="M71 88 l14 -5 M129 88 l-14 -5" stroke="#211b12" stroke-width="3.8" stroke-linecap="round"/>
+      <ellipse cx="82" cy="103" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="103" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="100" r="2.2" fill="#fffcf5"/><circle cx="120" cy="100" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M88 121 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M150 74 q-7 10 -7 15 a7 7 0 0 0 14 0 q0 -5 -7 -15z" fill="#fffcf5" stroke="#211b12" stroke-width="3"/>
+      <path d="M52 140 q-6 4 -10 4" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="40.0,130.0 57.3,140.0 57.3,160.0 40.0,170.0 22.7,160.0 22.7,140.0" fill="#fbe7b0" stroke="#211b12" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M40 130 l-4 10 l7 5 l-5 9 l4 6" fill="none" stroke="#211b12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><text x="1152" y="1290" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="middle">We couldn’t load your jobs</text><text x="1152" y="1320" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5f5546" text-anchor="middle">Nothing was lost. Try again in a moment.</text><rect x="1093.5" y="1360" width="117" height="44" rx="8" fill="#f6c34c" stroke="#eab136" stroke-width="1.5"/><text x="1152" y="1388" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#211b12" text-anchor="middle">Try again</text><text x="80" y="1560" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#211b12" text-anchor="start">4  Header and small sizes</text><rect x="80" y="1580" width="1280" height="80" rx="16" fill="#fffcf5" stroke="#d9cfbb" stroke-width="1.5"/><g transform="translate(110 1596)"><svg width="210" height="50" viewBox="0 0 420 100"><g transform="translate(4 4) scale(0.92)"><defs><clipPath id="hd"><polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" stroke-linejoin="round"/></clipPath></defs>
+    <path d="M42 24 q-4 -9 -9 -13 M58 24 q4 -9 9 -13" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="32" cy="10.5" r="4" fill="#211b12"/><circle cx="68" cy="10.5" r="4" fill="#211b12"/>
+    <ellipse cx="22" cy="31" rx="13" ry="8.5" transform="rotate(-32 22 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+       <ellipse cx="78" cy="31" rx="13" ry="8.5" transform="rotate(32 78 31)" fill="#fffcf5" stroke="#211b12" stroke-width="3.6"/>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="#f6c34c"/>
+    <g clip-path="url(#hd)"><rect x="0" y="68" width="100" height="7.5" fill="#211b12"/><rect x="0" y="81" width="100" height="7.5" fill="#211b12"/></g>
+    <polygon points="50.0,22.0 79.4,39.0 79.4,73.0 50.0,90.0 20.6,73.0 20.6,39.0" fill="none" stroke="#211b12" stroke-width="4.4" stroke-linejoin="round"/>
+    <circle cx="40.5" cy="50" r="4.4" fill="#211b12"/><circle cx="59.5" cy="50" r="4.4" fill="#211b12"/>
+       <path d="M43.5 59 q6.5 5.5 13 0" fill="none" stroke="#211b12" stroke-width="3.4" stroke-linecap="round"/></g><text x="110" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="-1.5" fill="#211b12">Buzz<tspan fill="#211b12" font-weight="500">Scout</tspan></text></svg></g><rect x="470" y="1600" width="100" height="40" rx="8" fill="#fbe7b0"/><text x="520" y="1626" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#211b12" text-anchor="middle">Jobs</text><text x="650" y="1626" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#211b12" text-anchor="middle">Search</text><text x="780" y="1626" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#211b12" text-anchor="middle">Applications</text><circle cx="1310" cy="1620" r="18" fill="#f6c34c" stroke="#211b12" stroke-width="1.5"/><text x="1310" y="1626" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#211b12" text-anchor="middle">A</text><g transform="translate(110 1700)"><svg width="96" height="96" viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><path d="M30 37 Q30 46 39 46 Q30 46 30 55 Q30 46 21 46 Q30 46 30 37Z" fill="#eab136"/><path d="M172 33 Q172 40 179 40 Q172 40 172 47 Q172 40 165 40 Q172 40 172 33Z" fill="#eab136"/><path d="M170 87 Q170 92 175 92 Q170 92 170 97 Q170 92 165 92 Q170 92 170 87Z" fill="#917023"/>
+      <path d="M46 112 q-14 -8 -16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 112 q14 -8 16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><clipPath id="sz96"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="54" rx="27" ry="17" transform="rotate(-32 68 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="54" rx="27" ry="17" transform="rotate(32 132 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 58 q8 -6 18 -4 M140 58 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sz96)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="82" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="97" r="2.2" fill="#fffcf5"/><circle cx="120" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M86 113 q14 16 28 0 z" fill="#211b12" stroke="#211b12" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M94 119 q6 4 12 0" fill="none" stroke="#e8913a" stroke-width="3" stroke-linecap="round"/></svg></g><g transform="translate(236 1700)"><svg width="64" height="64" viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><path d="M30 37 Q30 46 39 46 Q30 46 30 55 Q30 46 21 46 Q30 46 30 37Z" fill="#eab136"/><path d="M172 33 Q172 40 179 40 Q172 40 172 47 Q172 40 165 40 Q172 40 172 33Z" fill="#eab136"/><path d="M170 87 Q170 92 175 92 Q170 92 170 97 Q170 92 165 92 Q170 92 170 87Z" fill="#917023"/>
+      <path d="M46 112 q-14 -8 -16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 112 q14 -8 16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><clipPath id="sz64"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="54" rx="27" ry="17" transform="rotate(-32 68 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="54" rx="27" ry="17" transform="rotate(32 132 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 58 q8 -6 18 -4 M140 58 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sz64)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="82" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="97" r="2.2" fill="#fffcf5"/><circle cx="120" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M86 113 q14 16 28 0 z" fill="#211b12" stroke="#211b12" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M94 119 q6 4 12 0" fill="none" stroke="#e8913a" stroke-width="3" stroke-linecap="round"/></svg></g><g transform="translate(330 1700)"><svg width="40" height="40" viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="54" ry="8" fill="#ecd9ad"/><path d="M30 37 Q30 46 39 46 Q30 46 30 55 Q30 46 21 46 Q30 46 30 37Z" fill="#eab136"/><path d="M172 33 Q172 40 179 40 Q172 40 172 47 Q172 40 165 40 Q172 40 172 33Z" fill="#eab136"/><path d="M170 87 Q170 92 175 92 Q170 92 170 97 Q170 92 165 92 Q170 92 170 87Z" fill="#917023"/>
+      <path d="M46 112 q-14 -8 -16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 112 q14 -8 16 -26" fill="none" stroke="#211b12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><clipPath id="sz40"><ellipse cx="100" cy="116" rx="58" ry="56"/></clipPath></defs>
+    <ellipse cx="68" cy="54" rx="27" ry="17" transform="rotate(-32 68 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <ellipse cx="132" cy="54" rx="27" ry="17" transform="rotate(32 132 54)" fill="#fffcf5" stroke="#211b12" stroke-width="4"/>
+    <path d="M60 58 q8 -6 18 -4 M140 58 q-8 -6 -18 -4" fill="none" stroke="#d9cfbb" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M88 64 q-6 -20 -16 -30 M112 64 q6 -20 16 -30" fill="none" stroke="#211b12" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="71" cy="33" r="6" fill="#211b12"/><circle cx="129" cy="33" r="6" fill="#211b12"/>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="#f6c34c"/>
+    <g clip-path="url(#sz40)">
+      <rect x="0" y="134" width="200" height="13" fill="#211b12"/>
+      <rect x="0" y="157" width="200" height="13" fill="#211b12"/>
+      <ellipse cx="80" cy="78" rx="20" ry="10" fill="#fbd77a" opacity="0.8"/>
+    </g>
+    <ellipse cx="100" cy="116" rx="58" ry="56" fill="none" stroke="#211b12" stroke-width="4.5"/>
+      <ellipse cx="82" cy="100" rx="6.2" ry="7.4" fill="#211b12"/><ellipse cx="118" cy="100" rx="6.2" ry="7.4" fill="#211b12"/>
+    <circle cx="84" cy="97" r="2.2" fill="#fffcf5"/><circle cx="120" cy="97" r="2.2" fill="#fffcf5"/>
+      <ellipse cx="68" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/><ellipse cx="132" cy="114" rx="8.5" ry="5" fill="#e8913a" opacity="0.45"/>
+      <path d="M86 113 q14 16 28 0 z" fill="#211b12" stroke="#211b12" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M94 119 q6 4 12 0" fill="none" stroke="#e8913a" stroke-width="3" stroke-linecap="round"/></svg></g><text x="400" y="1740" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5f5546" text-anchor="start">Scout at 96, 64 and 40 px: the face and stripes still read at the size of a toast or menu row.</text><text x="400" y="1766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#5f5546" text-anchor="start">Loading idea for later: a slow 2 px bob on the searching pose, off under prefers-reduced-motion.</text></svg>
