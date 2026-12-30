@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BuzzScout auth screens — mockup (T6.1)</title>
+    <style>
+      /* Tokens copied from app/globals.css (provisional brand tokens, D28). */
+      :root {
+        --background: #faf6eb;
+        --foreground: #211b12;
+        --surface: #fffcf5;
+        --muted: #5f5546;
+        --border: #8c8069;
+        --divider: #d9cfbb;
+        --primary: #f6c34c;
+        --primary-hover: #eab136;
+        --primary-border: #917023;
+        --accent: #e5ead9;
+        --focus: #28583d;
+        --error: #922821;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      /* ---- review toolbar (not part of the design) ---- */
+      .review {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #211b12;
+        color: #faf6eb;
+        padding: 10px 16px;
+        font-size: 14px;
+        display: grid;
+        gap: 8px;
+      }
+      .review .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .review strong {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.7;
+        min-width: 62px;
+      }
+      .review button {
+        font: inherit;
+        font-size: 13px;
+        color: #faf6eb;
+        background: transparent;
+        border: 1px solid #6d6350;
+        border-radius: 6px;
+        padding: 6px 10px;
+        min-height: 32px;
+        cursor: pointer;
+      }
+      .review button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--foreground);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .review .note {
+        font-size: 12px;
+        opacity: 0.75;
+        margin: 0;
+      }
+      .stage {
+        display: flex;
+        justify-content: center;
+        padding: 16px 0 40px;
+        background: #e9e2d0;
+        min-height: 100vh;
+      }
+      .frame {
+        width: 100%;
+        max-width: 1200px;
+        background: var(--background);
+        box-shadow: 0 0 0 1px var(--divider);
+        display: flex;
+        flex-direction: column;
+        min-height: 760px;
+      }
+      .frame.w320 {
+        max-width: 320px;
+      }
+      .frame.w390 {
+        max-width: 390px;
+      }
+      .frame.w320 .card,
+      .frame.w390 .card {
+        padding: 16px;
+      }
+      .frame.w320 .site-content,
+      .frame.w390 .site-content {
+        padding-inline: 16px;
+      }
+      .frame.w320 .page,
+      .frame.w390 .page {
+        padding-block: 32px;
+      }
+      .frame.w320 input[type="email"],
+      .frame.w320 input[type="password"],
+      .frame.w320 input[type="text"],
+      .frame.w390 input[type="email"],
+      .frame.w390 input[type="password"],
+      .frame.w390 input[type="text"] {
+        font-size: 16px;
+      }
+
+      /* ---- the design: classes mirror the Tailwind used in the app ---- */
+      .site-content {
+        margin-inline: auto;
+        width: 100%;
+        max-width: 72rem;
+        padding-inline: 1rem;
+      }
+      @media (min-width: 640px) {
+        .site-content {
+          padding-inline: 2rem;
+        }
+      }
+      header.site {
+        background: var(--surface);
+        border-bottom: 1px solid var(--divider);
+      }
+      header.site .site-content {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 16px;
+        padding-block: 8px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: inherit;
+        text-decoration: none;
+      }
+      .brand i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--primary);
+        display: inline-block;
+        border: 1px solid var(--primary-border);
+      }
+      nav.main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      nav.main a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: inherit;
+        text-decoration: none;
+      }
+      nav.main a:hover {
+        background: var(--background);
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      footer.site {
+        background: var(--surface);
+        border-top: 1px solid var(--divider);
+      }
+      footer.site .site-content {
+        padding-block: 12px;
+      }
+      footer.site a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        font-size: 14px;
+        color: var(--muted);
+        text-underline-offset: 4px;
+      }
+
+      .page {
+        max-width: 30rem;
+        padding-block: 32px;
+      }
+      @media (min-width: 640px) {
+        .page {
+          padding-block: 64px;
+        }
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 2.25rem;
+        line-height: 1.25;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+      .lede {
+        margin: 0 0 28px;
+        color: var(--muted);
+      }
+      .card {
+        display: grid;
+        gap: 20px;
+        border: 1px solid var(--divider);
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 16px;
+      }
+      @media (min-width: 640px) {
+        .card {
+          padding: 32px;
+        }
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      label,
+      .label {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .hint {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .err {
+        margin: 0;
+        font-size: 14px;
+        color: var(--error);
+      }
+      .control {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="email"],
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        padding: 4px 10px;
+        font: inherit;
+        font-size: 16px;
+        color: inherit;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      @media (min-width: 768px) {
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+          font-size: 14px;
+        }
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      input:focus-visible {
+        outline: none;
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px rgba(40, 88, 61, 0.5);
+      }
+      input[aria-invalid="true"] {
+        border-color: var(--error);
+        box-shadow: 0 0 0 3px rgba(146, 40, 33, 0.2);
+      }
+      input[readonly] {
+        opacity: 0.7;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 44px;
+        padding-inline: 24px;
+        border-radius: 6px;
+        border: 1px solid var(--primary-border);
+        background: var(--primary);
+        color: var(--foreground);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--primary-hover);
+      }
+      .btn[aria-disabled="true"] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .btn.outline {
+        background: var(--surface);
+        border-color: var(--border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        padding-inline: 10px;
+      }
+      .btn.outline:hover {
+        background: var(--background);
+      }
+      .btn.full {
+        width: 100%;
+      }
+      .btn.toggle {
+        background: var(--surface);
+        border-color: var(--border);
+        padding-inline: 12px;
+        font-weight: 500;
+        flex: none;
+      }
+      .btn.toggle:hover {
+        background: var(--background);
+      }
+      .link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 4px;
+        color: var(--foreground);
+        text-underline-offset: 4px;
+        font-size: 14px;
+      }
+      .link.muted {
+        color: var(--muted);
+      }
+      .row-between {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0 12px;
+      }
+      .check {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        min-height: 44px;
+      }
+      .check input {
+        width: 24px;
+        height: 24px;
+        margin: 10px 0 0;
+        accent-color: var(--focus);
+        flex: none;
+      }
+      .check input[aria-invalid="true"] {
+        outline: 3px solid rgba(146, 40, 33, 0.35);
+        outline-offset: 1px;
+      }
+      .check label {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.5;
+        padding-block: 10px;
+      }
+      .sep {
+        position: relative;
+        height: 20px;
+        margin-block: -8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .sep hr {
+        position: absolute;
+        inset: 50% 0 auto 0;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--divider);
+      }
+      .sep span {
+        position: relative;
+        display: block;
+        width: fit-content;
+        margin-inline: auto;
+        background: var(--surface);
+        padding-inline: 8px;
+        line-height: 20px;
+      }
+      .banner {
+        border: 1px solid var(--divider);
+        border-inline-start: 4px solid var(--error);
+        background: var(--surface);
+        border-radius: 6px;
+        padding: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .banner.info {
+        border-inline-start-color: var(--focus);
+      }
+      .banner p {
+        margin: 0;
+      }
+      .banner a {
+        color: var(--foreground);
+        text-underline-offset: 4px;
+      }
+      .below {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 4px;
+        align-items: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      .success-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        border: 1px solid var(--divider);
+      }
+      .kbd {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        background: var(--accent);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation: none;
+        }
+      }
+      .gicon {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      .annot {
+        margin: 20px 0 0;
+        padding: 10px 12px;
+        border: 1px dashed #8c8069;
+        border-radius: 8px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--muted);
+        background: #fffcf5;
+      }
+      .annot b {
+        color: var(--foreground);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review" role="region" aria-label="Review controls">
+      <div class="row">
+        <strong>Screen</strong><span id="screens" class="row"></span>
+      </div>
+      <div class="row">
+        <strong>State</strong><span id="states" class="row"></span>
+      </div>
+      <div class="row">
+        <strong>Width</strong><span id="widths" class="row"></span>
+        <p class="note" style="margin-left: auto">
+          Review aid only. Everything below the bar is the design. Tokens are
+          those in app/globals.css (D28 provisional).
+        </p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="frame" id="frame">
+        <header class="site">
+          <div class="site-content">
+            <a class="brand" href="#"><i aria-hidden="true"></i>BuzzScout</a>
+            <nav class="main" aria-label="Main">
+              <a href="#">Search</a><a href="#">Saved</a>
+            </nav>
+          </div>
+        </header>
+        <main id="main"></main>
+        <footer class="site">
+          <div class="site-content"><a href="#">Privacy</a></div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const EMAIL = "sam@example.com";
+      const G =
+        '<svg class="gicon" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.7v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.83.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.66 9c0-.59.1-1.17.29-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z"/></svg>';
+
+      /* ---------- building blocks ---------- */
+      function field({
+        id,
+        label,
+        type = "text",
+        value = "",
+        hint = "",
+        error = "",
+        autocomplete,
+        ro = false,
+        toggle = false,
+        shown = false,
+        invalid = false,
+      }) {
+        const d = [hint && id + "-hint", error && id + "-error"]
+          .filter(Boolean)
+          .join(" ");
+        const t = toggle ? (shown ? "text" : "password") : type;
+        const input = `<input id="${id}" name="${id}" type="${t}" value="${value}" ${autocomplete ? `autocomplete="${autocomplete}"` : ""} ${type === "email" ? 'inputmode="email" autocapitalize="none" spellcheck="false"' : ""} ${error || invalid ? 'aria-invalid="true"' : ""} ${d ? `aria-describedby="${d}"` : ""} ${ro ? "readonly" : ""}>`;
+        const ctl = toggle
+          ? `<div class="control">${input}<button type="button" class="btn toggle" aria-pressed="${shown}" aria-controls="${id}">${shown ? "Hide" : "Show"}<span class="sr-only"> password</span></button></div>`
+          : input;
+        return `<div class="field"><label for="${id}">${label}</label>${hint ? `<p class="hint" id="${id}-hint">${hint}</p>` : ""}${ctl}${error ? `<p class="err" id="${id}-error">${error}</p>` : ""}</div>`;
+      }
+      const banner = (html, kind = "") =>
+        `<div class="banner ${kind}" role="${kind === "info" ? "status" : "alert"}"><p>${html}</p></div>`;
+      const submit = (label, busy, busyLabel) =>
+        `<button class="btn full" type="submit" ${busy ? 'aria-disabled="true" aria-busy="true"' : ""}>${busy ? `<span class="spinner" aria-hidden="true"></span>${busyLabel}` : label}</button>`;
+      const googleBtn = (busy) =>
+        `<button type="button" class="btn outline full" ${busy ? 'aria-disabled="true"' : ""}>${G}Continue with Google</button>`;
+      const sep = '<div class="sep" role="separator"><hr><span>or</span></div>';
+      const sr = (t) => `<div role="alert" class="sr-only">${t || ""}</div>`;
+      const annot = (t) => `<p class="annot"><b>Design note.</b> ${t}</p>`;
+      const ageLabel =
+        'I confirm I am 16 or over. <a href="#" target="_blank" rel="noopener" style="color:inherit;text-underline-offset:4px">Privacy notice<span class="sr-only"> (opens in a new tab)</span></a>';
+      const wrap = (h1, lede, body, below, note) =>
+        `<div class="site-content page"><h1>${h1}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}${body}${below ? `<div class="below">${below}</div>` : ""}${note ? annot(note) : ""}</div>`;
+
+      const MSG = {
+        rate: "Too many attempts. Try again in 4 minutes.",
+        net: "Couldn’t reach BuzzScout. Check your connection and try again. What you typed is still here.",
+        cancelled:
+          "Google sign-in was cancelled. Try again, or use your email and password.",
+        googleFail:
+          "Couldn’t sign you in with Google. Try again, or use your email and password.",
+        emailReq: "Enter your email address.",
+        emailBad: "Enter an email address like name@example.com.",
+        pwReq: "Enter your password.",
+        pwShort: "Use at least 8 characters.",
+        ageReq: "Confirm you are 16 or over to create an account.",
+        wrong:
+          'Email or password is incorrect. Check them and try again, or <a href="#">reset your password</a>.',
+        exists:
+          'We couldn’t create an account with those details. If you already have one, <a href="#">sign in</a> or <a href="#">reset your password</a>.',
+      };
+
+      /* ---------- screens ---------- */
+      const SCREENS = {
+        signup: {
+          label: "Sign up",
+          route: "/sign-up",
+          states: {
+            empty: "Empty",
+            typing: "Typing",
+            submitting: "Submitting",
+            fields: "Error: fields",
+            exists: "Error: email already used",
+            cancelled: "Error: Google cancelled",
+            rate: "Error: rate limited",
+            net: "Error: network",
+            success: "Success",
+          },
+          render(s) {
+            const busy = s === "submitting",
+              typing =
+                s === "typing" ||
+                busy ||
+                s === "net" ||
+                s === "rate" ||
+                s === "exists" ||
+                s === "cancelled";
+            const f = s === "fields";
+            const email = f
+              ? "sam@example"
+              : typing || s === "success"
+                ? EMAIL
+                : "";
+            const pw =
+              (typing && s !== "cancelled") || busy ? "correct horse" : "";
+            let top = "";
+            if (s === "exists") top = banner(MSG.exists);
+            if (s === "cancelled") top = banner(MSG.cancelled);
+            if (s === "rate") top = banner(MSG.rate);
+            if (s === "net") top = banner(MSG.net);
+            if (s === "success")
+              return wrap(
+                "Create your account",
+                "",
+                `<div class="card" role="status" aria-live="polite"><div class="success-icon" aria-hidden="true">✓</div><div class="field"><h2 style="margin:0;font-size:20px">Account created</h2><p class="hint" style="font-size:16px;color:var(--foreground)">Taking you to your searches…</p><p class="hint">We’ve sent a verification email to <b>${EMAIL}</b>. You don’t need to verify it to carry on.</p></div><a class="btn full" href="#">Continue</a></div>`,
+                "",
+                'Success is a redirect to <span class="kbd">next</span>, else <span class="kbd">/onboarding/complete</span> when an onboarding draft exists, else <span class="kbd">/searches</span>. The status message is shown only until the redirect lands. Verification never blocks sign-in (D33).',
+              );
+            const form = `<form class="card" novalidate>${sr(f ? [MSG.emailBad, MSG.pwShort, MSG.ageReq].join(" ") : top ? top.replace(/<[^>]+>/g, "") : "")}
+     ${top}
+     ${field({ id: "email", label: "Email address", type: "email", value: email, autocomplete: "email", ro: busy, error: f ? MSG.emailBad : "" })}
+     ${field({ id: "password", label: "Password", value: f ? "short" : pw, toggle: true, autocomplete: "new-password", hint: "Use 8 to 128 characters.", error: f ? MSG.pwShort : "", ro: busy, shown: typing && s === "typing" })}
+     <div class="field" style="gap:0"><div class="check"><input type="checkbox" id="age" ${typing || busy ? "checked" : ""} ${f ? 'aria-invalid="true" aria-describedby="age-error"' : ""}><label for="age">${ageLabel}</label></div>${f ? `<p class="err" id="age-error" style="padding-inline-start:36px">${MSG.ageReq}</p>` : ""}</div>
+     ${submit("Create account", busy, "Creating account…")}
+     ${sep}
+     ${googleBtn(busy)}
+   </form>`;
+            return wrap(
+              "Create your account",
+              "Save searches and track the roles you apply for. Searching never needs an account.",
+              form,
+              'Already have an account? <a class="link" href="#">Sign in</a>',
+              s === "exists"
+                ? "The ticket requires copy that never confirms whether an email is registered. This message is deliberately neutral but still hints at it, because D33 lets people sign in before verifying. Sign-in and password reset reveal nothing. Decision recorded with the owner."
+                : s === "empty"
+                  ? "Variant from onboarding (D31): the lede becomes “Create an account to keep your answers.” Variant from a protected page: not applicable on sign-up. The Privacy link opens in a new tab so typed values are kept."
+                  : s === "fields"
+                    ? "On submit, focus moves to the first invalid field and a visually hidden alert lists every message once, as the search form does. Fields stay editable. Errors clear per field on the next change."
+                    : "",
+            );
+          },
+        },
+        signin: {
+          label: "Sign in",
+          route: "/sign-in",
+          states: {
+            empty: "Empty",
+            typing: "Typing",
+            submitting: "Submitting",
+            fields: "Error: fields",
+            wrong: "Error: wrong password",
+            cancelled: "Error: Google cancelled",
+            google: "Error: Google failed",
+            rate: "Error: rate limited",
+            net: "Error: network",
+            success: "Success",
+          },
+          render(s) {
+            const busy = s === "submitting",
+              f = s === "fields";
+            const typing = [
+              "typing",
+              "submitting",
+              "wrong",
+              "net",
+              "rate",
+              "cancelled",
+              "google",
+            ].includes(s);
+            let top = "";
+            if (s === "wrong") top = banner(MSG.wrong);
+            if (s === "cancelled") top = banner(MSG.cancelled);
+            if (s === "google") top = banner(MSG.googleFail);
+            if (s === "rate") top = banner(MSG.rate);
+            if (s === "net") top = banner(MSG.net);
+            if (s === "success")
+              return wrap(
+                "Sign in",
+                "",
+                `<div class="card" role="status" aria-live="polite"><div class="success-icon" aria-hidden="true">✓</div><div class="field"><h2 style="margin:0;font-size:20px">Signed in</h2><p class="hint" style="font-size:16px;color:var(--foreground)">Taking you to your searches…</p></div><a class="btn full" href="#">Continue</a></div>`,
+                "",
+                'Success is a redirect to a validated <span class="kbd">next</span>, else <span class="kbd">/searches</span>. A user with no profile and no draft is sent once to <span class="kbd">/onboarding</span> (T7.3).',
+              );
+            const form = `<form class="card" novalidate>${sr(f ? [MSG.emailReq, MSG.pwReq].join(" ") : top ? top.replace(/<[^>]+>/g, "") : "")}
+     ${top}
+     ${field({ id: "email", label: "Email address", type: "email", value: f ? "" : typing ? EMAIL : "", autocomplete: "email", ro: busy, error: f ? MSG.emailReq : "" })}
+     <div class="field" style="gap:0">
+       ${field({ id: "password", label: "Password", value: typing && (s === "typing" || busy) ? "correct horse" : "", toggle: true, autocomplete: "current-password", ro: busy, error: f ? MSG.pwReq : "", invalid: s === "wrong" })}
+       <div class="row-between" style="margin-top:4px"><span></span><a class="link muted" href="#">Forgot your password?</a></div>
+     </div>
+     ${submit("Sign in", busy, "Signing in…")}
+     ${sep}
+     ${googleBtn(busy)}
+   </form>`;
+            return wrap(
+              "Sign in",
+              "Welcome back.",
+              form,
+              'New to BuzzScout? <a class="link" href="#">Create an account</a>',
+              s === "wrong"
+                ? "One message for an unknown email, a wrong password and a Google-only account trying a password. The email is kept, the password is cleared, and focus moves to the password field. Sentence case, no blame, one next step."
+                : s === "empty"
+                  ? "Variant when redirected from a protected page: the lede becomes “Sign in to continue.” The sign-up page keeps the same shell, so switching screens does not move the layout."
+                  : s === "rate"
+                    ? "The wait comes from the real rate-limit window (D38), never a fixed number. Matches the approved “Rate limited” pattern in design 04."
+                    : "",
+            );
+          },
+        },
+        forgot: {
+          label: "Forgot password",
+          route: "/forgot-password",
+          states: {
+            empty: "Empty",
+            typing: "Typing",
+            submitting: "Submitting",
+            field: "Error: field",
+            rate: "Error: rate limited",
+            net: "Error: network",
+            success: "Success",
+          },
+          render(s) {
+            const busy = s === "submitting";
+            const typing = ["typing", "submitting", "rate", "net"].includes(s);
+            let top = "";
+            if (s === "rate") top = banner(MSG.rate);
+            if (s === "net") top = banner(MSG.net);
+            if (s === "success")
+              return wrap(
+                "Check your email",
+                "",
+                `<div class="card" role="status" aria-live="polite"><div class="success-icon" aria-hidden="true">✉</div><div class="field" style="gap:12px"><p class="hint" style="font-size:16px;color:var(--foreground)">If an account exists for <b>${EMAIL}</b>, we’ve sent a link to reset its password. The link works once and expires in 1 hour.</p><p class="hint">Nothing there? Check your spam folder. If you signed up with Google, you don’t have a password to reset. <a href="#" style="color:inherit;text-underline-offset:4px">Continue with Google</a> on the sign-in page instead.</p></div><a class="btn outline full" href="#">Use a different email</a></div>`,
+                '<a class="link" href="#">Back to sign in</a>',
+                "This screen is identical whether or not the email is registered, and “Check your email” does not change with the result. Focus moves to the heading so the change is announced. The 1-hour expiry follows Better Auth’s default; confirm in T6.3.",
+              );
+            const form = `<form class="card" novalidate>${sr(s === "field" ? MSG.emailBad : top ? top.replace(/<[^>]+>/g, "") : "")}
+     ${top}
+     ${field({ id: "email", label: "Email address", type: "email", value: s === "field" ? "sam@" : typing ? EMAIL : "", autocomplete: "email", ro: busy, error: s === "field" ? MSG.emailBad : "", hint: "We’ll send a reset link to this address if it has an account." })}
+     ${submit("Send reset link", busy, "Sending…")}
+   </form>`;
+            return wrap(
+              "Reset your password",
+              "Enter the email address you signed up with.",
+              form,
+              '<a class="link" href="#">Back to sign in</a>',
+              s === "empty"
+                ? "The submit button says “Send reset link”, not “Reset password”, because that is all it does. Hint wording avoids “your account”: it says “if it has an account”."
+                : "",
+            );
+          },
+        },
+        reset: {
+          label: "Set new password",
+          route: "/reset-password?token=…",
+          states: {
+            empty: "Empty",
+            typing: "Typing",
+            submitting: "Submitting",
+            weak: "Error: weak password",
+            expired: "Error: link expired or used",
+            net: "Error: network",
+            success: "Success",
+          },
+          render(s) {
+            const busy = s === "submitting";
+            const typing = ["typing", "submitting", "net"].includes(s);
+            const top = s === "net" ? banner(MSG.net) : "";
+            if (s === "expired")
+              return wrap(
+                "This link has expired",
+                "",
+                `<div class="card" role="alert"><div class="success-icon" aria-hidden="true" style="background:#f6dcd9">!</div><div class="field" style="gap:12px"><p class="hint" style="font-size:16px;color:var(--foreground)">This reset link has expired or has already been used. Request a new one to carry on.</p></div><a class="btn full" href="#">Request a new link</a></div>`,
+                '<a class="link" href="#">Back to sign in</a>',
+                "Shown on arrival if the token is missing, expired, used or malformed, and also if it fails on submit. All four cases use one message, so it reveals nothing about the token. The page sets no-referrer and the token is not logged.",
+              );
+            if (s === "success")
+              return wrap(
+                "Password changed",
+                "",
+                `<div class="card" role="status" aria-live="polite"><div class="success-icon" aria-hidden="true">✓</div><div class="field" style="gap:12px"><p class="hint" style="font-size:16px;color:var(--foreground)">Your password has been changed. We’ve signed you out on other devices.</p></div><a class="btn full" href="#">Sign in</a></div>`,
+                "",
+                "T7.2 signs out all other sessions after a reset. The person signs in with the new password; they are not signed in automatically.",
+              );
+            const w = s === "weak";
+            const form = `<form class="card" novalidate>${sr(w ? MSG.pwShort : top ? top.replace(/<[^>]+>/g, "") : "")}
+     ${top}
+     ${field({ id: "password", label: "New password", value: w ? "short" : typing ? "correct horse battery" : "", toggle: true, shown: s === "typing", autocomplete: "new-password", hint: "Use 8 to 128 characters.", error: w ? MSG.pwShort : "", ro: busy })}
+     ${submit("Set new password", busy, "Saving…")}
+   </form>`;
+            return wrap(
+              "Set a new password",
+              "Choose a password you don’t use anywhere else.",
+              form,
+              "",
+              s === "empty"
+                ? "One password field with a Show toggle instead of a “confirm password” field: the toggle lets people check what they typed, with less typing on a phone."
+                : "",
+            );
+          },
+        },
+      };
+
+      /* ---------- controls ---------- */
+      let screen = "signup",
+        state = "empty",
+        width = "fit";
+      const $ = (id) => document.getElementById(id);
+      function btn(label, pressed, fn) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.setAttribute("aria-pressed", pressed);
+        b.onclick = fn;
+        return b;
+      }
+      function draw() {
+        const sc = SCREENS[screen];
+        if (!sc.states[state]) state = "empty";
+        $("screens").replaceChildren(
+          ...Object.entries(SCREENS).map(([k, v]) =>
+            btn(v.label, k === screen, () => {
+              screen = k;
+              state = "empty";
+              draw();
+            }),
+          ),
+        );
+        $("states").replaceChildren(
+          ...Object.entries(sc.states).map(([k, v]) =>
+            btn(v, k === state, () => {
+              state = k;
+              draw();
+            }),
+          ),
+        );
+        $("widths").replaceChildren(
+          ...[
+            ["fit", "Desktop"],
+            ["w390", "390 px"],
+            ["w320", "320 px"],
+          ].map(([k, v]) =>
+            btn(v, k === width, () => {
+              width = k;
+              draw();
+            }),
+          ),
+        );
+        $("frame").className = "frame " + (width === "fit" ? "" : width);
+        $("main").innerHTML = sc.render(state);
+        document.title = "Mockup · " + sc.label + " · " + sc.states[state];
+      }
+      draw();
+    </script>
+  </body>
+</html>

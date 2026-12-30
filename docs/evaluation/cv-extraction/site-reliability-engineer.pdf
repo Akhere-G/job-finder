@@ -1,0 +1,52 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 925 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Gareth Llewellyn) Tj T*
+(Cardiff | gareth.llewellyn@example.com | 07700 900105 |) Tj T*
+(  linkedin.example/in/gareth.llewellyn) Tj T*
+() Tj T*
+(PROFILE) Tj T*
+(Site reliability engineer focused on Kubernetes platforms and incident response.) Tj T*
+(Remote-first, happy to travel to an office monthly.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Site Reliability Engineer, Cloudmere, remote - 2021 to present) Tj T*
+(- Run 12 EKS clusters with Terraform and Argo CD; 99.95% availability over two years.) Tj T*
+(- Built SLOs and alerting with Prometheus, Grafana and PagerDuty; halved paging volume.) Tj T*
+(DevOps Engineer, Valleys Telecom, Cardiff - 2017 to 2021) Tj T*
+(- CI/CD in Jenkins and GitLab CI; Ansible for 400 Linux servers; moved workloads to AWS.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Kubernetes, Terraform, AWS, Prometheus, Grafana, Linux, Ansible, Argo CD, Go, Bash,) Tj T*
+(  Python) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001194 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1320
+%%EOF

@@ -1,0 +1,49 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 767 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Ewan MacLeod) Tj T*
+(Glasgow | ewan.macleod@example.com | 07700 900111 | linkedin.example/in/ewan.macleod) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(iOS developer with seven years shipping consumer apps written in Swift.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior iOS Developer, Tartan Bank, Glasgow - 2020 to present) Tj T*
+(- Lead on the mobile banking app \(1.2m users\): Swift, SwiftUI, Combine, XCTest.) Tj T*
+(- Moved the app to a modular architecture with Swift Package Manager.) Tj T*
+(Mobile Developer, Clydeside Apps, Glasgow - 2017 to 2020) Tj T*
+(- Built iOS apps in Swift and UIKit and two Android apps in Kotlin.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Swift, SwiftUI, UIKit, Combine, Kotlin, XCTest, Fastlane, Core Data, REST APIs) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001036 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1162
+%%EOF

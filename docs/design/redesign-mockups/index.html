@@ -1,0 +1,4404 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <title>BuzzScout redesign — every page, V3.5 (interactive mockup)</title>
+    <style>
+      /* Tokens kept from the first mockup (T22.1). Brief palette differs slightly: Golden Nectar #F5B700 vs --primary #f6c34c,
+   Deep Espresso #1E1B18 vs --foreground #211b12, Botanical Sage #2E7D6B vs --focus #28583d / --sage-ink #25492f,
+   Warm Honeycomb #FAF7F0 vs --background #faf6eb, Pollen Cream #F2E8CF vs --primary-wash #fdf3d8. */
+      :root {
+        --background: #faf6eb;
+        --foreground: #211b12;
+        --surface: #fffcf5;
+        --muted: #5f5546;
+        --border: #8c8069;
+        --divider: #e3d9c4;
+        --divider-strong: #d9cfbb;
+        --primary: #f6c34c;
+        --primary-hover: #eab136;
+        --primary-soft: #fbe7b0;
+        --primary-wash: #fdf3d8;
+        --primary-border: #917023;
+        --accent: #e5ead9;
+        --sage: #cfe0cc;
+        --sage-ink: #25492f;
+        --focus: #28583d;
+        --error: #922821;
+        --error-wash: #f8e3e0;
+        --hill: #f3e5c3;
+        --hill2: #ecd9ad;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-family:
+          "Geist",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.5;
+        scroll-padding-bottom: 96px;
+      }
+      body {
+        margin: 0;
+        background: #e9e2d0;
+        color: var(--foreground);
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      p {
+        overflow-wrap: anywhere;
+      }
+
+      /* ---------- review toolbar (not part of the design) ---------- */
+      .review {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #211b12;
+        color: #faf6eb;
+        padding: 10px 16px;
+        font-size: 13px;
+        display: grid;
+        gap: 6px;
+      }
+      .review .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .review strong {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.7;
+        min-width: 58px;
+      }
+      .review button,
+      .review select {
+        font: inherit;
+        font-size: 12.5px;
+        color: #faf6eb;
+        background: transparent;
+        border: 1px solid #6d6350;
+        border-radius: 6px;
+        padding: 5px 9px;
+        min-height: 30px;
+        cursor: pointer;
+      }
+      .review select {
+        max-width: 100%;
+      }
+      .review select option {
+        color: #211b12;
+      }
+      .review button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--foreground);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .review .note {
+        font-size: 12px;
+        opacity: 0.75;
+        margin: 0;
+      }
+      .review.min .hideable {
+        display: none;
+      }
+      .stage {
+        display: flex;
+        justify-content: center;
+        padding: 16px 0 48px;
+        min-height: 100vh;
+      }
+      .frame {
+        width: 100%;
+        max-width: 1280px;
+        background: var(--background);
+        box-shadow: 0 0 0 1px var(--divider-strong);
+        display: flex;
+        flex-direction: column;
+        min-height: 820px;
+        position: relative;
+        overflow: clip;
+      }
+      .frame.w390 {
+        max-width: 390px;
+      }
+      .frame.w320 {
+        max-width: 320px;
+      }
+
+      /* ---------- layout ---------- */
+      .wrap {
+        margin-inline: auto;
+        width: 100%;
+        max-width: 76rem;
+        padding-inline: 2rem;
+      }
+      .frame.narrow .wrap {
+        padding-inline: 1rem;
+      }
+      header.site {
+        position: relative;
+        z-index: 3;
+      }
+      header.site .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 20px;
+        padding-block: 10px;
+        border-bottom: 1px solid var(--divider-strong);
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+      }
+      nav.main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+      }
+      nav.main a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 14px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      nav.main a:hover {
+        background: var(--primary-wash);
+      }
+      nav.main a[aria-current="page"] {
+        background: var(--primary-soft);
+        font-weight: 700;
+        box-shadow: inset 0 -2px 0 var(--primary-border);
+      }
+      .head-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        font-weight: 700;
+        border: 1px solid var(--divider-strong);
+        cursor: pointer;
+      }
+      .btn.menu-btn {
+        display: none;
+      }
+      .nav-auth {
+        display: none;
+      }
+      .frame.narrow nav.main {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        order: 3;
+      }
+      .frame.narrow nav.main.open {
+        display: flex;
+      }
+      .frame.narrow .btn.menu-btn {
+        display: inline-flex;
+      }
+      .frame.narrow .head-right .guest-cta {
+        display: none;
+      }
+      .frame.narrow nav.main .nav-auth {
+        display: flex;
+      }
+      .acct-pop {
+        position: absolute;
+        right: 16px;
+        top: 62px;
+        z-index: 10;
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 10px;
+        padding: 6px;
+        min-width: 200px;
+        box-shadow: 0 4px 12px rgba(33, 27, 18, 0.1);
+      }
+      .acct-pop a,
+      .acct-pop button {
+        display: flex;
+        width: 100%;
+        min-height: 44px;
+        align-items: center;
+        padding: 0 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        text-align: left;
+      }
+      .acct-pop a:hover,
+      .acct-pop button:hover {
+        background: var(--primary-wash);
+      }
+      .acct-pop p {
+        margin: 6px 12px 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      main {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+      }
+      main:focus {
+        outline: none;
+      }
+      footer.site {
+        position: relative;
+        z-index: 1;
+        margin-top: 48px;
+      }
+      footer.site .wrap {
+        border-top: 1px solid var(--divider-strong);
+        padding-block: 12px;
+        display: flex;
+        gap: 4px 24px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--muted);
+        align-items: center;
+      }
+      footer.site nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 20px;
+      }
+      footer.site a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+      }
+      .hills {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 170px;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            120% 90% at 85% 120%,
+            var(--hill2) 40%,
+            transparent 41%
+          ),
+          radial-gradient(90% 80% at 15% 130%, var(--hill) 45%, transparent 46%);
+      }
+      .page-hero {
+        position: relative;
+        padding-block: 24px 18px;
+        border-bottom: 1px solid var(--divider-strong);
+        margin-bottom: 24px;
+      }
+      .page-hero::after {
+        content: "";
+        position: absolute;
+        right: -2rem;
+        top: 0;
+        width: 45%;
+        height: 100%;
+        z-index: -1;
+        background:
+          radial-gradient(
+            80% 70% at 100% 100%,
+            var(--hill2) 45%,
+            transparent 46%
+          ),
+          radial-gradient(70% 60% at 70% 115%, var(--hill) 50%, transparent 51%);
+        opacity: 0.9;
+      }
+      .frame.narrow .page-hero::after {
+        display: none;
+      }
+      .page-hero h1 {
+        margin: 0;
+        font-size: 2.25rem;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        overflow-wrap: anywhere;
+      }
+      .frame.narrow .page-hero h1 {
+        font-size: 1.75rem;
+      }
+      .frame.narrow .page-hero {
+        padding-block: 16px 12px;
+        margin-bottom: 16px;
+      }
+      .page-hero .sub {
+        margin: 6px 0 0;
+        font-size: 17px;
+        color: var(--muted);
+        max-width: 62ch;
+      }
+      .frame.narrow .page-hero .sub {
+        font-size: 15px;
+      }
+      .fresh {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .fresh > .dot {
+        margin-top: 0.45em;
+      }
+      .fresh > span:not(.dot) {
+        min-width: 0;
+      }
+      .fresh a {
+        color: var(--foreground);
+        font-weight: 600;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 99px;
+        background: #3f7a50;
+        display: inline-block;
+        flex: none;
+      }
+      .dot.warn {
+        background: #9a6716;
+      }
+      .dot.off {
+        background: #8f846f;
+      }
+      .grid2 {
+        display: grid;
+        gap: 40px;
+        grid-template-columns: minmax(0, 1fr) 21rem;
+      }
+      .frame.narrow .grid2,
+      .frame.mid .grid2 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      .rail {
+        display: grid;
+        gap: 32px;
+        align-content: start;
+        border-left: 1px solid var(--divider-strong);
+        padding-left: 32px;
+      }
+      .frame.narrow .rail,
+      .frame.mid .rail {
+        border-left: 0;
+        padding-left: 0;
+      }
+      h2.sec {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+      .sec-sub {
+        margin: 4px 0 14px;
+        color: var(--muted);
+      }
+      h3 {
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 14px;
+      }
+      .row-sep > * + * {
+        border-top: 1px solid var(--divider-strong);
+      }
+
+      /* ---------- controls ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding-inline: 18px;
+        border-radius: 8px;
+        border: 1px solid var(--primary-border);
+        background: var(--primary);
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+      }
+      .btn:hover {
+        background: var(--primary-hover);
+      }
+      .btn.soft {
+        background: var(--surface);
+        border-color: var(--border);
+        font-weight: 600;
+      }
+      .btn.soft:hover {
+        background: var(--primary-wash);
+      }
+      .btn.ghost {
+        background: transparent;
+        border-color: transparent;
+        font-weight: 600;
+        padding-inline: 10px;
+      }
+      .btn.ghost:hover {
+        background: var(--primary-wash);
+      }
+      .btn.danger {
+        background: var(--error);
+        color: #fff;
+        border-color: var(--error);
+      }
+      .btn[aria-disabled="true"],
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn.sm {
+        min-height: 44px;
+        padding-inline: 12px;
+        font-size: 14px;
+      }
+      .quiet {
+        background: none;
+        border: 0;
+        padding: 0 4px;
+        min-height: 44px;
+        font-weight: 600;
+        color: var(--muted);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        cursor: pointer;
+      }
+      .link-arrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-color: var(--primary-border);
+        text-decoration-thickness: 2px;
+      }
+      .ext-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--foreground);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .field > label,
+      .field > .label,
+      legend {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .opt {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .hint {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .err {
+        margin: 0;
+        font-size: 14px;
+        color: var(--error);
+        font-weight: 600;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="number"],
+      input[type="search"],
+      select,
+      textarea {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 16px;
+        color: inherit;
+        min-width: 0;
+      }
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: none;
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px rgba(40, 88, 61, 0.4);
+      }
+      [aria-invalid="true"] {
+        border-color: var(--error) !important;
+        box-shadow: 0 0 0 3px rgba(146, 40, 33, 0.18);
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+      }
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .check input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--focus);
+        flex: none;
+      }
+      .tokens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .token {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 2px 2px 12px;
+        border-radius: 999px;
+        background: var(--primary-wash);
+        border: 1px solid var(--divider-strong);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .token button {
+        border: 0;
+        background: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 99px;
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .token button:hover {
+        background: var(--primary-soft);
+      }
+      .inline {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+      .frame.narrow .inline {
+        grid-template-columns: 1fr 1fr;
+      }
+      .frame.narrow .inline > :first-child {
+        grid-column: 1/-1;
+      }
+      .switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 52px;
+        height: 32px;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        background: #e2dccd;
+        cursor: pointer;
+        flex: none;
+        padding: 0;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 99px;
+        background: #fff;
+        border: 1px solid var(--border);
+        transition: left 0.15s;
+      }
+      .switch[aria-checked="true"] {
+        background: var(--primary);
+        border-color: var(--primary-border);
+      }
+      .switch[aria-checked="true"]::after {
+        left: 25px;
+      }
+      .switch[aria-busy="true"] {
+        opacity: 0.6;
+      }
+      .switch[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        background: var(--primary-soft);
+        white-space: nowrap;
+      }
+      .pill.sage {
+        background: var(--sage);
+        color: var(--sage-ink);
+      }
+      .pill.grey {
+        background: #ebe5d8;
+        color: #4a4237;
+      }
+      .pill.red {
+        background: var(--error-wash);
+        color: var(--error);
+      }
+      .pill.out {
+        background: transparent;
+        border: 1px solid var(--divider-strong);
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .banner {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        border: 1px solid var(--divider-strong);
+        border-left: 5px solid var(--primary-border);
+        background: var(--primary-wash);
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+      }
+      .banner.info {
+        border-left-color: var(--focus);
+        background: var(--accent);
+      }
+      .banner.ok {
+        border-left-color: var(--focus);
+        background: var(--accent);
+      }
+      .banner.error {
+        border-left-color: var(--error);
+        background: var(--error-wash);
+      }
+      .banner p {
+        margin: 0;
+      }
+      .banner .actions {
+        margin-top: 6px;
+      }
+      .annot {
+        margin: 28px 0 0;
+        padding: 12px 14px;
+        border: 1px dashed #b59a54;
+        border-radius: 8px;
+        background: #fff8e6;
+        font-size: 13px;
+        color: #4a3d22;
+      }
+      .annot b {
+        font-weight: 700;
+      }
+      body.no-notes .annot {
+        display: none;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: max(16px, calc(env(keyboard-inset-height, 0px) + 16px));
+        transform: translateX(-50%);
+        z-index: 60;
+        background: #211b12;
+        color: #faf6eb;
+        padding: 10px 12px 10px 16px;
+        border-radius: 8px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        font-size: 15px;
+        width: max-content;
+        max-width: calc(100% - 32px);
+      }
+      .toast.narrow {
+        width: calc(100% - 32px);
+        max-width: 358px;
+        justify-content: space-between;
+      }
+      .toast button {
+        background: none;
+        border: 1px solid #8a7f6a;
+        color: #faf6eb;
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .filled {
+        border-left: 4px solid var(--focus);
+        padding-left: 12px;
+      }
+      .flag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--sage-ink);
+        background: var(--sage);
+        border-radius: 6px;
+        padding: 1px 8px;
+        margin-left: 6px;
+      }
+
+      /* ---------- job rows ---------- */
+      .jobs {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .job {
+        display: grid;
+        gap: 10px;
+        padding: 18px 16px;
+        border-top: 1px solid var(--divider-strong);
+        position: relative;
+      }
+      .frame.narrow .job {
+        padding: 16px 4px;
+      }
+      .jobs > .job:last-child {
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .job.top {
+        background: var(--primary-wash);
+        border-radius: 8px;
+        border: 1px solid var(--primary-soft);
+        border-left: 5px solid var(--primary-border);
+      }
+      .frame.narrow .job.top {
+        padding-inline: 12px;
+      }
+      .job.top + .job {
+        border-top: 0;
+      }
+      .job h3 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      .frame.narrow .job h3 {
+        font-size: 18px;
+      }
+      .job h3 a {
+        text-decoration: none;
+      }
+      .job h3 a:hover {
+        text-decoration: underline;
+      }
+      .title-line {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        align-items: baseline;
+      }
+      .employer {
+        font-weight: 600;
+        margin: 2px 0 0;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 15px;
+        margin-top: 4px;
+      }
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .meta svg {
+        flex: none;
+      }
+      .fit {
+        margin: 6px 0 0;
+        font-size: 15px;
+      }
+      .reasons {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .reasons li {
+        font-size: 13px;
+        padding: 2px 10px;
+        border-radius: 99px;
+        background: var(--accent);
+        color: var(--sage-ink);
+        font-weight: 600;
+      }
+      .prov {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 6px 0 0;
+      }
+      .job-actions {
+        display: flex;
+        gap: 4px 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .save-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .save-btn:hover {
+        background: var(--primary-wash);
+      }
+      .save-btn[aria-pressed="true"] {
+        background: var(--sage);
+        border-color: #7fa37a;
+        color: var(--sage-ink);
+      }
+      .best-tag {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #5c4510;
+        margin: 0 0 2px;
+      }
+      .dup {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+      .unseen {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .countbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px 16px;
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+      }
+      .countbar p {
+        margin: 0;
+        font-weight: 700;
+      }
+      .countbar label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .countbar select {
+        width: auto;
+        min-width: 11rem;
+      }
+      .more {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 20px 0;
+      }
+      .search-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--divider-strong);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 4px 4px 4px 12px;
+        margin-bottom: 14px;
+      }
+      .search-bar p {
+        margin: 0;
+        font-size: 14px;
+        min-width: 0;
+      }
+
+      /* ---------- definition rows (criteria rail) ---------- */
+      .dl {
+        margin: 0;
+        display: grid;
+      }
+      .dl > div {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, auto) 1fr;
+        gap: 4px 14px;
+        padding: 9px 0;
+        border-top: 1px solid var(--divider-strong);
+        align-items: start;
+      }
+      .dl > div:last-child {
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .dl dt {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .dl dd {
+        margin: 0;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+      .refine {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .refine h3 {
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      /* ---------- fit table ---------- */
+      .fit-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .fit-table th,
+      .fit-table td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--divider-strong);
+        vertical-align: top;
+        font-size: 15px;
+      }
+      .fit-table thead th {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .fit-table tbody th {
+        font-weight: 700;
+        width: 8rem;
+      }
+      .verdict {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .verdict.ok {
+        color: var(--sage-ink);
+      }
+      .verdict.no {
+        color: var(--error);
+      }
+      .verdict.na {
+        color: #4a4237;
+      }
+      .frame.narrow .fit-table thead {
+        position: absolute;
+        left: -9999px;
+      }
+      .frame.narrow .fit-table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 8px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .frame.narrow .fit-table th,
+      .frame.narrow .fit-table td {
+        border: 0;
+        padding: 0;
+      }
+      .frame.narrow .fit-table td.detail {
+        grid-column: 1/-1;
+      }
+
+      /* ---------- section-led detail ---------- */
+      .secrow {
+        display: grid;
+        gap: 24px;
+        padding: 18px 0;
+        border-top: 1px solid var(--divider-strong);
+        grid-template-columns: 12rem minmax(0, 1fr);
+      }
+      .frame.narrow .secrow {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .secrow h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+      }
+      .bullets {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 6px;
+      }
+      .bullets li {
+        position: relative;
+        padding-left: 22px;
+      }
+      .bullets li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 0.55em;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        transform: rotate(45deg);
+        background: var(--primary-border);
+      }
+      .prose p {
+        margin: 0 0 10px;
+      }
+      .prose {
+        max-width: 68ch;
+      }
+      .sticky-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        background: var(--background);
+        border-top: 1px solid var(--divider-strong);
+        padding: 8px 16px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 24px;
+      }
+      .sticky-actions > * {
+        flex: 1;
+      }
+
+      /* ---------- table ---------- */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .table th {
+        text-align: left;
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .table td {
+        padding: 14px 8px;
+        border-bottom: 1px solid var(--divider-strong);
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+      }
+      .table td.role a {
+        font-weight: 800;
+        font-size: 16px;
+        text-decoration: none;
+      }
+      .table td.role a:hover {
+        text-decoration: underline;
+      }
+      .table select {
+        min-height: 44px;
+        width: auto;
+        font-size: 14px;
+        max-width: 100%;
+      }
+      .frame.narrow .table thead {
+        position: absolute;
+        left: -9999px;
+      }
+      .frame.narrow .table tr {
+        display: grid;
+        gap: 4px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .frame.narrow .table td {
+        border: 0;
+        padding: 0;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .filters a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .filters a[aria-current="page"] {
+        background: var(--primary-soft);
+        border-color: var(--primary-border);
+        font-weight: 800;
+      }
+      .group-h {
+        margin: 28px 0 4px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      /* ---------- cards / rows ---------- */
+      .card {
+        border: 1px solid var(--divider-strong);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 20px;
+      }
+      .frame.narrow .card {
+        padding: 16px;
+      }
+      .search-card {
+        display: grid;
+        gap: 10px;
+        padding: 18px 0;
+        border-top: 1px solid var(--divider-strong);
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+      }
+      .frame.narrow .search-card,
+      .frame.mid .search-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .search-card h3 {
+        font-size: 19px;
+        font-weight: 800;
+      }
+      .search-card h3 a {
+        text-decoration: none;
+      }
+      details.disc > summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 18px;
+        list-style: none;
+      }
+      details.disc > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.disc > summary::before {
+        content: "▸";
+        display: inline-block;
+        width: 1em;
+      }
+      details.disc[open] > summary::before {
+        content: "▾";
+      }
+
+      /* ---------- role rows ---------- */
+      .role-rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .role-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+        gap: 8px;
+        align-items: end;
+      }
+      .frame.w320 .role-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "t r" "y y";
+      }
+      .frame.w320 .role-row .rt {
+        grid-area: t;
+      }
+      .frame.w320 .role-row .ry {
+        grid-area: y;
+        max-width: 9rem;
+      }
+      .frame.w320 .role-row .rr {
+        grid-area: r;
+      }
+      .role-row .rr button {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .role-row label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* ---------- CV card ---------- */
+      .cv-card {
+        border: 1px solid var(--divider-strong);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 16px 18px;
+        display: grid;
+        gap: 10px;
+      }
+      .cv-card h2,
+      .cv-card h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .cv-card p {
+        margin: 0;
+      }
+      .cv-file {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .cv-file:focus-visible + label {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .cv-steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      .cv-steps li {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .diff {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+
+      /* ---------- landing ---------- */
+      .hero {
+        display: grid;
+        gap: 36px;
+        padding-block: 44px 28px;
+        align-items: center;
+        grid-template-columns: 1.05fr 1fr;
+      }
+      .frame.narrow .hero,
+      .frame.mid .hero {
+        grid-template-columns: 1fr;
+        padding-block: 28px 20px;
+        gap: 24px;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: 3.75rem;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .frame.narrow .hero h1 {
+        font-size: 2.4rem;
+      }
+      .frame.w320 .hero h1 {
+        font-size: 2.1rem;
+      }
+      .underline {
+        position: relative;
+      }
+      .underline::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--primary);
+      }
+      .hero .sub {
+        font-size: 20px;
+        color: var(--muted);
+        max-width: 38ch;
+        margin: 22px 0 24px;
+      }
+      .frame.narrow .hero .sub {
+        font-size: 17px;
+      }
+      .example {
+        border: 1px solid var(--divider-strong);
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 18px;
+        position: relative;
+      }
+      .example .job {
+        padding: 14px 10px;
+      }
+      .example-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #ebe5d8;
+        color: #4a4237;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+      .trust {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 2px solid var(--foreground);
+        border-bottom: 1px solid var(--divider-strong);
+        padding: 16px 0;
+        margin-bottom: 8px;
+      }
+      .trust p {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .frame.narrow .trust p {
+        font-size: 16px;
+      }
+      .trust .sepdot {
+        color: var(--primary-border);
+        padding: 0 6px;
+      }
+      .emp-names {
+        margin: 0 0 28px;
+        color: var(--muted);
+        font-size: 15px;
+        padding-top: 10px;
+      }
+      .emp-names b {
+        color: var(--foreground);
+        font-weight: 600;
+      }
+      .steps3 {
+        display: grid;
+        gap: 24px;
+        padding: 24px 0;
+        border-top: 1px solid var(--divider-strong);
+        border-bottom: 1px solid var(--divider-strong);
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .frame.narrow .steps3 {
+        grid-template-columns: 1fr;
+      }
+      .steps3 .n {
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary);
+        clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+        font-weight: 800;
+      }
+      .steps3 h3 {
+        font-size: 19px;
+        font-weight: 800;
+        margin: 10px 0 4px;
+      }
+      .control-grid {
+        display: grid;
+        gap: 12px 32px;
+        padding: 28px 0;
+        grid-template-columns: 1fr 1fr;
+      }
+      .frame.narrow .control-grid {
+        grid-template-columns: 1fr;
+      }
+      .ticks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 14px;
+      }
+      .ticks li {
+        display: flex;
+        gap: 12px;
+      }
+      .ticks .tk {
+        width: 28px;
+        height: 28px;
+        border-radius: 99px;
+        background: var(--primary-soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+
+      /* ---------- onboarding ---------- */
+      .stepper {
+        display: flex;
+        justify-content: center;
+        list-style: none;
+        padding: 24px 0 8px;
+        margin: 0;
+      }
+      .stepper li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        max-width: 220px;
+        position: relative;
+        font-size: 15px;
+        text-align: center;
+      }
+      .frame.narrow .stepper li {
+        font-size: 13px;
+      }
+      .stepper li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 21px;
+        left: calc(50% + 26px);
+        right: calc(-50% + 26px);
+        height: 2px;
+        background: var(--divider-strong);
+      }
+      .stepper li.done:not(:last-child)::after {
+        background: var(--primary-border);
+      }
+      .stepper .hex {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-wash);
+        clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+        font-weight: 800;
+      }
+      .stepper li[aria-current="step"] .hex {
+        background: var(--primary);
+      }
+      .stepper li.done .hex {
+        background: var(--sage);
+      }
+      .stepper li[aria-current="step"] {
+        font-weight: 800;
+      }
+      .onb {
+        display: grid;
+        gap: 36px;
+        padding-block: 20px;
+        grid-template-columns: 1fr 1.25fr;
+      }
+      .onb > div:first-child {
+        border-right: 1px solid var(--divider-strong);
+        padding-right: 36px;
+      }
+      .frame.narrow .onb,
+      .frame.mid .onb {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .frame.narrow .onb > div:first-child,
+      .frame.mid .onb > div:first-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+      .onb h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.1;
+        margin: 0;
+      }
+      .frame.narrow .onb h1 {
+        font-size: 1.75rem;
+      }
+      .frame.narrow .onb .intro-extra {
+        display: none;
+      }
+      .form {
+        display: grid;
+        gap: 22px;
+        min-width: 0;
+      }
+      .scout-note {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 24px;
+      }
+      .scout-note p {
+        margin: 0;
+        font-size: 16px;
+      }
+      .form-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 6px;
+      }
+
+      /* ---------- auth ---------- */
+      .auth {
+        max-width: 30rem;
+        margin-inline: auto;
+        padding-block: 40px;
+      }
+      .frame.narrow .auth {
+        padding-block: 24px;
+      }
+      .auth h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 0 0 8px;
+        line-height: 1.1;
+      }
+      .frame.narrow .auth h1 {
+        font-size: 1.75rem;
+      }
+      .sep {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .sep hr {
+        flex: 1;
+        border: 0;
+        border-top: 1px solid var(--divider-strong);
+      }
+
+      /* ---------- empty ---------- */
+      .empty {
+        text-align: center;
+        padding: 28px 0 8px;
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+      }
+      .empty h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 10px 0 0;
+        max-width: 30ch;
+      }
+      .frame.narrow .empty h2 {
+        font-size: 1.4rem;
+      }
+      .two-col {
+        display: grid;
+        gap: 32px;
+        padding: 24px 0;
+        border-top: 1px solid var(--divider-strong);
+        margin-top: 24px;
+        grid-template-columns: 1fr 1fr;
+      }
+      .frame.narrow .two-col {
+        grid-template-columns: 1fr;
+      }
+      .skeleton {
+        background: #efe7d4;
+        border-radius: 6px;
+        height: 14px;
+        margin: 8px 0;
+      }
+
+      /* ---------- directory ---------- */
+      .emp-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 16px;
+        align-items: center;
+        padding: 14px 0;
+        border-top: 1px solid var(--divider-strong);
+      }
+      .frame.narrow .emp-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .emp-row h3 {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .emp-row p {
+        margin: 2px 0 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      /* ---------- dialog ---------- */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(33, 27, 18, 0.45);
+        z-index: 70;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .dialog {
+        background: var(--surface);
+        border-radius: 10px;
+        max-width: 30rem;
+        width: 100%;
+        padding: 24px;
+        border: 1px solid var(--divider-strong);
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+      }
+      .dialog h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="review"
+      id="review"
+      aria-label="Review controls (not part of the design)"
+    >
+      <div class="row">
+        <strong>Page</strong
+        ><select id="pagePick" aria-label="Page"></select>
+        <button type="button" id="prevP">← Prev</button
+        ><button type="button" id="nextP">Next →</button
+        ><button type="button" id="minBtn" aria-pressed="false">
+          Hide toolbar detail
+        </button>
+      </div>
+      <div class="row hideable">
+        <strong>Visitor</strong><span id="visitorBtns"></span
+        ><strong style="margin-left: 10px">Width</strong
+        ><span id="widthBtns"></span>
+        <strong style="margin-left: 10px">Notes</strong
+        ><button type="button" id="notesBtn" aria-pressed="true">
+          Design notes
+        </button>
+      </div>
+      <div class="row">
+        <strong>State</strong
+        ><span
+          id="stateBtns"
+          style="display: flex; flex-wrap: wrap; gap: 6px"
+        ></span>
+      </div>
+      <p class="note hideable">
+        Mockup only — no app code changed. V3.5 (T22.x). Sample employers,
+        salaries and times are invented; counts come from the sample data below.
+        No match percentages, charts, timelines, testimonials or invented
+        freshness.
+      </p>
+    </div>
+    <div class="stage"><div class="frame" id="frame"></div></div>
+    <div aria-live="polite" class="sr-only" id="live"></div>
+
+    <script>
+      /* ================= icons ================= */
+      const I = {
+        pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+        money:
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+        laptop:
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+        arrow:
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        ext: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+        book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+        checkDark:
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+        cross:
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+        q: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12h14"/></svg>',
+        menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+      };
+      const BEE = (s = 40) =>
+        `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9c-2-4-5-5-6-4M31 9c2-4 5-5 6-4" stroke="#211b12" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M24 44c-9-5-13-12-13-20a13 13 0 0 1 26 0c0 8-4 15-13 20Z" fill="#f6c34c" stroke="#211b12" stroke-width="2.4"/><path d="M12.5 21h23M11.8 28h24.4" stroke="#211b12" stroke-width="4.4"/><path d="M15 34.5h18" stroke="#211b12" stroke-width="3.6"/></svg>`;
+      const SCOUT = (
+        s = 150,
+        mood = "",
+      ) => `<svg width="${s}" height="${Math.round(s * 0.82)}" viewBox="0 0 170 140" aria-hidden="true">
+ <path d="M30 118 L60 96 L110 96 L140 118 L110 136 L60 136Z" fill="#fbe7b0"/>
+ <ellipse cx="62" cy="58" rx="24" ry="16" fill="#fffcf5" stroke="#211b12" stroke-width="3" transform="rotate(-25 62 58)"/>
+ <ellipse cx="92" cy="86" rx="30" ry="24" fill="#f6c34c" stroke="#211b12" stroke-width="3.4"/>
+ <path d="M80 64c-3 14-3 30 2 44M98 63c-2 14-1 30 4 44" stroke="#211b12" stroke-width="7"/>
+ <circle cx="104" cy="52" r="20" fill="#f6c34c" stroke="#211b12" stroke-width="3.4"/>
+ <path d="M98 34c-4-10-10-12-12-11M110 33c3-11 9-13 11-12" stroke="#211b12" stroke-width="3" fill="none" stroke-linecap="round"/>
+ ${mood === "rest" ? '<path d="M96 51q4 3 8 0M108 51q4 3 8 0" stroke="#211b12" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="122" y="62" width="16" height="14" rx="3" fill="#fffcf5" stroke="#211b12" stroke-width="2.6"/><path d="M127 56q-3-5 0-8M133 56q-3-5 0-8" stroke="#917023" stroke-width="2" fill="none"/>' : '<circle cx="99" cy="50" r="3" fill="#211b12"/><circle cx="111" cy="50" r="3" fill="#211b12"/><path d="M99 59q6 5 12 0" stroke="#211b12" stroke-width="2.6" fill="none" stroke-linecap="round"/>'}
+</svg>`;
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+
+      /* ================= sample data (invented) =================
+   In the real app the employer count, checked time and counts come from the database (T22.6, T22.7). */
+      const EMPLOYERS = [
+        ["Arcway", "Developer tools"],
+        ["Brightwater", "Energy"],
+        ["Cauli", "Marketplaces"],
+        ["Copperleaf", "Fintech"],
+        ["Driftwood AI", "AI"],
+        ["Elmstead Bank", "Banking"],
+        ["Fernhill Labs", "Health tech"],
+        ["Foxglove Bio", "Biotech"],
+        ["Granite Cloud", "Infrastructure"],
+        ["Harbour Robotics", "Robotics"],
+        ["Helix Data", "Data platforms"],
+        ["Juniper Retail", "Retail"],
+        ["Kestrel Security", "Security"],
+        ["Linear", "Developer tools"],
+        ["Lumen Grid", "Energy"],
+        ["Monzo", "Banking"],
+        ["Nimbus Systems", "Infrastructure"],
+        ["Northwind Health", "Health tech"],
+        ["Oakridge Learning", "Education"],
+        ["Otta", "Recruitment"],
+        ["Pennant Logistics", "Logistics"],
+        ["Quayside Pay", "Payments"],
+        ["Ribbonfish", ""],
+        ["Saltmarsh Energy", "Energy"],
+        ["Snyk", "Security"],
+        ["Solace Health", "Health tech"],
+        ["Thistle Analytics", "Data platforms"],
+        ["Tidewell", "Insurance"],
+        ["Umber Games", "Games"],
+        ["Vantage AI", "AI"],
+        ["Vellum Docs", "Productivity"],
+        ["Wise", "Payments"],
+        ["Wrenfield", "Property"],
+        ["Yardline", "Sports tech"],
+        ["Zephyr Mobility", "Transport"],
+        ["Ashgrove Media", "Media"],
+      ];
+      const COVERAGE = { count: EMPLOYERS.length, checked: "today at 06:04" };
+      const USER = {
+        roles: [
+          { title: "Backend Engineer", years: 5 },
+          { title: "Platform Engineer", years: 2 },
+        ],
+        location: "Anywhere in the UK",
+        modes: ["Remote", "Hybrid"],
+        salary: 40000,
+        level: "Any level",
+        skills: ["TypeScript", "PostgreSQL"],
+      };
+      const LEVELS = {
+        Junior: "Junior (0–2 years)",
+        Mid: "Mid-level (2–5 years)",
+        Senior: "Senior (5+ years)",
+        Staff: "Staff (10+ years)",
+      };
+      const SOURCES = ["Greenhouse", "Lever", "Ashby"];
+
+      function J(
+        id,
+        title,
+        emp,
+        loc,
+        mode,
+        min,
+        max,
+        level,
+        src,
+        days,
+        extra = {},
+      ) {
+        return Object.assign(
+          {
+            id,
+            title,
+            emp,
+            loc,
+            mode,
+            min,
+            max,
+            level,
+            src,
+            days,
+            checked: "today at 06:04",
+            skills: ["TypeScript", "PostgreSQL"],
+            dup: 0,
+            closed: false,
+          },
+          extra,
+        );
+      }
+      const HAND = [
+        J(
+          "j1",
+          "Senior Backend Engineer",
+          "Helix Data",
+          "Remote (UK)",
+          "Remote",
+          75000,
+          90000,
+          "Senior",
+          "Greenhouse",
+          2,
+        ),
+        J(
+          "j2",
+          "Backend Engineer",
+          "Monzo",
+          "London",
+          "Hybrid",
+          50000,
+          65000,
+          "Mid",
+          "Greenhouse",
+          1,
+          { dup: 2, skills: ["Go", "PostgreSQL"] },
+        ),
+        J(
+          "j3",
+          "Product Engineer",
+          "Linear",
+          "Remote (UK)",
+          "Remote",
+          60000,
+          80000,
+          "Mid",
+          "Ashby",
+          4,
+          { skills: ["TypeScript", "React"] },
+        ),
+        J(
+          "j4",
+          "Software Engineer",
+          "Snyk",
+          "London",
+          "Hybrid",
+          55000,
+          70000,
+          "Mid",
+          "Greenhouse",
+          3,
+          { skills: ["TypeScript", "Node.js"] },
+        ),
+        J(
+          "j5",
+          "Platform Engineer",
+          "Solace Health",
+          "Manchester",
+          "Hybrid",
+          null,
+          null,
+          "Mid",
+          "Lever",
+          7,
+          { skills: [] },
+        ),
+        J(
+          "j6",
+          "Full Stack Engineer",
+          "Otta",
+          "London",
+          "Hybrid",
+          45000,
+          60000,
+          "Mid",
+          "Ashby",
+          5,
+          { skills: ["TypeScript", "React", "PostgreSQL"] },
+        ),
+        J(
+          "j7",
+          "Junior Backend Engineer",
+          "Wise",
+          "London",
+          "Hybrid",
+          42000,
+          55000,
+          "Junior",
+          "Greenhouse",
+          6,
+          { skills: ["Java", "PostgreSQL"] },
+        ),
+        J(
+          "j8",
+          "Software Engineer",
+          "Cauli",
+          "London",
+          "Hybrid",
+          40000,
+          45000,
+          "Mid",
+          "Ashby",
+          9,
+          { skills: ["TypeScript"] },
+        ),
+        J(
+          "j9",
+          "Senior Software Engineer, Payments Infrastructure and Developer Experience (Backend, Platform Reliability)",
+          "Quayside Pay",
+          "Edinburgh",
+          "Hybrid",
+          70000,
+          85000,
+          "Senior",
+          "Lever",
+          8,
+          { checked: "yesterday at 06:10" },
+        ),
+        J(
+          "j10",
+          "Staff Backend Engineer",
+          "Thistle Analytics",
+          "Glasgow",
+          "Hybrid",
+          95000,
+          115000,
+          "Staff",
+          "Greenhouse",
+          2,
+          { skills: ["Scala", "PostgreSQL"] },
+        ),
+      ];
+      const GEN_TITLES = [
+        "Backend Engineer",
+        "Platform Engineer",
+        "Software Engineer",
+        "Backend Developer",
+        "Site Reliability Engineer",
+        "Data Platform Engineer",
+        "API Engineer",
+        "Infrastructure Engineer",
+      ];
+      const GEN_LOCS = [
+        "London",
+        "Manchester",
+        "Bristol",
+        "Remote (UK)",
+        "Leeds",
+        "Cambridge",
+        "Edinburgh",
+        "Birmingham",
+      ];
+      const GEN_LEVELS = ["Mid", "Senior", "Mid", "Junior", "Senior", "Mid"];
+      const GEN_SKILLS = [
+        ["TypeScript", "PostgreSQL"],
+        ["Go", "Kubernetes"],
+        ["Python", "AWS"],
+        ["TypeScript"],
+        ["Java"],
+        [],
+      ];
+      function generate() {
+        const out = [],
+          used = new Set(HAND.map((j) => j.emp + "|" + j.title + "|" + j.loc));
+        let n = 0,
+          i = 0;
+        while (out.length < 54) {
+          const emp = EMPLOYERS[i % EMPLOYERS.length][0],
+            title = GEN_TITLES[(i * 3) % GEN_TITLES.length],
+            loc = GEN_LOCS[(i * 5 + 1) % GEN_LOCS.length];
+          i++;
+          const key = emp + "|" + title + "|" + loc;
+          if (used.has(key)) continue;
+          used.add(key);
+          n++;
+          const noSal = n % 9 === 0,
+            base = 42000 + ((n * 7) % 12) * 3500;
+          out.push(
+            J(
+              "g" + n,
+              title,
+              emp,
+              loc,
+              loc === "Remote (UK)" ? "Remote" : "Hybrid",
+              noSal ? null : base,
+              noSal ? null : base + 15000,
+              GEN_LEVELS[n % GEN_LEVELS.length],
+              SOURCES[n % 3],
+              3 + (n % 27),
+              {
+                skills: GEN_SKILLS[n % GEN_SKILLS.length],
+                checked: n % 11 === 0 ? "yesterday at 06:10" : "today at 06:04",
+              },
+            ),
+          );
+        }
+        return out;
+      }
+      const INOFFICE = [1, 2, 3, 4, 5, 6].map((k) =>
+        J(
+          "o" + k,
+          [
+            "Backend Engineer",
+            "Platform Engineer",
+            "Software Engineer",
+            "Backend Developer",
+            "API Engineer",
+            "Infrastructure Engineer",
+          ][k - 1],
+          EMPLOYERS[(k * 5) % 36][0],
+          [
+            "Leeds",
+            "Bristol",
+            "London",
+            "Cambridge",
+            "Manchester",
+            "Birmingham",
+          ][k - 1],
+          "In-office",
+          48000 + k * 2000,
+          62000 + k * 2000,
+          "Mid",
+          SOURCES[k % 3],
+          4 + k,
+        ),
+      );
+      const CLOSED = J(
+        "jc",
+        "Backend Engineer",
+        "Brightwater",
+        "Bristol",
+        "Hybrid",
+        52000,
+        64000,
+        "Mid",
+        "Lever",
+        21,
+        { closed: true, checked: "yesterday at 06:10" },
+      );
+      const RANKED = [...HAND, ...generate()];
+      const ALL = [...RANKED, ...INOFFICE, CLOSED];
+      const job = (id) => ALL.find((j) => j.id === id);
+      const fmtMoney = (n) => "£" + n.toLocaleString("en-GB");
+      const salary = (j) =>
+        j.min == null
+          ? "Salary not listed"
+          : `${fmtMoney(j.min)}–${fmtMoney(j.max)} a year`;
+      const empCount = (name) => {
+        const k = EMPLOYERS.findIndex((e) => e[0] === name);
+        const inData = ALL.filter((j) => j.emp === name && !j.closed).length;
+        return Math.max(
+          inData,
+          [24, 8, 5, 12, 3, 17, 9, 4, 14, 6, 11, 7][k % 12] + (k % 5),
+        );
+      };
+
+      /* ----- fit: one source for rows, job detail and reasons (T22.5: reasons match the row) ----- */
+      function matchedRole(j) {
+        return /platform|infrastructure|reliability/i.test(j.title)
+          ? USER.roles[1]
+          : USER.roles[0];
+      }
+      function fitRows(j) {
+        const r = matchedRole(j),
+          direct = new RegExp(r.title.split(" ")[0], "i").test(j.title);
+        const yrsOk =
+          j.level === "Senior"
+            ? r.years >= 5
+            : j.level === "Mid"
+              ? r.years >= 2 && r.years <= 7
+              : j.level === "Junior"
+                ? r.years <= 2
+                : r.years >= 10;
+        const sk = j.skills.filter((s) => USER.skills.includes(s));
+        return [
+          [
+            "Role",
+            direct ? "ok" : "ok",
+            direct ? `Matches “${r.title}”` : `Similar to “${r.title}”`,
+            direct ? `Matches “${r.title}”` : `Similar to “${r.title}”`,
+          ],
+          [
+            "Location",
+            "ok",
+            j.loc === "Remote (UK)"
+              ? "Remote in the UK"
+              : `${j.loc} is in the UK`,
+            j.loc === "Remote (UK)" ? "Remote in the UK" : "In the UK",
+          ],
+          [
+            "Work mode",
+            USER.modes.includes(j.mode) ? "ok" : "no",
+            `${j.mode} — you chose ${USER.modes.join(" or ").toLowerCase()}`,
+            `${j.mode} work`,
+          ],
+          [
+            "Salary",
+            j.min == null ? "na" : j.max >= USER.salary ? "ok" : "no",
+            j.min == null
+              ? "Salary not listed"
+              : `${salary(j)} — your floor is ${fmtMoney(USER.salary)} a year`,
+            "Salary above your floor",
+          ],
+          [
+            "Years",
+            yrsOk ? "ok" : "no",
+            `Posting implies ${LEVELS[j.level]}. You entered ${r.years} years for ${r.title}.`,
+            `Asks for ${LEVELS[j.level].replace(/^\w+(-level)? /, "").replace(/[()]/g, "")}`,
+          ],
+          [
+            "Skills",
+            j.skills.length ? (sk.length ? "ok" : "no") : "na",
+            j.skills.length
+              ? sk.length
+                ? `Mentions ${sk.join(", ")}`
+                : `Mentions ${j.skills.join(", ")}; none of your skills`
+              : "Posting doesn't list skills",
+            sk.length ? `Mentions ${sk.join(", ")}` : "",
+          ],
+        ];
+      }
+      function reasons(j) {
+        return fitRows(j)
+          .filter((r) => r[1] === "ok" && r[3])
+          .map((r) => r[3])
+          .slice(0, 3);
+      }
+      function fitSummary(j) {
+        const rows = fitRows(j);
+        const bad = rows.find((r) => r[1] === "no");
+        const sal = j.min == null ? " Salary not listed." : "";
+        if (bad && bad[0] === "Years")
+          return `Matches your role, but asks for ${LEVELS[j.level].toLowerCase()}; you entered ${matchedRole(j).years}.`;
+        if (bad) return `Matches your role, but ${bad[2].toLowerCase()}.`;
+        return (
+          (j.mode === "Remote"
+            ? "Strong fit on role, location and remote work."
+            : "Good fit on role, location and work mode.") + sal
+        );
+      }
+
+      /* ----- per-visitor saves and application records ----- */
+      const savedMember = new Set([
+        "j1",
+        "j3",
+        "j4",
+        "j5",
+        "j7",
+        "j9",
+        "j10",
+        "jc",
+      ]);
+      const savedGuest = new Set(["j1", "j5"]);
+      let appStatus = {
+        j1: "applied",
+        j3: "applied",
+        j6: "applied",
+        jc: "applied",
+        j8: "user_withdrew",
+        j2: "company_rejected",
+      };
+      const STATUS = {
+        not_applied: "Not applied",
+        applied: "Applied",
+        user_withdrew: "Withdrawn",
+        company_rejected: "Rejected by employer",
+      };
+      const statusOf = (id) => appStatus[id] || "not_applied";
+      const SEARCHES = [
+        {
+          id: "s1",
+          name: "Backend, remote UK",
+          status: "active",
+          roles: USER.roles,
+          rest: "Anywhere in the UK · Remote or hybrid · from £40,000 a year",
+          last: "today at 06:12",
+          count: 20,
+          alerts: true,
+        },
+        {
+          id: "s2",
+          name: "Product engineering in London",
+          status: "active",
+          roles: [{ title: "Product Engineer", years: 3 }],
+          rest: "London · Hybrid · TypeScript, React",
+          last: "today at 06:12",
+          count: 12,
+          alerts: false,
+        },
+        {
+          id: "s3",
+          name: "Staff roles",
+          status: "paused",
+          roles: [{ title: "Staff Engineer", years: 8 }],
+          rest: "Anywhere in the UK · Remote or hybrid",
+          last: "12 December",
+          count: 6,
+          alerts: false,
+        },
+        {
+          id: "s4",
+          name: "Contract data roles",
+          status: "archived",
+          roles: [{ title: "Data Engineer" }],
+          rest: "Bristol · Any work mode",
+          last: "2 November",
+          count: 3,
+          alerts: false,
+        },
+      ];
+      const roleSummary = (roles) =>
+        roles
+          .map((r) =>
+            r.years != null && r.years !== ""
+              ? `${r.title}, ${r.years} yrs`
+              : r.title,
+          )
+          .join(" · ");
+
+      /* ================= state ================= */
+      const st = {
+        page: "landing",
+        visitor: "guest",
+        width: "",
+        state: {},
+        menu: false,
+        acct: false,
+        digests: true,
+        digestBusy: false,
+        dialog: null,
+        toast: null,
+        roles: USER.roles.map((r) => ({ ...r })),
+        edRoles: USER.roles.map((r) => ({ ...r })),
+        skills: [...USER.skills],
+        salaryOn: true,
+        sort: "best",
+        shown: 20,
+        refine: {
+          location: USER.location,
+          modes: [...USER.modes],
+          salary: USER.salary,
+          level: USER.level,
+        },
+        panelOpen: false,
+        cvs: {},
+        filled: {},
+        jobId: "j1",
+        appFilter: "all",
+        empQuery: "",
+        savedMore: false,
+        seen: new Set(),
+        runFeedback: {},
+        profileSkills: ["TypeScript", "PostgreSQL"],
+        profileYears: 6,
+      };
+      const cv = (ctx) => st.cvs[ctx] || (st.cvs[ctx] = { state: "idle" });
+      const live = (t) => {
+        const l = document.getElementById("live");
+        l.textContent = "";
+        setTimeout(() => (l.textContent = t), 40);
+      };
+      const isNarrow = () => st.width !== "" || window.innerWidth < 760;
+      const isMid = () => !isNarrow() && window.innerWidth < 1040;
+      const savedSet = () =>
+        st.visitor === "member" ? savedMember : savedGuest;
+
+      /* ================= page registry ================= */
+      const PAGES = [
+        ["landing", "Landing  /", "both", ["default"]],
+        [
+          "employers",
+          "Employers we cover  /employers (new)",
+          "both",
+          ["default", "filtered, no match", "empty", "loading"],
+        ],
+        [
+          "search",
+          "Search  /search",
+          "both",
+          [
+            "default",
+            "errors",
+            "CV reading",
+            "CV review",
+            "CV applied",
+            "CV failed: scanned or empty",
+            "CV failed: too large",
+            "CV failed: wrong type",
+            "CV failed: couldn't read",
+            "profile update (signed in)",
+            "profile conflict (signed in)",
+          ],
+        ],
+        [
+          "jobs",
+          "Results  /jobs",
+          "both",
+          [
+            "results",
+            "after Show more",
+            "sorted by newest",
+            "loading",
+            "partial",
+            "no results",
+            "rate limited",
+            "error",
+            "offline",
+          ],
+        ],
+        [
+          "job",
+          "Job detail  /jobs/[id]",
+          "both",
+          [
+            "open",
+            "clear mismatch",
+            "shared link, no search",
+            "closed",
+            "not found",
+          ],
+        ],
+        [
+          "saved",
+          "Saved  /saved",
+          "both",
+          ["list", "browser saves to import (signed in)", "empty"],
+        ],
+        ["privacy", "Privacy  /privacy", "both", ["default"]],
+        [
+          "onboarding",
+          "Onboarding  /onboarding",
+          "both",
+          ["step 1", "step 1, CV review", "step 2", "step 3", "step 4"],
+        ],
+        [
+          "onbdone",
+          "Finish onboarding  /onboarding/complete",
+          "member",
+          ["default", "already onboarded"],
+        ],
+        [
+          "signup",
+          "Sign up  /sign-up",
+          "guest",
+          ["default", "errors", "Google cancelled", "rate limited"],
+        ],
+        [
+          "signin",
+          "Sign in  /sign-in",
+          "guest",
+          [
+            "default",
+            "error",
+            "Google cancelled",
+            "Google not linked",
+            "rate limited",
+          ],
+        ],
+        [
+          "forgot",
+          "Forgot password  /forgot-password",
+          "guest",
+          ["form", "sent"],
+        ],
+        [
+          "reset",
+          "Reset password  /reset-password",
+          "guest",
+          ["form", "expired", "done"],
+        ],
+        [
+          "searches",
+          "Saved searches  /searches",
+          "member",
+          [
+            "list",
+            "Run now pending",
+            "results ready",
+            "run limit reached",
+            "empty",
+          ],
+        ],
+        [
+          "newsearch",
+          "New saved search  /searches/new",
+          "member",
+          ["default", "CV review"],
+        ],
+        [
+          "searchdetail",
+          "Saved search  /searches/[id]",
+          "member",
+          [
+            "complete",
+            "updating",
+            "failed",
+            "partial",
+            "paused",
+            "no matches",
+            "unsaved changes",
+            "changed in another tab",
+            "run limit reached",
+          ],
+        ],
+        [
+          "run",
+          "Past run  /searches/[id]/runs/[runId]",
+          "member",
+          ["complete", "partial", "superseded", "failed"],
+        ],
+        [
+          "applications",
+          "Applications  /applications",
+          "member",
+          ["list", "filtered, empty", "empty"],
+        ],
+        [
+          "signals",
+          "Signals  /signals",
+          "member",
+          ["matches", "all caught up", "no matches yet", "run failed"],
+        ],
+        [
+          "notifications",
+          "Notifications  /notifications",
+          "member",
+          ["list", "email not verified", "empty"],
+        ],
+        [
+          "settings",
+          "Settings  /settings",
+          "member",
+          [
+            "default",
+            "CV filled",
+            "email unverified",
+            "save failed",
+            "version conflict",
+            "session not fresh",
+          ],
+        ],
+        ["deleted", "Account deleted  /account-deleted", "guest", ["default"]],
+        [
+          "unsub",
+          "Unsubscribed  /unsubscribed",
+          "guest",
+          ["default", "invalid link"],
+        ],
+      ];
+      const pageMeta = (id) => PAGES.find((p) => p[0] === id);
+      const curState = () => st.state[st.page] || pageMeta(st.page)[3][0];
+
+      /* ================= shared chrome ================= */
+      function header() {
+        const reduced = st.page === "onboarding" || st.page === "onbdone";
+        const guest = [
+          ["New search", "search"],
+          ["Saved", "saved"],
+        ];
+        const member = [
+          ["Signals", "signals"],
+          ["New search", "search"],
+          ["Saved searches", "searches"],
+          ["Saved", "saved"],
+          ["Applications", "applications"],
+          ["Notifications", "notifications"],
+        ];
+        const links = st.visitor === "member" ? member : guest;
+        const active =
+          {
+            jobs: "search",
+            job: "search",
+            newsearch: "searches",
+            searchdetail: "searches",
+            run: "searches",
+          }[st.page] || st.page;
+        if (reduced)
+          return `<header class="site"><div class="wrap"><a class="brand" href="#landing">${BEE(34)}BuzzScout</a><a href="#landing" class="btn ghost sm">Exit setup</a></div></header>`;
+        return `<header class="site"><div class="wrap">
+   <a class="brand" href="#landing">${BEE(34)}BuzzScout</a>
+   <nav class="main ${st.menu ? "open" : ""}" id="mainnav" aria-label="Main">${links.map(([l, h]) => `<a href="#${h}" ${active === h ? 'aria-current="page"' : ""}>${l}</a>`).join("")}
+     ${st.visitor === "guest" ? '<a href="#signin" class="nav-auth">Sign in</a><a href="#onboarding" class="nav-auth">Get started</a>' : ""}</nav>
+   <div class="head-right">${
+     st.visitor === "member"
+       ? `<button class="avatar" aria-haspopup="menu" aria-expanded="${st.acct}" data-act="acct" aria-label="Account menu">AP</button>`
+       : `<a href="#signin" class="btn ghost guest-cta">Sign in</a><a href="#onboarding" class="btn sm guest-cta">Get started</a>`
+   }
+     <button class="btn ghost menu-btn" aria-expanded="${st.menu}" aria-controls="mainnav" data-act="menu">${I.menu}<span>Menu</span></button></div>
+   ${st.acct && st.visitor === "member" ? `<div class="acct-pop" role="menu"><p>Signed in as a.p@example.com</p><a role="menuitem" href="#settings">Settings</a><a role="menuitem" href="#privacy">Privacy</a><button role="menuitem" data-act="signout">Sign out</button></div>` : ""}
+  </div></header>`;
+      }
+      const footer = () =>
+        `<footer class="site"><div class="wrap"><span>BuzzScout — UK tech roles from employers' own job boards.</span><nav aria-label="Footer"><a href="#privacy">Privacy</a><a href="#landing" data-scroll="how">How it works</a><a href="#employers">Employers we cover</a></nav></div></footer>`;
+      const hero = (h1, sub, extra) =>
+        `<div class="page-hero"><h1>${h1}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}${extra || ""}</div>`;
+      const note = (t) => `<p class="annot"><b>Design note.</b> ${t}</p>`;
+      const banner = (t, kind = "", actions = "", role) =>
+        `<div class="banner ${kind}" role="${role || (kind === "error" ? "alert" : "status")}"><div><p>${t}</p>${actions ? `<div class="actions">${actions}</div>` : ""}</div></div>`;
+      const coverage = (extra = "", warn = false) =>
+        `<p class="fresh"><span class="dot ${warn ? "warn" : ""}" aria-hidden="true"></span><span>Searching <a href="#employers">${COVERAGE.count} UK tech employers</a>, checked ${COVERAGE.checked}${extra}</span></p>`;
+      const COVER_NOTE = `The employer count (${COVERAGE.count}) and checked time are one sample value here; in the real app both come from the database (T22.6).`;
+
+      /* ================= job row ================= */
+      function statusPill(id) {
+        if (st.visitor !== "member") return "";
+        const s = statusOf(id);
+        if (s !== "not_applied")
+          return `<span class="pill ${s === "applied" ? "sage" : "grey"}">${STATUS[s]}</span>`;
+        return savedMember.has(id) ? '<span class="pill">Saved</span>' : "";
+      }
+      function jobRow(j, i, opts = {}) {
+        const isSaved = savedSet().has(j.id);
+        const featured = opts.featured && i === 0;
+        const unseen = opts.signals && !st.seen.has(j.id);
+        return `<li class="job ${featured ? "top" : ""}" data-row="${j.id}">
+   <div>
+    ${featured ? '<p class="best-tag">Best match</p>' : ""}
+    ${unseen ? '<p class="unseen" style="margin:0 0 2px"><span class="dot" aria-hidden="true"></span>New</p>' : ""}
+    <div class="title-line"><h3><a href="#job" data-job="${j.id}" ${unseen ? 'data-seen="' + j.id + '"' : ""}>${esc(j.title)}</a></h3>${statusPill(j.id)}</div>
+    <p class="employer">${j.emp}</p>
+    <div class="meta"><span>${I.pin}${j.loc}</span><span>${I.laptop}${j.mode}</span><span>${I.money}${salary(j)}</span></div>
+    ${
+      opts.noFit
+        ? ""
+        : `<p class="fit">${fitSummary(j)}</p><ul class="reasons" aria-label="Why it fits">${reasons(
+            j,
+          )
+            .map((r) => `<li>${r}</li>`)
+            .join("")}</ul>`
+    }
+    <p class="prov">Source: ${j.src} · First seen ${j.days === 1 ? "yesterday" : j.days + " days ago"} · Last checked ${j.checked}</p>
+    ${j.dup ? `<p class="dup">Also listed ${j.dup} more times by ${j.emp}. Showing the newest.</p>` : ""}
+   </div>
+   <div class="job-actions">
+    <a class="link-arrow" href="#job" data-job="${j.id}" ${unseen ? 'data-seen="' + j.id + '"' : ""}>View job<span class="sr-only">: ${esc(j.title)} at ${j.emp}</span> ${I.arrow}</a>
+    <button class="save-btn" aria-pressed="${isSaved}" data-save="${j.id}">${I.book}${isSaved ? "Saved" : "Save"}<span class="sr-only"> ${esc(j.title)} at ${j.emp}</span></button>
+    <a class="ext-link" href="https://example.com/jobs/${j.id}" target="_blank" rel="noopener">Apply on the employer's site ${I.ext}<span class="sr-only"> for ${esc(j.title)} (opens in a new tab)</span></a>
+   </div></li>`;
+      }
+
+      /* ================= results logic (T22.7, T22.8) ================= */
+      function filtered() {
+        const f = st.refine;
+        return [...RANKED, ...INOFFICE].filter((j) => {
+          if (!f.modes.includes(j.mode)) return false;
+          if (f.location === "London" && j.loc !== "London") return false;
+          if (f.location === "Remote (UK)" && j.loc !== "Remote (UK)")
+            return false;
+          if (f.location === "Manchester" && j.loc !== "Manchester")
+            return false;
+          if (f.salary && j.max != null && j.max < f.salary) return false;
+          if (f.level !== "Any level" && j.level !== f.level) return false;
+          return true;
+        });
+      }
+      function sorted(list) {
+        const idx = (j) => ALL.indexOf(j);
+        const a = [...list];
+        if (st.sort === "newest")
+          a.sort((x, y) => x.days - y.days || idx(x) - idx(y));
+        else if (st.sort === "salary")
+          a.sort((x, y) => (y.max ?? -1) - (x.max ?? -1) || idx(x) - idx(y));
+        else a.sort((x, y) => idx(x) - idx(y));
+        return a;
+      }
+
+      /* ================= shared form parts ================= */
+      function roleRows(ctx, list, errs) {
+        return `<fieldset ${errs ? `aria-describedby="${ctx}-roles-e"` : ""}><legend>Roles</legend><p class="hint">Add up to five job titles. Years are optional and apply to that role only.</p>
+   ${errs ? `<p class="err" id="${ctx}-roles-e">Add at least one role.</p>` : ""}
+   <ul class="role-rows ${st.filled[ctx] ? "filled" : ""}">${list
+     .map(
+       (r, k) => `<li class="role-row">
+     <div class="field rt"><label for="${ctx}-role-${k}">Role ${k + 1} title</label><input type="text" id="${ctx}-role-${k}" value="${esc(r.title)}" placeholder="e.g. Backend Engineer" data-role="${ctx}|${k}|title" ${errs && k === 0 ? 'aria-invalid="true"' : ""}></div>
+     <div class="field ry"><label for="${ctx}-yrs-${k}">Years <span class="opt">(optional)</span></label><input type="number" inputmode="numeric" min="0" max="50" id="${ctx}-yrs-${k}" value="${r.years ?? ""}" data-role="${ctx}|${k}|years"></div>
+     <div class="rr">${list.length > 1 ? `<button type="button" class="btn ghost" data-rmrole="${ctx}|${k}" aria-label="Remove role ${k + 1}${r.title ? ": " + esc(r.title) : ""}">Remove</button>` : ""}</div></li>`,
+     )
+     .join("")}</ul>
+   ${list.length < 5 ? `<div><button type="button" class="btn soft sm" data-addrole="${ctx}">+ Add another role</button></div>` : '<p class="hint">You\'ve added the maximum of five roles.</p>'}
+   ${st.filled[ctx] ? '<p class="small" style="margin:0"><span class="flag">From your CV</span> Check these before you search.</p>' : ""}</fieldset>`;
+      }
+      const skillTokens = (list, ctx = "skills") =>
+        `<div class="tokens ${st.filled[ctx] ? "filled" : ""}">${list.map((r) => `<span class="token">${esc(r)}<button type="button" aria-label="Remove ${esc(r)}" data-rmskill="${ctx}|${esc(r)}">×</button></span>`).join("")}</div>`;
+
+      /* ================= CV flow (T22.14–T22.16) ================= */
+      const CV_FAIL = {
+        scanned: [
+          "We couldn't find any text in this file.",
+          "It may be a scan, a photo or an empty document. Try a file with selectable text, or type your details below.",
+        ],
+        large: [
+          "This file is over 5MB.",
+          "Try a smaller file — exporting to PDF usually helps — or type your details below.",
+        ],
+        type: [
+          "We can only read PDF or Word (.docx) files.",
+          "Save your CV as PDF or .docx and try again, or type your details below.",
+        ],
+        read: [
+          "We couldn't read your CV just now.",
+          "Something went wrong on our side. Try again in a minute, or type your details below.",
+        ],
+      };
+      const CV_SAMPLE = {
+        roles: [
+          { title: "Backend Engineer", years: 6 },
+          { title: "Platform Engineer", years: 2 },
+          { title: "Software Engineer", years: 6 },
+        ],
+        skills: ["TypeScript", "PostgreSQL", "Go", "Kubernetes", "AWS"],
+      };
+      function cvCard(ctx) {
+        const c = cv(ctx);
+        const id = "cv-" + ctx;
+        const heading = ctx === "settings" ? "h3" : "h2";
+        const idle = `<p>Upload a PDF or Word CV to fill this in. We read it and don't keep it. <a href="#privacy" data-scroll="cv">How we handle CVs</a></p>
+   <div class="actions"><input type="file" class="cv-file" id="${id}" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-cvfile="${ctx}" aria-describedby="${id}-h"><label for="${id}" class="btn soft">Choose a CV file</label>
+   <button type="button" class="quiet" data-cv="${ctx}|sample">Try a sample CV <span class="sr-only">(mockup only)</span></button></div>
+   <p class="hint" id="${id}-h">PDF or Word (.docx), up to 5MB.</p>`;
+        let body = "";
+        if (c.state === "idle") body = idle;
+        else if (c.state === "reading")
+          body = `<div role="status"><p><b>Reading ${esc(c.file || "your CV")}…</b> This usually takes a few seconds.</p>
+    <ol class="cv-steps" style="margin-top:8px"><li>${I.checkDark} Uploaded</li><li><span aria-hidden="true">…</span> Finding roles, years and skills</li><li class="muted"><span aria-hidden="true">·</span> Ready to check</li></ol></div>
+    <div><button type="button" class="quiet" data-cv="${ctx}|cancel">Cancel</button></div>`;
+        else if (c.state === "review")
+          body = `<p>Nothing changes until you choose <b>Apply</b>. Edit or remove anything that's wrong.</p>
+    <ul class="role-rows">${c.roles
+      .map(
+        (
+          r,
+          k,
+        ) => `<li class="role-row"><div class="field rt"><label for="${id}-r${k}">Role ${k + 1}</label><input type="text" id="${id}-r${k}" value="${esc(r.title)}" data-cvrole="${ctx}|${k}|title"></div>
+      <div class="field ry"><label for="${id}-y${k}">Years</label><input type="number" inputmode="numeric" id="${id}-y${k}" value="${r.years ?? ""}" data-cvrole="${ctx}|${k}|years"></div>
+      <div class="rr"><button type="button" class="btn ghost" data-cvrm="${ctx}|${k}" aria-label="Remove ${esc(r.title)}">Remove</button></div></li>`,
+      )
+      .join("")}</ul>
+    <div class="field"><span class="label" style="font-weight:700">Skills</span><div class="tokens">${c.skills.map((s) => `<span class="token">${esc(s)}<button type="button" aria-label="Remove ${esc(s)}" data-cvskill="${ctx}|${esc(s)}">×</button></span>`).join("")}</div></div>
+    <div class="form-foot"><button type="button" class="btn" data-cv="${ctx}|apply">Apply to my ${ctx === "settings" ? "profile" : "search"}</button><button type="button" class="quiet" data-cv="${ctx}|discard">Discard</button></div>`;
+        else if (c.state === "done")
+          body = `${banner(ctx === "settings" ? "Filled from your CV. Check the highlighted fields, then save your profile." : "Filled from your CV. Check the highlighted fields before you search.", "ok")}
+    <div><button type="button" class="quiet" data-cv="${ctx}|reset">Use a different CV</button></div>${profilePrompt(ctx)}`;
+        else if (c.state === "failed") {
+          const [h, p] = CV_FAIL[c.fail];
+          body = `<div class="banner error" role="alert" style="margin:0"><div><p><b>${h}</b> ${p}</p><div class="actions"><button type="button" class="btn sm" data-cv="${ctx}|reset">Choose another file</button><button type="button" class="btn soft sm" data-cv="${ctx}|type">Type my details instead</button></div></div></div>`;
+        }
+        return `<section class="cv-card" aria-labelledby="${id}-t"><${heading} id="${id}-t">${c.state === "review" ? "Check what we found" : "Fill from CV"}</${heading}>${body}</section>`;
+      }
+      function profilePrompt(ctx) {
+        const c = cv(ctx);
+        if (st.visitor !== "member" || ctx === "settings" || !c.profile)
+          return "";
+        if (c.profile === "conflict")
+          return banner(
+            "Your profile changed in another tab since you opened this page, so we didn't update it.",
+            "error",
+            '<button class="btn sm" data-cv="' +
+              ctx +
+              '|reload">Reload profile</button><button class="quiet" data-cv="' +
+              ctx +
+              '|skipprofile">Skip</button>',
+          );
+        if (c.profile === "updated")
+          return '<p class="small" role="status" style="margin:0">Profile updated.</p>';
+        if (c.profile === "skipped") return "";
+        const add = CV_SAMPLE.skills.filter(
+          (s) => !st.profileSkills.includes(s),
+        );
+        return `<div class="card" style="padding:14px 16px;display:grid;gap:8px"><h3 style="font-size:17px">Also update your profile?</h3><p class="small muted" style="margin:0">Your profile helps rank matches across all your saved searches.</p>
+   <ul class="diff"><li><b>Skills added:</b> ${add.join(", ") || "none"}</li><li><b>Years of experience:</b> ${st.profileYears} → ${CV_SAMPLE.roles[0].years}</li></ul>
+   <div class="actions"><button class="btn sm" data-cv="${ctx}|updateprofile">Update profile</button><button class="quiet" data-cv="${ctx}|skipprofile">Skip</button></div></div>`;
+      }
+      function cvAction(ctx, act) {
+        const c = cv(ctx);
+        if (act === "sample" || act === "file") {
+          c.state = "reading";
+          c.file = c.file || "alex-cv.pdf";
+          render();
+          live("Reading your CV");
+          clearTimeout(c.t);
+          c.t = setTimeout(() => {
+            if (c.state !== "reading") return;
+            c.state = "review";
+            c.roles = CV_SAMPLE.roles.map((r) => ({ ...r }));
+            c.skills = [...CV_SAMPLE.skills];
+            render();
+            live("We found 3 roles and 5 skills. Check them, then apply.");
+            document.getElementById("cv-" + ctx + "-t")?.focus();
+          }, 1400);
+        }
+        if (act === "cancel" || act === "discard" || act === "reset") {
+          c.state = "idle";
+          c.file = null;
+          c.profile = null;
+          render();
+          live(act === "discard" ? "Discarded. Your form is unchanged." : "");
+          document.getElementById("cv-" + ctx)?.focus();
+        }
+        if (act === "type") {
+          c.state = "idle";
+          render();
+          document
+            .querySelector(
+              `[data-role^="${ctx === "onboarding" ? "onb" : ctx}|0|title"]`,
+            )
+            ?.focus();
+        }
+        if (act === "apply") {
+          if (ctx === "settings") {
+            st.profileSkills = [...new Set([...st.profileSkills, ...c.skills])];
+            st.profileYears = c.roles[0]?.years ?? st.profileYears;
+            st.filled.profile = true;
+          } else {
+            const key = ctx === "editor" ? "edRoles" : "roles";
+            st[key] = c.roles
+              .filter((r) => r.title.trim())
+              .slice(0, 5)
+              .map((r) => ({ ...r }));
+            st.skills = [...new Set([...st.skills, ...c.skills])];
+            st.filled[
+              ctx === "editor"
+                ? "editor"
+                : ctx === "onboarding"
+                  ? "onb"
+                  : "search"
+            ] = true;
+            st.filled.skills = true;
+          }
+          c.state = "done";
+          c.profile =
+            st.visitor === "member" && ctx !== "settings" ? "ask" : null;
+          render();
+          live("Filled from your CV. Check the highlighted fields.");
+        }
+        if (act === "updateprofile") {
+          c.profile = "updated";
+          st.profileSkills = [
+            ...new Set([...st.profileSkills, ...CV_SAMPLE.skills]),
+          ];
+          st.profileYears = CV_SAMPLE.roles[0].years;
+          render();
+          live("Profile updated.");
+        }
+        if (act === "skipprofile") {
+          c.profile = "skipped";
+          render();
+        }
+        if (act === "reload") {
+          c.profile = "ask";
+          render();
+          live("Profile reloaded.");
+        }
+      }
+
+      /* ================= pages ================= */
+      const R = {};
+
+      R.landing = () => `<div class="wrap">
+ <section class="hero">
+  <div>
+   <h1>Spend less time searching. <span class="underline">Find more worth pursuing.</span></h1>
+   <p class="sub">Tell us what matters. We check UK tech employers' own job boards and explain why each role fits.</p>
+   <div class="actions"><a class="btn" href="#search">Start a search ${I.arrow}</a><a class="btn soft" href="#search" data-cvfocus="1">Start from your CV</a></div>
+   ${coverage()}
+   <p class="small muted" style="margin-top:10px">No account needed to search. <a href="#landing" data-scroll="how">See how it works</a></p>
+  </div>
+  <div class="example" aria-labelledby="ex-h">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="ex-h" style="margin:0;font-size:18px;font-weight:800">What a result looks like</h2><span class="example-tag">Example</span></div>
+   <ul class="jobs" style="margin-top:8px">
+    ${[job("j1"), job("j2")].map((j, i) => `<li class="job ${i === 0 ? "top" : ""}"><div><span class="example-tag">Example</span><h3 style="margin-top:6px">${j.title}</h3><p class="employer">Example employer</p><div class="meta"><span>${I.pin}${j.loc}</span><span>${I.laptop}${j.mode}</span></div><p class="fit">${fitSummary(j)}</p></div></li>`).join("")}
+   </ul>
+  </div>
+ </section>
+ <section aria-label="Where our jobs come from">
+  <div class="trust"><p>Direct from ${COVERAGE.count} employers' own job boards<span class="sepdot" aria-hidden="true">·</span>Checked daily<span class="sepdot" aria-hidden="true">·</span>Closed roles removed</p><a class="link-arrow" href="#employers">See every employer ${I.arrow}</a></div>
+  <p class="emp-names">Including <b>${EMPLOYERS.slice(0, 12)
+    .map((e) => e[0])
+    .join("</b>, <b>")}</b> and ${COVERAGE.count - 12} more.</p>
+ </section>
+ <section id="how" aria-labelledby="how-h"><h2 class="sec" id="how-h">How it works</h2><p class="sec-sub">Three steps, no sign-up wall.</p>
+  <div class="steps3">
+   <div><span class="n">1</span><h3>Tell us what matters</h3><p class="muted" style="margin:0">Roles with your years, a UK location and how you like to work. Or start from your CV.</p></div>
+   <div><span class="n">2</span><h3>We check employers' boards</h3><p class="muted" style="margin:0">Public Greenhouse, Lever and Ashby boards from ${COVERAGE.count} UK tech employers, every morning.</p></div>
+   <div><span class="n">3</span><h3>See why each role fits</h3><p class="muted" style="margin:0">Plain-language reasons, what's missing, and when the posting was last checked.</p></div>
+  </div></section>
+ <section class="control-grid" aria-labelledby="ctl-h">
+  <div><h2 class="sec" id="ctl-h">What you control</h2><p class="sec-sub">Your criteria decide the ranking — nothing else.</p></div>
+  <ul class="ticks">
+   <li><span class="tk">${I.checkDark}</span><div><b>Only what you ask for.</b><br><span class="muted">No salary means no salary filter. Unknowns are shown, not hidden.</span></div></li>
+   <li><span class="tk">${I.checkDark}</span><div><b>The employer's own posting.</b><br><span class="muted">You apply on the employer's site. We never apply for you.</span></div></li>
+   <li><span class="tk">${I.checkDark}</span><div><b>Your CV isn't kept.</b><br><span class="muted">We read it to fill in your search, then discard it.</span></div></li>
+  </ul></section>
+ ${note("T22.3, T22.6. Headline uses the V3.5 promise; one primary action (Start a search) with “Start from your CV” as secondary. Trust band sits right under the hero with a heavy top rule so it reads as the key difference from Indeed/LinkedIn, and links to the directory. Employer names are text, not logos. Tips stay on the search form. " + COVER_NOTE)}
+</div>`;
+
+      R.employers = () => {
+        const s = curState();
+        const q = s === "filtered, no match" ? "blockchain" : st.empQuery;
+        return `<div class="wrap">${hero("Employers we cover", `We check the public job boards of ${COVERAGE.count} UK tech employers every morning. We include employers that hire for UK tech roles and publish them on Greenhouse, Lever or Ashby.`, coverage())}
+ <div class="grid2"><section aria-labelledby="emp-h"><h2 class="sec sr-only" id="emp-h">Employer list</h2>
+  <div class="field" style="max-width:28rem;margin-bottom:14px"><label for="emp-q">Find an employer</label><input type="search" id="emp-q" value="${esc(q)}" placeholder="e.g. Monzo or payments" data-empq autocomplete="off"></div>
+  <div id="emp-list">${empList(s, q)}</div></section>
+ <aside class="rail"><section><h2 class="sec">Missing someone?</h2><p class="sec-sub">We add employers whose boards are public and who hire for UK tech roles.</p><a class="btn soft" href="mailto:hello@example.com">Suggest an employer</a></section></aside></div>
+ ${note("T22.6, new page. Works without an account. Section-led rows, not cards. Search filters by name or sector as you type and announces the count. " + COVER_NOTE)}</div>`;
+      };
+      function empList(s, q) {
+        if (s === "loading")
+          return `<p role="status" class="muted">Loading employers…</p>${[1, 2, 3, 4].map(() => '<div style="padding:14px 0;border-top:1px solid var(--divider-strong)"><div class="skeleton" style="width:35%;height:18px"></div><div class="skeleton" style="width:50%"></div></div>').join("")}`;
+        if (s === "empty")
+          return `<div class="empty">${SCOUT(110, "rest")}<h2>No employers are being checked right now.</h2><p class="muted">This is temporary. Try again later.</p></div>`;
+        const list = EMPLOYERS.filter(
+          ([n, sec]) =>
+            !q || (n + " " + sec).toLowerCase().includes(q.toLowerCase()),
+        );
+        if (!list.length)
+          return `<p role="status" class="sr-only">No employers match</p><div class="empty"><h2>No employers match “${esc(q)}”.</h2><p class="muted">Try a different name or sector.</p><button class="btn soft" data-act="empclear">Clear search</button></div>`;
+        return `<p class="small muted" role="status" style="margin:0 0 6px">${list.length === EMPLOYERS.length ? `All ${list.length} employers` : `${list.length} of ${EMPLOYERS.length} employers`}</p><ul class="jobs">${list
+          .map(([n, sec]) => {
+            const k = EMPLOYERS.findIndex((e) => e[0] === n);
+            const c = empCount(n);
+            return `<li class="emp-row"><div><h3>${n}</h3><p>${sec ? sec + " · " : ""}${c} open UK ${c === 1 ? "role" : "roles"} · checked ${k % 11 === 4 ? "yesterday at 06:10" : "today"}</p></div><a class="link-arrow" href="#jobs">Search their roles<span class="sr-only"> at ${n}</span> ${I.arrow}</a></li>`;
+          })
+          .join("")}</ul>`;
+      }
+
+      R.search = () => {
+        const s = curState();
+        const errs = s === "errors";
+        return `<div class="wrap">${hero("Find your next role", "Only roles, location and work mode are required.", coverage())}
+ <div class="grid2"><form class="form" novalidate onsubmit="return false" aria-label="Search criteria">
+  ${errs ? `<div class="banner error" role="alert" tabindex="-1" id="err-sum"><div><p><b>Fix 2 fields to see jobs:</b></p><ul style="margin:4px 0 0;padding-left:18px"><li><a href="#search-role-0">Roles — add at least one role</a></li><li><a href="#wm-0">Work mode — choose at least one</a></li></ul></div></div>` : ""}
+  ${cvCard("search")}
+  ${roleRows("search", errs ? [{ title: "", years: "" }] : st.roles, errs)}
+  <div class="field"><label for="loc">Location</label><select id="loc"><option>Anywhere in the UK</option><option>London</option><option>Manchester</option><option>Bristol</option><option>Edinburgh</option><option>Remote (UK)</option></select></div>
+  <fieldset ${errs ? 'aria-describedby="wm-e"' : ""}><legend>Work mode</legend><div class="checks">
+   ${["Remote", "Hybrid", "In-office"].map((m, i) => `<label class="check"><input type="checkbox" id="wm-${i}" ${!errs && i < 2 ? "checked" : ""}> ${m}</label>`).join("")}</div>
+   ${errs ? '<p class="err" id="wm-e">Choose at least one work mode.</p>' : ""}</fieldset>
+  <fieldset><legend>Salary floor <span class="opt">(optional)</span></legend>
+   <label class="check"><input type="checkbox" data-act="salary" ${st.salaryOn ? "checked" : ""}> Only show roles that pay at least…</label>
+   ${st.salaryOn ? `<div class="inline"><div class="field"><label for="sal" class="small">Amount</label><input id="sal" type="number" inputmode="numeric" value="40000"></div><div class="field"><label for="per" class="small">Per</label><select id="per"><option>Year</option><option>Day</option><option>Hour</option></select></div><div class="field"><label for="cur" class="small">Currency</label><select id="cur"><option>GBP £</option><option>EUR €</option><option>USD $</option></select></div></div><p class="hint">Salaries are compared only in the same currency and period. We never convert.</p>` : ""}</fieldset>
+  <div class="field"><label for="skills">Skills <span class="opt">(optional)</span></label><p class="hint">Press Enter after each skill.</p>${skillTokens(st.skills)}<input id="skills" type="text" placeholder="e.g. Python" data-addskill></div>
+  <div class="form-foot"><a class="btn" href="#jobs" data-act="showjobs">Show jobs ${I.arrow}</a><button class="quiet" type="button" data-act="clearsearch">Clear form</button></div>
+ </form>
+ <aside class="rail"><section><h2 class="sec">Tips</h2><ul class="bullets" style="margin-top:12px"><li>Add related titles (“Platform Engineer”) to widen results.</li><li>Years apply per role, so a career change doesn't hide junior roles.</li><li>Leave salary empty if you don't want it to filter roles.</li><li>Unknown locations and salaries are shown and labelled, never hidden.</li></ul></section>
+  <div class="scout-note">${SCOUT(100)}<p>A few details now help us bring you better matches.</p></div></aside></div>
+ ${note("T22.13, T22.16, T22.22. Role rows (title + optional years + Remove, up to five) replace role tokens and the global years field; at 320 px Years stacks under the title. Fill from CV sits at the top. Clear is a quiet text button at the far end from Show jobs. The error summary links to each field. " + COVER_NOTE)}
+</div>`;
+      };
+
+      R.jobs = () => {
+        const s = curState();
+        const narrow = isNarrow();
+        const list = sorted(filtered());
+        const total = list.length;
+        const shown = Math.min(st.shown, total);
+        const partial = s === "partial";
+        const status = coverage(
+          partial
+            ? " · 3 couldn't be checked today; their jobs were last checked yesterday at 06:10"
+            : "",
+          partial,
+        );
+        let body = "";
+        if (s === "loading")
+          body = `<p role="status" class="muted">Loading results…</p>${[1, 2, 3].map(() => `<div style="padding:18px 0;border-top:1px solid var(--divider-strong)"><div class="skeleton" style="width:40%;height:20px"></div><div class="skeleton" style="width:25%"></div><div class="skeleton" style="width:60%"></div></div>`).join("")}`;
+        else if (s === "no results" || !total)
+          body = `<div class="empty">${SCOUT(120, "rest")}<h2>No roles from our ${COVERAGE.count} employers match all your criteria.</h2><p class="muted">Try widening one thing at a time:</p><ul class="bullets" style="text-align:left;margin:6px 0 10px"><li>Add a related role, such as Software Engineer</li><li>Add “Hybrid” or “In-office” to work mode</li><li>Lower or remove the salary floor</li></ul><div class="actions" style="justify-content:center"><a class="btn" href="#search">Edit search</a><a class="btn soft" href="#employers">See which employers we cover</a></div></div>`;
+        else if (s === "rate limited")
+          body = banner(
+            "You've reached the search limit. Try again in 12 minutes.",
+            "error",
+          );
+        else if (s === "error")
+          body = banner(
+            "We couldn't load results just now. Your search is still here.",
+            "error",
+            '<a class="btn sm" href="#jobs">Try again</a><a class="btn soft sm" href="#search">Edit search</a>',
+          );
+        else if (s === "offline")
+          body = banner(
+            "You're offline. Reconnect to load results — your search is kept.",
+            "error",
+            '<a class="btn sm" href="#jobs">Retry</a>',
+          );
+        else
+          body = `${partial ? banner("Some employers couldn't be checked just now. Their jobs are from yesterday at 06:10.") : ""}
+  <div class="countbar"><p id="count" tabindex="-1">${total > 20 ? `Top 20 of ${total} matches` : `${total} ${total === 1 ? "match" : "matches"}`}</p>
+   <label>Sort <select data-act="sort" aria-label="Sort results">${[
+     ["best", "Best match"],
+     ["newest", "Newest"],
+     ["salary", "Highest salary"],
+   ]
+     .map(
+       ([v, l]) =>
+         `<option value="${v}" ${st.sort === v ? "selected" : ""}>${l}</option>`,
+     )
+     .join("")}</select></label></div>
+  <ul class="jobs" id="results">${list
+    .slice(0, shown)
+    .map((j, i) => jobRow(j, i, { featured: st.sort === "best" }))
+    .join("")}</ul>
+  <div class="more"><p class="small muted" style="margin:0" role="status">Showing ${shown} of ${total}</p>${shown < total ? `<button class="btn soft" data-act="more">Show ${Math.min(20, total - shown)} more</button>` : '<p class="small muted" style="margin:0">That\'s every match.</p>'}</div>`;
+        const panel = yourSearch();
+        return `<div class="wrap">${hero(`Results for ${USER.roles[0].title}${USER.roles.length > 1 ? " and " + (USER.roles.length - 1) + " more" : ""}`, "", status)}
+ <div class="grid2"><section aria-labelledby="res-h"><h2 class="sr-only" id="res-h">Matches</h2>
+  ${narrow ? `<div class="search-bar"><p><b>Your search</b> · ${USER.roles.map((r) => r.title).join(", ")}</p><button class="btn soft sm" data-act="panel" aria-expanded="${st.panelOpen}" aria-controls="yoursearch">${st.panelOpen ? "Close" : "Edit"}</button></div>${st.panelOpen ? `<div id="yoursearch" class="card" style="margin-bottom:16px">${panel}</div>` : ""}` : ""}
+  ${body}</section>
+ ${narrow ? "" : `<aside class="rail" id="yoursearch">${panel}</aside>`}</div>
+ ${note("T22.4, T22.7, T22.8, T22.9. Count and sort bar; Show more moves focus to the first new job and announces “Showing 40 of 64”. Row actions in three tiers: View job (bold link), Save (bordered toggle), Apply on the employer's site (plain external link, new-tab disclosed). “Best match” replaces FRESH FIND and only shows when sorted by best match. Your search shows what was asked for as plain labels; Refine updates location, work mode, salary and level in place with “Update results” (not “Apply”). On mobile it collapses to a “Your search · Edit” bar so the first job is visible without scrolling. Counts come from the sample list: 64 matches, 6 more in-office roles appear if you add In-office. " + COVER_NOTE)}
+</div>`;
+      };
+      function yourSearch() {
+        const f = st.refine;
+        return `<section aria-labelledby="ys-h"><h2 class="sec" id="ys-h">Your search</h2><p class="sec-sub">What you asked for.</p>
+  <dl class="dl"><div><dt>Roles</dt><dd>${roleSummary(USER.roles)}</dd></div><div><dt>Skills</dt><dd>${USER.skills.join(", ")}</dd></div></dl>
+  <div class="actions" style="margin-top:8px"><a class="btn soft sm" href="#search">Edit roles and skills</a></div>
+  <form class="refine" onsubmit="return false" aria-labelledby="rf-h"><h3 id="rf-h">Refine</h3>
+   <div class="field"><label for="rf-loc">Location</label><select id="rf-loc" data-rf="location">${["Anywhere in the UK", "London", "Manchester", "Remote (UK)"].map((o) => `<option ${f.location === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+   <fieldset><legend style="font-size:15px">Work mode</legend><div class="checks">${["Remote", "Hybrid", "In-office"].map((m) => `<label class="check"><input type="checkbox" data-rfmode="${m}" ${f.modes.includes(m) ? "checked" : ""}> ${m}</label>`).join("")}</div></fieldset>
+   <div class="field"><label for="rf-sal">Minimum salary, £ a year</label><input id="rf-sal" type="number" inputmode="numeric" value="${f.salary || ""}" data-rf="salary"></div>
+   <div class="field"><label for="rf-lvl">Level</label><select id="rf-lvl" data-rf="level">${["Any level", "Junior", "Mid", "Senior", "Staff"].map((o) => `<option ${f.level === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+   <div class="actions"><button class="btn" data-act="refine">Update results</button></div>
+  </form>
+  <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--divider-strong)">${st.visitor === "member" ? '<a class="btn ghost" href="#searchdetail">Save this search</a>' : '<a class="btn ghost" href="#signin">Save this search</a>'}</div></section>`;
+      }
+
+      R.job = () => {
+        const s = curState();
+        if (s === "not found")
+          return `<div class="wrap"><div class="empty" style="padding-top:56px">${SCOUT(140, "rest")}<h2>We can't find that job.</h2><p class="muted">The link may be wrong or the role has been removed.</p><a class="btn" href="#jobs" style="margin-top:10px">Back to results</a></div></div>`;
+        const j =
+          s === "closed"
+            ? CLOSED
+            : s === "clear mismatch"
+              ? job("j10")
+              : job(st.jobId) || job("j1");
+        const closed = j.closed;
+        const shared = s === "shared link, no search";
+        const narrow = isNarrow();
+        const isSaved = savedSet().has(j.id);
+        const rows = fitRows(j);
+        const r = matchedRole(j);
+        const V = {
+          ok: ["ok", I.checkDark, "Matches"],
+          no: ["no", I.cross, "Doesn't match"],
+          na: ["na", I.q, "Not stated"],
+        };
+        const actions = `<button class="btn ${isSaved ? "soft" : ""}" aria-pressed="${isSaved}" data-save="${j.id}">${isSaved ? "Saved" : "Save job"}</button>${closed ? "" : `<a class="btn soft" href="https://example.com/jobs/${j.id}" target="_blank" rel="noopener">Apply on the employer's site ${I.ext}<span class="sr-only">(opens in a new tab)</span></a>`}`;
+        return `<div class="wrap">
+ <p style="margin:12px 0 0">${shared ? '<a href="#search" class="small">Start a search</a>' : `<a href="#jobs" class="small">← Back to ${r.title} results</a>`}</p>
+ <div class="page-hero" style="padding-top:8px">
+  ${closed ? banner("This role has been removed from the employer's site.", "", '<a class="btn soft sm" href="#jobs">Back to results</a>') : ""}
+  <div class="title-line"><h1>${esc(j.title)}</h1>${statusPill(j.id)}</div><p style="font-size:19px;font-weight:600;margin:4px 0 0">${j.emp}</p>
+  <div class="meta" style="font-size:16px"><span>${I.pin}${j.loc}</span><span>${I.laptop}${j.mode}</span><span>${I.money}${salary(j)}</span></div>
+  ${shared ? "" : `<p class="sub" style="font-size:16px">${fitSummary(j)}</p>`}
+  ${
+    narrow
+      ? ""
+      : `<div class="actions" style="margin-top:14px">${actions}
+   ${
+     st.visitor === "member"
+       ? `<label class="small" style="display:flex;gap:8px;align-items:center">My status <select style="width:auto" data-status="${j.id}">${Object.entries(
+           STATUS,
+         )
+           .map(
+             ([k, v]) =>
+               `<option value="${k}" ${statusOf(j.id) === k ? "selected" : ""}>${v}</option>`,
+           )
+           .join("")}</select></label>`
+       : ""
+   }</div>`
+  }
+  ${closed ? "" : '<p class="small muted" style="margin:8px 0 0">Apply opens the employer\'s posting in a new tab. BuzzScout doesn\'t send applications.</p>'}
+ </div>
+ <div class="grid2"><div>
+  ${
+    shared
+      ? `<section class="card" style="margin-bottom:8px"><h2 class="sec" style="font-size:19px">See how this role fits you</h2><p class="muted" style="margin:4px 0 12px">Start a search to see how this role fits you.</p><a class="btn" href="#search">Start a search</a></section>`
+      : `<section aria-labelledby="fit-h" style="padding-bottom:12px"><h2 class="sec" id="fit-h">How it fits your search</h2><p class="sec-sub">Compared with what you asked for. Seniority is what the posting implies.</p>
+   <table class="fit-table"><thead><tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead><tbody>
+   ${rows.map(([k, v, d]) => `<tr><th scope="row">${k}</th><td><span class="verdict ${V[v][0]}">${V[v][1]}${V[v][2]}</span></td><td class="detail">${d}</td></tr>`).join("")}</tbody></table></section>`
+  }
+  <section class="secrow"><h2>Description</h2><div class="prose"><p class="small muted">From ${j.emp}'s posting, shown as text.</p><p>${closed ? "The employer's description is no longer available." : j.emp + " is hiring a " + esc(j.title) + " to build and run the services behind its product. You'll work with product and design to ship reliable APIs, improve observability and help shape the team's technical direction."}</p>${closed ? "" : `<p>${j.level === "Staff" ? "You'll have 10+ years of experience leading technical direction across teams." : j.level === "Junior" ? "This role suits someone early in their career, with up to two years of experience." : "You'll have experience with " + (j.skills.join(", ") || "modern backend tools") + " and running services in the cloud."}</p>`}</div></section>
+  <section class="secrow"><h2>Source and freshness</h2><dl class="dl"><div><dt>Source</dt><dd>${j.src} board · <a href="https://example.com/jobs/${j.id}" target="_blank" rel="noopener">Original posting<span class="sr-only"> (opens in a new tab)</span></a></dd></div><div><dt>First seen</dt><dd>${j.days === 1 ? "yesterday" : j.days + " days ago"}</dd></div><div><dt>Last checked</dt><dd>${j.checked}</dd></div>${j.dup ? `<div><dt>Duplicates</dt><dd>Also listed ${j.dup} more times; this is the newest</dd></div>` : ""}${closed ? '<div><dt>Status</dt><dd><span class="pill red">Role closed</span></dd></div>' : ""}</dl></section>
+ </div>
+ <aside class="rail">${
+   shared
+     ? ""
+     : `<section><h2 class="sec" style="font-size:20px">More from your results</h2><ul class="jobs" style="margin-top:8px">${RANKED.filter(
+         (x) => x.id !== j.id,
+       )
+         .slice(0, 3)
+         .map(
+           (x) =>
+             `<li style="padding:10px 0;border-top:1px solid var(--divider-strong)"><a href="#job" data-job="${x.id}" style="font-weight:800;text-decoration:none">${esc(x.title)}</a><p class="small muted" style="margin:2px 0 0">${x.emp} · ${x.loc} · ${salary(x)}</p></li>`,
+         )
+         .join("")}</ul></section>`
+ }</aside></div>
+ ${narrow ? `<div class="sticky-actions"><button class="btn ${isSaved ? "soft" : ""}" aria-pressed="${isSaved}" data-save="${j.id}">${isSaved ? "Saved" : "Save job"}</button>${closed ? "" : `<a class="btn soft" href="https://example.com/jobs/${j.id}" target="_blank" rel="noopener">Apply ${I.ext}<span class="sr-only"> on the employer's site (opens in a new tab)</span></a>`}</div>` : ""}
+ ${note("T22.5. Why it fits, Fit at a glance and Missing information are merged into one table; each row says Matches, Doesn't match or Not stated in words with an icon (not colour alone). Years compares the seniority the posting implies with the years entered for that role. Reasons on the results row are drawn from the same table. On mobile, Save and Apply sit in a sticky bar at the end of main, with scroll-padding so focused elements are never hidden. The back link names the search and returns to the same page and sort. Shared link: no fit section.")}
+</div>`;
+      };
+
+      R.saved = () => {
+        const s = curState();
+        const member = st.visitor === "member";
+        const set = savedSet();
+        const ids = s === "empty" ? [] : [...set];
+        const open = ids.map(job).filter((j) => !j.closed),
+          closed = ids.map(job).filter((j) => j.closed);
+        const limit = st.savedMore ? open.length : 5;
+        const row = (
+          j,
+        ) => `<li class="job"><div><div class="title-line"><h3><a href="#job" data-job="${j.id}">${esc(j.title)}</a></h3>${j.closed ? '<span class="pill red">Role closed</span>' : ""}</div><p class="employer">${j.emp}</p><div class="meta"><span>${I.pin}${j.loc}</span><span>${I.money}${salary(j)}</span></div><p class="prov">Saved 21 December · Last checked ${j.checked}</p></div>
+  <div class="job-actions">${j.closed ? "" : `<a class="link-arrow" href="#job" data-job="${j.id}">View job<span class="sr-only">: ${esc(j.title)}</span> ${I.arrow}</a>`}
+   ${
+     member
+       ? `<label class="sr-only" for="sv-${j.id}">Status for ${esc(j.title)}</label><select id="sv-${j.id}" data-status="${j.id}" style="width:auto">${Object.entries(
+           STATUS,
+         )
+           .map(
+             ([k, v]) =>
+               `<option value="${k}" ${statusOf(j.id) === k ? "selected" : ""}>${v}</option>`,
+           )
+           .join("")}</select>`
+       : ""
+   }
+   <button class="btn ghost" data-save="${j.id}" aria-pressed="true">Remove<span class="sr-only"> ${esc(j.title)}</span></button>
+   ${j.closed ? "" : `<a class="ext-link" href="https://example.com/jobs/${j.id}" target="_blank" rel="noopener">Apply on the employer's site ${I.ext}<span class="sr-only"> (opens in a new tab)</span></a>`}</div></li>`;
+        return `<div class="wrap">${hero("Saved jobs", member ? "Roles you've saved to your account." : "Roles you've saved in this browser.")}
+ <div class="grid2"><section aria-labelledby="sv-h">
+  ${member && s === "browser saves to import" ? banner(`<b>${savedGuest.size} jobs saved in this browser</b> aren't in your account yet.`, "info", '<button class="btn sm" data-act="import">Import</button>') : ""}
+  <h2 class="sec" id="sv-h">${ids.length ? ids.length + " saved " + (ids.length === 1 ? "job" : "jobs") : "Nothing saved"}</h2><p class="sec-sub">${member ? "Set a status once you've applied; it also shows on Applications." : "Only you can see these. Clearing your browser data removes them."}</p>
+  ${
+    !ids.length
+      ? `<div class="empty">${SCOUT(110, "rest")}<h2>No saved jobs yet.</h2><p class="muted">Save a role to come back to it later.</p><a class="btn" href="#search" style="margin-top:8px">Search jobs</a></div>`
+      : `<ul class="jobs">${open.slice(0, limit).map(row).join("")}</ul>
+   ${open.length > limit ? `<div class="more"><button class="btn soft" data-act="savedmore">Show ${open.length - limit} more</button></div>` : ""}
+   ${closed.length ? `<h3 class="group-h">Closed roles (${closed.length})</h3><p class="small muted" style="margin:0 0 8px">Removed from the employer's site. Kept so you have a record.</p><ul class="jobs">${closed.map(row).join("")}</ul>` : ""}`
+  }
+ </section><aside class="rail">${
+   member
+     ? `<section><h2 class="sec">Next steps</h2><p class="sec-sub">Keep a light record of what you did.</p><a class="btn soft" href="#applications">Open Applications</a></section>`
+     : `<section><h2 class="sec">Keep them everywhere</h2><p class="sec-sub">Create an account to keep saved jobs across devices and track applications.</p><a class="btn" href="#signup">Create an account</a></section>`
+ }</aside></div>
+ ${note("T22.23. Signed-in rows get a status select; every open row gets Apply on the employer's site. Closed roles are grouped at the bottom. Browser saves offer an Import dialog (T10.6 behaviour from the live app). Remove has Undo; Show more appears after five.")}
+</div>`;
+      };
+
+      R.privacy =
+        () => `<div class="wrap">${hero("Privacy notice", "What BuzzScout collects, why, and how to remove it.", '<p class="fresh">Last updated 24 December 2026</p>')}
+ <div class="prose" style="max-width:72ch">${[
+   [
+     "Who we are",
+     "BuzzScout is run by an individual developer in the UK. Contact privacy@example.com.",
+   ],
+   [
+     "What we collect",
+     "When you search without an account: your search criteria for the request, and a hashed network address for rate limiting. When you create an account: your email, password hash, Profile, saved searches and application records.",
+   ],
+   [
+     "CV processing",
+     "<span id=\"cv\"></span>When you choose Fill from CV, we read your PDF or Word file in memory, send its text to an AI model (Amazon Bedrock, in the AWS London region, eu-west-2) to find roles, years and skills, and show you the result to check. We don't store the file or its text, and we don't log it. Nothing is added to your search or profile until you choose Apply and then save. Lawful basis: <b>to be confirmed (T22.17)</b>.",
+   ],
+   [
+     "What stays in your browser",
+     "Saved jobs and an unfinished onboarding draft are stored in your browser until you create an account or clear them.",
+   ],
+   [
+     "How long we keep it",
+     "Search runs, matches and notifications are deleted after 90 days. Deleting your account removes everything linked to it.",
+   ],
+   [
+     "Your rights",
+     "You can see, correct or delete your data at any time from Settings, or by emailing us.",
+   ],
+ ]
+   .map(
+     ([h, p]) =>
+       `<section class="secrow"><h2>${h}</h2><p style="margin:0">${p}</p></section>`,
+   )
+   .join("")}</div>
+ ${note("T22.17. CV section follows decision D59 (Bedrock LLM in eu-west-2; neither file nor text stored; only confirmed criteria saved), which agrees with the CV card's “We read it and don't keep it”. Flagged: the lawful basis is not decided in the docs, and D08 still says “LLM calls only if V5 evidence justifies them” — it needs updating to match D59.")}</div>`;
+
+      R.onboarding = () => {
+        const s = curState();
+        const i = s.startsWith("step 1") ? 0 : +s.slice(5) - 1;
+        const steps = ["Role", "Location", "Salary", "Must-haves"];
+        const forms = [
+          `${cvCard("onboarding")}${roleRows("onb", st.roles)}`,
+          `<div class="field"><label for="o-loc">Preferred location</label><p class="hint">UK locations only.</p><select id="o-loc"><option>Anywhere in the UK</option><option>London</option><option>Manchester</option><option>Bristol</option></select></div>
+   <fieldset><legend>Work mode</legend><p class="hint">Select all that apply.</p><div class="checks">${["Remote", "Hybrid", "In-office"].map((m, k) => `<label class="check"><input type="checkbox" ${k < 2 ? "checked" : ""}> ${m}</label>`).join("")}</div></fieldset>`,
+          `<fieldset><legend>Salary floor <span class="opt">(optional)</span></legend><p class="hint">The minimum you'd consider. Leave empty for no salary filter.</p><div class="inline"><div class="field"><label class="small" for="o-sal">Amount</label><input id="o-sal" type="number" inputmode="numeric" placeholder="e.g. 40000"></div><div class="field"><label class="small" for="o-per">Per</label><select id="o-per"><option>Year</option><option>Day</option></select></div><div class="field"><label class="small" for="o-cur">Currency</label><select id="o-cur"><option>GBP £</option><option>EUR €</option></select></div></div></fieldset>`,
+          `<div class="field"><label for="o-sk">Must-have skills <span class="opt">(optional)</span></label><p class="hint">Roles mentioning these rank higher. Press Enter after each.</p>${skillTokens(st.skills)}<input id="o-sk" type="text" placeholder="e.g. Kubernetes" data-addskill></div>`,
+        ];
+        const last = i === 3;
+        return `<div class="wrap">
+ <ol class="stepper" aria-label="Progress">${steps.map((x, k) => `<li class="${k < i ? "done" : ""}" ${k === i ? 'aria-current="step"' : ""}><span class="hex">${k < i ? I.checkDark : k + 1}</span>${x}<span class="sr-only">${k < i ? " (done)" : k === i ? " (current step)" : ""}</span></li>`).join("")}</ol>
+ <p class="sr-only">Step ${i + 1} of 4: ${steps[i]}</p>
+ <div class="onb"><div><h1>Tell us what matters most.</h1><p style="font-size:17px;color:var(--muted);margin:12px 0 18px">Set a few preferences so BuzzScout can find UK tech roles that fit.</p>
+  <ul class="ticks intro-extra"><li><span class="tk">${I.checkDark}</span><div><b>More relevant matches</b><br><span class="muted">Ranked by your roles, years, location and work mode.</span></div></li><li><span class="tk">${I.checkDark}</span><div><b>No account needed yet</b><br><span class="muted">See jobs now; create an account at the end to keep this.</span></div></li><li><span class="tk">${I.checkDark}</span><div><b>Stay in control</b><br><span class="muted">You can change these at any time.</span></div></li></ul>
+  <div class="scout-note">${SCOUT(isNarrow() ? 70 : 100)}<p>Your answers are saved in this browser after each step.</p></div></div>
+ <form class="form" onsubmit="return false"><h2 class="sec">${steps[i]}</h2>${forms[i]}
+  <div class="form-foot"><div class="actions">${last ? '<a class="btn" href="#signup">Create an account to keep this</a><a class="btn soft" href="#jobs">See jobs</a>' : '<button type="button" class="btn" data-act="onbNext">Continue</button>'}</div>${i > 0 ? '<button type="button" class="quiet" data-act="onbBack">Back</button>' : ""}</div></form></div>
+ ${note("T22.13, T22.16, T22.22. Reduced header, four steps, step indicator and the browser-draft note are unchanged. Step 1 now uses the same role rows and Fill from CV card as /search (draft version 2 in the real app).")}
+</div>`;
+      };
+
+      R.onbdone = () => {
+        const s = curState();
+        return `<div class="wrap" style="max-width:46rem">${hero("Almost there", "Check your career details. We'll create your first saved search and start matching.")}
+ ${s === "already onboarded" ? banner("You've already finished onboarding. Save these answers as another search, or discard them.", "", '<button class="btn sm">Save as another search</button><button class="btn soft sm">Discard</button>') : ""}
+ <form class="form" onsubmit="return false">
+  <div class="field"><label for="c-sum">Career summary <span class="opt">(optional)</span></label><p class="hint">A few sentences about your experience. Don't include contact details.</p><textarea id="c-sum">Backend engineer with six years building APIs and data pipelines in fintech.</textarea></div>
+  <div class="field"><label for="c-sk">Skills</label>${skillTokens(st.skills)}<input id="c-sk" type="text" data-addskill></div>
+  <div class="field"><label for="c-yoe">Years of experience</label><input id="c-yoe" type="number" value="6" style="max-width:10rem"></div>
+  <p class="small muted" style="margin:0">Your search: ${roleSummary(st.roles)}</p>
+  <div class="actions"><a class="btn" href="#searchdetail">Create my saved search</a></div></form>
+ ${note("Unchanged apart from shared changes; shows the per-role years from step 1.")}</div>`;
+      };
+
+      /* ---- auth ---- */
+      const G =
+        '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+      const authWrap = (h1, lede, body, below = "", n = "") =>
+        `<div class="wrap"><div class="auth"><div style="margin-bottom:14px">${BEE(44)}</div><h1>${h1}</h1>${lede ? `<p class="muted" style="margin:0 0 20px;font-size:17px">${lede}</p>` : ""}<div class="card" style="display:grid;gap:18px">${body}</div>${below ? `<p style="margin-top:16px">${below}</p>` : ""}${n ? note(n) : ""}</div></div>`;
+      const fld = (id, label, type, { hint = "", err = "", val = "" } = {}) =>
+        `<div class="field"><label for="${id}">${label}</label>${hint ? `<p class="hint" id="${id}-h">${hint}</p>` : ""}<input id="${id}" type="${type}" value="${val}" ${err ? `aria-invalid="true" aria-describedby="${id}-e"` : ""}>${err ? `<p class="err" id="${id}-e">${err}</p>` : ""}</div>`;
+      const gCancel = banner(
+        "Google sign-in was cancelled. Try again, or use your email and password.",
+        "info",
+      );
+      R.signup = () => {
+        const s = curState();
+        const e = s === "errors";
+        return authWrap(
+          "Create your account",
+          "Keep your searches, saved jobs and applications in one place.",
+          `${e ? banner("Fix 2 fields to continue.", "error") : ""}${s === "Google cancelled" ? gCancel : ""}${s === "rate limited" ? banner("Too many attempts. Try again in 2 minutes.", "error") : ""}
+ <button class="btn soft" style="width:100%">${G}Continue with Google</button><div class="sep"><hr><span>or</span><hr></div>
+ ${fld("su-e", "Email", "email", { err: e ? "Enter an email address like name@example.com." : "", val: e ? "alex@" : "" })}${fld("su-p", "Password", "password", { hint: "At least 12 characters.", err: e ? "Use at least 12 characters." : "" })}
+ <label class="check"><input type="checkbox"> I confirm I am 16 or over. <a href="#privacy">Privacy notice</a></label><a class="btn" href="#onbdone" style="width:100%">Create account</a>`,
+          'Already have an account? <a href="#signin">Sign in</a>',
+          "Adds Google cancelled and the rate-limit wait (from Retry-After in the real app).",
+        );
+      };
+      R.signin = () => {
+        const s = curState();
+        return authWrap(
+          "Sign in",
+          "Welcome back.",
+          `${s === "error" ? banner("That email and password don't match. Check them and try again.", "error") : ""}${s === "rate limited" ? banner("Too many attempts. Try again in 45 seconds.", "error") : ""}${s === "Google cancelled" ? gCancel : ""}
+ ${s === "Google not linked" ? banner("That Google account isn't linked to a BuzzScout account. Sign in with your password or reset it.", "error", '<a class="btn soft sm" href="#forgot">Reset password</a>') : ""}
+ <button class="btn soft" style="width:100%">${G}Continue with Google</button><div class="sep"><hr><span>or</span><hr></div>
+ ${fld("si-e", "Email", "email")}${fld("si-p", "Password", "password")}<p style="margin:-6px 0 0"><a href="#forgot" class="small">Forgot your password?</a></p>
+ <button class="btn" style="width:100%" data-act="signin">Sign in</button>`,
+          'New to BuzzScout? <a href="#signup">Create an account</a>',
+          "Google not linked uses the live copy “Sign in with your password or reset it.” (lib/auth/messages.ts).",
+        );
+      };
+      R.forgot = () =>
+        curState() === "sent"
+          ? authWrap(
+              "Check your email",
+              "If an account uses that address, we've sent a link to reset your password. It expires in 1 hour.",
+              '<a class="btn soft" href="#signin">Back to sign in</a>',
+            )
+          : authWrap(
+              "Reset your password",
+              "Enter your email and we'll send you a link.",
+              `${fld("fp-e", "Email", "email")}<button class="btn" style="width:100%" data-state="sent">Send reset link</button>`,
+              '<a href="#signin">Back to sign in</a>',
+            );
+      R.reset = () => {
+        const s = curState();
+        if (s === "expired")
+          return authWrap(
+            "This link has expired",
+            "Reset links work once and expire after 1 hour.",
+            '<a class="btn" href="#forgot">Send a new link</a>',
+          );
+        if (s === "done")
+          return authWrap(
+            "Password changed",
+            "Sign in with your new password.",
+            '<a class="btn" href="#signin">Sign in</a>',
+          );
+        return authWrap(
+          "Choose a new password",
+          "",
+          `${fld("rp-p", "New password", "password", { hint: "At least 12 characters." })}<button class="btn" style="width:100%" data-state="done">Change password</button>`,
+        );
+      };
+
+      /* ---- saved searches ---- */
+      const searchStatus = (s) =>
+        s === "active"
+          ? '<span class="pill sage">Active</span>'
+          : s === "paused"
+            ? '<span class="pill grey">Paused</span>'
+            : '<span class="pill out">Archived</span>';
+      function runFeedback(id, forced) {
+        const f = forced || st.runFeedback[id];
+        if (!f) return "";
+        if (f === "pending")
+          return '<p class="small" role="status" style="margin:6px 0 0"><b>Running…</b> Updating your matches. Previous results stay until it finishes.</p>';
+        if (f === "ready")
+          return '<p class="small" role="status" style="margin:6px 0 0"><b>Results are ready.</b> <a href="#searchdetail">See matches</a></p>';
+        if (f === "limit")
+          return '<p class="small" role="alert" style="margin:6px 0 0;color:var(--error)"><b>You\'ve used Run now 10 times this hour.</b> Try again in 14 minutes.</p>';
+        return "";
+      }
+      R.searches = () => {
+        const s = curState();
+        const empty = s === "empty";
+        const act = SEARCHES.filter((x) => x.status !== "archived"),
+          arc = SEARCHES.filter((x) => x.status === "archived");
+        const forced = {
+          "Run now pending": "pending",
+          "results ready": "ready",
+          "run limit reached": "limit",
+        }[s];
+        const card = (
+          x,
+        ) => `<li class="search-card"><div><div class="title-line"><h3><a href="#searchdetail">${x.name}</a></h3>${searchStatus(x.status)}${x.alerts ? '<span class="pill out">Email digest on</span>' : ""}</div><p style="margin:4px 0 0">${roleSummary(x.roles)}</p><p class="small muted" style="margin:2px 0 0">${x.rest}</p><p class="prov">Last run ${x.last} · Top ${x.count} matches</p>${runFeedback(x.id, x.id === "s1" ? forced : null)}</div>
+  <div class="job-actions">${x.status === "active" ? `<button class="btn soft sm" data-run="${x.id}">Run now<span class="sr-only"> ${x.name}</span></button><button class="btn ghost sm">Pause</button>` : x.status === "paused" ? '<button class="btn soft sm">Resume</button>' : '<button class="btn soft sm">Restore</button>'}<a class="link-arrow" href="#searchdetail">Open<span class="sr-only"> ${x.name}</span> ${I.arrow}</a></div></li>`;
+        return `<div class="wrap">${hero("Saved searches", "Each search runs on its own. Pause or archive any of them without losing history.")}
+ <div class="grid2"><section><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><div><h2 class="sec">Your searches</h2><p class="sec-sub" style="margin-bottom:0">Active first, then paused.</p></div><a class="btn" href="#newsearch">New saved search</a></div>
+  ${
+    empty
+      ? `<div class="empty">${SCOUT(110, "rest")}<h2>No saved searches yet.</h2><p class="muted">Save a search to get matches without filling the form again.</p><a class="btn" href="#newsearch">Create a search</a></div>`
+      : `<ul class="jobs" style="margin-top:12px">${act.map(card).join("")}</ul><details class="disc" style="margin-top:20px;border-top:1px solid var(--divider-strong);padding-top:8px"><summary>Archived (${arc.length})</summary><ul class="jobs">${arc.map(card).join("")}</ul></details>`
+  }</section>
+ <aside class="rail"><section><h2 class="sec">How searches work</h2><ul class="bullets" style="margin-top:12px"><li><b>Run now</b> refreshes matches, up to 10 times an hour.</li><li><b>Pause</b> stops runs and email digests. History stays.</li><li><b>Archive</b> hides the search. You can restore it.</li></ul></section></aside></div>
+ ${note("T9.3, T22.24. Summaries show years per role. Run now feedback (pending, Results are ready, 10-an-hour limit with the wait) appears under the search it belongs to. Archived searches are in a collapsed section at the end.")}</div>`;
+      };
+      R.newsearch = () => {
+        if (curState() === "CV review" && cv("editor").state === "idle") {
+          cvAction("editor", "sample");
+        }
+        return `<div class="wrap">${hero("New saved search", "Name it, set the criteria, and we'll run it straight away.")}${editor(false)}${note("Same editor as the saved search page, with role rows and the Fill from CV card (T22.16).")}</div>`;
+      };
+      function editor(existing, extra = "") {
+        return `<form class="form" onsubmit="return false" style="max-width:48rem">
+ ${extra}
+ ${existing ? "" : `<div class="field"><label for="n-name">Name <span class="opt">(optional)</span></label><input id="n-name" type="text" placeholder="e.g. Backend, remote UK"></div>`}
+ ${cvCard("editor")}
+ ${roleRows("editor", st.edRoles)}
+ <div class="field"><label for="e-loc">Location</label><select id="e-loc" data-dirty><option>Anywhere in the UK</option><option>London</option><option>Manchester</option></select></div>
+ <fieldset><legend>Work mode</legend><div class="checks">${["Remote", "Hybrid", "In-office"].map((m, k) => `<label class="check"><input type="checkbox" data-dirty ${k < 2 ? "checked" : ""}> ${m}</label>`).join("")}</div></fieldset>
+ <div class="field"><label for="e-sal">Salary floor, £ a year <span class="opt">(optional)</span></label><input id="e-sal" type="number" value="40000" data-dirty style="max-width:14rem"></div>
+ <div class="field"><label for="e-sk">Skills <span class="opt">(optional)</span></label>${skillTokens(st.skills)}<input id="e-sk" type="text" data-addskill></div>
+ <p id="dirty" role="status" class="small" style="margin:0">${st.dirty ? "<b>You have unsaved changes.</b> Save to start a new run." : ""}</p>
+ <div class="form-foot"><button class="btn" data-act="saveSearch">${existing ? "Save changes" : "Create search"}</button>${existing ? '<button class="quiet" type="reset" data-act="resetedit">Reset</button>' : ""}</div></form>`;
+      }
+      R.searchdetail = () => {
+        const s = curState();
+        const paused = s === "paused";
+        if (s === "unsaved changes") st.dirty = true;
+        const fb = runFeedback(
+          "s1",
+          s === "run limit reached" ? "limit" : null,
+        );
+        const top = `<div class="page-hero"><p class="small" style="margin:0 0 4px"><a href="#searches">← Saved searches</a></p><div class="title-line"><h1>Backend, remote UK</h1>${searchStatus(paused ? "paused" : "active")}</div><p class="sub">${roleSummary(USER.roles)} · ${SEARCHES[0].rest}</p>
+  <div class="actions" style="margin-top:12px">${paused ? '<button class="btn">Resume</button>' : '<button class="btn" data-run="s1">Run now</button><button class="btn soft">Pause</button>'}<button class="btn ghost">Archive</button><button class="btn ghost" data-act="delsearch">Delete</button></div>${fb}${st.delAsk ? banner("Delete “Backend, remote UK” and its run history? This can't be undone.", "error", '<button class="btn danger sm" data-act="delyes">Delete search</button><button class="btn soft sm" data-act="delno">Keep it</button>') : ""}</div>`;
+        const list = sorted(filtered()).slice(0, 20);
+        let results = "";
+        if (s === "updating")
+          results =
+            banner(
+              "Updating your matches. You can check your previous results while you wait.",
+              "info",
+            ) +
+            `<ul class="jobs">${list
+              .slice(0, 4)
+              .map((j, i) => jobRow(j, i))
+              .join("")}</ul>`;
+        else if (s === "failed")
+          results =
+            banner(
+              "The latest run didn't finish. Showing results from today at 06:12.",
+              "error",
+              '<button class="btn sm" data-run="s1">Run again</button>',
+            ) +
+            `<ul class="jobs">${list
+              .slice(0, 4)
+              .map((j, i) => jobRow(j, i))
+              .join("")}</ul>`;
+        else if (s === "partial")
+          results =
+            banner(
+              "Some employers couldn't be checked for this run. These results may be missing their roles.",
+            ) +
+            `<ul class="jobs">${list
+              .slice(0, 4)
+              .map((j, i) => jobRow(j, i))
+              .join("")}</ul>`;
+        else if (s === "no matches")
+          results = `<div class="empty">${SCOUT(110, "rest")}<h2>No roles from our ${COVERAGE.count} employers match all your criteria.</h2><p class="muted">Open Edit criteria below to widen it.</p></div>`;
+        else
+          results = `${paused ? banner("This search is paused. It won't run or send emails until you resume it.") : ""}<ul class="jobs">${list
+            .slice(0, st.detailMore ? 20 : 6)
+            .map((j, i) => jobRow(j, i, { featured: true }))
+            .join(
+              "",
+            )}</ul>${st.detailMore ? "" : '<div class="more"><p class="small muted" style="margin:0">Showing 6 of 20</p><button class="btn soft" data-act="detailmore">Show 14 more</button></div>'}`;
+        const conflict =
+          s === "changed in another tab"
+            ? banner(
+                "This search changed in another tab. Reload to see the latest version; your edits here won't be saved.",
+                "error",
+                '<button class="btn sm" data-act="reloadsearch">Reload</button>',
+                "alert",
+              )
+            : "";
+        const openEdit =
+          s === "unsaved changes" ||
+          s === "changed in another tab" ||
+          st.editOpen;
+        return `<div class="wrap">${top}<div class="grid2"><div>
+  <section><h2 class="sec">Latest matches</h2><p class="sec-sub">Run completed today at 06:12 · Top 20 matches</p>${results}</section>
+  <details class="disc" id="edit" style="margin-top:28px;border-top:1px solid var(--divider-strong);padding-top:8px" ${openEdit ? "open" : ""} data-disc="edit"><summary>Edit criteria</summary><div style="padding-top:12px"><p class="sec-sub">Saving a change starts a new run.</p>${editor(true, conflict)}</div></details></div>
+ <aside class="rail"><section><h2 class="sec">Email digest</h2><p class="sec-sub">One email a day, only when there are new matches.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--divider-strong);border-bottom:1px solid var(--divider-strong)"><span id="sw1-l" style="font-weight:700">Email me new matches</span><button class="switch" role="switch" aria-checked="${st.digests}" aria-labelledby="sw1-l" data-act="digest" ${st.digestBusy ? 'aria-busy="true"' : ""}></button></div><p class="small muted" role="status">${st.digestBusy ? "Saving…" : st.digests ? "Last sent today at 07:02." : "Alerts are paused. New matches still appear in Signals."}</p></section>
+  <section><h2 class="sec">Run history</h2><ul class="jobs" style="margin-top:8px">${[
+    ["Today, 06:12", "Complete · 20 matches", "sage", "complete"],
+    ["Yesterday, 14:40", "Superseded", "grey", "superseded"],
+    ["Yesterday, 06:11", "Partial · 18 matches", "", "partial"],
+    ["22 December, 06:10", "Failed", "red", "failed"],
+  ]
+    .map(
+      ([d, t, c, st2]) =>
+        `<li style="padding:10px 0;border-top:1px solid var(--divider-strong);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><a href="#run" data-runstate="${st2}" style="font-weight:700;min-height:44px;display:inline-flex;align-items:center">${d}</a><span class="pill ${c}">${t}</span></li>`,
+    )
+    .join("")}</ul></section></aside></div>
+ ${note("T9.3, T22.24. Newest results first; the editor sits below in an “Edit criteria” disclosure with role rows and the CV card. Unsaved changes are announced; the conflict alert matches the 409 CRITERIA_VERSION_CONFLICT path. Run now shows pending, ready and the 10-an-hour limit. Delete asks inline first.")}</div>`;
+      };
+      R.run = () => {
+        const s = curState();
+        return `<div class="wrap">${hero("Run from yesterday, 06:11", "Backend, remote UK", `<p class="fresh"><a href="#searchdetail">← Back to search</a></p>`)}
+ <div class="grid2"><section>${
+   s === "superseded"
+     ? banner(
+         "This run was replaced by a newer one before it finished. It has no results.",
+       )
+     : s === "failed"
+       ? banner("This run didn't finish, so it has no results.", "error")
+       : `${s === "partial" ? banner("Some employers couldn't be checked for this run, so these results may be missing their roles.") : ""}<h2 class="sec">Results at the time</h2><p class="sec-sub">${s === "partial" ? 18 : 20} matches · Jobs may have changed since.</p><ul class="jobs">${RANKED.slice(
+           0,
+           4,
+         )
+           .map((j, i) => jobRow(j, i))
+           .join("")}</ul>`
+ }</section>
+ <aside class="rail"><section><h2 class="sec">Criteria used</h2><dl class="dl" style="margin-top:10px"><div><dt>Roles</dt><dd>${roleSummary(USER.roles)}</dd></div><div><dt>Location</dt><dd>Anywhere in the UK</dd></div><div><dt>Work mode</dt><dd>Remote or hybrid</dd></div><div><dt>Salary floor</dt><dd>£40,000 a year</dd></div></dl></section></aside></div></div>`;
+      };
+
+      R.applications = () => {
+        const s = curState();
+        const f =
+          s === "filtered, empty" ? "user_withdrew_empty" : st.appFilter;
+        const tracked =
+          s === "empty"
+            ? []
+            : ALL.filter(
+                (j) =>
+                  savedMember.has(j.id) || statusOf(j.id) !== "not_applied",
+              );
+        const counts = { all: tracked.length };
+        Object.keys(STATUS).forEach(
+          (k) =>
+            (counts[k] = tracked.filter((j) => statusOf(j.id) === k).length),
+        );
+        let rows =
+          f === "all" ? tracked : tracked.filter((j) => statusOf(j.id) === f);
+        if (f === "user_withdrew_empty") rows = [];
+        const open = rows.filter((j) => !j.closed),
+          closed = rows.filter((j) => j.closed);
+        const tbl = (
+          list,
+        ) => `<table class="table"><thead><tr><th scope="col">Role</th><th scope="col">Employer</th><th scope="col">Location</th><th scope="col">Salary</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+  ${list
+    .map(
+      (
+        j,
+      ) => `<tr><td class="role"><a href="#job" data-job="${j.id}">${esc(j.title)}</a>${savedMember.has(j.id) ? ' <span class="pill">Saved</span>' : ""}${j.closed ? ' <span class="pill red">Role closed</span>' : ""}</td><td>${j.emp}</td><td>${j.loc}</td><td class="small">${salary(j)}</td>
+  <td><label class="sr-only" for="st-${j.id}">Status for ${esc(j.title)}</label><select id="st-${j.id}" data-status="${j.id}">${Object.entries(
+    STATUS,
+  )
+    .map(
+      ([k, v]) =>
+        `<option value="${k}" ${statusOf(j.id) === k ? "selected" : ""}>${v}</option>`,
+    )
+    .join("")}</select></td>
+  <td>${j.closed ? "" : `<a class="link-arrow" href="#job" data-job="${j.id}">View<span class="sr-only"> ${esc(j.title)}</span> ${I.arrow}</a>`}</td></tr>`,
+    )
+    .join("")}</tbody></table>`;
+        return `<div class="wrap">${hero("Applications", "A private record of what you've done. Statuses are yours to set.")}
+ <nav class="filters" aria-label="Filter by status">${[["all", "All"], ...Object.entries(STATUS)].map(([k, v]) => `<a href="#applications" data-filter="${k}" ${f === k || (f === "user_withdrew_empty" && k === "user_withdrew") ? 'aria-current="page"' : ""}>${v} <span>${s === "filtered, empty" && k === "user_withdrew" ? 0 : counts[k]}</span></a>`).join("")}</nav>
+ ${
+   !rows.length
+     ? `<div class="empty">${SCOUT(110, "rest")}<h2>${f !== "all" ? "No jobs marked " + (STATUS[f] || "Withdrawn") + "." : "No tracked jobs yet."}</h2><p class="muted">${f !== "all" ? "" : "Save a job or set a status to see it here."}</p>${f !== "all" ? '<a class="btn soft" href="#applications" data-filter="all">Show all tracked jobs</a>' : '<a class="btn" href="#search">Search jobs</a>'}</div>`
+     : `${open.length ? tbl(open) : ""}${closed.length ? `<h2 class="group-h">Closed roles (${closed.length})</h2>${tbl(closed)}` : ""}`
+ }
+ ${note("T22.23. Filter chips show plain counts that match the rows (D17: no charts or percentages). Closed roles are grouped at the bottom. Status changes have Undo and update the counts.")}</div>`;
+      };
+
+      R.signals = () => {
+        const s = curState();
+        const fresh = `<p class="fresh"><span class="dot" aria-hidden="true"></span>2 active searches · last run today at 06:12</p>`;
+        if (s === "matches") {
+          const groups = [
+            ["Backend, remote UK", ["j1", "j2", "j3"]],
+            ["Product engineering in London", ["j6"]],
+          ];
+          return `<div class="wrap">${hero("Signals", "New matches from your active saved searches.", fresh)}<div class="grid2"><div>
+  ${groups
+    .map(([n, ids]) => {
+      const nNew = ids.filter((id) => !st.seen.has(id)).length;
+      return `<section style="margin-bottom:32px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 class="sec"><a href="#searchdetail">${n}</a></h2><span class="pill out">${nNew} new</span></div><p class="sec-sub">Run completed today at 06:12</p><ul class="jobs">${ids
+        .map(job)
+        .map((j, i) => jobRow(j, i, { signals: true }))
+        .join("")}</ul></section>`;
+    })
+    .join("")}</div>
+  <aside class="rail"><section><h2 class="sec">Your searches</h2><p class="sec-sub">What these matches are based on.</p><dl class="dl"><div><dt>Backend, remote UK</dt><dd>${roleSummary(USER.roles)}</dd></div><div><dt>Product engineering in London</dt><dd>Product Engineer, 3 yrs</dd></div></dl><div class="actions" style="margin-top:12px"><a class="btn soft" href="#searches">Manage saved searches</a></div></section></aside></div>
+  ${note("A match's “New” dot clears once you open it (JobMatch seen_at); each group heading links to its saved search and its count updates.")}</div>`;
+        }
+        const ok = s === "all caught up";
+        return `<div class="wrap">${hero("Signals", "New matches from your active saved searches.")}
+ <div class="empty">${SCOUT(150, "rest")}<h2>${ok ? "You're all caught up." : s === "run failed" ? "Today's run didn't finish." : "No new matches yet."}</h2><p class="muted" style="font-size:17px">${ok ? "Your next scheduled check starts tomorrow." : s === "run failed" ? "We'll try again at the next scheduled check. Your previous matches are still on each search." : "Nothing in the hive yet. We'll show new matches here after the next check."}</p></div>
+ <div class="two-col"><section><h2 class="sec">What happens next</h2><ul class="bullets" style="margin-top:12px"><li>Each active search runs once a day, early morning UK time.</li><li>New matches appear here, grouped by search.</li><li>Jobs you dismiss or that close won't come back.</li></ul></section>
+ <section><h2 class="sec">Ways to widen your search</h2><ul class="bullets" style="margin-top:12px"><li><b>Add a related role.</b> “Platform Engineer” alongside “Backend Engineer”.</li><li><b>Broaden location.</b> Try “Anywhere in the UK”.</li><li><b>Lower or remove the salary floor.</b></li></ul><a class="btn soft" href="#searches" style="margin-top:12px">Edit saved searches</a></section></div>
+ <div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--divider-strong);padding-top:18px"><div><p id="sw2" style="margin:0;font-weight:800">Email me new matches</p><p class="small muted" style="margin:0">One digest a day per search, only when there's something new.</p></div><button class="switch" role="switch" aria-checked="${st.digests}" aria-labelledby="sw2" data-act="digest"></button></div></div>`;
+      };
+
+      R.notifications = () => {
+        const s = curState();
+        const empty = s === "empty";
+        const unver = s === "email not verified";
+        return `<div class="wrap">${hero("Notifications", "Email digests we've sent you, newest first.")}
+ <div class="grid2"><section><h2 class="sec">Recent digests</h2><p class="sec-sub">At most one per search each day.</p>
+ ${
+   empty || unver
+     ? `<div class="empty">${SCOUT(110, "rest")}<h2>No notifications yet.</h2><p class="muted">Turn on email digests on a saved search to get one when there are new matches.</p></div>`
+     : `<ul class="jobs">${[
+         [
+           "Fresh find: Senior Backend Engineer at Helix Data",
+           "Backend, remote UK · 3 new jobs",
+           "Today, 07:02",
+           true,
+         ],
+         [
+           "Full Stack Engineer at Otta",
+           "Product engineering in London · 1 new job",
+           "Yesterday, 07:01",
+           true,
+         ],
+         [
+           "Platform Engineer at Solace Health",
+           "Backend, remote UK · 2 new jobs",
+           "22 December, 07:03",
+           false,
+         ],
+       ]
+         .map(([t, sub, d, u], k) => {
+           const unread = u && !st.seen.has("n" + k);
+           return `<li class="job" style="grid-template-columns:auto minmax(0,1fr) auto;display:grid;align-items:start"><span class="dot ${unread ? "" : "off"}" style="margin-top:8px" aria-hidden="true"></span><div><a href="#searchdetail" style="font-weight:${unread ? 800 : 600};text-decoration:none">${t}</a><p class="small muted" style="margin:2px 0 0">${sub}${unread ? " · Unread" : ""}</p></div><div class="small muted" style="text-align:right">${d}${unread ? `<br><button class="btn ghost sm" data-read="n${k}">Mark read</button>` : ""}</div></li>`;
+         })
+         .join("")}</ul>`
+ }</section>
+ <aside class="rail"><section><h2 class="sec">Delivery</h2><p class="sec-sub">Sent to a.p@example.com.</p>
+  ${unver ? banner("Verify your email address to turn on digests.", "", '<button class="btn sm" data-act="toast" data-msg="Verification email sent.">Resend verification email</button>') : ""}
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--divider-strong);border-bottom:1px solid var(--divider-strong)"><span id="sw3" style="font-weight:700">Email digests</span><button class="switch" role="switch" aria-checked="${unver ? false : st.digests}" aria-labelledby="sw3" ${unver ? 'aria-disabled="true" aria-describedby="sw3-d"' : ""} data-act="digest"></button></div>
+  <p class="small muted" id="sw3-d">${unver ? "You can turn digests on once your email is verified." : "Turn digests on for each search on its page."}</p></section></aside></div>
+ ${note("Adds the “email not verified” state: the switch is disabled with the reason linked to it (409 EMAIL_NOT_VERIFIED).")}</div>`;
+      };
+
+      R.settings = () => {
+        const s = curState();
+        if (s === "CV filled" && cv("settings").state !== "done") {
+          st.cvs.settings = { state: "done" };
+          st.profileSkills = [
+            "TypeScript",
+            "PostgreSQL",
+            "Go",
+            "Kubernetes",
+            "AWS",
+          ];
+          st.profileYears = 6;
+          st.filled.profile = true;
+        }
+        return `<div class="wrap">${hero("Settings", "Your profile, email and data.")}
+ <div class="grid2"><div>
+  <section><h2 class="sec">Profile</h2><p class="sec-sub">Used to rank matches across all your saved searches.</p>
+   ${s === "save failed" ? banner("Couldn't save that change. Your edits are still here—try again.", "error") : ""}
+   ${s === "version conflict" ? banner("Your profile changed in another tab. Reload to see the latest version before saving.", "error", '<button class="btn sm" data-act="toast" data-msg="Profile reloaded.">Reload</button>', "alert") : ""}
+   <form class="form" onsubmit="return false">${cvCard("settings")}
+   <div class="field"><label for="p-sum">Career summary</label><textarea id="p-sum">Backend engineer with six years building APIs and data pipelines in fintech.</textarea></div>
+   <div class="field ${st.filled.profile ? "filled" : ""}"><label for="p-sk">Skills ${st.filled.profile ? '<span class="flag">From your CV</span>' : ""}</label>${skillTokens(st.profileSkills, "profile")}<input id="p-sk" type="text" aria-label="Add a skill"></div>
+   <div class="field ${st.filled.profile ? "filled" : ""}"><label for="p-y">Years of experience ${st.filled.profile ? '<span class="flag">From your CV</span>' : ""}</label><input id="p-y" type="number" value="${st.profileYears}" style="max-width:10rem"></div>
+   <div class="actions"><button class="btn" data-act="toast" data-msg="Profile saved.">Save profile</button></div></form></section>
+  <section style="margin-top:36px"><h2 class="sec">Email</h2><p class="sec-sub">a.p@example.com</p>
+   ${s === "email unverified" ? banner("Verify your email to turn on digests.", "", '<button class="btn sm">Resend verification email</button>') : ""}
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--divider-strong);border-bottom:1px solid var(--divider-strong)"><div><p id="sw4" style="margin:0;font-weight:700">Email digests</p><p class="small muted" style="margin:0">Daily, only when a search has new matches.</p></div><button class="switch" role="switch" aria-checked="${s === "email unverified" ? false : st.digests}" aria-labelledby="sw4" data-act="digest" ${s === "email unverified" ? 'aria-disabled="true"' : ""}></button></div></section>
+  <section style="margin-top:36px"><h2 class="sec">Delete account</h2><p class="sec-sub">Removes your profile, searches, matches, applications and notifications. This can't be undone.</p>
+   ${st.staleAsk ? banner("For your security, sign in again before deleting your account.", "error", '<a class="btn sm" href="#signin">Sign in again</a>') : ""}
+   <button class="btn danger" data-act="${s === "session not fresh" ? "stale" : "delete"}">Delete account…</button></section>
+ </div><aside class="rail"><section><h2 class="sec">Your data</h2><ul class="bullets" style="margin-top:12px"><li>Only you can see your profile and applications.</li><li>CVs are read to fill fields and not kept.</li><li>Run results are kept for 90 days.</li><li><a href="#privacy">Read the privacy notice</a></li></ul></section></aside></div>
+ ${note("Adds Fill from CV for skills and years (applied fields flagged “From your CV”), the version-conflict alert with Reload (409 PROFILE_VERSION_CONFLICT), and “sign in again” when the session is older than 10 minutes (SESSION_EXPIRED).")}</div>`;
+      };
+
+      R.deleted = () =>
+        `<div class="wrap"><div class="empty" style="padding-top:56px">${SCOUT(140, "rest")}<h2>Your account has been deleted.</h2><p class="muted">Everything linked to it is gone. Thanks for trying BuzzScout.</p><a class="btn" href="#landing" style="margin-top:10px">Back to BuzzScout</a></div></div>`;
+      R.unsub = () => {
+        const bad = curState() === "invalid link";
+        return `<div class="wrap"><div class="empty" style="padding-top:56px">${SCOUT(140, "rest")}<h2>${bad ? "This unsubscribe link isn't valid." : "You've turned off emails for this search."}</h2><p class="muted">${bad ? "Sign in to change your email settings." : "Other searches are unchanged. New matches still appear in Signals."}</p><a class="btn" href="#${bad ? "signin" : "searches"}" style="margin-top:10px">${bad ? "Sign in" : "Manage saved searches"}</a></div></div>`;
+      };
+
+      /* ================= render ================= */
+      const frame = document.getElementById("frame");
+      function render(focus) {
+        const narrow = isNarrow();
+        frame.className =
+          "frame " +
+          st.width +
+          (narrow ? " narrow" : "") +
+          (isMid() ? " mid" : "");
+        frame.innerHTML =
+          header() +
+          `<main id="main" tabindex="-1">${R[st.page]()}</main>` +
+          footer() +
+          '<div class="hills" aria-hidden="true"></div>';
+        if (st.dialog) frame.insertAdjacentHTML("beforeend", st.dialog);
+        if (st.toast)
+          frame.insertAdjacentHTML(
+            "beforeend",
+            `<div class="toast ${narrow ? "narrow" : ""}" role="status"><span>${st.toast.msg}</span>${st.toast.undo ? '<button data-act="undo">Undo</button>' : ""}</div>`,
+          );
+        renderToolbar();
+        if (focus) {
+          document.getElementById("main").focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        }
+        if (
+          st.dialog &&
+          !frame.querySelector(".dialog").contains(document.activeElement)
+        ) {
+          frame.querySelector(".dialog button,.dialog input")?.focus();
+        }
+      }
+      function renderToolbar() {
+        const pick = document.getElementById("pagePick");
+        pick.innerHTML = PAGES.map(
+          ([id, l, who]) =>
+            `<option value="${id}" ${id === st.page ? "selected" : ""}>${l}${who === "member" ? " · signed in" : ""}</option>`,
+        ).join("");
+        document.getElementById("visitorBtns").innerHTML = ["guest", "member"]
+          .map(
+            (v) =>
+              `<button type="button" data-visitor="${v}" aria-pressed="${st.visitor === v}">${v === "guest" ? "Guest" : "Signed in"}</button>`,
+          )
+          .join(" ");
+        document.getElementById("widthBtns").innerHTML = [
+          ["", "1280 (desktop)"],
+          ["w390", "390 px"],
+          ["w320", "320 px"],
+        ]
+          .map(
+            ([w, l]) =>
+              `<button type="button" data-width="${w}" aria-pressed="${st.width === w}">${l}</button>`,
+          )
+          .join(" ");
+        document.getElementById("stateBtns").innerHTML = pageMeta(st.page)[3]
+          .map(
+            (s) =>
+              `<button type="button" data-tstate="${esc(s)}" aria-pressed="${curState() === s}">${s}</button>`,
+          )
+          .join("");
+      }
+      function applyState(page, s) {
+        st.state[page] = s;
+        if (page === "search") {
+          const c = cv("search");
+          clearTimeout(c.t);
+          st.filled.search = false;
+          if (s === "default" || s === "errors") {
+            st.cvs.search = { state: "idle" };
+          } else if (s === "CV reading")
+            st.cvs.search = { state: "reading", file: "alex-cv.pdf" };
+          else if (s === "CV review")
+            st.cvs.search = {
+              state: "review",
+              roles: CV_SAMPLE.roles.map((r) => ({ ...r })),
+              skills: [...CV_SAMPLE.skills],
+            };
+          else if (s === "CV applied") {
+            st.cvs.search = {
+              state: "review",
+              roles: CV_SAMPLE.roles.map((r) => ({ ...r })),
+              skills: [...CV_SAMPLE.skills],
+            };
+            cvAction("search", "apply");
+            return;
+          } else if (s.startsWith("CV failed")) {
+            st.cvs.search = {
+              state: "failed",
+              fail: s.includes("scanned")
+                ? "scanned"
+                : s.includes("large")
+                  ? "large"
+                  : s.includes("type")
+                    ? "type"
+                    : "read",
+            };
+          } else if (s.startsWith("profile")) {
+            st.visitor = "member";
+            st.cvs.search = {
+              state: "review",
+              roles: CV_SAMPLE.roles.map((r) => ({ ...r })),
+              skills: [...CV_SAMPLE.skills],
+            };
+            cvAction("search", "apply");
+            if (s.includes("conflict")) {
+              cv("search").profile = "conflict";
+              render();
+            }
+            return;
+          }
+        }
+        if (page === "onboarding") {
+          if (s === "step 1, CV review")
+            st.cvs.onboarding = {
+              state: "review",
+              roles: CV_SAMPLE.roles.map((r) => ({ ...r })),
+              skills: [...CV_SAMPLE.skills],
+            };
+          else if (s === "step 1") st.cvs.onboarding = { state: "idle" };
+        }
+        if (page === "newsearch" && s === "default")
+          st.cvs.editor = { state: "idle" };
+        if (page === "jobs") {
+          st.panelOpen = false;
+          st.refine = {
+            location: USER.location,
+            modes: [...USER.modes],
+            salary: USER.salary,
+            level: USER.level,
+          };
+          st.sort = s === "sorted by newest" ? "newest" : "best";
+          st.shown = s === "after Show more" ? 40 : 20;
+        }
+        if (page === "searchdetail") {
+          st.dirty = s === "unsaved changes";
+          st.delAsk = false;
+        }
+        if (page === "settings") {
+          st.staleAsk = false;
+          if (s !== "CV filled") {
+            st.cvs.settings = { state: "idle" };
+            st.filled.profile = false;
+            st.profileSkills = ["TypeScript", "PostgreSQL"];
+            st.profileYears = 6;
+          }
+        }
+        if (page === "saved") {
+          st.savedMore = false;
+          if (s === "browser saves to import") st.visitor = "member";
+        }
+        if (page === "applications") st.appFilter = "all";
+        if (page === "employers") st.empQuery = "";
+        render(true);
+      }
+      function go(id) {
+        const m = pageMeta(id);
+        if (!m) return;
+        st.page = id;
+        st.menu = false;
+        st.acct = false;
+        st.dialog = null;
+        if (m[2] === "member") st.visitor = "member";
+        if (
+          m[2] === "guest" &&
+          ["signup", "signin", "forgot", "reset", "deleted"].includes(id)
+        )
+          st.visitor = "guest";
+        if (location.hash !== "#" + id)
+          history.replaceState(null, "", "#" + id);
+        render(true);
+      }
+      function toast(msg, undo) {
+        st.toast = { msg, undo };
+        live(msg);
+        const a = document.activeElement?.id;
+        render();
+        if (a) document.getElementById(a)?.focus();
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => {
+          st.toast = null;
+          const b = document.activeElement?.id;
+          render();
+          if (b) document.getElementById(b)?.focus();
+        }, 6000);
+      }
+      function focusSel(sel) {
+        const el = frame.querySelector(sel);
+        if (el) {
+          el.focus();
+          el.scrollIntoView({ block: "center" });
+        }
+      }
+      function openDialog(html, returnSel) {
+        st.dialog = html;
+        st.dialogReturn = returnSel;
+        render();
+      }
+      function closeDialog() {
+        st.dialog = null;
+        render();
+        if (st.dialogReturn) focusSel(st.dialogReturn);
+      }
+
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("a,button,summary");
+        if (!t) return;
+        if (t.closest(".review")) {
+          if (t.dataset.visitor) {
+            st.visitor = t.dataset.visitor;
+            render();
+          }
+          if ("width" in t.dataset) {
+            st.width = t.dataset.width;
+            render();
+          }
+          if (t.dataset.tstate) {
+            applyState(st.page, t.dataset.tstate);
+          }
+          if (t.id === "notesBtn") {
+            const on = t.getAttribute("aria-pressed") !== "true";
+            t.setAttribute("aria-pressed", on);
+            document.body.classList.toggle("no-notes", !on);
+          }
+          if (t.id === "minBtn") {
+            const on = t.getAttribute("aria-pressed") !== "true";
+            t.setAttribute("aria-pressed", on);
+            document.getElementById("review").classList.toggle("min", on);
+          }
+          if (t.id === "prevP" || t.id === "nextP") {
+            const i = PAGES.findIndex((p) => p[0] === st.page);
+            go(
+              PAGES[
+                (i + (t.id === "nextP" ? 1 : -1) + PAGES.length) % PAGES.length
+              ][0],
+            );
+          }
+          return;
+        }
+        if (t.tagName === "SUMMARY") return;
+        if (t.dataset.seen) st.seen.add(t.dataset.seen);
+        if (t.dataset.job) {
+          st.jobId = t.dataset.job;
+          st.state.job = "open";
+        }
+        if (t.dataset.runstate) {
+          st.state.run = t.dataset.runstate;
+        }
+        if (t.dataset.filter) {
+          e.preventDefault();
+          st.appFilter = t.dataset.filter;
+          st.state.applications = "list";
+          render();
+          focusSel(`[data-filter="${t.dataset.filter}"]`);
+          return;
+        }
+        if (t.dataset.save) {
+          e.preventDefault();
+          const id = t.dataset.save;
+          const j = job(id);
+          const set = savedSet();
+          if (set.has(id)) {
+            set.delete(id);
+            st.lastUndo = () => set.add(id);
+            toast(`Removed ${j.title} from saved jobs.`, true);
+            focusSel(`[data-save="${id}"]`) || focusSel("main h2");
+          } else {
+            set.add(id);
+            st.lastUndo = () => set.delete(id);
+            toast(`Saved ${j.title}.`, true);
+            focusSel(`[data-save="${id}"]`);
+          }
+          return;
+        }
+        if (t.dataset.addrole) {
+          e.preventDefault();
+          const ctx = t.dataset.addrole;
+          const list = ctx === "editor" ? st.edRoles : st.roles;
+          if (list.length < 5) {
+            list.push({ title: "", years: "" });
+            if (ctx === "editor") st.dirty = true;
+            render();
+            focusSel(`#${ctx}-role-${list.length - 1}`);
+            live(`Role ${list.length} added`);
+          }
+          return;
+        }
+        if (t.dataset.rmrole) {
+          e.preventDefault();
+          const [ctx, k] = t.dataset.rmrole.split("|");
+          const list = ctx === "editor" ? st.edRoles : st.roles;
+          const r = list.splice(+k, 1)[0];
+          if (ctx === "editor") st.dirty = true;
+          render();
+          live(`Removed ${r.title || "role"}`);
+          focusSel(`#${ctx}-role-${Math.max(0, +k - 1)}`);
+          return;
+        }
+        if (t.dataset.rmskill) {
+          const [ctx, v] = t.dataset.rmskill.split("|");
+          if (ctx === "profile")
+            st.profileSkills = st.profileSkills.filter((x) => x !== v);
+          else st.skills = st.skills.filter((x) => x !== v);
+          render();
+          live(`Removed ${v}`);
+          return;
+        }
+        if (t.dataset.cv) {
+          e.preventDefault();
+          const [ctx, act] = t.dataset.cv.split("|");
+          cvAction(ctx, act);
+          return;
+        }
+        if (t.dataset.cvrm) {
+          const [ctx, k] = t.dataset.cvrm.split("|");
+          const r = cv(ctx).roles.splice(+k, 1)[0];
+          render();
+          live(`Removed ${r.title}`);
+          focusSel(`#cv-${ctx}-t`);
+          return;
+        }
+        if (t.dataset.cvskill) {
+          const [ctx, v] = t.dataset.cvskill.split("|");
+          cv(ctx).skills = cv(ctx).skills.filter((x) => x !== v);
+          render();
+          live(`Removed ${v}`);
+          return;
+        }
+        if (t.dataset.run) {
+          e.preventDefault();
+          const id = t.dataset.run;
+          const n = (st.runCount = (st.runCount || 0) + 1);
+          if (n > 3) {
+            st.runFeedback[id] = "limit";
+            render();
+            live("Run now limit reached. Try again in 14 minutes.");
+            return;
+          }
+          st.runFeedback[id] = "pending";
+          render();
+          live("Running. Updating your matches.");
+          setTimeout(() => {
+            st.runFeedback[id] = "ready";
+            render();
+            live("Results are ready.");
+          }, 1600);
+          return;
+        }
+        if (t.dataset.read) {
+          st.seen.add(t.dataset.read);
+          toast("Marked as read.");
+          return;
+        }
+        if (t.dataset.state) {
+          e.preventDefault();
+          st.state[st.page] = t.dataset.state;
+          render(true);
+          return;
+        }
+        if (t.dataset.cvfocus) {
+          e.preventDefault();
+          go("search");
+          focusSel("#cv-search");
+          return;
+        }
+        const a = t.dataset.act;
+        if (a) {
+          if (t.tagName !== "A" || a !== "showjobs") e.preventDefault();
+          if (a === "menu") {
+            st.menu = !st.menu;
+            render();
+            focusSel(".menu-btn");
+          }
+          if (a === "acct") {
+            st.acct = !st.acct;
+            render();
+            focusSel(st.acct ? ".acct-pop [role=menuitem]" : ".avatar");
+          }
+          if (a === "signout") {
+            st.visitor = "guest";
+            go("landing");
+          }
+          if (a === "signin") {
+            st.visitor = "member";
+            go("signals");
+          }
+          if (a === "onbNext") {
+            const s = curState();
+            const i = s.startsWith("step 1") ? 0 : +s.slice(5) - 1;
+            st.state.onboarding = "step " + (i + 2);
+            render(true);
+            live(`Step ${i + 2} of 4`);
+          }
+          if (a === "onbBack") {
+            const s = curState();
+            const i = +s.slice(5) - 1;
+            st.state.onboarding = "step " + i;
+            render(true);
+          }
+          if (a === "salary") {
+            st.salaryOn = !st.salaryOn;
+            render();
+            focusSel("[data-act=salary]");
+          }
+          if (a === "undo") {
+            st.lastUndo && st.lastUndo();
+            st.toast = null;
+            live("Change undone.");
+            render();
+          }
+          if (a === "digest") {
+            if (t.getAttribute("aria-disabled") === "true") {
+              live("Verify your email to turn on digests.");
+              return;
+            }
+            const lbl = t.getAttribute("aria-labelledby");
+            st.digestBusy = true;
+            render();
+            live("Saving…");
+            setTimeout(() => {
+              st.digests = !st.digests;
+              st.digestBusy = false;
+              render();
+              focusSel(`[aria-labelledby="${lbl}"]`);
+              live(st.digests ? "Email digests on." : "Email digests off.");
+            }, 700);
+          }
+          if (a === "saveSearch") {
+            st.dirty = false;
+            toast("Saved. Updating your matches.");
+          }
+          if (a === "resetedit") {
+            st.dirty = false;
+            st.edRoles = USER.roles.map((r) => ({ ...r }));
+            render();
+          }
+          if (a === "reloadsearch") {
+            st.state.searchdetail = "complete";
+            st.dirty = false;
+            render();
+            toast("Reloaded the latest version.");
+          }
+          if (a === "detailmore") {
+            st.detailMore = true;
+            render();
+            focusSel("#main .jobs > li:nth-child(7) h3 a");
+          }
+          if (a === "delsearch") {
+            st.delAsk = true;
+            render();
+            focusSel("[data-act=delyes]");
+          }
+          if (a === "delno") {
+            st.delAsk = false;
+            render();
+            focusSel("[data-act=delsearch]");
+          }
+          if (a === "delyes") {
+            st.delAsk = false;
+            go("searches");
+            toast("Search deleted.");
+          }
+          if (a === "toast") {
+            toast(t.dataset.msg);
+          }
+          if (a === "clearsearch") {
+            st.roles = [{ title: "", years: "" }];
+            st.skills = [];
+            st.filled.search = false;
+            render();
+            live("Form cleared");
+            focusSel("#search-role-0");
+          }
+          if (a === "more") {
+            const from = st.shown;
+            st.shown += 20;
+            render();
+            const total = filtered().length;
+            live(`Showing ${Math.min(st.shown, total)} of ${total}`);
+            focusSel(`#results > li:nth-child(${from + 1}) h3 a`);
+          }
+          if (a === "panel") {
+            st.panelOpen = !st.panelOpen;
+            render();
+            focusSel(st.panelOpen ? "#ys-h" : "[data-act=panel]");
+            if (st.panelOpen)
+              (frame.querySelector("#ys-h")?.setAttribute("tabindex", "-1"),
+                focusSel("#ys-h"));
+          }
+          if (a === "refine") {
+            const f = st.refine;
+            f.location = frame.querySelector("#rf-loc").value;
+            f.level = frame.querySelector("#rf-lvl").value;
+            f.salary = +frame.querySelector("#rf-sal").value || 0;
+            f.modes = [...frame.querySelectorAll("[data-rfmode]")]
+              .filter((x) => x.checked)
+              .map((x) => x.dataset.rfmode);
+            st.shown = 20;
+            st.state.jobs = "results";
+            render();
+            const n = filtered().length;
+            live(
+              `${n} ${n === 1 ? "match" : "matches"} for your refined search`,
+            );
+            focusSel("#count") || focusSel("#res-h");
+          }
+          if (a === "savedmore") {
+            st.savedMore = true;
+            render();
+            focusSel("#main .jobs > li:nth-child(6) h3 a");
+          }
+          if (a === "empclear") {
+            st.empQuery = "";
+            st.state.employers = "default";
+            render();
+            focusSel("#emp-q");
+          }
+          if (a === "import") {
+            openDialog(
+              `<div class="backdrop"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="im-h"><h2 id="im-h">Import jobs saved in this browser?</h2><p class="muted">These ${savedGuest.size} jobs will be added to your account's saved jobs.</p><ul class="bullets" style="margin:10px 0 16px">${[...savedGuest].map((id) => `<li>${esc(job(id).title)} — ${job(id).emp}</li>`).join("")}</ul><div class="actions"><button class="btn" data-act="doimport">Import ${savedGuest.size} jobs</button><button class="btn ghost" data-act="close">Not now</button></div></div></div>`,
+              "[data-act=import]",
+            );
+          }
+          if (a === "doimport") {
+            const before = savedMember.size;
+            savedGuest.forEach((id) => savedMember.add(id));
+            const added = savedMember.size - before;
+            savedGuest.clear();
+            st.state.saved = "list";
+            st.dialog = null;
+            render(true);
+            toast(`Imported ${added} new, ${2 - added} already saved.`);
+          }
+          if (a === "delete") {
+            openDialog(
+              `<div class="backdrop"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl-h"><h2 id="dl-h">Delete your account?</h2><p class="muted">This removes your profile, saved searches, matches, applications and notifications. It can't be undone.</p><div class="field"><label for="dl-p">Password</label><input id="dl-p" type="password"></div><div class="actions" style="margin-top:18px"><button class="btn danger" data-act="confirmDelete">Delete account</button><button class="btn ghost" data-act="close">Cancel</button></div></div></div>`,
+              "[data-act=delete]",
+            );
+          }
+          if (a === "stale") {
+            st.staleAsk = true;
+            render();
+            focusSel('a[href="#signin"].btn');
+          }
+          if (a === "close") {
+            closeDialog();
+          }
+          if (a === "confirmDelete") {
+            st.dialog = null;
+            st.visitor = "guest";
+            go("deleted");
+          }
+          if (a === "showjobs") {
+            e.preventDefault();
+            applyState("jobs", "results");
+            go("jobs");
+          }
+          return;
+        }
+        const h = t.getAttribute("href");
+        if (h && h.startsWith("#") && pageMeta(h.slice(1))) {
+          e.preventDefault();
+          if (h === "#jobs" && st.page !== "job")
+            st.state.jobs =
+              st.state.jobs && st.state.jobs !== "no results"
+                ? st.state.jobs
+                : "results";
+          go(h.slice(1));
+          if (t.dataset.scroll)
+            setTimeout(() => {
+              const el = document.getElementById(t.dataset.scroll);
+              if (el) {
+                el.scrollIntoView();
+                (el.querySelector("h2") || el).setAttribute("tabindex", "-1");
+                (el.querySelector("h2") || el).focus();
+              }
+            }, 30);
+        } else if (h && h.startsWith("#") && h.length > 1) {
+          e.preventDefault();
+          const el = document.getElementById(h.slice(1));
+          if (el) {
+            el.scrollIntoView({ block: "center" });
+            el.focus();
+          }
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (st.dialog) {
+            closeDialog();
+          } else if (st.acct) {
+            st.acct = false;
+            render();
+            focusSel(".avatar");
+          }
+        }
+        if (e.key === "Tab" && st.dialog) {
+          const f = [...frame.querySelectorAll(".dialog input,.dialog button")];
+          if (!f.length) return;
+          const first = f[0],
+            last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        if (e.key === "Enter" && e.target.matches("[data-addskill]")) {
+          e.preventDefault();
+          const v = e.target.value.trim();
+          const id = e.target.id;
+          if (v) {
+            st.skills.push(v);
+            render();
+            live(`Added ${v}`);
+            document.getElementById(id)?.focus();
+          }
+        }
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "pagePick") go(e.target.value);
+        if (e.target.dataset.act === "sort") {
+          st.sort = e.target.value;
+          st.shown = 20;
+          render();
+          live(`Sorted by ${e.target.selectedOptions[0].text.toLowerCase()}`);
+          focusSel("[data-act=sort]");
+        }
+        if (e.target.dataset.status) {
+          const id = e.target.dataset.status,
+            prev = statusOf(id);
+          appStatus[id] = e.target.value;
+          st.lastUndo = () => {
+            appStatus[id] = prev;
+          };
+          toast(
+            `Status for ${job(id).title} set to ${STATUS[e.target.value]}.`,
+            true,
+          );
+          focusSel(`#${e.target.id}`);
+        }
+        if (e.target.dataset.cvfile) {
+          const ctx = e.target.dataset.cvfile;
+          const f = e.target.files[0];
+          if (!f) return;
+          const c = cv(ctx);
+          c.file = f.name;
+          if (!/\.(pdf|docx)$/i.test(f.name)) {
+            c.state = "failed";
+            c.fail = "type";
+            render();
+            return;
+          }
+          if (f.size > 5 * 1024 * 1024) {
+            c.state = "failed";
+            c.fail = "large";
+            render();
+            return;
+          }
+          cvAction(ctx, "file");
+        }
+      });
+      document.addEventListener("input", (e) => {
+        const t = e.target;
+        if (t.dataset.role) {
+          const [ctx, k, field] = t.dataset.role.split("|");
+          const list = ctx === "editor" ? st.edRoles : st.roles;
+          if (list[+k]) list[+k][field] = t.value;
+          if (ctx === "editor" && !st.dirty) {
+            st.dirty = true;
+            const d = document.getElementById("dirty");
+            if (d)
+              d.innerHTML =
+                "<b>You have unsaved changes.</b> Save to start a new run.";
+          }
+        }
+        if (t.dataset.cvrole) {
+          const [ctx, k, field] = t.dataset.cvrole.split("|");
+          cv(ctx).roles[+k][field] = t.value;
+        }
+        if (t.matches("[data-dirty]") && !st.dirty) {
+          st.dirty = true;
+          const d = document.getElementById("dirty");
+          if (d)
+            d.innerHTML =
+              "<b>You have unsaved changes.</b> Save to start a new run.";
+        }
+        if (t.matches("[data-empq]")) {
+          st.empQuery = t.value;
+          document.getElementById("emp-list").innerHTML = empList(
+            "default",
+            t.value,
+          );
+        }
+      });
+      document.addEventListener(
+        "toggle",
+        (e) => {
+          if (e.target.dataset?.disc === "edit") st.editOpen = e.target.open;
+        },
+        true,
+      );
+      window.addEventListener("hashchange", () => {
+        const id = location.hash.slice(1);
+        if (pageMeta(id) && id !== st.page) go(id);
+      });
+      let rz;
+      window.addEventListener("resize", () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => render(), 150);
+      });
+      const start = location.hash.slice(1);
+      go(pageMeta(start) ? start : "landing");
+    </script>
+  </body>
+</html>

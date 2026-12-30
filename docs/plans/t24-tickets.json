@@ -1,0 +1,371 @@
+[
+  {
+    "key": "T24.1",
+    "title": "Decisions D68–D71, design docs and CLAUDE.md",
+    "types": ["design", "docs"],
+    "priority": "P0",
+    "size": "S",
+    "deps": [],
+    "goal": "Record the one-card layout, border rules, application statuses, check-ins and home page art as decisions, and bring the design docs and CLAUDE.md in line.",
+    "scope": [
+      "Add D68–D71 to the decision register (plan §8) after owner approval",
+      "Update docs/design 02–05 with the card, row, border and state rules (plan §2)",
+      "Update CLAUDE.md: domain vocabulary (Application statuses), redesign section, new primitives",
+      "Link the mockup and screenshots from the design index"
+    ],
+    "ac": [
+      "D68–D71 are in the register with status",
+      "Design docs describe one-card pages, shared rows with a ⋯ menu, light borders and per-page states",
+      "CLAUDE.md vocabulary lists saved, applied, interviewing, withdrew, rejected, hired"
+    ]
+  },
+  {
+    "key": "T24.2",
+    "title": "Light borders and soft selected states",
+    "types": ["design", "frontend"],
+    "priority": "P0",
+    "size": "S",
+    "deps": [],
+    "goal": "Replace dark outlines on light controls with light borders, and mark selected states with a soft accent tint.",
+    "scope": [
+      "Finish and commit the work on branch design/lighter-borders: --border #d6cab3, --border-strong #8c8069 for hover",
+      "Inputs, textarea, NativeSelect, secondary button: light border, darker on hover",
+      "Primary button border just darker than its fill",
+      "Nav pills, tracker chips, toggles: soft tint, no inset underline or dark bottom border",
+      "Featured rows and banners: soft tint and light border, no thick left border",
+      "Keep the underline under highlighted hero text"
+    ],
+    "ac": [
+      "No dark outline on any light control in /design-system",
+      "Focus rings unchanged and visible",
+      "design-tokens test updated; any input border under 3:1 is listed as a known trade-off in the PR",
+      "Axe passes on /design-system"
+    ]
+  },
+  {
+    "key": "T24.3",
+    "title": "Layout primitives: PageCard, RowList, Accordion, ActionsMenu",
+    "types": ["frontend"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.2"],
+    "goal": "Primitives for pages built from one to three big cards with spacing and dividers inside.",
+    "scope": [
+      "PageCard and PageCardSection (spacing between sections, heading per section, no separator above a heading)",
+      "RowList: rows separated by a thin divider",
+      "Accordion: title, meta (date), count pill, chevron; native details/summary or an accessible equivalent",
+      "ActionsMenu: ⋯ icon button with accessible name, menu with menuitems, arrow keys, Escape returns focus, closes on outside click",
+      "Add all to /design-system and its axe spec"
+    ],
+    "ac": [
+      "Keyboard: Tab to the ⋯ button, Enter opens, arrows move, Escape closes and refocuses the button",
+      "Accordion state is announced (expanded/collapsed)",
+      "Works at 320 px with no horizontal scroll",
+      "Unit tests for menu keyboard behaviour"
+    ]
+  },
+  {
+    "key": "T24.4",
+    "title": "State primitives: StateBlock, SkeletonRows, Scout moods",
+    "types": ["design", "frontend"],
+    "priority": "P0",
+    "size": "S",
+    "deps": ["T24.2"],
+    "goal": "One way to show loading, empty and error states, with the Scout mascot.",
+    "scope": [
+      "ScoutIllustration moods: rest, happy (existing), searching, worried (new)",
+      "StateBlock: mood, heading level, title, text, actions",
+      "SkeletonRows: n rows, optional trailing control; aria-busy, reduced-motion stops the shimmer",
+      "Add to /design-system"
+    ],
+    "ac": [
+      "Mascot is decorative (aria-hidden) and the title carries the meaning",
+      "Skeletons do not shift layout when content arrives",
+      "Reduced motion: no shimmer"
+    ]
+  },
+  {
+    "key": "T24.5",
+    "title": "Shared JobRow v2 with actions menu",
+    "types": ["frontend"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.3"],
+    "goal": "One job row on Jobs, Search and Applications.",
+    "scope": [
+      "components/jobs/JobRow.tsx v2: title link, verdict, facts, badges, optional reason and watch-out line",
+      "Trailing slot: Save (Jobs, Search) or Updated + status select (Applications), then ActionsMenu at the far right",
+      "Menu items per context: View job, Apply on employer ↗ (approved https links only), Mark as applied, Not for me / Unsave, Remove from Applications",
+      "Stacked layout under 640 px with the menu still at the right of the bottom line"
+    ],
+    "ac": [
+      "Same component renders on all three pages",
+      "Save and status changes keep the optimistic update and rollback from T10.3",
+      "Provider text rendered as text only",
+      "Snapshot or role-based tests for each context"
+    ]
+  },
+  {
+    "key": "T24.6",
+    "title": "Application status enum: saved, applied, interviewing, withdrew, rejected, hired",
+    "types": ["db"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["#303"],
+    "goal": "Track the whole journey in applications.status.",
+    "scope": [
+      "Migration: status becomes nullable enum saved | applied | interviewing | withdrew | rejected | hired (NULL = not tracked)",
+      "review_state becomes opened | dismissed",
+      "Data mapping in plan §4 (needed only if real users exist; otherwise part of the T23 reset)",
+      "Indexes: (user_id, status) partial where status is not null"
+    ],
+    "ac": [
+      "Migration applies to an empty database and to a seeded one with the mapping",
+      "Constraint tests for the enum and nullability",
+      "Drizzle schema and factories updated"
+    ]
+  },
+  {
+    "key": "T24.7",
+    "title": "Application status rules and API for the new statuses",
+    "types": ["backend"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.6"],
+    "goal": "applyApplicationChange and the applications API speak the new statuses.",
+    "scope": [
+      "applyApplicationChange: any status may follow any other; appliedAt set the first time status reaches applied or later; statusChangedAt on every status change",
+      "PUT /api/applications/:jobId accepts status (nullable) and reviewState opened | dismissed",
+      "GET /api/applications: tracked = status not null; filters and counts per status",
+      "Import of browser saves writes status saved",
+      "Metrics event application_status_changed unchanged in shape"
+    ],
+    "ac": [
+      "Unit tests for transitions",
+      "Integration tests for PUT/GET with each status and owner scoping",
+      "Isolation matrix rows updated"
+    ]
+  },
+  {
+    "key": "T24.8",
+    "title": "Applications page: one card, six status chips, row menu",
+    "types": ["frontend"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.5", "T24.7"],
+    "goal": "Applications follows the one-card layout with the full status list.",
+    "scope": [
+      "Title, chips outside the card: All, Saved, Applied, Interviewing, Withdrew, Rejected, Hired with counts (scroll sideways on mobile)",
+      "One card of JobRow v2: Updated date, status select, ⋯ menu (View job, Open on employer ↗ unless closed, Unsave or Remove from Applications with Undo)",
+      "Role closed badge",
+      "Show more / pagination below the card"
+    ],
+    "ac": [
+      "Changing status updates the chip counts",
+      "Unsave shows an Undo toast and restores on undo",
+      "No 'Add a note' item",
+      "Keyboard and axe pass at 320 px and desktop"
+    ]
+  },
+  {
+    "key": "T24.9",
+    "title": "Check-in columns and eligibility query",
+    "types": ["db", "backend"],
+    "priority": "P1",
+    "size": "S",
+    "deps": ["T24.6"],
+    "goal": "Know which applications to ask about and when to ask.",
+    "scope": [
+      "users.check_in_due_at timestamptz null; applications.last_check_in_at timestamptz null",
+      "findCheckInCandidates(db, userId, now): up to 3, applied 14+ days or interviewing 10+ days since status_changed_at, last_check_in_at null or 14+ days ago, oldest first",
+      "Thresholds as named constants in lib/config parse-config",
+      "isCheckInDue(user, now) pure in lib/domain"
+    ],
+    "ac": [
+      "Integration tests with a fixed clock for each threshold edge",
+      "Only the caller's rows are returned",
+      "Pure rule unit-tested"
+    ]
+  },
+  {
+    "key": "T24.10",
+    "title": "Check-in API: list, answer, snooze",
+    "types": ["backend"],
+    "priority": "P1",
+    "size": "M",
+    "deps": ["T24.9", "T24.7"],
+    "goal": "Routes the popup uses.",
+    "scope": [
+      "GET /api/check-ins: [] when not due or disabled, else up to 3 { jobId, title, company, status, statusChangedAt }",
+      "POST /api/check-ins/answers { jobId, answer }: answers interview | hired | rejected | withdrew | no_news | still; maps to status through applyApplicationChange; stamps last_check_in_at",
+      "POST /api/check-ins/snooze: check_in_due_at = now + 7 days (also set after the last answer)",
+      "Origin check, requireApiUser, strict Zod bodies, no-store"
+    ],
+    "ac": [
+      "An answer invalid for the current status is 422",
+      "Another user's job is 404",
+      "All three routes in the isolation matrix",
+      "Status change logs application_status_changed once"
+    ]
+  },
+  {
+    "key": "T24.11",
+    "title": "Check-in popup with Scout replies and slide animation",
+    "types": ["frontend"],
+    "priority": "P1",
+    "size": "M",
+    "deps": ["T24.10", "T24.4"],
+    "goal": "Ask what happened, one job at a time, in a friendly way.",
+    "scope": [
+      "Loads after the page on app load for signed-in people when GET returns jobs",
+      "Modal dialog: job title, company, 'You applied 16 days ago', four answers",
+      "Scout reply per answer (Hot honey! That's great news. / There are plenty more jobs in the hive. / You've been a busy bee! / No buzz yet…), then the card slides out and the next slides in; final 'All caught up. Sweet!'",
+      "Ask me later and close call snooze",
+      "Progress dots and '1 of 3'"
+    ],
+    "ac": [
+      "Focus trapped in the dialog, Escape closes, focus returns",
+      "Replies announced through a live region",
+      "prefers-reduced-motion swaps cards without sliding",
+      "Failed answer keeps the card and shows an inline error",
+      "Playwright: answer three jobs and see the final card"
+    ]
+  },
+  {
+    "key": "T24.12",
+    "title": "Jobs page: date accordions in one card",
+    "types": ["frontend"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.5", "#312"],
+    "goal": "Daily matches as one card of date accordions.",
+    "scope": [
+      "Title 'Jobs', no subtitle, no side rail",
+      "One card: accordion per day, title day + date, count pill ('6 new' for today, 'N jobs' otherwise), today open",
+      "Rows are JobRow v2 with Save and ⋯",
+      "Card footer: 'Matching on …' summary and Edit profile link"
+    ],
+    "ac": [
+      "Earlier days load their rows when opened (no request for closed days on first load)",
+      "Heading order valid; accordion buttons keyboard-operable",
+      "Loading, empty and error states from T24.16"
+    ]
+  },
+  {
+    "key": "T24.13",
+    "title": "Search page: one results card, pagination outside",
+    "types": ["frontend"],
+    "priority": "P0",
+    "size": "S",
+    "deps": ["T24.5", "#313"],
+    "goal": "Search follows the one-card layout.",
+    "scope": [
+      "Title only (no subtitle), form card, sort toggles, status line",
+      "One card of JobRow v2 separated by dividers",
+      "Pagination below the card"
+    ],
+    "ac": [
+      "Sort and page changes keep focus sensible and announce the result count",
+      "Matches the Jobs row exactly"
+    ]
+  },
+  {
+    "key": "T24.14",
+    "title": "Job detail in one card",
+    "types": ["frontend"],
+    "priority": "P1",
+    "size": "S",
+    "deps": ["T24.3", "#314"],
+    "goal": "Job detail without the side rail.",
+    "scope": [
+      "One card: header (title, facts, verdict, badges, Apply, Save, Mark as applied, ⋯), How it fits you, What they're asking for, About this listing",
+      "Sections separated by spacing and headings"
+    ],
+    "ac": [
+      "No rail cards remain",
+      "Closed role shows the closed state from T24.16"
+    ]
+  },
+  {
+    "key": "T24.15",
+    "title": "Profile, first run and onboarding in one card",
+    "types": ["frontend"],
+    "priority": "P1",
+    "size": "M",
+    "deps": ["T24.3", "#304"],
+    "goal": "Profile and setup screens follow the one-card layout.",
+    "scope": [
+      "Profile: one card with CV row, What you're looking for, Experience, Projects, Other skills, Save; entries separated by spacing",
+      "First run: one card with the CV and form options side by side (stacked on mobile)",
+      "Onboarding: one card with a step list and 'Check what we found' entries"
+    ],
+    "ac": [
+      "No nested cards",
+      "Field errors stay linked to fields",
+      "Axe passes at 320 px"
+    ]
+  },
+  {
+    "key": "T24.16",
+    "title": "Loading, empty and error states on every page",
+    "types": ["frontend", "qa"],
+    "priority": "P0",
+    "size": "M",
+    "deps": ["T24.4", "T24.8", "T24.12", "T24.13", "T24.14", "T24.15"],
+    "goal": "Every page handles its non-ideal states with Scout and one next action.",
+    "scope": [
+      "Jobs: skeleton + 'Finding today's matches…', 'No new jobs today', error",
+      "Search: skeleton, 'No jobs match these filters', error",
+      "Job detail: skeleton, role closed, error",
+      "Applications: skeleton, 'Nothing tracked yet', error",
+      "Profile: skeleton, not set up, error",
+      "First run: reading CV, CV unreadable",
+      "Onboarding: saving, save failed inline"
+    ],
+    "ac": [
+      "Each state reachable in tests (mocked failures)",
+      "Copy follows docs/design/04 (no invented numbers)",
+      "Playwright and axe cover one empty and one error state per page"
+    ]
+  },
+  {
+    "key": "T24.17",
+    "title": "Home page honeycomb background (concept 3)",
+    "types": ["design", "frontend"],
+    "priority": "P1",
+    "size": "S",
+    "deps": ["T24.2"],
+    "goal": "The chosen honeycomb art on the home page.",
+    "scope": [
+      "Flat two-tone honeycomb along the bottom of the hero as one inline decorative SVG (aria-hidden), replacing Hills on the home page only",
+      "The three-point strip sits on a light panel so text keeps AA contrast",
+      "Scales from 320 px to wide screens without covering the call to action"
+    ],
+    "ac": [
+      "No layout shift; SVG under 15 KB",
+      "Text over the art meets AA",
+      "Working pages carry no decorative art"
+    ]
+  },
+  {
+    "key": "T24.18",
+    "title": "Config switch, isolation matrix, smoke test and release",
+    "types": ["devops"],
+    "priority": "P1",
+    "size": "S",
+    "deps": ["T24.10", "T24.16"],
+    "goal": "Ship T24 safely.",
+    "scope": [
+      "CHECK_INS_ENABLED in lib/config (true or false, default true), .env.example, CI placeholders and the Cloud Run service settings",
+      "Isolation matrix covers the check-in routes",
+      "Smoke script: sign in, open Jobs, check-ins endpoint answers",
+      "Migration runs in the deploy workflow before the image build",
+      "Update CLAUDE.md commands and redesign section"
+    ],
+    "ac": [
+      "CI green; deploy promotes; smoke passes",
+      "Turning the switch off hides the popup without a code change",
+      "Rollback steps written in the PR"
+    ]
+  }
+]

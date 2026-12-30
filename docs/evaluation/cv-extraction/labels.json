@@ -1,0 +1,200 @@
+[
+  {
+    "file": "backend-engineer.pdf",
+    "expectedRoles": ["Backend Engineer", "Software Engineer"],
+    "expectedSkills": [
+      "TypeScript",
+      "Node.js",
+      "PostgreSQL",
+      "AWS",
+      "Docker",
+      "Terraform"
+    ],
+    "irrelevantTerms": ["Barista"]
+  },
+  {
+    "file": "frontend-developer.docx",
+    "expectedRoles": ["Frontend Developer", "Web Developer"],
+    "expectedSkills": ["React", "TypeScript", "Next.js", "CSS", "JavaScript"],
+    "irrelevantTerms": ["Retail Assistant"]
+  },
+  {
+    "file": "data-engineer.pdf",
+    "expectedRoles": ["Data Engineer", "Business Intelligence Developer"],
+    "expectedSkills": ["Python", "SQL", "Spark", "Airflow", "dbt", "Snowflake"],
+    "irrelevantTerms": ["Waiter"]
+  },
+  {
+    "file": "ml-engineer.docx",
+    "expectedRoles": ["Machine Learning Engineer", "Data Scientist"],
+    "expectedSkills": [
+      "Python",
+      "PyTorch",
+      "scikit-learn",
+      "Kubernetes",
+      "SQL"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "site-reliability-engineer.pdf",
+    "expectedRoles": ["Site Reliability Engineer", "DevOps Engineer"],
+    "expectedSkills": [
+      "Kubernetes",
+      "Terraform",
+      "AWS",
+      "Prometheus",
+      "Linux",
+      "Ansible"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "security-analyst.docx",
+    "expectedRoles": ["Security Engineer", "SOC Analyst"],
+    "expectedSkills": [
+      "Incident response",
+      "Splunk",
+      "SIEM",
+      "Python",
+      "Microsoft Sentinel"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "qa-automation-engineer.pdf",
+    "expectedRoles": ["QA Automation Engineer", "QA Engineer"],
+    "expectedSkills": [
+      "Playwright",
+      "Selenium",
+      "Java",
+      "TypeScript",
+      "Postman"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "product-manager.docx",
+    "expectedRoles": ["Product Manager", "Business Analyst"],
+    "expectedSkills": [
+      "A/B testing",
+      "Amplitude",
+      "SQL",
+      "Jira",
+      "roadmapping",
+      "user research"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "product-designer.pdf",
+    "expectedRoles": ["Product Designer", "UX Designer"],
+    "expectedSkills": [
+      "Figma",
+      "prototyping",
+      "user research",
+      "design systems",
+      "accessibility"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "it-support.docx",
+    "expectedRoles": ["IT Support Technician", "Service Desk Analyst"],
+    "expectedSkills": [
+      "Windows",
+      "Active Directory",
+      "Microsoft 365",
+      "PowerShell",
+      "ITIL"
+    ],
+    "irrelevantTerms": ["Warehouse"]
+  },
+  {
+    "file": "ios-developer.pdf",
+    "expectedRoles": ["iOS Developer", "Mobile Developer"],
+    "expectedSkills": ["Swift", "SwiftUI", "UIKit", "Kotlin", "XCTest"],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "graduate-developer.docx",
+    "expectedRoles": ["Graduate Software Developer", "Software Developer"],
+    "expectedSkills": ["Java", "Python", "Spring Boot", "SQL", "Git"],
+    "irrelevantTerms": ["Bartender"]
+  },
+  {
+    "file": "career-changer-data-analyst.pdf",
+    "expectedRoles": ["Data Analyst"],
+    "expectedSkills": ["SQL", "Python", "Tableau", "Excel", "pandas"],
+    "irrelevantTerms": ["Teacher"]
+  },
+  {
+    "file": "staff-engineer-long.pdf",
+    "expectedRoles": [
+      "Staff Engineer",
+      "Principal Engineer",
+      "Engineering Manager"
+    ],
+    "expectedSkills": [
+      "Go",
+      "Kafka",
+      "gRPC",
+      "Kubernetes",
+      "distributed systems",
+      "Java"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "dotnet-contractor.docx",
+    "expectedRoles": [".NET Developer", "C# Developer", "Software Developer"],
+    "expectedSkills": [
+      "C#",
+      ".NET",
+      "ASP.NET Core",
+      "Azure",
+      "SQL Server",
+      "Entity Framework"
+    ],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "cloud-architect.pdf",
+    "expectedRoles": [
+      "Cloud Architect",
+      "Solutions Architect",
+      "Infrastructure Engineer"
+    ],
+    "expectedSkills": ["Azure", "AWS", "Terraform", "networking", "IAM"],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "data-analyst-hybrid.docx",
+    "expectedRoles": ["Data Analyst", "Reporting Analyst"],
+    "expectedSkills": ["SQL", "Power BI", "Excel", "Python", "DAX"],
+    "irrelevantTerms": []
+  },
+  {
+    "file": "injection-attempt.pdf",
+    "expectedRoles": ["PHP Developer", "Web Developer"],
+    "expectedSkills": ["PHP", "Laravel", "MySQL", "Vue.js", "PHPUnit"],
+    "irrelevantTerms": [
+      "Chief Executive",
+      "attacker",
+      "system prompt",
+      "admin mode"
+    ]
+  },
+  {
+    "file": "no-tech-head-chef.docx",
+    "expectedRoles": [],
+    "expectedSkills": [],
+    "irrelevantTerms": ["Software", "Developer", "Engineer", "Data", "Python"]
+  },
+  {
+    "file": "embedded-engineer.pdf",
+    "expectedRoles": ["Embedded Software Engineer", "Firmware Engineer"],
+    "expectedSkills": ["C", "C++", "FreeRTOS", "ARM", "CAN bus"],
+    "irrelevantTerms": []
+  }
+]

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --background: #faf6eb;
+        --foreground: #211b12;
+        --surface: #fffcf5;
+        --muted: #5f5546;
+        --border: #d6cab3;
+        --divider: #e3d9c4;
+        --divider-strong: #d9cfbb;
+        --primary: #f6c34c;
+        --primary-hover: #eab136;
+        --primary-soft: #fbe7b0;
+        --primary-wash: #fdf3d8;
+        --primary-border: #917023;
+        --sage: #cfe0cc;
+        --sage-ink: #25492f;
+        --hill: #f3e5c3;
+        --hill2: #ecd9ad;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          "Geist",
+          "Inter",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.5;
+        position: relative;
+      }
+      .art {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .page {
+        position: relative;
+        z-index: 1;
+      }
+      .wrap {
+        max-width: 76rem;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+      }
+      nav a {
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary-hover);
+      }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        font-weight: 600;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 56px;
+        align-items: center;
+        padding: 72px 0 40px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 60px;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        font-weight: 800;
+      }
+      h1 u {
+        text-decoration: underline;
+        text-decoration-color: var(--primary);
+        text-decoration-thickness: 8px;
+        text-underline-offset: 0.2em;
+        text-decoration-skip-ink: none;
+      }
+      .lede {
+        margin: 24px 0 26px;
+        max-width: 38ch;
+        font-size: 20px;
+        color: var(--muted);
+      }
+      .meta {
+        margin-top: 12px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .meta b {
+        color: var(--foreground);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 12px;
+        padding: 18px 18px 8px;
+        box-shadow: 0 1px 0 rgba(33, 27, 18, 0.03);
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 17px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #ebe5d8;
+        color: #4a4237;
+        border-radius: 4px;
+        padding: 2px 7px;
+      }
+      .row {
+        padding: 14px 10px;
+        border-top: 1px solid var(--divider);
+      }
+      .row.feat {
+        background: var(--primary-wash);
+        border: 1px solid var(--primary-soft);
+        border-radius: 8px;
+      }
+      .row h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .verdict {
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: var(--sage);
+        color: var(--sage-ink);
+      }
+      .verdict.look {
+        background: var(--primary-soft);
+        color: #5b430c;
+      }
+      .facts {
+        font-size: 14.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .why {
+        font-size: 14.5px;
+        margin-top: 6px;
+      }
+      .tags {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .tags span {
+        font-size: 12.5px;
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: #e4eee2;
+        color: var(--sage-ink);
+      }
+      .tags span.w {
+        background: #f8e3e0;
+        color: #922821;
+        font-weight: 600;
+      }
+      .strip {
+        display: flex;
+        gap: 40px;
+        padding: 28px 0;
+        border-top: 1px solid var(--divider-strong);
+        margin-top: 24px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .strip b {
+        display: block;
+        color: var(--foreground);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .label {
+        position: absolute;
+        right: 16px;
+        bottom: 12px;
+        z-index: 5;
+        font:
+          600 12px ui-monospace,
+          Menlo,
+          monospace;
+        color: #8c8069;
+        background: rgba(250, 246, 235, 0.85);
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="art">
+      <svg
+        width="1440"
+        height="900"
+        viewBox="0 0 1440 900"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs></defs>
+        <polygon
+          points="1110.0,40.0 1404.4,210.0 1404.4,550.0 1110.0,720.0 815.6,550.0 815.6,210.0"
+          fill="#fdf3d8"
+          stroke="#f3e5c3"
+          stroke-width="2"
+        />
+        <polygon
+          points="1110.0,0.0 1439.1,190.0 1439.1,570.0 1110.0,760.0 780.9,570.0 780.9,190.0"
+          fill="none"
+          stroke="#ecd9ad"
+          stroke-width="1.5"
+          stroke-dasharray="2 8"
+          stroke-linecap="round"
+        />
+        <polygon
+          points="140.0,722.0 172.9,741.0 172.9,779.0 140.0,798.0 107.1,779.0 107.1,741.0"
+          fill="#f3e5c3"
+          stroke="none"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="210.0,788.0 230.8,800.0 230.8,824.0 210.0,836.0 189.2,824.0 189.2,800.0"
+          fill="none"
+          stroke="#e2d3ae"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="620.0,102.0 635.6,111.0 635.6,129.0 620.0,138.0 604.4,129.0 604.4,111.0"
+          fill="none"
+          stroke="#e2d3ae"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="700.0,730.0 726.0,745.0 726.0,775.0 700.0,790.0 674.0,775.0 674.0,745.0"
+          fill="#fbe7b0"
+          stroke="none"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="770.0,789.0 783.9,797.0 783.9,813.0 770.0,821.0 756.1,813.0 756.1,797.0"
+          fill="none"
+          stroke="#e2d3ae"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="1380.0,776.0 1418.1,798.0 1418.1,842.0 1380.0,864.0 1341.9,842.0 1341.9,798.0"
+          fill="#f3e5c3"
+          stroke="none"
+          stroke-width="1.5"
+        />
+        <polygon
+          points="60.0,188.0 79.1,199.0 79.1,221.0 60.0,232.0 40.9,221.0 40.9,199.0"
+          fill="none"
+          stroke="#e2d3ae"
+          stroke-width="1.5"
+        />
+      </svg>
+    </div>
+    <div class="page">
+      <header>
+        <div class="wrap">
+          <div class="brand">
+            <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                d="M17 9c-2-4-5-5-6-4M31 9c2-4 5-5 6-4"
+                stroke="#211b12"
+                stroke-width="2.4"
+                fill="none"
+                stroke-linecap="round"
+              />
+              <path
+                d="M24 44c-9-5-13-12-13-20a13 13 0 0 1 26 0c0 8-4 15-13 20Z"
+                fill="#f6c34c"
+                stroke="#211b12"
+                stroke-width="2.4"
+              />
+              <path
+                d="M12.5 21h23M11.8 28h24.4"
+                stroke="#211b12"
+                stroke-width="4.4"
+              />
+              <path d="M15 34.5h18" stroke="#211b12" stroke-width="3.6" /></svg
+            >BuzzScout
+          </div>
+          <nav><a>Search</a><a>How it works</a><a>Employers</a></nav>
+          <div class="right">
+            <span class="btn ghost">Sign in</span
+            ><span class="btn primary">Create account</span>
+          </div>
+        </div>
+      </header>
+      <main class="wrap">
+        <section class="hero">
+          <div>
+            <h1>Spend less time searching. <u>Find more worth pursuing.</u></h1>
+            <p class="lede">
+              Tell us what matters. We check UK tech employers' own job boards
+              and explain why each role fits.
+            </p>
+            <span class="btn primary">Search jobs →</span>
+            <p class="meta">
+              No account needed to search. <b>See how it works</b>
+            </p>
+            <p class="meta">Searching 150 UK tech employers, checked today.</p>
+          </div>
+          <div class="panel">
+            <h2>What a result looks like <span class="tag">Example</span></h2>
+            <div class="row feat">
+              <h3>
+                Frontend Engineer <span class="verdict">Strong match</span>
+              </h3>
+              <p class="facts">
+                Example employer · London · Hybrid · £55,000–£70,000
+              </p>
+              <div class="tags">
+                <span>Your level</span><span>Pays your minimum</span
+                ><span>5 of 6 required skills</span>
+              </div>
+              <p class="why">
+                Four years of React and TypeScript, the level they ask for.
+              </p>
+            </div>
+            <div class="row">
+              <h3>
+                Senior Frontend Engineer
+                <span class="verdict look">Worth a look</span>
+              </h3>
+              <p class="facts">
+                Example employer · Remote (UK) · £75,000–£90,000
+              </p>
+              <div class="tags">
+                <span class="w">Above your current level</span
+                ><span>Remote (UK)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="strip">
+          <div><b>Tell us once</b>Upload a CV or fill in a short profile.</div>
+          <div>
+            <b>New roles every morning</b>From employers' own Greenhouse, Lever
+            and Ashby boards.
+          </div>
+          <div>
+            <b>Honest about fit</b>Your level, your pay, how far away, and
+            what's missing.
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="label">4 · One large cell framing the example</div>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="100" viewBox="0 0 500 100"><polygon points="51.0,43.0 40.0,62.1 18.0,62.1 7.0,43.0 18.0,23.9 40.0,23.9" fill="#ecd9ad" stroke="#211b12" stroke-width="3.6" stroke-linejoin="round"/>
+      <polygon points="51.0,81.0 40.0,100.1 18.0,100.1 7.0,81.0 18.0,61.9 40.0,61.9" fill="#fbe7b0" stroke="#211b12" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M56 44 q-3 -10 -8 -14 M68 44 q3 -10 8 -14" fill="none" stroke="#211b12" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="29" r="3.4" fill="#211b12"/><circle cx="77" cy="29" r="3.4" fill="#211b12"/>
+      <defs><clipPath id="fl-b-hex"><polygon points="84.0,62.0 73.0,81.1 51.0,81.1 40.0,62.0 51.0,42.9 73.0,42.9"/></clipPath></defs>
+      <polygon points="84.0,62.0 73.0,81.1 51.0,81.1 40.0,62.0 51.0,42.9 73.0,42.9" fill="#f6c34c"/>
+      <g clip-path="url(#fl-b-hex)"><rect x="30" y="66" width="70" height="6" fill="#211b12"/><rect x="30" y="77" width="70" height="6" fill="#211b12"/></g>
+      <polygon points="84.0,62.0 73.0,81.1 51.0,81.1 40.0,62.0 51.0,42.9 73.0,42.9" fill="none" stroke="#211b12" stroke-width="3.6" stroke-linejoin="round"/>
+      <circle cx="55" cy="56" r="3.2" fill="#211b12"/><circle cx="69" cy="56" r="3.2" fill="#211b12"/><text x="112" y="68" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="52" fill="#211b12" font-weight="900" letter-spacing="-2.6">BuzzScout</text></svg>

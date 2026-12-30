@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --background: #faf6eb;
+        --foreground: #211b12;
+        --surface: #fffcf5;
+        --muted: #5f5546;
+        --border: #d6cab3;
+        --divider: #e3d9c4;
+        --divider-strong: #d9cfbb;
+        --primary: #f6c34c;
+        --primary-hover: #eab136;
+        --primary-soft: #fbe7b0;
+        --primary-wash: #fdf3d8;
+        --primary-border: #917023;
+        --sage: #cfe0cc;
+        --sage-ink: #25492f;
+        --hill: #f3e5c3;
+        --hill2: #ecd9ad;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        width: 1440px;
+        height: 900px;
+        overflow: hidden;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          "Geist",
+          "Inter",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.5;
+        position: relative;
+      }
+      .art {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .page {
+        position: relative;
+        z-index: 1;
+      }
+      .wrap {
+        max-width: 76rem;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        border-bottom: 1px solid var(--divider-strong);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+      }
+      nav a {
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary-hover);
+      }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        font-weight: 600;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 56px;
+        align-items: center;
+        padding: 72px 0 40px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 60px;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        font-weight: 800;
+      }
+      h1 u {
+        text-decoration: underline;
+        text-decoration-color: var(--primary);
+        text-decoration-thickness: 8px;
+        text-underline-offset: 0.2em;
+        text-decoration-skip-ink: none;
+      }
+      .lede {
+        margin: 24px 0 26px;
+        max-width: 38ch;
+        font-size: 20px;
+        color: var(--muted);
+      }
+      .meta {
+        margin-top: 12px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .meta b {
+        color: var(--foreground);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 12px;
+        padding: 18px 18px 8px;
+        box-shadow: 0 1px 0 rgba(33, 27, 18, 0.03);
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 17px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #ebe5d8;
+        color: #4a4237;
+        border-radius: 4px;
+        padding: 2px 7px;
+      }
+      .row {
+        padding: 14px 10px;
+        border-top: 1px solid var(--divider);
+      }
+      .row.feat {
+        background: var(--primary-wash);
+        border: 1px solid var(--primary-soft);
+        border-radius: 8px;
+      }
+      .row h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .verdict {
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: var(--sage);
+        color: var(--sage-ink);
+      }
+      .verdict.look {
+        background: var(--primary-soft);
+        color: #5b430c;
+      }
+      .facts {
+        font-size: 14.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .why {
+        font-size: 14.5px;
+        margin-top: 6px;
+      }
+      .tags {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .tags span {
+        font-size: 12.5px;
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: #e4eee2;
+        color: var(--sage-ink);
+      }
+      .tags span.w {
+        background: #f8e3e0;
+        color: #922821;
+        font-weight: 600;
+      }
+      .strip {
+        display: flex;
+        gap: 40px;
+        padding: 28px 0;
+        border-top: 1px solid var(--divider-strong);
+        margin-top: 24px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .strip b {
+        display: block;
+        color: var(--foreground);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .label {
+        position: absolute;
+        right: 16px;
+        bottom: 12px;
+        z-index: 5;
+        font:
+          600 12px ui-monospace,
+          Menlo,
+          monospace;
+        color: #8c8069;
+        background: rgba(250, 246, 235, 0.85);
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      .strip {
+        background: rgba(250, 246, 235, 0.92);
+        border-radius: 12px;
+        padding: 20px 24px;
+        border: 1px solid var(--divider-strong);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="art">
+      <svg
+        width="1440"
+        height="900"
+        viewBox="0 0 1440 900"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs></defs>
+        <polygon
+          points="1212.4,402.0 1254.0,426.0 1254.0,474.0 1212.4,498.0 1170.9,474.0 1170.9,426.0"
+          fill="#ecd9ad"
+          opacity="0.63"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1299.0,402.0 1340.6,426.0 1340.6,474.0 1299.0,498.0 1257.5,474.0 1257.5,426.0"
+          fill="#ecd9ad"
+          opacity="0.66"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1385.6,402.0 1427.2,426.0 1427.2,474.0 1385.6,498.0 1344.1,474.0 1344.1,426.0"
+          fill="#f6c34c"
+          opacity="0.67"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1082.5,477.0 1124.1,501.0 1124.1,549.0 1082.5,573.0 1041.0,549.0 1041.0,501.0"
+          fill="#f3e5c3"
+          opacity="0.76"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1169.1,477.0 1210.7,501.0 1210.7,549.0 1169.1,573.0 1127.6,549.0 1127.6,501.0"
+          fill="#ecd9ad"
+          opacity="0.82"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1255.7,477.0 1297.3,501.0 1297.3,549.0 1255.7,573.0 1214.2,549.0 1214.2,501.0"
+          fill="#ecd9ad"
+          opacity="0.86"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1342.3,477.0 1383.9,501.0 1383.9,549.0 1342.3,573.0 1300.8,549.0 1300.8,501.0"
+          fill="#f3e5c3"
+          opacity="0.88"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1428.9,477.0 1470.5,501.0 1470.5,549.0 1428.9,573.0 1387.4,549.0 1387.4,501.0"
+          fill="#ecd9ad"
+          opacity="0.88"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1515.5,477.0 1557.1,501.0 1557.1,549.0 1515.5,573.0 1474.0,549.0 1474.0,501.0"
+          fill="#ecd9ad"
+          opacity="0.86"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="779.4,552.0 821.0,576.0 821.0,624.0 779.4,648.0 737.9,624.0 737.9,576.0"
+          fill="#f6c34c"
+          opacity="0.64"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="866.0,552.0 907.6,576.0 907.6,624.0 866.0,648.0 824.5,624.0 824.5,576.0"
+          fill="#ecd9ad"
+          opacity="0.74"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="952.6,552.0 994.2,576.0 994.2,624.0 952.6,648.0 911.1,624.0 911.1,576.0"
+          fill="#f6c34c"
+          opacity="0.84"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1039.2,552.0 1080.8,576.0 1080.8,624.0 1039.2,648.0 997.7,624.0 997.7,576.0"
+          fill="#f3e5c3"
+          opacity="0.93"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1125.8,552.0 1167.4,576.0 1167.4,624.0 1125.8,648.0 1084.3,624.0 1084.3,576.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1212.4,552.0 1254.0,576.0 1254.0,624.0 1212.4,648.0 1170.9,624.0 1170.9,576.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1299.0,552.0 1340.6,576.0 1340.6,624.0 1299.0,648.0 1257.5,624.0 1257.5,576.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1385.6,552.0 1427.2,576.0 1427.2,624.0 1385.6,648.0 1344.1,624.0 1344.1,576.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1472.2,552.0 1513.8,576.0 1513.8,624.0 1472.2,648.0 1430.7,624.0 1430.7,576.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="562.9,627.0 604.5,651.0 604.5,699.0 562.9,723.0 521.3,699.0 521.3,651.0"
+          fill="#f3e5c3"
+          opacity="0.60"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="736.1,627.0 777.7,651.0 777.7,699.0 736.1,723.0 694.6,699.0 694.6,651.0"
+          fill="#f6c34c"
+          opacity="0.79"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="822.7,627.0 864.3,651.0 864.3,699.0 822.7,723.0 781.2,699.0 781.2,651.0"
+          fill="#f3e5c3"
+          opacity="0.90"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="995.9,627.0 1037.5,651.0 1037.5,699.0 995.9,723.0 954.4,699.0 954.4,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1082.5,627.0 1124.1,651.0 1124.1,699.0 1082.5,723.0 1041.0,699.0 1041.0,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1169.1,627.0 1210.7,651.0 1210.7,699.0 1169.1,723.0 1127.6,699.0 1127.6,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1255.7,627.0 1297.3,651.0 1297.3,699.0 1255.7,723.0 1214.2,699.0 1214.2,651.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1342.3,627.0 1383.9,651.0 1383.9,699.0 1342.3,723.0 1300.8,699.0 1300.8,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1428.9,627.0 1470.5,651.0 1470.5,699.0 1428.9,723.0 1387.4,699.0 1387.4,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1515.5,627.0 1557.1,651.0 1557.1,699.0 1515.5,723.0 1474.0,699.0 1474.0,651.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="-86.6,702.0 -45.0,726.0 -45.0,774.0 -86.6,798.0 -128.2,774.0 -128.2,726.0"
+          fill="#ecd9ad"
+          opacity="0.74"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="0.0,702.0 41.6,726.0 41.6,774.0 0.0,798.0 -41.6,774.0 -41.6,726.0"
+          fill="#f3e5c3"
+          opacity="0.72"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="86.6,702.0 128.2,726.0 128.2,774.0 86.6,798.0 45.0,774.0 45.0,726.0"
+          fill="#ecd9ad"
+          opacity="0.70"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="173.2,702.0 214.8,726.0 214.8,774.0 173.2,798.0 131.6,774.0 131.6,726.0"
+          fill="#f3e5c3"
+          opacity="0.68"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="259.8,702.0 301.4,726.0 301.4,774.0 259.8,798.0 218.2,774.0 218.2,726.0"
+          fill="#ecd9ad"
+          opacity="0.67"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="346.4,702.0 388.0,726.0 388.0,774.0 346.4,798.0 304.8,774.0 304.8,726.0"
+          fill="#f3e5c3"
+          opacity="0.67"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="433.0,702.0 474.6,726.0 474.6,774.0 433.0,798.0 391.4,774.0 391.4,726.0"
+          fill="#ecd9ad"
+          opacity="0.70"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="519.6,702.0 561.2,726.0 561.2,774.0 519.6,798.0 478.0,774.0 478.0,726.0"
+          fill="#f3e5c3"
+          opacity="0.77"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="606.2,702.0 647.8,726.0 647.8,774.0 606.2,798.0 564.6,774.0 564.6,726.0"
+          fill="#f6c34c"
+          opacity="0.85"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="692.8,702.0 734.4,726.0 734.4,774.0 692.8,798.0 651.3,774.0 651.3,726.0"
+          fill="#f3e5c3"
+          opacity="0.95"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="779.4,702.0 821.0,726.0 821.0,774.0 779.4,798.0 737.9,774.0 737.9,726.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="866.0,702.0 907.6,726.0 907.6,774.0 866.0,798.0 824.5,774.0 824.5,726.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="952.6,702.0 994.2,726.0 994.2,774.0 952.6,798.0 911.1,774.0 911.1,726.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1039.2,702.0 1080.8,726.0 1080.8,774.0 1039.2,798.0 997.7,774.0 997.7,726.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1212.4,702.0 1254.0,726.0 1254.0,774.0 1212.4,798.0 1170.9,774.0 1170.9,726.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1299.0,702.0 1340.6,726.0 1340.6,774.0 1299.0,798.0 1257.5,774.0 1257.5,726.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1385.6,702.0 1427.2,726.0 1427.2,774.0 1385.6,798.0 1344.1,774.0 1344.1,726.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1472.2,702.0 1513.8,726.0 1513.8,774.0 1472.2,798.0 1430.7,774.0 1430.7,726.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="-43.3,777.0 -1.7,801.0 -1.7,849.0 -43.3,873.0 -84.9,849.0 -84.9,801.0"
+          fill="#f6c34c"
+          opacity="0.94"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="43.3,777.0 84.9,801.0 84.9,849.0 43.3,873.0 1.7,849.0 1.7,801.0"
+          fill="#f3e5c3"
+          opacity="0.92"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="129.9,777.0 171.5,801.0 171.5,849.0 129.9,873.0 88.3,849.0 88.3,801.0"
+          fill="#ecd9ad"
+          opacity="0.90"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="216.5,777.0 258.1,801.0 258.1,849.0 216.5,873.0 174.9,849.0 174.9,801.0"
+          fill="#ecd9ad"
+          opacity="0.89"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="303.1,777.0 344.7,801.0 344.7,849.0 303.1,873.0 261.5,849.0 261.5,801.0"
+          fill="#ecd9ad"
+          opacity="0.88"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="389.7,777.0 431.3,801.0 431.3,849.0 389.7,873.0 348.1,849.0 348.1,801.0"
+          fill="#f6c34c"
+          opacity="0.90"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="476.3,777.0 517.9,801.0 517.9,849.0 476.3,873.0 434.7,849.0 434.7,801.0"
+          fill="#ecd9ad"
+          opacity="0.94"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="562.9,777.0 604.5,801.0 604.5,849.0 562.9,873.0 521.3,849.0 521.3,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="649.5,777.0 691.1,801.0 691.1,849.0 649.5,873.0 607.9,849.0 607.9,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="736.1,777.0 777.7,801.0 777.7,849.0 736.1,873.0 694.6,849.0 694.6,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="822.7,777.0 864.3,801.0 864.3,849.0 822.7,873.0 781.2,849.0 781.2,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="909.3,777.0 950.9,801.0 950.9,849.0 909.3,873.0 867.8,849.0 867.8,801.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="995.9,777.0 1037.5,801.0 1037.5,849.0 995.9,873.0 954.4,849.0 954.4,801.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1082.5,777.0 1124.1,801.0 1124.1,849.0 1082.5,873.0 1041.0,849.0 1041.0,801.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1169.1,777.0 1210.7,801.0 1210.7,849.0 1169.1,873.0 1127.6,849.0 1127.6,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1255.7,777.0 1297.3,801.0 1297.3,849.0 1255.7,873.0 1214.2,849.0 1214.2,801.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1428.9,777.0 1470.5,801.0 1470.5,849.0 1428.9,873.0 1387.4,849.0 1387.4,801.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1515.5,777.0 1557.1,801.0 1557.1,849.0 1515.5,873.0 1474.0,849.0 1474.0,801.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="-86.6,852.0 -45.0,876.0 -45.0,924.0 -86.6,948.0 -128.2,924.0 -128.2,876.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="0.0,852.0 41.6,876.0 41.6,924.0 0.0,948.0 -41.6,924.0 -41.6,876.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="86.6,852.0 128.2,876.0 128.2,924.0 86.6,948.0 45.0,924.0 45.0,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="173.2,852.0 214.8,876.0 214.8,924.0 173.2,948.0 131.6,924.0 131.6,876.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="259.8,852.0 301.4,876.0 301.4,924.0 259.8,948.0 218.2,924.0 218.2,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="346.4,852.0 388.0,876.0 388.0,924.0 346.4,948.0 304.8,924.0 304.8,876.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="433.0,852.0 474.6,876.0 474.6,924.0 433.0,948.0 391.4,924.0 391.4,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="519.6,852.0 561.2,876.0 561.2,924.0 519.6,948.0 478.0,924.0 478.0,876.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="606.2,852.0 647.8,876.0 647.8,924.0 606.2,948.0 564.6,924.0 564.6,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="692.8,852.0 734.4,876.0 734.4,924.0 692.8,948.0 651.3,924.0 651.3,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="779.4,852.0 821.0,876.0 821.0,924.0 779.4,948.0 737.9,924.0 737.9,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="866.0,852.0 907.6,876.0 907.6,924.0 866.0,948.0 824.5,924.0 824.5,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="952.6,852.0 994.2,876.0 994.2,924.0 952.6,948.0 911.1,924.0 911.1,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1039.2,852.0 1080.8,876.0 1080.8,924.0 1039.2,948.0 997.7,924.0 997.7,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1125.8,852.0 1167.4,876.0 1167.4,924.0 1125.8,948.0 1084.3,924.0 1084.3,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1212.4,852.0 1254.0,876.0 1254.0,924.0 1212.4,948.0 1170.9,924.0 1170.9,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1299.0,852.0 1340.6,876.0 1340.6,924.0 1299.0,948.0 1257.5,924.0 1257.5,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1385.6,852.0 1427.2,876.0 1427.2,924.0 1385.6,948.0 1344.1,924.0 1344.1,876.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1472.2,852.0 1513.8,876.0 1513.8,924.0 1472.2,948.0 1430.7,924.0 1430.7,876.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="-43.3,927.0 -1.7,951.0 -1.7,999.0 -43.3,1023.0 -84.9,999.0 -84.9,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="43.3,927.0 84.9,951.0 84.9,999.0 43.3,1023.0 1.7,999.0 1.7,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="129.9,927.0 171.5,951.0 171.5,999.0 129.9,1023.0 88.3,999.0 88.3,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="303.1,927.0 344.7,951.0 344.7,999.0 303.1,1023.0 261.5,999.0 261.5,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="389.7,927.0 431.3,951.0 431.3,999.0 389.7,1023.0 348.1,999.0 348.1,951.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="476.3,927.0 517.9,951.0 517.9,999.0 476.3,1023.0 434.7,999.0 434.7,951.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="562.9,927.0 604.5,951.0 604.5,999.0 562.9,1023.0 521.3,999.0 521.3,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="736.1,927.0 777.7,951.0 777.7,999.0 736.1,1023.0 694.6,999.0 694.6,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="822.7,927.0 864.3,951.0 864.3,999.0 822.7,1023.0 781.2,999.0 781.2,951.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="909.3,927.0 950.9,951.0 950.9,999.0 909.3,1023.0 867.8,999.0 867.8,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="995.9,927.0 1037.5,951.0 1037.5,999.0 995.9,1023.0 954.4,999.0 954.4,951.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1082.5,927.0 1124.1,951.0 1124.1,999.0 1082.5,1023.0 1041.0,999.0 1041.0,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1169.1,927.0 1210.7,951.0 1210.7,999.0 1169.1,1023.0 1127.6,999.0 1127.6,951.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1255.7,927.0 1297.3,951.0 1297.3,999.0 1255.7,1023.0 1214.2,999.0 1214.2,951.0"
+          fill="#f6c34c"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1342.3,927.0 1383.9,951.0 1383.9,999.0 1342.3,1023.0 1300.8,999.0 1300.8,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1428.9,927.0 1470.5,951.0 1470.5,999.0 1428.9,1023.0 1387.4,999.0 1387.4,951.0"
+          fill="#f3e5c3"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+        <polygon
+          points="1515.5,927.0 1557.1,951.0 1557.1,999.0 1515.5,1023.0 1474.0,999.0 1474.0,951.0"
+          fill="#ecd9ad"
+          opacity="1.00"
+          stroke="#faf6eb"
+          stroke-width="4"
+        />
+      </svg>
+    </div>
+    <div class="page">
+      <header>
+        <div class="wrap">
+          <div class="brand">
+            <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                d="M17 9c-2-4-5-5-6-4M31 9c2-4 5-5 6-4"
+                stroke="#211b12"
+                stroke-width="2.4"
+                fill="none"
+                stroke-linecap="round"
+              />
+              <path
+                d="M24 44c-9-5-13-12-13-20a13 13 0 0 1 26 0c0 8-4 15-13 20Z"
+                fill="#f6c34c"
+                stroke="#211b12"
+                stroke-width="2.4"
+              />
+              <path
+                d="M12.5 21h23M11.8 28h24.4"
+                stroke="#211b12"
+                stroke-width="4.4"
+              />
+              <path d="M15 34.5h18" stroke="#211b12" stroke-width="3.6" /></svg
+            >BuzzScout
+          </div>
+          <nav><a>Search</a><a>How it works</a><a>Employers</a></nav>
+          <div class="right">
+            <span class="btn ghost">Sign in</span
+            ><span class="btn primary">Create account</span>
+          </div>
+        </div>
+      </header>
+      <main class="wrap">
+        <section class="hero">
+          <div>
+            <h1>Spend less time searching. <u>Find more worth pursuing.</u></h1>
+            <p class="lede">
+              Tell us what matters. We check UK tech employers' own job boards
+              and explain why each role fits.
+            </p>
+            <span class="btn primary">Search jobs →</span>
+            <p class="meta">
+              No account needed to search. <b>See how it works</b>
+            </p>
+            <p class="meta">Searching 150 UK tech employers, checked today.</p>
+          </div>
+          <div class="panel">
+            <h2>What a result looks like <span class="tag">Example</span></h2>
+            <div class="row feat">
+              <h3>
+                Frontend Engineer <span class="verdict">Strong match</span>
+              </h3>
+              <p class="facts">
+                Example employer · London · Hybrid · £55,000–£70,000
+              </p>
+              <div class="tags">
+                <span>Your level</span><span>Pays your minimum</span
+                ><span>5 of 6 required skills</span>
+              </div>
+              <p class="why">
+                Four years of React and TypeScript, the level they ask for.
+              </p>
+            </div>
+            <div class="row">
+              <h3>
+                Senior Frontend Engineer
+                <span class="verdict look">Worth a look</span>
+              </h3>
+              <p class="facts">
+                Example employer · Remote (UK) · £75,000–£90,000
+              </p>
+              <div class="tags">
+                <span class="w">Above your current level</span
+                ><span>Remote (UK)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="strip">
+          <div><b>Tell us once</b>Upload a CV or fill in a short profile.</div>
+          <div>
+            <b>New roles every morning</b>From employers' own Greenhouse, Lever
+            and Ashby boards.
+          </div>
+          <div>
+            <b>Honest about fit</b>Your level, your pay, how far away, and
+            what's missing.
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="label">3e · Comb rising to the right, a few gaps</div>
+  </body>
+</html>

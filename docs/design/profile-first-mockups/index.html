@@ -1,0 +1,2829 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BuzzScout · Profile-first mockups (T23)</title>
+    <style>
+      :root {
+        --background: #faf6eb;
+        --foreground: #211b12;
+        --surface: #fffcf5;
+        --muted: #5f5546;
+        --border: #d6cab3;
+        --border-strong: #8c8069;
+        --divider: #e3d9c4;
+        --divider-strong: #d9cfbb;
+        --primary: #f6c34c;
+        --primary-hover: #eab136;
+        --primary-soft: #fbe7b0;
+        --primary-wash: #fdf3d8;
+        --primary-border: #917023;
+        --sage: #cfe0cc;
+        --sage-ink: #25492f;
+        --focus: #28583d;
+        --error: #922821;
+        --error-wash: #f8e3e0;
+        --grey: #ebe5d8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-family:
+          "Geist",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.5;
+      }
+      body {
+        margin: 0;
+        background: #e9e2d0;
+        color: var(--foreground);
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0;
+      }
+      .review {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: #211b12;
+        color: #faf6eb;
+        padding: 10px 16px;
+        font-size: 13px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .review strong {
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.7;
+        margin: 0 4px 0 10px;
+      }
+      .review strong:first-child {
+        margin-left: 0;
+      }
+      .review button {
+        font-size: 12.5px;
+        color: #faf6eb;
+        background: transparent;
+        border: 1px solid #6d6350;
+        border-radius: 6px;
+        padding: 5px 9px;
+        cursor: pointer;
+      }
+      .review button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--foreground);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .review button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .stage {
+        display: flex;
+        justify-content: center;
+        padding: 16px 0 48px;
+      }
+      .frame {
+        position: relative;
+        width: 100%;
+        max-width: 1280px;
+        background: var(--background);
+        box-shadow: 0 0 0 1px var(--divider-strong);
+        min-height: 860px;
+        overflow: hidden;
+      }
+      .frame.narrow {
+        max-width: 390px;
+      }
+      .wrap {
+        margin-inline: auto;
+        max-width: 64rem;
+        padding-inline: 2rem;
+      }
+      .wrap.slim {
+        max-width: 52rem;
+      }
+      .narrow .wrap {
+        padding-inline: 1rem;
+      }
+      header.site .wrap {
+        max-width: 76rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-block: 10px;
+        border-bottom: 1px solid var(--divider-strong);
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+      }
+      .brand svg {
+        width: 34px;
+        height: 31px;
+      }
+      nav.main {
+        display: flex;
+        gap: 4px;
+      }
+      nav.main a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      nav.main a:hover {
+        background: var(--primary-wash);
+      }
+      nav.main a[aria-current="page"] {
+        background: var(--primary-soft);
+        font-weight: 700;
+      }
+      .narrow nav.main {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .narrow nav.main a {
+        padding-inline: 12px;
+      }
+      .head-right {
+        position: relative;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .avatar {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        font-weight: 700;
+        border: 1px solid var(--divider-strong);
+        cursor: pointer;
+      }
+      .avatar .dot {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 11px;
+        height: 11px;
+        border-radius: 99px;
+        background: var(--error);
+        border: 2px solid var(--background);
+      }
+      .menu {
+        position: absolute;
+        right: 0;
+        top: 52px;
+        width: 340px;
+        max-width: calc(100vw - 32px);
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(33, 27, 18, 0.14);
+        z-index: 20;
+        display: none;
+      }
+      .menu.open {
+        display: block;
+      }
+      .menu .sect {
+        padding: 12px 14px;
+      }
+      .menu .sect + .sect {
+        border-top: 1px solid var(--divider);
+      }
+      .menu h4 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .note-item {
+        display: block;
+        padding: 8px 0;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .note-item + .note-item {
+        border-top: 1px solid var(--divider);
+      }
+      .note-item.unread::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 9px;
+        background: var(--error);
+        margin-right: 8px;
+      }
+      .note-item small {
+        display: block;
+        color: var(--muted);
+      }
+      .menu a.lnk {
+        display: block;
+        padding: 8px 0;
+        text-decoration: none;
+      }
+      main {
+        padding-block: 28px 64px;
+      }
+      h1.page {
+        font-size: 30px;
+        margin-bottom: 16px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .facts {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .page-card {
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 14px;
+      }
+      .pad {
+        padding: 24px;
+      }
+      .narrow .pad {
+        padding: 18px;
+      }
+      .section + .section {
+        margin-top: 36px;
+      }
+      .section h2 {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+      .section .lede {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding-inline: 16px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary-hover);
+      }
+      .btn:not(.primary):not(.quiet):hover,
+      input:hover,
+      select:hover,
+      textarea:hover {
+        border-color: var(--border-strong);
+      }
+      .btn.primary:hover {
+        background: var(--primary-hover);
+      }
+      .btn.quiet {
+        border-color: transparent;
+        background: transparent;
+        text-decoration: underline;
+      }
+      .btn.sm {
+        min-height: 36px;
+        padding-inline: 12px;
+        font-size: 14px;
+      }
+      .btn[aria-pressed="true"] {
+        background: var(--primary-wash);
+        border-color: var(--primary-soft);
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .icon-btn:hover,
+      .icon-btn[aria-expanded="true"] {
+        background: var(--primary-wash);
+        border-color: var(--divider-strong);
+        color: var(--foreground);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .verdict {
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .v-strong {
+        background: var(--sage);
+        color: var(--sage-ink);
+      }
+      .v-look {
+        background: var(--primary-soft);
+        color: #5b430c;
+      }
+      .v-no {
+        background: var(--error-wash);
+        color: var(--error);
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .b {
+        font-size: 12.5px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+      }
+      .b.ok {
+        background: #e4eee2;
+        color: var(--sage-ink);
+        border-color: #c9dcc5;
+      }
+      .b.warn {
+        background: var(--error-wash);
+        color: var(--error);
+        border-color: #efcdc8;
+        font-weight: 600;
+      }
+      .b.grey {
+        background: var(--grey);
+        color: #4a4235;
+        border-color: var(--divider-strong);
+      }
+      .why {
+        font-size: 14.5px;
+      }
+      .why b {
+        font-weight: 600;
+      }
+      .watch {
+        font-size: 14.5px;
+        color: var(--error);
+      }
+      .list .row + .row {
+        border-top: 1px solid var(--divider);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        padding: 16px 20px;
+        align-items: start;
+      }
+      .row-main {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .row-head {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .row h3 {
+        font-size: 17px;
+      }
+      .row h3 a {
+        text-decoration: none;
+      }
+      .row h3 a:hover {
+        text-decoration: underline;
+      }
+      .row-side {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        position: relative;
+      }
+      .row-side .updated {
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        min-width: 4.5rem;
+        text-align: right;
+      }
+      .narrow .row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+      .narrow .row-side {
+        justify-content: space-between;
+      }
+      .narrow .row-side .updated {
+        text-align: left;
+        margin-right: auto;
+        min-width: 0;
+      }
+      .rmenu {
+        position: absolute;
+        right: 0;
+        top: 44px;
+        min-width: 220px;
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(33, 27, 18, 0.14);
+        padding: 6px;
+        z-index: 15;
+        display: none;
+      }
+      .rmenu.open {
+        display: block;
+      }
+      .rmenu button,
+      .rmenu a {
+        display: flex;
+        width: 100%;
+        text-align: left;
+        padding: 9px 10px;
+        border: 0;
+        background: transparent;
+        border-radius: 6px;
+        font-size: 14.5px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .rmenu button:hover,
+      .rmenu a:hover {
+        background: var(--primary-wash);
+      }
+      .rmenu .danger {
+        color: var(--error);
+      }
+      .rmenu hr {
+        border: 0;
+        border-top: 1px solid var(--divider);
+        margin: 4px 0;
+      }
+      select.status {
+        min-height: 40px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        padding: 6px 8px;
+        font-size: 14px;
+        min-width: 9.5rem;
+      }
+      details.acc + details.acc {
+        border-top: 1px solid var(--divider-strong);
+      }
+      details.acc summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        cursor: pointer;
+        min-height: 60px;
+      }
+      details.acc summary::-webkit-details-marker {
+        display: none;
+      }
+      details.acc summary:hover {
+        background: var(--primary-wash);
+      }
+      details.acc:first-child summary {
+        border-radius: 14px 14px 0 0;
+      }
+      details.acc .acc-title {
+        font-weight: 700;
+        font-size: 17px;
+      }
+      details.acc .acc-date {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      details.acc .count {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--grey);
+        border: 1px solid var(--divider-strong);
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      details.acc .count.new {
+        background: var(--primary-soft);
+        border-color: var(--primary-soft);
+      }
+      details.acc .chev {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.2s;
+        color: var(--muted);
+      }
+      details.acc[open] .chev {
+        transform: rotate(180deg);
+      }
+      details.acc[open] summary {
+        border-bottom: 1px solid var(--divider);
+      }
+      .card-foot {
+        padding: 14px 20px;
+        border-top: 1px solid var(--divider-strong);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 18px 0 12px;
+      }
+      .toggles button {
+        min-height: 40px;
+        padding-inline: 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .toggles button[aria-pressed="true"] {
+        background: var(--primary-soft);
+        border-color: var(--primary-soft);
+        font-weight: 600;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        align-items: end;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      label .hint {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .check {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 400;
+      }
+      input,
+      select,
+      textarea {
+        min-height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        padding: 8px 10px;
+        font-weight: 400;
+      }
+      input[type="checkbox"] {
+        min-height: auto;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--focus);
+      }
+      textarea {
+        min-height: 84px;
+      }
+      .tokens {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        min-height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        padding: 6px 8px;
+      }
+      .tokens.plain {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        min-height: 0;
+      }
+      .tok {
+        background: var(--primary-wash);
+        border: 1px solid var(--divider-strong);
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 13.5px;
+      }
+      .tok.proj {
+        background: #eef2ea;
+      }
+      .tokens input {
+        border: 0;
+        min-height: 30px;
+        flex: 1;
+        min-width: 8rem;
+        padding: 2px 4px;
+      }
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .status-line {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .weight {
+        font-size: 12.5px;
+        color: var(--muted);
+        background: var(--grey);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 500;
+        letter-spacing: 0;
+        vertical-align: middle;
+      }
+      .sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .entry + .entry {
+        margin-top: 22px;
+      }
+      .entry .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: baseline;
+      }
+      .entry .head b {
+        font-size: 16px;
+      }
+      .entry .head small {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .entry p {
+        font-size: 14.5px;
+        margin: 4px 0 8px;
+      }
+      .entry .actions {
+        margin-top: 6px;
+      }
+      .cv-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        background: var(--primary-wash);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14.5px;
+      }
+      table.fit {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+      table.fit th,
+      table.fit td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--divider);
+        vertical-align: top;
+      }
+      table.fit tr:last-child th,
+      table.fit tr:last-child td {
+        border-bottom: 0;
+      }
+      table.fit th {
+        width: 9rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .narrow table.fit th {
+        width: 6.5rem;
+      }
+      .st {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .st.m {
+        color: var(--sage-ink);
+      }
+      .st.p {
+        color: #7a5a12;
+      }
+      .st.x {
+        color: var(--error);
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .chips a {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding-inline: 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .chips a small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .narrow .chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-inline: -1rem;
+        padding-inline: 1rem;
+        scrollbar-width: none;
+      }
+      .narrow .chips a {
+        flex: none;
+      }
+      .chips a[aria-current="true"] {
+        background: var(--primary-soft);
+        border-color: var(--primary-soft);
+        font-weight: 600;
+      }
+      .choice {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+      }
+      .narrow .choice {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .choice > div {
+        display: grid;
+        gap: 12px;
+        align-content: start;
+      }
+      .drop {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 28px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .steps {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .steps li + li::before {
+        content: "";
+        width: 24px;
+        height: 1px;
+        background: var(--divider-strong);
+      }
+      .steps .n {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--divider-strong);
+        font-weight: 700;
+        font-size: 13px;
+        background: var(--surface);
+      }
+      .steps .done .n {
+        background: var(--sage);
+        border-color: var(--sage);
+        color: var(--sage-ink);
+      }
+      .steps .cur {
+        color: var(--foreground);
+        font-weight: 700;
+      }
+      .steps .cur .n {
+        background: var(--primary);
+        border-color: var(--primary-hover);
+      }
+      .found {
+        font-size: 13px;
+        color: var(--sage-ink);
+        background: #e4eee2;
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+      .footer-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+      }
+      .state-block {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        gap: 10px;
+        padding: 48px 24px;
+      }
+      .state-block svg {
+        width: 150px;
+        height: 124px;
+      }
+      .state-block h2 {
+        font-size: 20px;
+      }
+      .state-block p {
+        color: var(--muted);
+        max-width: 46ch;
+        font-size: 15px;
+      }
+      .state-block .actions {
+        justify-content: center;
+        margin-top: 6px;
+      }
+      .sk {
+        background: linear-gradient(
+          90deg,
+          #efe7d4 25%,
+          #f8f2e5 50%,
+          #efe7d4 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite linear;
+        border-radius: 4px;
+        height: 12px;
+      }
+      @keyframes shimmer {
+        from {
+          background-position: 200% 0;
+        }
+        to {
+          background-position: -200% 0;
+        }
+      }
+      .sk-row {
+        padding: 18px 20px;
+        display: grid;
+        gap: 10px;
+      }
+      .sk-row + .sk-row {
+        border-top: 1px solid var(--divider);
+      }
+      .loading-note {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .loading-note svg {
+        width: 64px;
+        height: 53px;
+        flex: none;
+      }
+      .loading-note b {
+        display: block;
+      }
+      .loading-note span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .inline-error {
+        background: var(--error-wash);
+        color: var(--error);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14.5px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .toast {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: var(--foreground);
+        color: var(--background);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        display: none;
+        gap: 12px;
+        align-items: center;
+        z-index: 30;
+      }
+      .toast.on {
+        display: flex;
+      }
+      .toast button {
+        color: var(--primary);
+        background: none;
+        border: 0;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      [data-state] {
+        display: none;
+      }
+      [data-state].shown {
+        display: block;
+      }
+      .screen {
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(33, 27, 18, 0.38);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 110px 16px 16px;
+        z-index: 40;
+      }
+      .overlay.on {
+        display: flex;
+      }
+      .dialog {
+        width: 100%;
+        max-width: 460px;
+        background: var(--surface);
+        border: 1px solid var(--divider-strong);
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(33, 27, 18, 0.25);
+        overflow: hidden;
+      }
+      .dialog-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px 0 20px;
+      }
+      .dialog-top h2 {
+        font-size: 15px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .viewport {
+        position: relative;
+        overflow: hidden;
+      }
+      .ci {
+        padding: 12px 20px 20px;
+        display: grid;
+        gap: 14px;
+      }
+      .ci.out {
+        animation: slideOut 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+      .ci.in {
+        animation: slideIn 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes slideOut {
+        to {
+          transform: translateX(110%);
+          opacity: 0;
+        }
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(-110%);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .ci-job {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .ci-job svg {
+        width: 72px;
+        height: 60px;
+        flex: none;
+      }
+      .ci-job h3 {
+        font-size: 19px;
+      }
+      .ci-q {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .answers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .answers .btn {
+        white-space: normal;
+        text-align: center;
+        min-height: 48px;
+      }
+      .reaction {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: var(--primary-wash);
+        border-radius: 12px;
+        padding: 14px;
+        min-height: 96px;
+        animation: pop 0.28s ease-out;
+      }
+      .reaction svg {
+        width: 64px;
+        height: 53px;
+        flex: none;
+      }
+      .reaction b {
+        display: block;
+        font-size: 17px;
+      }
+      .reaction span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.96);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .dialog-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--divider-strong);
+      }
+      .dots i.on {
+        background: var(--primary-border);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sk {
+          animation: none;
+        }
+        .ci.out,
+        .ci.in,
+        .reaction {
+          animation: none;
+        }
+        details.acc .chev {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <g id="scout-body">
+          <path
+            d="M30 118 L60 96 L110 96 L140 118 L110 136 L60 136Z"
+            fill="#fbe7b0"
+          />
+          <ellipse
+            cx="62"
+            cy="58"
+            rx="24"
+            ry="16"
+            fill="#fffcf5"
+            stroke="#211b12"
+            stroke-width="3"
+            transform="rotate(-25 62 58)"
+          />
+          <ellipse
+            cx="92"
+            cy="86"
+            rx="30"
+            ry="24"
+            fill="#f6c34c"
+            stroke="#211b12"
+            stroke-width="3.4"
+          />
+          <path
+            d="M80 64c-3 14-3 30 2 44M98 63c-2 14-1 30 4 44"
+            stroke="#211b12"
+            stroke-width="7"
+          />
+          <circle
+            cx="104"
+            cy="52"
+            r="20"
+            fill="#f6c34c"
+            stroke="#211b12"
+            stroke-width="3.4"
+          />
+          <path
+            d="M98 34c-4-10-10-12-12-11M110 33c3-11 9-13 11-12"
+            stroke="#211b12"
+            stroke-width="3"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </g>
+        <symbol id="scout-rest" viewBox="0 0 170 140">
+          <use href="#scout-body" />
+          <path
+            d="M96 51q4 3 8 0M108 51q4 3 8 0"
+            stroke="#211b12"
+            stroke-width="2.6"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <rect
+            x="122"
+            y="62"
+            width="16"
+            height="14"
+            rx="3"
+            fill="#fffcf5"
+            stroke="#211b12"
+            stroke-width="2.6"
+          />
+          <path
+            d="M127 56q-3-5 0-8M133 56q-3-5 0-8"
+            stroke="#917023"
+            stroke-width="2"
+            fill="none"
+          />
+        </symbol>
+        <symbol id="scout-happy" viewBox="0 0 170 140">
+          <use href="#scout-body" />
+          <circle cx="99" cy="50" r="3" fill="#211b12" />
+          <circle cx="111" cy="50" r="3" fill="#211b12" />
+          <path
+            d="M99 59q6 5 12 0"
+            stroke="#211b12"
+            stroke-width="2.6"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="scout-search" viewBox="0 0 170 140">
+          <use href="#scout-body" />
+          <circle cx="99" cy="50" r="3" fill="#211b12" />
+          <circle cx="111" cy="50" r="3" fill="#211b12" />
+          <path
+            d="M101 60h8"
+            stroke="#211b12"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle
+            cx="136"
+            cy="70"
+            r="11"
+            fill="#fffcf5"
+            stroke="#211b12"
+            stroke-width="3"
+          />
+          <path
+            d="M128 78l-8 8"
+            stroke="#211b12"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="scout-worried" viewBox="0 0 170 140">
+          <use href="#scout-body" />
+          <circle cx="99" cy="51" r="3" fill="#211b12" />
+          <circle cx="111" cy="51" r="3" fill="#211b12" />
+          <path
+            d="M94 44l7 2M116 44l-7 2"
+            stroke="#211b12"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M100 61q5-4 10 0"
+            stroke="#211b12"
+            stroke-width="2.6"
+            fill="none"
+            stroke-linecap="round"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div
+      class="review"
+      role="toolbar"
+      aria-label="Mockup controls (not part of the design)"
+    >
+      <strong>Screen</strong>
+      <button data-s="jobs" aria-pressed="true">Jobs</button>
+      <button data-s="search">Search</button>
+      <button data-s="detail">Job detail</button>
+      <button data-s="apps">Applications</button>
+      <button data-s="profile">Profile</button>
+      <button data-s="setup">First run</button>
+      <button data-s="onboarding">Onboarding</button>
+      <strong>State</strong>
+      <button data-st="content" aria-pressed="true">Content</button>
+      <button data-st="loading">Loading</button>
+      <button data-st="empty">Empty</button>
+      <button data-st="error">Error</button>
+      <strong>Width</strong>
+      <button data-w="wide" aria-pressed="true">Desktop</button>
+      <button data-w="narrow">390 px</button>
+      <strong>Show</strong>
+      <button id="openMenu">Avatar menu</button>
+      <button id="openCheckin">Check-in popup</button>
+    </div>
+
+    <div class="stage">
+      <div class="frame" id="frame">
+        <header class="site">
+          <div class="wrap">
+            <a class="brand" href="#" data-nav="jobs"
+              ><svg viewBox="44 18 96 88" aria-hidden="true">
+                <use href="#scout-happy" /></svg
+              >BuzzScout</a
+            >
+            <nav class="main" aria-label="Main">
+              <a data-nav="jobs" aria-current="page" href="#">Jobs</a>
+              <a data-nav="search" href="#">Search</a>
+              <a data-nav="apps" href="#">Applications</a>
+            </nav>
+            <div class="head-right">
+              <button
+                class="avatar"
+                id="avatar"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="menu"
+                aria-label="Account menu, 2 unread notifications"
+              >
+                A<span class="dot" aria-hidden="true"></span>
+              </button>
+              <div class="menu" id="menu">
+                <div class="sect">
+                  <h4>Notifications</h4>
+                  <a class="note-item unread" href="#" data-nav="jobs"
+                    >6 new jobs for you today<small
+                      >Thu 25 Dec · Frontend Engineer, React Developer…</small
+                    ></a
+                  >
+                  <a class="note-item unread" href="#" data-nav="apps"
+                    >Monzo closed a role you saved<small
+                      >Wed 24 Dec · Senior Frontend Engineer</small
+                    ></a
+                  >
+                  <a class="note-item" href="#" data-nav="jobs"
+                    >4 new jobs for you<small>Wed 24 Dec</small></a
+                  >
+                </div>
+                <div class="sect">
+                  <p class="facts">Signed in as a••••@gmail.com</p>
+                  <a class="lnk" data-nav="profile" href="#">Profile</a>
+                  <a class="lnk" href="#">Settings</a>
+                  <a class="lnk" href="#">Privacy</a>
+                  <a class="lnk" href="#">Sign out</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- JOBS -->
+        <section class="screen on" id="s-jobs">
+          <main class="wrap">
+            <h1 class="page">Jobs</h1>
+            <div class="page-card" data-state="content" id="jobs-days"></div>
+            <div class="page-card" data-state="loading">
+              <div class="loading-note">
+                <svg aria-hidden="true"><use href="#scout-search" /></svg>
+                <div>
+                  <b>Finding today's matches…</b
+                  ><span
+                    >Usually under a minute. After today we look every
+                    morning.</span
+                  >
+                </div>
+              </div>
+              <div class="skel" data-rows="3"></div>
+            </div>
+            <div class="page-card" data-state="empty">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-rest" /></svg>
+                <h2>No new jobs today</h2>
+                <p>
+                  Nothing new matched your level, pay and distance. We'll look
+                  again tomorrow morning.
+                </p>
+                <div class="actions">
+                  <a class="btn" href="#" data-nav="search">Search all jobs</a
+                  ><a class="btn quiet" href="#" data-nav="profile"
+                    >Widen your distance</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>We couldn't load your jobs</h2>
+                <p>
+                  Something went wrong on our side. Your matches are safe; try
+                  again in a moment.
+                </p>
+                <div class="actions">
+                  <button class="btn primary">Try again</button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="screen" id="s-search">
+          <main class="wrap">
+            <h1 class="page">Search</h1>
+            <form class="page-card pad" onsubmit="return false;">
+              <div class="form-row">
+                <label
+                  >Roles
+                  <div class="tokens">
+                    <span class="tok">Frontend Engineer ✕</span
+                    ><span class="tok">React Developer ✕</span>
+                  </div></label
+                >
+                <label
+                  >Near<select>
+                    <option>Reading, within 50 miles</option>
+                    <option>Anywhere in the UK</option>
+                  </select></label
+                >
+                <label
+                  >Work mode<select>
+                    <option>Hybrid or remote</option>
+                    <option>Any</option>
+                  </select></label
+                >
+                <label>Minimum pay<input value="£50,000 a year" /></label>
+              </div>
+              <div class="actions" style="margin-top: 14px">
+                <button class="btn primary">Search</button
+                ><button class="btn quiet">Reset to my profile</button
+                ><label class="check"
+                  ><input type="checkbox" /> Show roles that might not be a
+                  fit</label
+                >
+              </div>
+            </form>
+            <div class="toggles" role="group" aria-label="Sort by">
+              <button aria-pressed="true">Best fit</button
+              ><button aria-pressed="false">Newest</button
+              ><button aria-pressed="false">Highest pay</button
+              ><button aria-pressed="false">Closest</button>
+            </div>
+            <div data-state="content">
+              <p class="status-line" role="status">
+                182 jobs · Searching 150 UK tech employers, checked today
+              </p>
+              <div class="page-card list" id="search-list"></div>
+              <nav class="pager" aria-label="Pages">
+                <button class="btn sm" disabled>Previous</button
+                ><span>Page 1 of 10</span><button class="btn sm">Next</button>
+              </nav>
+            </div>
+            <div class="page-card" data-state="loading">
+              <div class="skel" data-rows="4"></div>
+            </div>
+            <div class="page-card" data-state="empty">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-search" /></svg>
+                <h2>No jobs match these filters</h2>
+                <p>
+                  Try a wider area, fewer roles or a lower minimum, or include
+                  roles that might not be a fit.
+                </p>
+                <div class="actions">
+                  <button class="btn">Search anywhere in the UK</button
+                  ><button class="btn quiet">Reset to my profile</button>
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>Search isn't working right now</h2>
+                <p>
+                  We couldn't reach the job catalogue. Your filters are kept;
+                  try again in a moment.
+                </p>
+                <div class="actions">
+                  <button class="btn primary">Try again</button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- DETAIL -->
+        <section class="screen" id="s-detail">
+          <main class="wrap">
+            <p style="margin-bottom: 14px">
+              <a href="#" data-nav="jobs">← Back to Jobs</a>
+            </p>
+            <article class="page-card pad" data-state="content">
+              <div class="section">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    align-items: flex-start;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <div>
+                    <h1 style="font-size: 28px">Frontend Engineer</h1>
+                    <p class="facts" style="margin-top: 4px">
+                      Octopus Energy · London (≈ 38 miles from Reading) ·
+                      Hybrid, 2 days in office · £55,000–£70,000 a year · Posted
+                      23 Dec
+                    </p>
+                  </div>
+                  <span class="verdict v-strong">Strong match</span>
+                </div>
+                <div class="badges" style="margin-top: 12px">
+                  <span class="b ok">Your level</span
+                  ><span class="b ok">Pays your minimum</span
+                  ><span class="b ok">≈ 38 miles away</span
+                  ><span class="b ok">You have 5 of 6 required skills</span>
+                </div>
+                <div
+                  class="actions"
+                  style="margin-top: 16px; position: relative"
+                >
+                  <a class="btn primary" href="#">Apply on Octopus Energy ↗</a
+                  ><button class="btn" data-save aria-pressed="false">
+                    Save</button
+                  ><button class="btn">Mark as applied</button>
+                  <button
+                    class="icon-btn"
+                    data-menu
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-label="More actions for Frontend Engineer"
+                  >
+                    ⋯
+                  </button>
+                  <div class="rmenu" role="menu">
+                    <button role="menuitem">Not for me</button
+                    ><button role="menuitem">Copy link</button
+                    ><button role="menuitem">
+                      Report a problem with this listing
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="section">
+                <h2>How it fits you</h2>
+                <table class="fit">
+                  <tbody>
+                    <tr>
+                      <th>Level</th>
+                      <td>
+                        <span class="st m">Matches</span> · Mid-level, asks for
+                        3+ years; you have 4 as a frontend engineer
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Role</th>
+                      <td>
+                        <span class="st m">Matches</span> · Frontend Engineer is
+                        one of your target roles
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Pay</th>
+                      <td>
+                        <span class="st m">Matches</span> · £55,000–£70,000,
+                        above your £50,000 minimum
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Distance</th>
+                      <td>
+                        <span class="st m">Matches</span> · ≈ 38 miles, within
+                        your 50; hybrid
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Required skills</th>
+                      <td>
+                        <span class="st p">5 of 6</span> · You have
+                        <b>React, TypeScript, CSS, Jest, Git</b> · Missing
+                        <b>Storybook</b>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Nice to have</th>
+                      <td>
+                        <span class="st p">1 of 3</span> · You have
+                        <b>Next.js</b> (from a project) · Not listed: GraphQL,
+                        Figma
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="section">
+                <h2>What they're asking for</h2>
+                <ul
+                  style="
+                    margin: 8px 0 0;
+                    padding-left: 20px;
+                    font-size: 15px;
+                    line-height: 1.7;
+                  "
+                >
+                  <li>3+ years building production React apps in TypeScript</li>
+                  <li>Experience writing tests and reviewing code</li>
+                  <li>Comfortable working with designers on a design system</li>
+                  <li>Nice to have: Next.js, GraphQL, Figma</li>
+                </ul>
+                <details style="margin-top: 12px">
+                  <summary style="cursor: pointer; font-weight: 600">
+                    Full job description
+                  </summary>
+                  <p class="muted" style="margin-top: 8px">
+                    (Provider text, rendered as plain text.)
+                  </p>
+                </details>
+              </div>
+              <div class="section">
+                <h2>About this listing</h2>
+                <p class="facts">
+                  From Octopus Energy's Greenhouse board, checked today. Apply
+                  links go to the employer's own site. Storybook is the one
+                  required skill you're missing; if you've used it,
+                  <a href="#" data-nav="profile">add it to your profile</a>.
+                </p>
+              </div>
+            </article>
+            <div class="page-card pad" data-state="loading">
+              <div class="sk" style="height: 26px; width: 45%"></div>
+              <div class="sk" style="margin-top: 12px; width: 80%"></div>
+              <div class="sk" style="margin-top: 10px; width: 60%"></div>
+              <div
+                class="sk"
+                style="margin-top: 36px; height: 18px; width: 30%"
+              ></div>
+              <div class="sk" style="margin-top: 14px"></div>
+              <div class="sk" style="margin-top: 10px"></div>
+              <div class="sk" style="margin-top: 10px; width: 70%"></div>
+            </div>
+            <div class="page-card" data-state="empty">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-rest" /></svg>
+                <h2>This role has closed</h2>
+                <p>
+                  Octopus Energy took the Frontend Engineer listing down on 24
+                  Dec. If you saved or applied, it stays in Applications.
+                </p>
+                <div class="actions">
+                  <a class="btn primary" href="#" data-nav="jobs"
+                    >Back to Jobs</a
+                  ><a class="btn quiet" href="#" data-nav="apps"
+                    >Open Applications</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>We couldn't load this job</h2>
+                <p>
+                  Something went wrong on our side. Try again, or go back to
+                  your list.
+                </p>
+                <div class="actions">
+                  <button class="btn primary">Try again</button
+                  ><a class="btn quiet" href="#" data-nav="jobs"
+                    >Back to Jobs</a
+                  >
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- APPLICATIONS -->
+        <section class="screen" id="s-apps">
+          <main class="wrap">
+            <h1 class="page">Applications</h1>
+            <nav
+              class="chips"
+              aria-label="Filter by status"
+              id="app-chips"
+            ></nav>
+            <div
+              class="page-card list"
+              data-state="content"
+              id="app-list"
+            ></div>
+            <div class="page-card" data-state="loading">
+              <div class="skel" data-rows="4" data-side="1"></div>
+            </div>
+            <div class="page-card" data-state="empty">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-rest" /></svg>
+                <h2>Nothing tracked yet</h2>
+                <p>
+                  Save a job or mark it as applied and it lands here, so you can
+                  keep track of where each one is.
+                </p>
+                <div class="actions">
+                  <a class="btn primary" href="#" data-nav="jobs"
+                    >Go to your jobs</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>We couldn't load your applications</h2>
+                <p>Nothing has been lost. Try again in a moment.</p>
+                <div class="actions">
+                  <button class="btn primary">Try again</button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="screen" id="s-profile">
+          <main class="wrap slim">
+            <h1 class="page">Profile</h1>
+            <form
+              class="page-card pad"
+              data-state="content"
+              onsubmit="return false;"
+            >
+              <div class="cv-row">
+                <span
+                  >Update everything from a CV. We read it in memory and never
+                  store the file.</span
+                ><button class="btn sm">Upload CV</button>
+              </div>
+
+              <div class="section" style="margin-top: 32px">
+                <h2>What you're looking for</h2>
+                <div style="display: grid; gap: 14px; margin-top: 12px">
+                  <label
+                    >Target roles <span class="hint">Up to 5</span>
+                    <div class="tokens">
+                      <span class="tok">Frontend Engineer ✕</span
+                      ><span class="tok">React Developer ✕</span
+                      ><span class="tok">UI Engineer ✕</span
+                      ><input
+                        placeholder="Add a role"
+                        aria-label="Add a role"
+                      /></div
+                  ></label>
+                  <div class="form-row">
+                    <label>Minimum pay<input value="50,000" /></label>
+                    <label
+                      >Per<select>
+                        <option>year</option>
+                        <option>day</option>
+                      </select></label
+                    >
+                    <label
+                      >Home town <span class="hint">From our UK list</span
+                      ><input value="Reading, Berkshire"
+                    /></label>
+                    <label
+                      >Max distance<select>
+                        <option>50 miles</option>
+                        <option>10</option>
+                        <option>25</option>
+                        <option>100</option>
+                        <option>Any</option>
+                      </select></label
+                    >
+                  </div>
+                  <fieldset style="border: 0; padding: 0; margin: 0">
+                    <legend
+                      style="
+                        font-weight: 600;
+                        font-size: 14px;
+                        margin-bottom: 6px;
+                      "
+                    >
+                      Work modes
+                    </legend>
+                    <div class="actions" style="gap: 18px">
+                      <label class="check"
+                        ><input type="checkbox" checked /> Remote</label
+                      ><label class="check"
+                        ><input type="checkbox" checked /> Hybrid</label
+                      ><label class="check"
+                        ><input type="checkbox" /> In office</label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="sec-head">
+                  <h2>
+                    Experience
+                    <span class="weight">counts most in matching</span>
+                  </h2>
+                  <button class="btn sm">Add role</button>
+                </div>
+                <p class="lede">
+                  About 4 years in total, worked out from your dates. Your level
+                  for matching: <b>mid-level</b>.
+                </p>
+                <div class="entry">
+                  <div class="head">
+                    <b>Frontend Engineer · Ocado Technology</b
+                    ><small>Mar 2023 – now</small>
+                  </div>
+                  <p>
+                    Built the checkout and account pages in React and
+                    TypeScript; led the move to a shared component library.
+                  </p>
+                  <div class="tokens plain">
+                    <span class="tok">React</span
+                    ><span class="tok">TypeScript</span
+                    ><span class="tok">Jest</span><span class="tok">CSS</span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm">Edit</button
+                    ><button class="btn sm quiet">Remove</button>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="head">
+                    <b>Junior Web Developer · Small Agency Ltd</b
+                    ><small>Jan 2021 – Feb 2023</small>
+                  </div>
+                  <p>Client websites in JavaScript and WordPress.</p>
+                  <div class="tokens plain">
+                    <span class="tok">JavaScript</span
+                    ><span class="tok">HTML</span><span class="tok">Git</span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm">Edit</button
+                    ><button class="btn sm quiet">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="sec-head">
+                  <h2>
+                    Projects
+                    <span class="weight">counts less than paid work</span>
+                  </h2>
+                  <button class="btn sm">Add project</button>
+                </div>
+                <p class="lede">
+                  Side projects, open source or course work. Their skills help a
+                  match but don't add years or raise your level.
+                </p>
+                <div class="entry">
+                  <div class="head">
+                    <b>Budget tracker</b
+                    ><small>Personal project · from your CV</small>
+                  </div>
+                  <p>
+                    A Next.js app with a Node.js API and Postgres for tracking
+                    monthly spending.
+                  </p>
+                  <div class="tokens plain">
+                    <span class="tok proj">Next.js</span
+                    ><span class="tok proj">Node.js</span
+                    ><span class="tok proj">PostgreSQL</span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm">Edit</button
+                    ><button class="btn sm quiet">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <h2>Other skills</h2>
+                <div class="tokens" style="margin-top: 10px">
+                  <span class="tok">AWS Cloud Practitioner ✕</span
+                  ><span class="tok">Figma ✕</span
+                  ><input placeholder="Add a skill" aria-label="Add a skill" />
+                </div>
+              </div>
+
+              <div class="footer-actions">
+                <span class="facts" style="align-self: center"
+                  >Saving finds today's jobs again.</span
+                ><button class="btn primary">Save profile</button>
+              </div>
+            </form>
+            <div class="page-card pad" data-state="loading">
+              <div class="sk" style="height: 44px"></div>
+              <div
+                class="sk"
+                style="margin-top: 32px; height: 18px; width: 40%"
+              ></div>
+              <div class="sk" style="margin-top: 14px; height: 40px"></div>
+              <div class="sk" style="margin-top: 12px; height: 40px"></div>
+              <div
+                class="sk"
+                style="margin-top: 36px; height: 18px; width: 30%"
+              ></div>
+              <div class="sk" style="margin-top: 14px; width: 70%"></div>
+              <div class="sk" style="margin-top: 10px"></div>
+            </div>
+            <div class="page-card" data-state="empty">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-happy" /></svg>
+                <h2>Let's set up your profile</h2>
+                <p>
+                  Upload a CV or fill in a short form, and we'll start finding
+                  jobs for you every morning.
+                </p>
+                <div class="actions">
+                  <a class="btn primary" href="#" data-nav="setup"
+                    >Set up my profile</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>We couldn't load your profile</h2>
+                <p>Your details are safe. Try again in a moment.</p>
+                <div class="actions">
+                  <button class="btn primary">Try again</button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- FIRST RUN -->
+        <section class="screen" id="s-setup">
+          <main class="wrap slim">
+            <h1 class="page">Tell us once, get jobs every day</h1>
+            <div class="page-card pad" data-state="content">
+              <div class="choice">
+                <div>
+                  <h2 style="font-size: 20px">Upload your CV</h2>
+                  <p class="facts">
+                    Fastest. We fill in your roles, experience and projects for
+                    you to check.
+                  </p>
+                  <div class="drop">
+                    Drop a PDF or Word file here<br /><button
+                      class="btn sm"
+                      style="margin-top: 10px"
+                    >
+                      Choose file
+                    </button>
+                  </div>
+                  <label
+                    class="check"
+                    style="align-items: flex-start; font-size: 13.5px"
+                    ><input type="checkbox" style="margin-top: 2px" />
+                    <span
+                      >I agree that my CV is read by an AI model to suggest
+                      these fields. It is not stored.
+                      <a href="#">Privacy</a></span
+                    ></label
+                  >
+                </div>
+                <div>
+                  <h2 style="font-size: 20px">Fill it in yourself</h2>
+                  <p class="facts">
+                    Add your target roles, pay, where you live and your work
+                    history. About 3 minutes.
+                  </p>
+                  <ol
+                    style="
+                      margin: 0;
+                      padding-left: 20px;
+                      font-size: 14.5px;
+                      line-height: 1.9;
+                      color: var(--muted);
+                    "
+                  >
+                    <li>What you're looking for</li>
+                    <li>Experience</li>
+                    <li>Projects (optional)</li>
+                  </ol>
+                  <div>
+                    <a class="btn" href="#" data-nav="onboarding"
+                      >Start the form</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="page-card" data-state="loading">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-search" /></svg>
+                <h2>Reading your CV…</h2>
+                <p>
+                  Picking out your roles, experience and projects. This takes a
+                  few seconds.
+                </p>
+              </div>
+            </div>
+            <div class="page-card" data-state="error">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-worried" /></svg>
+                <h2>We couldn't read that file</h2>
+                <p>
+                  It may be a scanned image or password-protected. Try a
+                  different PDF or Word file, or fill the form in yourself.
+                </p>
+                <div class="actions">
+                  <button class="btn primary">Choose another file</button
+                  ><a class="btn quiet" href="#" data-nav="onboarding"
+                    >Fill it in myself</a
+                  >
+                </div>
+              </div>
+            </div>
+          </main>
+        </section>
+
+        <!-- ONBOARDING -->
+        <section class="screen" id="s-onboarding">
+          <main class="wrap slim">
+            <h1 class="page">Your experience</h1>
+            <form
+              class="page-card pad"
+              data-state="content"
+              onsubmit="return false;"
+            >
+              <ol class="steps" aria-label="Setup steps">
+                <li class="done">
+                  <span class="n">✓</span>What you're looking for
+                </li>
+                <li class="cur" aria-current="step">
+                  <span class="n">2</span>Experience
+                </li>
+                <li><span class="n">3</span>Projects</li>
+              </ol>
+              <div class="section">
+                <div class="sec-head">
+                  <h2>Check what we found</h2>
+                  <span class="found">From your CV</span>
+                </div>
+                <p class="lede">
+                  Fix anything that's wrong. Paid work counts most when we match
+                  jobs.
+                </p>
+                <div class="entry">
+                  <div class="head">
+                    <b>Frontend Engineer · Ocado Technology</b
+                    ><small>Mar 2023 – now</small>
+                  </div>
+                  <p>
+                    Built the checkout and account pages in React and
+                    TypeScript; led the move to a shared component library.
+                  </p>
+                  <div class="tokens plain">
+                    <span class="tok">React</span
+                    ><span class="tok">TypeScript</span
+                    ><span class="tok">Jest</span><span class="tok">CSS</span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm">Edit</button
+                    ><button class="btn sm quiet">Remove</button>
+                  </div>
+                </div>
+                <div class="entry">
+                  <div class="head">
+                    <b>Junior Web Developer · Small Agency Ltd</b
+                    ><small>Jan 2021 – Feb 2023</small>
+                  </div>
+                  <p>Client websites in JavaScript and WordPress.</p>
+                  <div class="tokens plain">
+                    <span class="tok">JavaScript</span
+                    ><span class="tok">HTML</span><span class="tok">Git</span>
+                  </div>
+                  <div class="actions">
+                    <button class="btn sm">Edit</button
+                    ><button class="btn sm quiet">Remove</button>
+                  </div>
+                </div>
+                <div style="margin-top: 18px">
+                  <button class="btn sm">Add another role</button>
+                </div>
+              </div>
+              <div class="footer-actions">
+                <a class="btn quiet" href="#" data-nav="setup">Back</a
+                ><button class="btn primary">Next: projects</button>
+              </div>
+            </form>
+            <div class="page-card" data-state="loading">
+              <div class="state-block">
+                <svg aria-hidden="true"><use href="#scout-search" /></svg>
+                <h2>Saving and finding your first jobs…</h2>
+                <p>
+                  Usually under a minute. We'll take you to your jobs as soon as
+                  they're ready.
+                </p>
+              </div>
+            </div>
+            <form
+              class="page-card pad"
+              data-state="error"
+              onsubmit="return false;"
+            >
+              <ol class="steps" aria-label="Setup steps">
+                <li class="done">
+                  <span class="n">✓</span>What you're looking for
+                </li>
+                <li class="cur" aria-current="step">
+                  <span class="n">2</span>Experience
+                </li>
+                <li><span class="n">3</span>Projects</li>
+              </ol>
+              <div class="inline-error" role="alert">
+                <span
+                  >We couldn't save your experience. Your answers are still
+                  here.</span
+                ><button class="btn sm">Try again</button>
+              </div>
+              <div class="entry">
+                <div class="head">
+                  <b>Frontend Engineer · Ocado Technology</b
+                  ><small>Mar 2023 – now</small>
+                </div>
+                <p>
+                  Built the checkout and account pages in React and TypeScript…
+                </p>
+              </div>
+              <div class="footer-actions">
+                <a class="btn quiet" href="#" data-nav="setup">Back</a
+                ><button class="btn primary">Next: projects</button>
+              </div>
+            </form>
+          </main>
+        </section>
+
+        <div class="toast" id="toast" role="status">
+          <span id="toast-msg"></span><button id="toast-undo">Undo</button>
+        </div>
+
+        <div class="overlay" id="overlay">
+          <div
+            class="dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ci-title"
+          >
+            <div class="dialog-top">
+              <h2 id="ci-title">Quick check-in</h2>
+              <button
+                class="icon-btn"
+                id="ci-close"
+                aria-label="Close check-in"
+              >
+                ✕
+              </button>
+            </div>
+            <div class="viewport" id="ci-viewport" aria-live="polite"></div>
+            <div class="dialog-foot">
+              <div class="dots" id="ci-dots" aria-hidden="true"></div>
+              <button class="btn quiet sm" id="ci-later">Ask me later</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const JOBS = {
+        octo: {
+          t: "Frontend Engineer",
+          c: "Octopus Energy",
+          f: "London · Hybrid · £55,000–£70,000",
+          v: "strong",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "Pays your minimum"],
+            ["ok", "≈ 38 miles away"],
+            ["ok", "You have 5 of 6 required skills"],
+          ],
+          why: "4 years building React and TypeScript apps, the level they ask for, and pay above your £50,000 minimum.",
+        },
+        starling: {
+          t: "React Developer",
+          c: "Starling Bank",
+          f: "Remote (UK) · £52,000–£60,000",
+          v: "strong",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "Remote (UK)"],
+            ["ok", "Pays your minimum"],
+            ["grey", "Missing: GraphQL"],
+          ],
+          why: "Your target role, fully remote, and you have React, TypeScript and Jest from Ocado.",
+        },
+        cleo: {
+          t: "Full Stack Engineer (Node, React)",
+          c: "Cleo",
+          f: "London · Hybrid · Pay not listed",
+          v: "look",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "≈ 38 miles away"],
+            ["grey", "Pay not listed"],
+            ["grey", "Node.js: from a project"],
+          ],
+          watch: "Most of their backend asks are from projects, not paid work.",
+        },
+        wise: {
+          t: "Senior Frontend Engineer",
+          c: "Wise",
+          f: "London · Hybrid · £75,000–£90,000",
+          v: "look",
+          b: [
+            ["warn", "Above your current level"],
+            ["ok", "Pays your minimum"],
+            ["ok", "You have 6 of 7 required skills"],
+          ],
+          watch: "Asks for 5+ years; you have 4.",
+        },
+        gocardless: {
+          t: "Frontend Developer",
+          c: "GoCardless",
+          f: "London · Hybrid · £54,000–£64,000",
+          v: "strong",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "Pays your minimum"],
+            ["ok", "≈ 38 miles away"],
+          ],
+        },
+        bumble: {
+          t: "Web Engineer",
+          c: "Bumble",
+          f: "Remote (UK) · £50,000–£58,000",
+          v: "look",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "Remote (UK)"],
+            ["grey", "Missing: Vue"],
+          ],
+        },
+        deliveroo: {
+          t: "UI Engineer",
+          c: "Deliveroo",
+          f: "Reading · In office · £50,000–£58,000",
+          v: "strong",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "≈ 2 miles away"],
+            ["ok", "Pays your minimum"],
+          ],
+        },
+        thg: {
+          t: "JavaScript Engineer",
+          c: "THG",
+          f: "Remote (UK) · £48,000–£55,000",
+          v: "look",
+          b: [
+            ["ok", "Your level"],
+            ["warn", "Below your pay"],
+          ],
+        },
+        marshmallow: {
+          t: "Frontend Engineer",
+          c: "Marshmallow",
+          f: "London · Hybrid · £60,000–£72,000",
+          v: "strong",
+          b: [
+            ["ok", "Your level"],
+            ["ok", "Pays your minimum"],
+          ],
+        },
+        ocado: {
+          t: "React Native Developer",
+          c: "Ocado Technology",
+          f: "Hatfield · Hybrid · £55,000–£65,000",
+          v: "look",
+          b: [
+            ["ok", "Your level"],
+            ["grey", "Missing: React Native"],
+          ],
+        },
+        revolut: {
+          t: "Lead Frontend Engineer",
+          c: "Revolut",
+          f: "London · In office · £95,000–£120,000",
+          v: "no",
+          b: [
+            ["warn", "Above your current level"],
+            ["grey", "Not your work mode"],
+          ],
+          watch:
+            "A lead role asking for 8+ years and people management; you have 4.",
+        },
+        bloom: {
+          t: "Junior Web Developer",
+          c: "Bloom & Wild",
+          f: "Manchester · In office · £28,000–£32,000",
+          v: "no",
+          b: [
+            ["warn", "Below your pay"],
+            ["warn", "Far away (≈ 160 miles)"],
+          ],
+        },
+        monzo: {
+          t: "Senior Frontend Engineer",
+          c: "Monzo",
+          f: "London · Hybrid",
+          v: "look",
+          b: [["grey", "Role closed"]],
+        },
+        spotify: {
+          t: "Frontend Engineer, Web Player",
+          c: "Spotify",
+          f: "London · Hybrid · £65,000–£80,000",
+          v: "strong",
+          b: [],
+        },
+      };
+      const VERDICT = {
+        strong: ["v-strong", "Strong match"],
+        look: ["v-look", "Worth a look"],
+        no: ["v-no", "Might not be a fit"],
+      };
+      const DAYS = [
+        {
+          title: "Today",
+          date: "Thu 25 Dec",
+          open: true,
+          isNew: true,
+          ids: ["octo", "starling", "cleo", "wise", "gocardless", "bumble"],
+        },
+        {
+          title: "Yesterday",
+          date: "Wed 24 Dec",
+          ids: ["deliveroo", "thg", "marshmallow", "ocado"],
+        },
+        {
+          title: "Tuesday",
+          date: "23 Dec",
+          ids: ["spotify", "gocardless", "bumble"],
+        },
+        { title: "Monday", date: "22 Dec", ids: ["marshmallow", "thg"] },
+      ];
+      const STATUSES = [
+        "Saved",
+        "Applied",
+        "Interviewing",
+        "Withdrew",
+        "Rejected",
+        "Hired",
+      ];
+      const APPS = [
+        { id: "deliveroo", s: "Saved", u: "24 Dec" },
+        { id: "starling", s: "Applied", u: "9 Dec" },
+        { id: "octo", s: "Applied", u: "4 Dec" },
+        { id: "marshmallow", s: "Interviewing", u: "13 Dec" },
+        { id: "monzo", s: "Saved", u: "22 Dec", closed: true },
+        { id: "wise", s: "Rejected", u: "2 Dec" },
+        { id: "spotify", s: "Withdrew", u: "28 Nov" },
+      ];
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      let menuSeq = 0;
+      function jobMain(j, detail) {
+        const [vc, vt] = VERDICT[j.v];
+        let h = `<div class="row-head"><h3><a href="#" data-go="detail">${esc(j.t)}</a></h3><span class="verdict ${vc}">${vt}</span></div><p class="facts">${esc(j.c)} · ${esc(j.f)}</p>`;
+        if (j.b.length)
+          h += `<div class="badges">${j.b.map(([k, t]) => `<span class="b ${k}">${esc(t)}</span>`).join("")}</div>`;
+        if (detail && j.why)
+          h += `<p class="why"><b>Why it suits you:</b> ${esc(j.why)}</p>`;
+        if (detail && j.watch)
+          h += `<p class="watch"><b>Watch out:</b> ${esc(j.watch)}</p>`;
+        return `<div class="row-main">${h}</div>`;
+      }
+      function menuBtn(j, items) {
+        const id = "rm" + ++menuSeq;
+        return `<button class="icon-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-controls="${id}" aria-label="More actions for ${esc(j.t)} at ${esc(j.c)}">⋯</button><div class="rmenu" id="${id}" role="menu">${items}</div>`;
+      }
+      function jobRow(id, detail) {
+        const j = JOBS[id];
+        const items = `<button role="menuitem" data-go="detail">View job</button><a role="menuitem" href="#">Apply on ${esc(j.c)} ↗</a><button role="menuitem">Mark as applied</button><hr><button role="menuitem">Not for me</button>`;
+        return `<article class="row">${jobMain(j, detail)}<div class="row-side"><button class="btn sm" data-save aria-pressed="false">Save</button>${menuBtn(j, items)}</div></article>`;
+      }
+      function appRow(a) {
+        const j = JOBS[a.id];
+        const opts = STATUSES.map(
+          (s) => `<option${s === a.s ? " selected" : ""}>${s}</option>`,
+        ).join("");
+        const unsave =
+          a.s === "Saved"
+            ? `<button role="menuitem" class="danger" data-unsave>Unsave</button>`
+            : `<button role="menuitem" class="danger" data-unsave>Remove from Applications</button>`;
+        const items = `<button role="menuitem" data-go="detail">View job</button>${a.closed ? "" : `<a role="menuitem" href="#">Open on ${esc(j.c)} ↗</a>`}<button role="menuitem">Add a note</button><hr>${unsave}`;
+        return `<article class="row">${jobMain(j, false)}<div class="row-side"><span class="updated">Updated ${a.u}</span><select class="status" aria-label="Status for ${esc(j.t)} at ${esc(j.c)}">${opts}</select>${menuBtn(j, items)}</div></article>`;
+      }
+      const chev = `<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      document.getElementById("jobs-days").innerHTML =
+        DAYS.map(
+          (d) =>
+            `<details class="acc"${d.open ? " open" : ""}><summary><span class="acc-title">${d.title}</span><span class="acc-date">${d.date}</span><span class="count${d.isNew ? " new" : ""}">${d.ids.length} ${d.isNew ? "new" : "jobs"}</span>${chev}</summary><div class="list">${d.ids.map((i) => jobRow(i, d.open)).join("")}</div></details>`,
+        ).join("") +
+        `<div class="card-foot">Matching on your profile: Frontend Engineer, React Developer, UI Engineer · £50,000+ · within 50 miles of Reading or remote. <a href="#" data-nav="profile">Edit profile</a></div>`;
+      document.getElementById("search-list").innerHTML = [
+        "octo",
+        "starling",
+        "marshmallow",
+        "revolut",
+        "bloom",
+      ]
+        .map((i) => jobRow(i, true))
+        .join("");
+      document.getElementById("app-list").innerHTML = APPS.map(appRow).join("");
+      const counts = { All: APPS.length };
+      STATUSES.forEach(
+        (s) => (counts[s] = APPS.filter((a) => a.s === s).length),
+      );
+      document.getElementById("app-chips").innerHTML = ["All", ...STATUSES]
+        .map(
+          (s, i) =>
+            `<a href="#"${i === 0 ? ' aria-current="true"' : ""}>${s} <small>${counts[s]}</small></a>`,
+        )
+        .join("");
+      document.querySelectorAll(".skel").forEach((el) => {
+        const n = +el.dataset.rows,
+          side = el.dataset.side;
+        let h = "";
+        for (let i = 0; i < n; i++)
+          h += `<div class="sk-row" style="${side ? "grid-template-columns:1fr 9rem;align-items:center" : ""}"><div style="display:grid;gap:10px"><div class="sk" style="height:16px;width:${40 + ((i * 7) % 25)}%"></div><div class="sk" style="width:${62 - i * 5}%"></div><div class="sk" style="width:${34 + i * 6}%;height:10px"></div></div>${side ? '<div class="sk" style="height:36px"></div>' : ""}</div>`;
+        el.innerHTML = h;
+        el.setAttribute("aria-busy", "true");
+        el.setAttribute("aria-label", "Loading");
+      });
+
+      const frame = document.getElementById("frame");
+      let screen = "jobs",
+        state = "content";
+      function render() {
+        document
+          .querySelectorAll(".screen")
+          .forEach((e) => e.classList.toggle("on", e.id === "s-" + screen));
+        const cur = document.getElementById("s-" + screen);
+        const has = (st) => !!cur.querySelector(`[data-state="${st}"]`);
+        const st = has(state) ? state : "content";
+        cur
+          .querySelectorAll("[data-state]")
+          .forEach((e) => e.classList.toggle("shown", e.dataset.state === st));
+        document
+          .querySelectorAll("[data-s]")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.s === screen),
+          );
+        document.querySelectorAll("[data-st]").forEach((b) => {
+          b.disabled = !has(b.dataset.st);
+          b.setAttribute("aria-pressed", b.dataset.st === st);
+        });
+        const navKey =
+          { detail: "jobs", setup: "", onboarding: "", profile: "" }[screen] ??
+          screen;
+        document
+          .querySelectorAll("nav.main a")
+          .forEach((a) =>
+            a.dataset.nav === navKey
+              ? a.setAttribute("aria-current", "page")
+              : a.removeAttribute("aria-current"),
+          );
+        closeMenus();
+      }
+      function show(s) {
+        screen = s;
+        state = "content";
+        render();
+        window.scrollTo(0, 0);
+      }
+      const menu = document.getElementById("menu"),
+        av = document.getElementById("avatar");
+      function closeMenus(except) {
+        document.querySelectorAll(".rmenu.open").forEach((m) => {
+          if (m !== except) {
+            m.classList.remove("open");
+            m.previousElementSibling.setAttribute("aria-expanded", "false");
+          }
+        });
+        if (except !== menu) {
+          menu.classList.remove("open");
+          av.setAttribute("aria-expanded", "false");
+        }
+      }
+      function toggleMenu(e) {
+        e && e.stopPropagation();
+        const o = !menu.classList.contains("open");
+        closeMenus(menu);
+        menu.classList.toggle("open", o);
+        av.setAttribute("aria-expanded", o);
+      }
+      av.onclick = toggleMenu;
+      document.getElementById("openMenu").onclick = toggleMenu;
+      document.addEventListener("click", (e) => {
+        const mb = e.target.closest("[data-menu]");
+        if (mb) {
+          e.stopPropagation();
+          const m = mb.nextElementSibling;
+          const o = !m.classList.contains("open");
+          closeMenus(m);
+          m.classList.toggle("open", o);
+          mb.setAttribute("aria-expanded", o);
+          if (o) m.querySelector("button,a").focus();
+          return;
+        }
+        const sv = e.target.closest("[data-save]");
+        if (sv) {
+          const on = sv.getAttribute("aria-pressed") !== "true";
+          sv.setAttribute("aria-pressed", on);
+          sv.textContent = on ? "Saved ✓" : "Save";
+          toast(on ? "Saved to Applications" : "Removed from Applications");
+          return;
+        }
+        const un = e.target.closest("[data-unsave]");
+        if (un) {
+          const row = un.closest(".row");
+          row.style.display = "none";
+          toast("Removed from Applications", () => (row.style.display = ""));
+          closeMenus();
+          return;
+        }
+        const nav = e.target.closest("[data-nav],[data-go]");
+        if (nav && !nav.closest(".review")) {
+          e.preventDefault();
+          show(nav.dataset.nav || nav.dataset.go);
+          return;
+        }
+        if (!e.target.closest(".menu,.rmenu")) closeMenus();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const open = document.querySelector(".rmenu.open");
+          closeMenus();
+          if (open) open.previousElementSibling.focus();
+          if (overlay.classList.contains("on")) closeCheckin();
+        }
+      });
+      document
+        .querySelectorAll("[data-s]")
+        .forEach((b) => (b.onclick = () => show(b.dataset.s)));
+      document.querySelectorAll("[data-st]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            state = b.dataset.st;
+            render();
+          }),
+      );
+      document.querySelectorAll("[data-w]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            frame.classList.toggle("narrow", b.dataset.w === "narrow");
+            document
+              .querySelectorAll("[data-w]")
+              .forEach((x) => x.setAttribute("aria-pressed", x === b));
+          }),
+      );
+      document
+        .querySelectorAll(".toggles button")
+        .forEach(
+          (b) =>
+            (b.onclick = () =>
+              document
+                .querySelectorAll(".toggles button")
+                .forEach((x) => x.setAttribute("aria-pressed", x === b))),
+        );
+      document.querySelectorAll("#app-chips a").forEach(
+        (a) =>
+          (a.onclick = (e) => {
+            e.preventDefault();
+            document
+              .querySelectorAll("#app-chips a")
+              .forEach((x) =>
+                x === a
+                  ? x.setAttribute("aria-current", "true")
+                  : x.removeAttribute("aria-current"),
+              );
+          }),
+      );
+      let toastTimer;
+      function toast(msg, undo) {
+        const t = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = msg;
+        const u = document.getElementById("toast-undo");
+        u.style.display = undo ? "" : "none";
+        u.onclick = () => {
+          undo && undo();
+          t.classList.remove("on");
+        };
+        t.classList.add("on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("on"), 4000);
+      }
+
+      const CHECKINS = [
+        {
+          id: "starling",
+          since: "You applied 16 days ago.",
+          q: "Any news on your application?",
+          a: [
+            ["interview", "I got an interview"],
+            ["rejected", "They said no"],
+            ["withdrew", "I withdrew"],
+            ["none", "No news yet"],
+          ],
+        },
+        {
+          id: "marshmallow",
+          since: "You've been interviewing for 12 days.",
+          q: "How did the interviews go?",
+          a: [
+            ["hired", "I got the job"],
+            ["rejected", "They said no"],
+            ["withdrew", "I withdrew"],
+            ["still", "Still interviewing"],
+          ],
+        },
+        {
+          id: "octo",
+          since: "You applied 21 days ago.",
+          q: "Any news on your application?",
+          a: [
+            ["interview", "I got an interview"],
+            ["rejected", "They said no"],
+            ["withdrew", "I withdrew"],
+            ["none", "No news yet"],
+          ],
+        },
+      ];
+      const REACT = {
+        interview: [
+          "happy",
+          "Hot honey! That's great news.",
+          "Moved to Interviewing. Good luck!",
+        ],
+        hired: [
+          "happy",
+          "You've been a busy bee!",
+          "Congratulations. Marked as Hired.",
+        ],
+        rejected: [
+          "rest",
+          "Their loss.",
+          "There are plenty more jobs in the hive. Marked as Rejected.",
+        ],
+        withdrew: [
+          "rest",
+          "Fair enough.",
+          "We'll keep foraging for better fits. Marked as Withdrew.",
+        ],
+        none: ["rest", "No buzz yet.", "We'll check in again next week."],
+        still: ["happy", "Keep buzzing!", "We'll check in again soon."],
+      };
+      const overlay = document.getElementById("overlay"),
+        vp = document.getElementById("ci-viewport");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let ci = 0,
+        lastFocus;
+      function dots() {
+        document.getElementById("ci-dots").innerHTML = CHECKINS.map(
+          (_, i) => `<i class="${i <= ci ? "on" : ""}"></i>`,
+        ).join("");
+      }
+      function card(i) {
+        const c = CHECKINS[i],
+          j = JOBS[c.id];
+        return `<div class="ci in"><p class="facts">${i + 1} of ${CHECKINS.length}</p><div class="ci-job"><svg aria-hidden="true"><use href="#scout-search"/></svg><div><h3>${esc(j.t)}</h3><p class="facts">${esc(j.c)} · ${esc(c.since)}</p></div></div><p class="ci-q">${esc(c.q)}</p><div class="answers">${c.a.map(([k, t]) => `<button class="btn" data-ans="${k}">${t}</button>`).join("")}</div></div>`;
+      }
+      function finalCard() {
+        return `<div class="ci in"><div class="reaction" style="background:transparent;padding:6px 0"><svg aria-hidden="true"><use href="#scout-happy"/></svg><div><b>All caught up. Sweet!</b><span>Your Applications are up to date. We'll only ask again in a week or so.</span></div></div><div class="actions" style="justify-content:flex-end"><button class="btn primary" id="ci-done">Done</button></div></div>`;
+      }
+      function mount(html) {
+        vp.innerHTML = html;
+        const el = vp.firstElementChild;
+        if (reduce) el.classList.remove("in");
+        const f = el.querySelector("button");
+        f && f.focus();
+        el.querySelectorAll("[data-ans]").forEach(
+          (b) => (b.onclick = () => answer(el, b.dataset.ans)),
+        );
+        const d = el.querySelector("#ci-done");
+        if (d) d.onclick = closeCheckin;
+      }
+      function answer(el, k) {
+        const [m, t, s] = REACT[k];
+        el.querySelector(".answers").outerHTML =
+          `<div class="reaction" role="status"><svg aria-hidden="true"><use href="#scout-${m}"/></svg><div><b>${t}</b><span>${s}</span></div></div>`;
+        setTimeout(() => {
+          const next = () => {
+            ci++;
+            if (ci < CHECKINS.length) {
+              dots();
+              mount(card(ci));
+            } else {
+              document.getElementById("ci-dots").innerHTML = "";
+              document.getElementById("ci-later").style.visibility = "hidden";
+              mount(finalCard());
+            }
+          };
+          if (reduce) {
+            next();
+            return;
+          }
+          el.classList.remove("in");
+          el.classList.add("out");
+          el.addEventListener("animationend", next, { once: true });
+        }, 1500);
+      }
+      function openCheckin() {
+        lastFocus = document.activeElement;
+        ci = 0;
+        document.getElementById("ci-later").style.visibility = "";
+        dots();
+        overlay.classList.add("on");
+        mount(card(0));
+      }
+      function closeCheckin() {
+        overlay.classList.remove("on");
+        lastFocus && lastFocus.focus && lastFocus.focus();
+      }
+      document.getElementById("openCheckin").onclick = openCheckin;
+      document.getElementById("ci-close").onclick = closeCheckin;
+      document.getElementById("ci-later").onclick = closeCheckin;
+      overlay.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab") return;
+        const f = [...overlay.querySelectorAll("button")].filter(
+          (b) => b.offsetParent && getComputedStyle(b).visibility !== "hidden",
+        );
+        const a = f[0],
+          z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) {
+          e.preventDefault();
+          z.focus();
+        } else if (!e.shiftKey && document.activeElement === z) {
+          e.preventDefault();
+          a.focus();
+        }
+      });
+
+      const q = new URLSearchParams(location.hash.slice(1));
+      if (q.get("s")) screen = q.get("s");
+      if (q.get("st")) state = q.get("st");
+      if (q.get("w") === "narrow") {
+        frame.classList.add("narrow");
+        document
+          .querySelectorAll("[data-w]")
+          .forEach((x) =>
+            x.setAttribute("aria-pressed", x.dataset.w === "narrow"),
+          );
+      }
+      render();
+      if (q.get("menu")) toggleMenu();
+      if (q.get("ci") === "1") openCheckin();
+      else if (!q.get("ci") && !q.get("s")) setTimeout(openCheckin, 600);
+    </script>
+  </body>
+</html>

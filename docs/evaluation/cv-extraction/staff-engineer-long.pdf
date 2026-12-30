@@ -1,0 +1,191 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 2847 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Wei Zhang) Tj T*
+(London | wei.zhang@example.com | 07700 900114 | linkedin.example/in/wei.zhang) Tj T*
+() Tj T*
+(PROFILE) Tj T*
+(Staff engineer with fifteen years in distributed systems, most recently leading the) Tj T*
+(event platform at a marketplace business. I mentor engineers, lead architecture reviews) Tj T*
+(and still write production Go most weeks.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Staff Engineer, Bazaarly, London - 2021 to present) Tj T*
+(- Technical lead for the event platform: Kafka, Go, gRPC and Kubernetes, 40k events a) Tj T*
+(  second.) Tj T*
+(- Designed the outbox pattern rollout across 60 services; zero lost orders since 2022.) Tj T*
+(- Chair the architecture review group; wrote 25 design documents and ADRs.) Tj T*
+(- Led the migration from a self-hosted RabbitMQ estate to managed Kafka on AWS MSK.) Tj T*
+(- Coach six senior engineers; ran the internal Go training course.) Tj T*
+(Principal Engineer, Quickpay, London - 2017 to 2021) Tj T*
+(- Owned the payments gateway: Go and Java services, PostgreSQL, Redis, 99.99% uptime.) Tj T*
+(- Introduced distributed tracing with Jaeger and SLO-based alerting.) Tj T*
+(- Led PCI DSS level 1 engineering work with the security team.) Tj T*
+(Engineering Manager, Quickpay, London - 2015 to 2017) Tj T*
+(- Managed a team of eight; hiring, career development and delivery of the merchant API.) Tj T*
+(Senior Software Engineer, Atlas Media, London - 2011 to 2015) Tj T*
+(- Java and Scala services for video metadata; Cassandra; early Docker adoption.) Tj T*
+(Software Engineer, Brightline Telecom, Reading - 2009 to 2011) Tj T*
+(- C++ and Java network management tools.) Tj T*
+() Tj T*
+(SELECTED TALKS AND WRITING) Tj T*
+(- Talk 1: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2016.) Tj T*
+(- Talk 2: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2017.) Tj T*
+(- Talk 3: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2018.) Tj T*
+(- Talk 4: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2019.) Tj T*
+(- Talk 5: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2020.) Tj T*
+(- Talk 6: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2021.) Tj T*
+(- Talk 7: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2022.) Tj T*
+(- Talk 8: lessons from running event-driven systems at scale, conference in London,) Tj T*
+(  2023.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Go, Java, Kafka, gRPC, Kubernetes, PostgreSQL, Redis, AWS, distributed systems,) Tj T*
+(event-driven architecture, system design, mentoring) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(MEng Computing, Imperial College London, 2009) Tj T*
+() Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 4390 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(ADDITIONAL PROJECT DETAIL) Tj T*
+(Project 1: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 1.) Tj T*
+(Project 2: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 2.) Tj T*
+(Project 3: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 3.) Tj T*
+(Project 4: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 4.) Tj T*
+(Project 5: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 5.) Tj T*
+(Project 6: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 6.) Tj T*
+(Project 7: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 7.) Tj T*
+(Project 8: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 8.) Tj T*
+(Project 9: designed and delivered a service improvement covering capacity planning, load) Tj T*
+(  testing, rollout plans and post-incident reviews for team 9.) Tj T*
+(Project 10: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 10.) Tj T*
+(Project 11: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 11.) Tj T*
+(Project 12: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 12.) Tj T*
+(Project 13: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 13.) Tj T*
+(Project 14: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 14.) Tj T*
+(Project 15: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 15.) Tj T*
+(Project 16: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 16.) Tj T*
+(Project 17: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 17.) Tj T*
+(Project 18: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 18.) Tj T*
+(Project 19: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 19.) Tj T*
+(Project 20: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 20.) Tj T*
+(Project 21: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 21.) Tj T*
+(Project 22: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 22.) Tj T*
+(Project 23: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 23.) Tj T*
+(Project 24: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 24.) Tj T*
+(Project 25: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 25.) Tj T*
+(Project 26: designed and delivered a service improvement covering capacity planning,) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 2488 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(  load testing, rollout plans and post-incident reviews for team 26.) Tj T*
+(Project 27: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 27.) Tj T*
+(Project 28: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 28.) Tj T*
+(Project 29: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 29.) Tj T*
+(Project 30: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 30.) Tj T*
+(Project 31: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 31.) Tj T*
+(Project 32: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 32.) Tj T*
+(Project 33: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 33.) Tj T*
+(Project 34: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 34.) Tj T*
+(Project 35: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 35.) Tj T*
+(Project 36: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 36.) Tj T*
+(Project 37: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 37.) Tj T*
+(Project 38: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 38.) Tj T*
+(Project 39: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 39.) Tj T*
+(Project 40: designed and delivered a service improvement covering capacity planning,) Tj T*
+(  load testing, rollout plans and post-incident reviews for team 40.) Tj T*
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 8 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000230 00000 n 
+0000003129 00000 n 
+0000003255 00000 n 
+0000007697 00000 n 
+0000007823 00000 n 
+0000010363 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+10489
+%%EOF

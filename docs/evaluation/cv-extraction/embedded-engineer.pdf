@@ -1,0 +1,50 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 848 >>
+stream
+BT /F1 11 Tf 14 TL 50 780 Td
+(Callum Price) Tj T*
+(Swindon | callum.price@example.com | 07700 900120 | linkedin.example/in/callum.price) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(Embedded software engineer writing firmware for safety-related automotive and medical) Tj T*
+(  devices.) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Embedded Software Engineer, Wessex Medical Devices, Swindon - 2021 to present) Tj T*
+(- Firmware in C for ARM Cortex-M infusion pumps on FreeRTOS; IEC 62304 processes.) Tj T*
+(- Unit tests with Unity and Ceedling; static analysis with MISRA C checks.) Tj T*
+(Firmware Engineer, Kestrel Automotive, Coventry - 2017 to 2021) Tj T*
+(- C and C++ for body control modules; CAN bus; AUTOSAR basics; hardware bring-up.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(C, C++, ARM Cortex-M, FreeRTOS, CAN bus, MISRA C, Python test tooling, oscilloscopes) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001117 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<0123456789abcdef0123456789abcdef> <0123456789abcdef0123456789abcdef>] >>
+startxref
+1243
+%%EOF
